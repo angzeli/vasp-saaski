@@ -10,6 +10,10 @@ exploratory run must not be used to ship an auto-mode rule.
 --concurrency N (v0.4) starts N replicas on the same shape set, each with one CPU
 thread, behind a common start barrier: CPU-per-rank against N ranks sharing one
 GPU, as in a real N-rank run. Each replica writes proc-NN/{summary,raw}.tsv.
+
+--cpu-lib accelerate (v0.7) makes the CPU side Accelerate's zgemm_ instead of
+OpenBLAS's (VMB_ZBLAS_LIBRARY), the baseline the GPU now has to beat (Gate Z,
+docs/RESULTS-v0.7.md); --gpu-wait spin selects VMB_GPU_WAIT=spin.
 """
 import argparse
 import os
@@ -53,6 +57,10 @@ def main():
     parser.add_argument('--allow-warn-pressure', action='store_true',
                         help='explicit override: also run at WARN (level 2) pressure')
     parser.add_argument('--concurrency', type=int, default=1, help='replicas sharing the GPU (1-8)')
+    parser.add_argument('--cpu-lib', choices=('openblas', 'accelerate'), default='openblas',
+                        help='library of the CPU zgemm_ (VMB_ZBLAS_LIBRARY)')
+    parser.add_argument('--gpu-wait', choices=('block', 'spin'), default='block',
+                        help='GPU wait path (VMB_GPU_WAIT)')
     args = parser.parse_args()
     if not 1 <= args.concurrency <= 8:
         parser.error('--concurrency must be 1..8')
@@ -68,7 +76,8 @@ def main():
     args.output.mkdir()  # parent must exist; refuses an existing directory
     env = {k: v for k, v in os.environ.items() if not k.startswith(('DYLD_', 'VMB_'))}
     env.update(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', VECLIB_MAXIMUM_THREADS='1',
-               VMB_MODE='force', VMB_CHECK='0')
+               VMB_MODE='force', VMB_CHECK='0', VMB_ZBLAS_LIBRARY=args.cpu_lib,
+               VMB_GPU_WAIT=args.gpu_wait)
     n = args.concurrency
     start_at = time.time() + 5.0 + n  # time for every replica to initialise Metal first
     commands = []
@@ -115,7 +124,8 @@ def main():
     command = commands[0]
     lines = [f'exit={status}', f'reason={reason}', f'wall_seconds={wall:.3f}',
              f'timing_class={"exploratory" if busy else "quiet"}',
-             f'allow_warn_pressure={int(args.allow_warn_pressure)}', f'concurrency={args.concurrency}']
+             f'allow_warn_pressure={int(args.allow_warn_pressure)}', f'concurrency={args.concurrency}',
+             f'cpu_lib={args.cpu_lib}', f'gpu_wait={args.gpu_wait}']
     lines += [f'before.{k}={v}' for k, v in before.items()]
     lines += [f'after.{k}={v}' for k, v in after.items()]
     lines.append('command=' + ' '.join(command))

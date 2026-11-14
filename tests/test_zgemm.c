@@ -650,7 +650,14 @@ int main(void)
     fallback_case("fallback: k == 0", VMB_DECLINED_TRIVIAL, 'N', 'N', 6, 5, 0, one, some, 0, 0, 0);
     fallback_case("fallback: m == 0", VMB_DECLINED_TRIVIAL, 'N', 'N', 0, 5, 3, one, some, 0, 0, 0);
     fallback_case("fallback: alpha == 0", VMB_DECLINED_TRIVIAL, 'C', 'N', 6, 5, 3, zero, some, 0, 0, 0);
-    fallback_case("fallback: lda < m (badarg)", VMB_DECLINED_BADARG, 'N', 'N', 6, 5, 3, one, some, 2, 0, 0);
+    /* Accelerate's BLAS error handler ends the process on an invalid argument
+       (OpenBLAS's prints and returns), so with VMB_ZBLAS_LIBRARY=accelerate the
+       declined call cannot be forwarded and observed here. */
+    if (strstr(vmb_cpu_library(), "libBLAS"))
+        printf("fallback: lda < m (badarg)   skipped: Accelerate ends the process on it\n");
+    else
+        fallback_case("fallback: lda < m (badarg)", VMB_DECLINED_BADARG, 'N', 'N', 6, 5, 3, one,
+                      some, 2, 0, 0);
     set_env("VMB_MIN_WORK", "1e9");
     fallback_case("fallback: below min work", VMB_DECLINED_TOO_SMALL, 'N', 'N', 6, 5, 4, one, some, 0, 0, 0);
     set_env("VMB_MIN_WORK", NULL);

@@ -1,0 +1,17 @@
+# FFT shape set for bench/fftw_replay (v0.7, Gates L and F in docs/RESULTS-v0.7.md).
+# Format as the v0.6 replay (n0..n2 in Fortran order, as VASP passes them).
+# TiO2 rows are OBSERVED dft_3d shapes from the v0.5 profiles (weights: VASP's
+# execute seconds summed over ranks; HSE06 fixed work H1, PBE single point A1).
+# dft_3d carried 100% (H1) and 99.7% (A1) of VASP's FFT execute time.
+# Co3O4 rows are the grids in the v0.4 A5 OUTCAR (NGX 64, NGXF 128); that VASP
+# calls them as dft_3d, and their weights, are PENDING the v0.7 P3 profile
+# (weight 0 until then). P3 and P4 replace these rows with observed ones.
+id	kind	rank	n0	n1	n2	howmany	istride	idist	ostride	odist	sign	weight
+tio2-h1-s00	dft_3d	3	24	24	60	1	0	0	0	0	1	14534.069684
+tio2-h1-s01	dft_3d	3	24	24	60	1	0	0	0	0	-1	14154.646278
+tio2-a1-s00	dft_3d	3	30	30	80	1	0	0	0	0	1	68.245411
+tio2-a1-s01	dft_3d	3	30	30	80	1	0	0	0	0	-1	56.944000
+co3o4-ngx-p	dft_3d	3	64	64	64	1	0	0	0	0	1	0
+co3o4-ngx-m	dft_3d	3	64	64	64	1	0	0	0	0	-1	0
+co3o4-ngxf-p	dft_3d	3	128	128	128	1	0	0	0	0	1	0
+co3o4-ngxf-m	dft_3d	3	128	128	128	1	0	0	0	0	-1	0

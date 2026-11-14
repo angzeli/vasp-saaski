@@ -16,6 +16,13 @@
  * prints the relative max difference of two dumps, for cross-library agreement
  * (this covers the real-to-complex shapes, which have no reference here).
  *
+ * v0.7: --lib metal replays the dft_3d shapes on the float-float GPU FFT
+ * (bench/metal_fft.m) instead, with --convert cpu|gpu (where FP64 becomes
+ * float-float, default gpu) and --wait block|spin (default block); other kinds
+ * are listed as unsupported. Its rows add the per-call phases (metal_fft.h).
+ * --start-at UNIX waits until that time after initialisation, so concurrent
+ * replicas (scripts/run_replicas.py) start together, as ranks sharing one GPU.
+ *
  * SHAPES.tsv: id kind rank n0 n1 n2 howmany istride idist ostride odist sign weight
  * kind dft_3d|many_dft|many_dft_r2c|many_dft_c2r; n0..n2 as VASP passed them to
  * the Fortran interface (Fortran order: reversed here into FFTW's C order);
@@ -28,7 +35,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/time.h>
 #include <time.h>
+#include <unistd.h>
+
+#include "metal_fft.h"
 
 #define FFTW_ESTIMATE (1U << 6)
 typedef void *plan_t;
@@ -274,6 +285,96 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
     free(te);
 }
 
+/* v0.7: the same protocol on the GPU FFT. Planning is the plan-cache lookup a
+   backend would do (the plan is built once, during the untimed first call). */
+static void replay_metal(const struct shape *s, int reps, int calls, FILE *out, const char *dump,
+                         int convert, int wait)
+{
+    if (strcmp(s->kind, "dft_3d") != 0) {
+        fprintf(out, "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%.6g\tunsupported\n", s->id, s->kind, s->n[0],
+                s->n[1], s->n[2], s->howmany, s->sign, s->weight);
+        return;
+    }
+    int d[3];
+    c_dims(s, d);
+    size_t nd = buffer_doubles(s);
+    double *buf = malloc(nd * sizeof(double)), *pristine = malloc(nd * sizeof(double));
+    for (size_t i = 0; i < nd; i++)  /* as replay() */
+        pristine[i] = sin(0.37 * (double)i) + 0.25 * cos(1.3 * (double)(i % 97));
+    enum { PLAN, EXEC, PREP, ENCODE, WAIT, GPU, QUEUE, WAKE, JOIN, NT };
+    double *t[NT];
+    for (int k = 0; k < NT; k++)
+        t[k] = malloc(reps * sizeof(double));
+
+    void *p = mfft_plan(d[0], d[1], d[2], s->sign);
+    memcpy(buf, pristine, nd * sizeof(double));
+    int status = p ? mfft_execute(p, buf, convert, wait, NULL) : -2;
+    if (status != 0) {
+        fprintf(out, "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%.6g\t%s\n", s->id, s->kind, s->n[0], s->n[1],
+                s->n[2], s->howmany, s->sign, s->weight,
+                status == -2 ? "unsupported" : status == 1 ? "refused" : "gpu-error");
+        goto out;
+    }
+    double *ref = malloc(nd * sizeof(double));
+    memcpy(ref, pristine, nd * sizeof(double));
+    reference(s, (double complex *)ref);
+    double err = relmax(buf, ref, nd);
+    free(ref);
+    if (dump) {
+        char path[512];
+        snprintf(path, sizeof path, "%s.%s.bin", dump, s->id);
+        FILE *f = fopen(path, "wbx");
+        if (!f || fwrite(buf, sizeof(double), nd, f) != nd || fclose(f))
+            die("cannot write dump");
+    }
+    for (int r = 0; r < reps; r++) {
+        double sum[NT] = {0};
+        for (int c = 0; c < calls; c++) {
+            memcpy(buf, pristine, nd * sizeof(double));
+            uint64_t t0 = now_ns();
+            p = mfft_plan(d[0], d[1], d[2], s->sign);
+            uint64_t t1 = now_ns();
+            struct mfft_timing tm;
+            if (mfft_execute(p, buf, convert, wait, &tm) != 0)
+                die("GPU FFT failed during the timed calls");
+            uint64_t t2 = now_ns();
+            sum[PLAN] += (t1 - t0) * 1e-9;
+            sum[EXEC] += (t2 - t1) * 1e-9;
+            double ph[] = {tm.prep, tm.encode, tm.wait, tm.gpu, tm.queue, tm.wake, tm.join};
+            for (int k = PREP; k < NT; k++)
+                sum[k] += ph[k - PREP];
+        }
+        for (int k = 0; k < NT; k++)
+            t[k][r] = sum[k] * 1e6 / calls;
+    }
+    for (int k = 0; k < NT; k++)
+        qsort(t[k], reps, sizeof(double), cmp_double);
+    fprintf(out, "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%.6g\t%.3f\t%.3f\t%.3f\t%.3f\t%.3e", s->id, s->kind,
+            s->n[0], s->n[1], s->n[2], s->howmany, s->sign, s->weight, t[PLAN][reps / 2],
+            t[EXEC][reps / 4], t[EXEC][reps / 2], t[EXEC][3 * reps / 4], err);
+    for (int k = PREP; k < NT; k++)
+        fprintf(out, "\t%.3f", t[k][reps / 2]);
+    fprintf(out, "\n");
+out:
+    fflush(out);
+    free(buf);
+    free(pristine);
+    for (int k = 0; k < NT; k++)
+        free(t[k]);
+}
+
+static void wait_until(double start_at, FILE *out)
+{
+    struct timeval tv;
+    gettimeofday(&tv, NULL);
+    double wait = start_at - (tv.tv_sec + tv.tv_usec * 1e-6);
+    if (wait > 120.0)
+        die("--start-at is more than 120 s away");
+    if (wait > 0.0)
+        usleep((useconds_t)(wait * 1e6));
+    fprintf(out, "# start_at=%.3f waited_s=%.3f\n", start_at, wait > 0.0 ? wait : 0.0);
+}
+
 static double *read_all(const char *path, size_t *n)
 {
     FILE *f = fopen(path, "rb");
@@ -302,7 +403,8 @@ int main(int argc, char **argv)
     if (argc < 3 || strcmp(argv[1], "replay"))
         die("usage: fftw_replay replay SHAPES.tsv --lib PATH --output NEW.tsv [options] | compare A B");
     const char *lib = NULL, *output = NULL, *dump = NULL;
-    int reps = 11, calls = 200;
+    int reps = 11, calls = 200, convert = MFFT_CONVERT_GPU, wait = MFFT_WAIT_BLOCK;
+    double start_at = 0.0;
     for (int i = 3; i < argc; i += 2) {
         const char *v = i + 1 < argc ? argv[i + 1] : NULL;
         if (!v)
@@ -312,21 +414,43 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--dump")) dump = v;
         else if (!strcmp(argv[i], "--reps")) reps = atoi(v);
         else if (!strcmp(argv[i], "--calls")) calls = atoi(v);
-        else die("unknown option");
+        else if (!strcmp(argv[i], "--start-at")) start_at = atof(v);
+        else if (!strcmp(argv[i], "--convert") && (!strcmp(v, "cpu") || !strcmp(v, "gpu")))
+            convert = v[0] == 'g' ? MFFT_CONVERT_GPU : MFFT_CONVERT_CPU;
+        else if (!strcmp(argv[i], "--wait") && (!strcmp(v, "block") || !strcmp(v, "spin")))
+            wait = v[0] == 's' ? MFFT_WAIT_SPIN : MFFT_WAIT_BLOCK;
+        else die("unknown option or value");
     }
     if (!lib || !output || reps < 3 || calls < 1)
         die("--lib and --output are required; --reps >= 3, --calls >= 1");
-    load(lib);
+    int metal = !strcmp(lib, "metal");
+    char err[256];
+    if (metal && mfft_init(err, sizeof err))
+        die(err);
+    if (!metal)
+        load(lib);
     struct shape *s;
     int ns = read_shapes(argv[2], &s);
     FILE *out = fopen(output, "wx");
     if (!out)
         die("cannot create --output (it must not exist)");
-    fprintf(out, "# lib=%s reps=%d calls=%d\n", lib, reps, calls);
+    if (metal)
+        fprintf(out, "# lib=metal device=%s convert=%s wait=%s reps=%d calls=%d\n",
+                mfft_device_name(), convert == MFFT_CONVERT_GPU ? "gpu" : "cpu",
+                wait == MFFT_WAIT_SPIN ? "spin" : "block", reps, calls);
+    else
+        fprintf(out, "# lib=%s reps=%d calls=%d\n", lib, reps, calls);
+    if (start_at > 0.0)
+        wait_until(start_at, out);
     fprintf(out, "id\tkind\tn0\tn1\tn2\thowmany\tsign\tweight\tplan_us\texec_q1_us\texec_us"
-                 "\texec_q3_us\tref_relmax\n");
-    for (int i = 0; i < ns; i++)
-        replay(&s[i], reps, calls, out, dump);
+                 "\texec_q3_us\tref_relmax%s\n",
+            metal ? "\tprep_us\tencode_us\twait_us\tgpu_us\tqueue_us\twake_us\tjoin_us" : "");
+    for (int i = 0; i < ns; i++) {
+        if (metal)
+            replay_metal(&s[i], reps, calls, out, dump, convert, wait);
+        else
+            replay(&s[i], reps, calls, out, dump);
+    }
     fclose(out);
     return 0;
 }

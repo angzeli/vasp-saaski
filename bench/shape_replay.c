@@ -187,9 +187,13 @@ int main(int argc, char **argv)
     }
     double init_s = 0.0;
     int have_device = vmb_device_init(&init_s);
+    const char *gpu_wait = getenv("VMB_GPU_WAIT");
     fprintf(sum, "# device=%s init_seconds=%.6f openblas_threads=%d openblas=%s\n",
             have_device ? vmb_device_name() : "none", init_s, openblas_get_num_threads(),
             openblas_get_config());
+    /* v0.7: the CPU side is the cpu_library zgemm_ (VMB_ZBLAS_LIBRARY). */
+    fprintf(sum, "# cpu_library=%s gpu_wait=%s\n", vmb_cpu_library(),
+            gpu_wait ? gpu_wait : "default");
     fprintf(sum, "# reps=%d shape_seconds=%.1f total_seconds=%.1f max_bytes=%.0f\n", reps,
             shape_seconds, total_seconds, max_bytes);
     fprintf(sum, "id\tfamily\tprovenance\trole\ttransa\ttransb\tm\tn\tk\tlda\tldb\tldc\tbeta\t"

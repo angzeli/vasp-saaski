@@ -37,6 +37,12 @@ PROFILE_DEFAULT ?= 0
 PLAN_CACHE_DEFAULT ?= 0
 # Build-time default of VMB_DBLAS_LIBRARY (0 openblas, 1 accelerate), likewise.
 DBLAS_ACCELERATE_DEFAULT ?= 0
+# v0.7: build-time defaults of VMB_ZBLAS_LIBRARY (0 openblas, 1 accelerate) and
+# VMB_GPU_WAIT (0 block, 1 spin), likewise.
+ZBLAS_ACCELERATE_DEFAULT ?= 0
+GPU_WAIT_SPIN_DEFAULT ?= 0
+DEFAULTS  = $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) \
+            $(ZBLAS_ACCELERATE_DEFAULT) $(GPU_WAIT_SPIN_DEFAULT)
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -51,7 +57,8 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 .PHONY: all test test-python bench clean FORCE
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
-     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay
+     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/test_metal_fft \
+     $(BUILD)/gpu_latency
 
 $(BUILD):
 	mkdir -p $@
@@ -59,11 +66,24 @@ $(BUILD):
 $(BUILD)/zgemm_df64_metal.h: src/zgemm_df64.metal | $(BUILD)
 	xxd -i -n vmb_kernel_source $< > $@
 
-$(BUILD)/vmb_dispatch.o: src/vmb_dispatch.c include/vmb.h src/vmb_internal.h | $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/vmb_dispatch.o: src/vmb_dispatch.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
+	$(CC) $(CFLAGS) -DVMB_ZBLAS_ACCELERATE_DEFAULT=$(ZBLAS_ACCELERATE_DEFAULT) -c $< -o $@
 
-$(BUILD)/vmb_metal.o: src/vmb_metal.m src/vmb_internal.h $(BUILD)/zgemm_df64_metal.h
-	$(CC) $(OBJCFLAGS) -c $< -o $@
+$(BUILD)/vmb_metal.o: src/vmb_metal.m src/vmb_internal.h $(BUILD)/zgemm_df64_metal.h $(BUILD)/source-identity
+	$(CC) $(OBJCFLAGS) -DVMB_GPU_WAIT_SPIN_DEFAULT=$(GPU_WAIT_SPIN_DEFAULT) -c $< -o $@
+
+# v0.7 float-float 3D FFT (bench prototype, not part of libvmb.a yet). Its source
+# is compiled at run time after the ZGEMM kernel, whose df helpers it shares.
+$(BUILD)/fft_df64_all.metal: src/zgemm_df64.metal src/fft_df64.metal | $(BUILD)
+	cat $^ > $@
+
+$(BUILD)/fft_df64_metal.h: $(BUILD)/fft_df64_all.metal
+	xxd -i -n vmb_fft_source $< > $@
+
+$(BUILD)/metal_fft.o: bench/metal_fft.m bench/metal_fft.h $(BUILD)/fft_df64_metal.h
+	$(CC) $(OBJCFLAGS) -Ibench -c $< -o $@
+
+METAL_LIBS = -framework Metal -framework Foundation -lobjc
 
 $(BUILD)/vmb_telemetry.o: src/vmb_telemetry.c include/vmb.h src/vmb_internal.h | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -80,9 +100,10 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT)' > $@; \
-	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o; }
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(DEFAULTS)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(DEFAULTS)' > $@; \
+	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o \
+	            $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
                    $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_fftw.o
@@ -115,8 +136,18 @@ $(BUILD)/test_accelerate_abi: tests/test_accelerate_abi.f90 $(BUILD)/accelerate-
 
 # FFT replay on VASP's shapes: loads the libfftw3 under test by path, so one
 # binary compares builds (v0.6, NEON against Homebrew's scalar build).
-$(BUILD)/fftw_replay: bench/fftw_replay.c | $(BUILD)
-	$(CC) $(CFLAGS) $< -o $@
+# v0.7: --lib metal runs the float-float GPU FFT (bench/metal_fft.m) instead.
+$(BUILD)/fftw_replay: bench/fftw_replay.c bench/metal_fft.h $(BUILD)/metal_fft.o | $(BUILD)
+	$(CC) $(CFLAGS) -Ibench $< $(BUILD)/metal_fft.o $(METAL_LIBS) -o $@
+
+# v0.7: the GPU FFT against a direct DFT and against FFTW, on 2/3/5 shapes.
+$(BUILD)/test_metal_fft: tests/test_metal_fft.c bench/metal_fft.h $(BUILD)/metal_fft.o
+	$(CC) $(CFLAGS) -Ibench -I$(FFTW)/include $< $(BUILD)/metal_fft.o $(METAL_LIBS) \
+	    -L$(FFTW)/lib -lfftw3 -o $@
+
+# v0.7: per-call round trip of the Metal path, by wait method (#14).
+$(BUILD)/gpu_latency: bench/gpu_latency.m | $(BUILD)
+	$(CC) $(OBJCFLAGS) $< -framework Metal -framework Foundation -o $@
 
 # Harmless per-rank report fixture: calls zgemm_ only on chosen ranks.
 $(BUILD)/rank_probe: tests/rank_probe.c $(BUILD)/libvmb.a
@@ -129,8 +160,10 @@ $(BUILD)/test_blas_fftw: tests/test_blas_fftw.c $(BUILD)/libvmb.a
 
 test: all
 	$(BUILD)/test_zgemm
+	VMB_GPU_WAIT=spin VMB_ZBLAS_LIBRARY=accelerate $(BUILD)/test_zgemm
 	$(BUILD)/test_fortran_abi
 	$(BUILD)/test_blas_fftw
+	$(BUILD)/test_metal_fft
 	@for f in $(ABI_FUNCTIONS); do $(BUILD)/test_accelerate_abi $$f | grep -q ' ok' \
 	    || { echo "Accelerate ABI: $$f failed"; exit 1; }; done; echo "Accelerate ABI: all ok"
 	python3 -B tests/test_profile_route.py

@@ -342,6 +342,10 @@ static void write_report(FILE *out, void *arg)
     fprintf(out, " \"dblas_library\": ");
     vmb_dblas_write_json(out);
     fprintf(out, ",\n");
+    /* ZGEMM CPU library and GPU wait path (v0.7): additive; every v0.7 report has them. */
+    fprintf(out, " \"zblas_library\": ");
+    vmb_zblas_write_json(out);
+    fprintf(out, ",\n \"gpu_wait\": \"%s\",\n", vmb_gpu_wait_name());
     if (ra->telemetry_file)
         fprintf(out, " \"telemetry\": {\"file\": \"%s\", \"dropped_shapes\": %llu}}\n",
                 ra->telemetry_file, (unsigned long long)ra->dropped);

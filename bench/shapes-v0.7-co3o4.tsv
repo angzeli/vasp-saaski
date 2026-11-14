@@ -1,0 +1,28 @@
+# Shape set for bench/shape_replay (v0.7, Gate Z in docs/RESULTS-v0.7.md). Every
+# row is OBSERVED: the twelve ZGEMM shapes carrying the most time in the v0.4
+# exploratory census of a Co3O4 PBE relaxation (A5: 56 atoms, NBANDS 248, 8
+# ranks, NCORE 1, KPAR 1, OpenBLAS, busy host). Shape, leading dimensions and
+# beta class are as VASP called them; values are synthetic (shape_replay).
+# A5 per call (OpenBLAS, one thread) and share of A5's ZGEMM time, by row:
+#   co3o4-cn-248x8x2199  1.689 ms  34.5%   co3o4-cn-24x8x2199   0.134 ms  2.1%
+#   co3o4-nn-2199x8x248  1.412 ms  28.5%   co3o4-cn-16x8x2199   0.091 ms  1.5%
+#   co3o4-nn-256x248x248 3.579 ms   8.8%   co3o4-cn-32x8x2199   0.180 ms  1.3%
+#   co3o4-nn-86x8x248    0.052 ms   1.2%   co3o4-nn-2199x8x32   0.182 ms  1.2%
+#   co3o4-cn-248x8x86    0.050 ms   1.1%   co3o4-nn-2199x8x24   0.136 ms  1.1%
+#   co3o4-cn-8x8x2199    0.047 ms   0.8%   co3o4-nn-151x248x248 2.176 ms  0.6%
+# Together 82.1% of A5's ZGEMM time; ZGEMM was 8.1% of A5's rank time.
+# role=select: all rows may inform a region; P3 (v0.7) refreshes the set.
+# pad_* are added to the minimal leading dimension; beta in {zero, one, other}.
+id	family	provenance	role	transa	transb	m	n	k	pad_a	pad_b	pad_c	beta
+co3o4-cn-248x8x2199	co3o4	observed-v04-a5	select	C	N	248	8	2199	0	0	0	one
+co3o4-nn-2199x8x248	co3o4	observed-v04-a5	select	N	N	2199	8	248	0	0	0	one
+co3o4-nn-256x248x248	co3o4	observed-v04-a5	select	N	N	256	248	248	0	0	1943	zero
+co3o4-cn-24x8x2199	co3o4	observed-v04-a5	select	C	N	24	8	2199	0	0	16	one
+co3o4-cn-16x8x2199	co3o4	observed-v04-a5	select	C	N	16	8	2199	0	0	24	one
+co3o4-cn-32x8x2199	co3o4	observed-v04-a5	select	C	N	32	8	2199	0	0	8	one
+co3o4-nn-86x8x248	co3o4	observed-v04-a5	select	N	N	86	8	248	0	0	0	one
+co3o4-nn-2199x8x32	co3o4	observed-v04-a5	select	N	N	2199	8	32	0	8	0	zero
+co3o4-cn-248x8x86	co3o4	observed-v04-a5	select	C	N	248	8	86	0	0	0	one
+co3o4-nn-2199x8x24	co3o4	observed-v04-a5	select	N	N	2199	8	24	0	16	0	zero
+co3o4-cn-8x8x2199	co3o4	observed-v04-a5	select	C	N	8	8	2199	0	0	32	one
+co3o4-nn-151x248x248	co3o4	observed-v04-a5	select	N	N	151	248	248	105	0	2048	zero

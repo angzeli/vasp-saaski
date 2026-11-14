@@ -160,22 +160,60 @@ void *vmb_find_symbol(const char *image_prefix, const char *symbol, const void *
     return NULL;
 }
 
-/* zgemm_ exported by the loaded OpenBLAS image. RTLD_NEXT is not used: the
-   Metal and Foundation frameworks load Accelerate, whose BLAS would win. */
-static zgemm_fn find_openblas_zgemm(void)
+/* v0.7 opt-in: the CPU path of zgemm_ (every call the GPU does not serve, and
+   the shadow-check reference) on Accelerate instead of OpenBLAS, selected by
+   VMB_ZBLAS_LIBRARY=openblas|accelerate or, for runners that strip VMB_*
+   settings, a build with ZBLAS_ACCELERATE_DEFAULT=1. Read in a constructor so
+   that an invalid value stops the process before the program starts. */
+#ifndef VMB_ZBLAS_ACCELERATE_DEFAULT
+#define VMB_ZBLAS_ACCELERATE_DEFAULT 0
+#endif
+#define CONFIG_ERROR 78
+#define ACCELERATE "/System/Library/Frameworks/Accelerate.framework/Accelerate"
+static int zblas_accelerate;
+
+__attribute__((constructor)) static void zblas_init(void)
 {
-    return (zgemm_fn)vmb_find_symbol("libopenblas", "zgemm_", (const void *)zgemm_, cpu_library,
-                                     sizeof cpu_library);
+    const char *v = getenv("VMB_ZBLAS_LIBRARY");
+    if (!v)
+        zblas_accelerate = VMB_ZBLAS_ACCELERATE_DEFAULT;
+    else if (strcmp(v, "openblas") == 0 || strcmp(v, "accelerate") == 0)
+        zblas_accelerate = v[0] == 'a';
+    else {
+        fprintf(stderr, "vmb: VMB_ZBLAS_LIBRARY must be openblas or accelerate\n");
+        exit(CONFIG_ERROR);
+    }
+}
+
+/* zgemm_ exported by the selected CPU image. RTLD_NEXT is not used: the Metal
+   and Foundation frameworks load Accelerate, whose BLAS would win even when
+   OpenBLAS is selected. Accelerate's BLAS image is libBLAS.dylib in vecLib. */
+static zgemm_fn find_cpu_zgemm(void)
+{
+    if (zblas_accelerate && !dlopen(ACCELERATE, RTLD_NOW | RTLD_LOCAL))
+        return NULL;
+    return (zgemm_fn)vmb_find_symbol(zblas_accelerate ? "libBLAS" : "libopenblas", "zgemm_",
+                                     (const void *)zgemm_, cpu_library, sizeof cpu_library);
+}
+
+void vmb_zblas_write_json(FILE *out)
+{
+    const char *lib = strrchr(cpu_library, '/');
+    fprintf(out, "{\"library\": \"%s\", \"image\": ",
+            zblas_accelerate ? "accelerate" : "openblas");
+    vmb_json_string(out, cpu_library[0] ? (lib ? lib + 1 : cpu_library) : NULL);
+    fprintf(out, "}");
 }
 
 static void init(void)
 {
     /* Without the original routine there is no safe fallback; resolving our
        own symbol would recurse. Both are fatal. */
-    cpu_zgemm = find_openblas_zgemm();
+    cpu_zgemm = find_cpu_zgemm();
     if (!cpu_zgemm) {
-        fprintf(stderr, "vmb: OpenBLAS zgemm_ not found among loaded images; "
-                        "link libvmb.a ahead of -lopenblas\n");
+        fprintf(stderr, "vmb: %s zgemm_ not found among loaded images; "
+                        "link libvmb.a ahead of -lopenblas\n",
+                zblas_accelerate ? "Accelerate" : "OpenBLAS");
         abort();
     }
     vmb_config_reload();
@@ -616,7 +654,8 @@ void vmb_report(FILE *out)
     fprintf(out, "vmb.device=%s\n", dev ? dev : "none");
     if (err && *err)
         fprintf(out, "vmb.device_error=%s\n", err);
-    fprintf(out, "vmb.cpu_library=%s\n", cpu_library);
+    fprintf(out, "vmb.cpu_library=%s\nvmb.zblas_library=%s\nvmb.gpu_wait=%s\n", cpu_library,
+            zblas_accelerate ? "accelerate" : "openblas", vmb_gpu_wait_name());
     for (int i = 0; i < VMB_STAT_REASON_BASE; i++)
         fprintf(out, "vmb.%s=%llu\n", names[i], (unsigned long long)stats[i]);
     for (int s = 0; s < VMB_NSTATUS; s++)

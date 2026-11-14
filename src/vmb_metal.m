@@ -5,6 +5,7 @@
 #include <math.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "vmb_internal.h"
@@ -26,6 +27,39 @@ static id<MTLCommandQueue> queue;
 static id<MTLBuffer> buffers[4];  /* A, B, C, Out; grown on demand */
 static char device_name[256];
 static char init_error[512];
+
+/* v0.7 wait path, VMB_GPU_WAIT=block|spin (build default GPU_WAIT_SPIN_DEFAULT).
+   block, as in v0.1-v0.6: a retained command buffer and waitUntilCompleted,
+   which sleeps until Metal wakes the thread. spin: a command buffer with
+   unretained references (the buffers stay referenced in `buffers`) that
+   signals a shared event after the kernel; the thread polls the event's value
+   (polling the command buffer's status instead still waits for Metal's
+   completion processing: bench/gpu_latency). The loop also ends if the command
+   buffer completes or fails without signalling, and a failed buffer is a GPU
+   error as before. The calling rank is blocked either way, so spinning spends
+   no CPU time that the rank could use; it removes the sleep and wake-up. */
+#ifndef VMB_GPU_WAIT_SPIN_DEFAULT
+#define VMB_GPU_WAIT_SPIN_DEFAULT 0
+#endif
+#define CONFIG_ERROR 78
+static int wait_spin;
+static id<MTLSharedEvent> event;
+static uint64_t event_value;  /* calls are serialised by the dispatcher's GPU lock */
+
+__attribute__((constructor)) static void gpu_wait_init(void)
+{
+    const char *v = getenv("VMB_GPU_WAIT");
+    if (!v)
+        wait_spin = VMB_GPU_WAIT_SPIN_DEFAULT;
+    else if (strcmp(v, "block") == 0 || strcmp(v, "spin") == 0)
+        wait_spin = v[0] == 's';
+    else {
+        fprintf(stderr, "vmb: VMB_GPU_WAIT must be block or spin\n");
+        exit(CONFIG_ERROR);
+    }
+}
+
+const char *vmb_gpu_wait_name(void) { return wait_spin ? "spin" : "block"; }
 
 static void fail(const char *what, NSError *error)
 {
@@ -69,6 +103,11 @@ static void initialize(void)
     queue = [device newCommandQueue];
     if (!queue) {
         fail("command queue creation failed", nil);
+        return;
+    }
+    event = [device newSharedEvent];
+    if (!event) {
+        fail("shared event creation failed", nil);
         return;
     }
     state = 1;
@@ -164,7 +203,8 @@ int vmb_gpu_zgemm(struct vmb_gpu_job *job, int *submitted)
         split(job->beta_s[0], p.beta);
         split(job->beta_s[1], p.beta + 2);
 
-        id<MTLCommandBuffer> cb = [queue commandBuffer];
+        id<MTLCommandBuffer> cb =
+            wait_spin ? [queue commandBufferWithUnretainedReferences] : [queue commandBuffer];
         id<MTLComputeCommandEncoder> enc = [cb computeCommandEncoder];
         if (!cb || !enc)
             return -1;
@@ -179,14 +219,26 @@ int vmb_gpu_zgemm(struct vmb_gpu_job *job, int *submitted)
         [enc dispatchThreads:MTLSizeMake((NSUInteger)job->m, (NSUInteger)job->n, 1)
             threadsPerThreadgroup:MTLSizeMake(w, h, 1)];
         [enc endEncoding];
+        const uint64_t target = ++event_value;
+        if (wait_spin)
+            [cb encodeSignalEvent:event value:target];
         [cb commit];
         *submitted = 1;
         double t2 = vmb_now();
         job->t_encode = t2 - t1;
-        [cb waitUntilCompleted];
+        if (wait_spin) {
+            while (event.signaledValue < target && cb.status < MTLCommandBufferStatusCompleted)
+                __builtin_arm_yield();
+        } else {
+            [cb waitUntilCompleted];
+        }
         double t3 = vmb_now();
         job->t_wait = t3 - t2;
-        if (cb.status != MTLCommandBufferStatusCompleted || cb.error)
+        /* spin: the event follows the kernel, so its value means the result is
+           complete even while Metal still finishes the command buffer. */
+        if (wait_spin ? event.signaledValue < target || cb.status == MTLCommandBufferStatusError ||
+                            cb.error
+                      : cb.status != MTLCommandBufferStatusCompleted || cb.error)
             return -1;
         if (cb.GPUEndTime > cb.GPUStartTime) {
             job->t_gpu = cb.GPUEndTime - cb.GPUStartTime;

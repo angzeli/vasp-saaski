@@ -180,18 +180,36 @@ def check_plan_cache(report):
 DBLAS_IMAGES = {'openblas': 'libopenblas', 'accelerate': 'libBLAS'}
 
 
-def check_dblas(report):
-    """Optional v0.5 DGEMV/DGEMM library declaration; absent means OpenBLAS."""
-    record = report.get('dblas_library')
+def check_dblas(report, key='dblas_library'):
+    """Optional v0.5 DGEMV/DGEMM library declaration (v0.7: also the zgemm_ CPU
+    library, key zblas_library); absent means OpenBLAS."""
+    record = report.get(key)
     if record is None:
         return 'openblas'
     _require(isinstance(record, dict) and set(record) == {'library', 'image'}
              and record['library'] in DBLAS_IMAGES
              and (record['image'] is None or isinstance(record['image'], str)),
-             'malformed dblas_library declaration')
+             f'malformed {key} declaration')
     _require(record['image'] is None or record['image'].startswith(DBLAS_IMAGES[record['library']]),
-             'dblas_library image does not match the declared library')
+             f'{key} image does not match the declared library')
     return record['library']
+
+
+GPU_WAITS = ('block', 'spin')
+
+
+def check_zblas(report):
+    """Optional v0.7 zgemm_ CPU library and GPU wait path; absent means OpenBLAS
+    and block. The declared library must be the image zgemm_ resolved to."""
+    library = check_dblas(report, 'zblas_library')
+    image = report.get('cpu_library')
+    if report.get('zblas_library') is not None and image is not None:
+        _require(isinstance(image, str)
+                 and os.path.basename(image).startswith(DBLAS_IMAGES[library]),
+                 'cpu_library does not match the declared zblas_library')
+    wait = report.get('gpu_wait', 'block')
+    _require(wait in GPU_WAITS, 'malformed gpu_wait declaration')
+    return library, wait
 
 
 def _shared(report):
@@ -213,6 +231,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'gpu_qualified': False, 'backend': None, 'mode': None, 'check': None,
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
+              'zblas_library': None, 'gpu_wait': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -262,8 +281,8 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
                 and claim.get('world_size') == world_size and type(claim.get('pid')) is int):
             problems.append(f'rank {rank}: malformed or foreign claim')
 
-    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas = \
-        {}, {}, [], [], {}, {}, {}
+    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, zblas = \
+        {}, {}, [], [], {}, {}, {}, {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -282,6 +301,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             check_profile(report, profiles.get(rank), rank, attempt_id, world_size)
             cache_enabled[rank] = check_plan_cache(report)
             dblas[rank] = check_dblas(report)
+            zblas[rank] = check_zblas(report)
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
             continue
@@ -337,6 +357,13 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
         problems.append('ranks disagree on the DGEMV/DGEMM library')
     elif libraries:
         result['dblas_library'] = libraries.pop()
+    for index, field, what in ((0, 'zblas_library', 'zgemm_ CPU library'),
+                               (1, 'gpu_wait', 'GPU wait path')):
+        values = {zblas[r][index] for r in counters if r in zblas}
+        if len(values) > 1:
+            problems.append(f'ranks disagree on the {what}')
+        elif values:
+            result[field] = values.pop()
     timed = [reports[r] for r in counters if reports[r].get('timing') is not None]
     if timed:
         result['timing'] = {'try_s': sum(r['timing']['try_s'] for r in timed),

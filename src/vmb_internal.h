@@ -98,5 +98,11 @@ void vmb_fftw_cache_write_json(FILE *out);
 /* v0.5 opt-in DGEMV/DGEMM library (VMB_DBLAS_LIBRARY, build default
    DBLAS_ACCELERATE_DEFAULT): its report section, written whichever is used. */
 void vmb_dblas_write_json(FILE *out);
+/* v0.7 opt-in CPU library of zgemm_ (VMB_ZBLAS_LIBRARY, build default
+   ZBLAS_ACCELERATE_DEFAULT): its report section, written whichever is used. */
+void vmb_zblas_write_json(FILE *out);
+/* v0.7 GPU wait path (VMB_GPU_WAIT, build default GPU_WAIT_SPIN_DEFAULT):
+   "block" or "spin". */
+const char *vmb_gpu_wait_name(void);
 
 #endif

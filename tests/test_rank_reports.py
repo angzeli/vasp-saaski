@@ -266,6 +266,47 @@ class RankReportTest(unittest.TestCase):
                 self.setUp()
                 self.assertEqual(self.tampered(edit)['evidence'], 'INVALID')
 
+    # v0.7: zgemm_ CPU library and GPU wait path, declared per rank.
+    def test_zblas_accelerate_and_spin_wait(self):
+        results = self.launch(4, calls='0,1,2', VMB_ZBLAS_LIBRARY='accelerate', VMB_GPU_WAIT='spin')
+        self.assertEqual({c for c, _ in results}, {0}, results)
+        res = self.agg(world=4, mode='force', check=True)
+        self.assertEqual(res['evidence'], 'COMPLETE', res['problems'])
+        self.assertEqual((res['zblas_library'], res['gpu_wait']), ('accelerate', 'spin'))
+        self.assertEqual((res['shadow_check'], res['totals']['consumed']), ('PASSED', 3))
+        report = json.loads((self.dir / 'rank-00001.report.json').read_text())
+        self.assertEqual(report['zblas_library'], {'library': 'accelerate', 'image': 'libBLAS.dylib'})
+        self.assertTrue(report['cpu_library'].endswith('/libBLAS.dylib'))
+        zero = json.loads((self.dir / 'rank-00003.report.json').read_text())
+        self.assertEqual(zero['zblas_library'], {'library': 'accelerate', 'image': None})
+
+    def test_zblas_and_wait_defaults(self):
+        self.launch(4, calls='0', mode='off', check='0')
+        res = self.agg(world=4)
+        self.assertEqual(res['evidence'], 'COMPLETE', res['problems'])
+        self.assertEqual((res['zblas_library'], res['gpu_wait']), ('openblas', 'block'))
+
+    def test_zblas_and_wait_settings_are_validated(self):
+        for name, value in (('VMB_ZBLAS_LIBRARY', 'mkl'), ('VMB_GPU_WAIT', 'sleep')):
+            with self.subTest(name=name):
+                code, err = self.single(base_env(**{name: value}), calls='0')
+                self.assertEqual(code, CONFIG_ERROR, err)
+                self.assertIn(name, err)
+
+    def test_zblas_and_wait_declarations_are_checked(self):
+        for edit, message in (
+                (lambda d: d['zblas_library'].update(library='mkl'), 'malformed zblas_library'),
+                (lambda d: d['zblas_library'].update(library='accelerate', image='libBLAS.dylib'),
+                 'cpu_library does not match'),
+                (lambda d: d.__setitem__('gpu_wait', 'sleep'), 'malformed gpu_wait'),
+                (lambda d: d.__setitem__('gpu_wait', 'spin'), 'disagree on the GPU wait path')):
+            with self.subTest(message=message):
+                self.tearDown()
+                self.setUp()
+                res = self.tampered(edit)
+                self.assertEqual(res['evidence'], 'INVALID', res)
+                self.assertTrue(any(message in p for p in res['problems']), res['problems'])
+
     def test_mixed_attempts_in_one_directory(self):
         self.launch(4, ranks=[0, 1])
         self.launch(4, ranks=[2, 3], attempt='A2')
