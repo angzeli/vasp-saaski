@@ -37,7 +37,8 @@ PROFILE_DEFAULT ?= 0
 # On since v0.6: 1.12x on HSE06, 1.05x on PBE, results unchanged (docs/RESULTS-v0.6.md).
 PLAN_CACHE_DEFAULT ?= 1
 # Build-time default of VMB_DBLAS_LIBRARY (0 openblas, 1 accelerate), likewise.
-DBLAS_ACCELERATE_DEFAULT ?= 0
+# Accelerate since v0.6: converged TiO2 HSE06 1.51x faster, same result (docs/RESULTS-v0.6.md).
+DBLAS_ACCELERATE_DEFAULT ?= 1
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -126,7 +127,8 @@ $(BUILD)/rank_probe: tests/rank_probe.c $(BUILD)/libvmb.a
 # Forwarding of the v0.5 interposers, linked like VASP: libvmb.a ahead of
 # OpenBLAS and FFTW.
 $(BUILD)/test_blas_fftw: tests/test_blas_fftw.c $(BUILD)/libvmb.a
-	$(CC) $(CFLAGS) -I$(FFTW)/include $< $(LIBS) -L$(FFTW)/lib -lfftw3 -o $@
+	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) -I$(FFTW)/include $< $(LIBS) \
+	    -L$(FFTW)/lib -lfftw3 -o $@
 
 test: all
 	$(BUILD)/test_zgemm

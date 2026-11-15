@@ -127,11 +127,17 @@ static void gemm_case(dgemm_fn ref, char ta, char tb, int m, int n, int k, doubl
     free(a), free(b), free(c1), free(c2);
 }
 
+#ifndef VMB_DBLAS_ACCELERATE_DEFAULT
+#define VMB_DBLAS_ACCELERATE_DEFAULT 1
+#endif
+
 int main(void)
 {
-    /* The reference is the library the interposers were told to forward to. */
+    /* The reference is the library the interposers were told to forward to:
+       VMB_DBLAS_LIBRARY, or the build default when it is unset. */
     const char *dblas = getenv("VMB_DBLAS_LIBRARY");
-    const char *image = dblas && strcmp(dblas, "accelerate") == 0 ? "libBLAS" : "libopenblas";
+    int accelerate = dblas ? strcmp(dblas, "accelerate") == 0 : VMB_DBLAS_ACCELERATE_DEFAULT;
+    const char *image = accelerate ? "libBLAS" : "libopenblas";
     if (image[3] == 'B')
         dlopen("/System/Library/Frameworks/Accelerate.framework/Accelerate", RTLD_NOW | RTLD_LOCAL);
     dgemv_fn ref_gemv = (dgemv_fn)vmb_find_symbol(image, "dgemv_", (void *)dgemv_, NULL, 0);
