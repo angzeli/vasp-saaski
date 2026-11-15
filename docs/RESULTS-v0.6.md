@@ -9,9 +9,9 @@ library-level work the GPU can win).
 | Question | Answer so far |
 | --- | --- |
 | Can VASP be linked directly against Accelerate? (#9) | **Yes, with two fixes.** `zdotc_`/`cdotc_` crash (f2c convention) and need a shim; and with Open MPI's flat namespace, Accelerate must load before ScaLAPACK, or VASP silently runs OpenBLAS (§2) |
-| Direct link against the interposer route (#9) | *Pending (phase C)* |
+| Direct link against the interposer route (#9) | PBE: **direct 9% slower** (0.906–0.911×, three ABBA pairs), apparently from ZGEMM on Accelerate (§2). HSE06 *pending (phase C, M1–M4)*; parity expected |
 | Converged HSE06, time to solution (#10) | **1.51× faster on the Accelerate route** (14.5 h → 9.6 h). Both converge in 12 SCF steps to the same energy, forces and band edges: `CPU A/B consistent`. Per the decision rule, Accelerate becomes the default for DGEMV/DGEMM (§3) |
-| FFTW plan cache (#8) | Works (294,576 hits, 16 misses per PBE run, results bit-identical); PBE timing inconclusive on a busy host (§4). HSE06 *pending (phase B)* |
+| FFTW plan cache (#8) | **1.12× on HSE06** (1.114×, 1.130×) and **1.05× on PBE** (quiet rerun), results unchanged. **On by default from v0.6** (§4) |
 | FFTW built with NEON | Homebrew's FFTW has no SIMD on Apple Silicon. A NEON build executes VASP's transforms **1.29× faster** (HSE06 shapes), 1.26× (PBE), with the same accuracy (§5). End to end *pending (phase D)* |
 
 **Scope, frozen on 14 Nov 2026** (during phase B, before any phase B–D pair had
@@ -79,7 +79,42 @@ load order.
 −107.30644851 eV, identical to the interposer route, forces identical, stress
 within 1e-5 kB: `CPU A/B consistent` (`compare_runs.py --no-backend on`).
 
-*Timing: pending (phase C, P1–P6 and M1–M4).*
+**Timing, PBE single point** (P1–P6, 15 Nov, quiet host apart from the chain; D =
+direct, I = interposer route `v06a-accel`):
+
+| Pair | I | D | I / D |
+| --- | --- | --- | --- |
+| P2 / P1 | 37.2 s | 40.9 s | 0.909× |
+| P3 / P4 | 37.1 s | 40.9 s | 0.906× |
+| P6 / P5 | 37.4 s | 41.0 s | 0.911× |
+
+- **Direct is about 9% slower, in every pair and both orders.** Results are
+  identical (`CPU A/B consistent`, |dTOTEN| = 0, 16 SCF steps each). A sampled rank
+  of each D run shows 739–795 BLAS frames in Accelerate and 0–3 in OpenBLAS, and
+  only VASP's two threads, so Accelerate is not oversubscribing the cores.
+- **Where the time goes: ZGEMM.** D and I both run DGEMV/DGEMM on Accelerate's
+  legacy `dgemv_`/`dgemm_` and use the same FFTW; they differ only in the other BLAS
+  calls, which I leaves on OpenBLAS. In the D samples, normalised to FFTW time
+  (the same library on both sides), ZGEMM costs 292 samples per 1,000 FFTW
+  samples, against 209 on OpenBLAS in v0.5's sampled PBE run (A9). By call site,
+  `orth1` goes from 128 to 181–202 and `eddav` from 62 to 85–96. The other BLAS
+  calls add about 2% to these.
+- **Size check.** ZGEMM is 8.2% of a PBE rank's time on OpenBLAS (v0.4 census S1a,
+  about 3.4 s). The full 3.7 s gap needs Accelerate's ZGEMM to be about 2× slower on
+  these shapes. The sample ratio (1.4×) explains about 40% of it, but it compares
+  two different runs, so it is only indicative. The shapes are small: 56×8×592
+  (`C`/`N`) and 592×8×56, at 10–90 µs per call on OpenBLAS.
+- **Measured directly next** (phase E, after phase D): `bench/blas_replay`, now with
+  ZGEMM, times the census shapes (about 95% of ZGEMM time for PBE and for HSE06)
+  on both libraries, one thread, warm and cold, ABBA.
+
+**What to expect on HSE06 (M1–M4).** ZGEMM is 0.005% of an HSE06 rank's time (v0.4
+census H1: 5.8 rank-seconds in a 14,467 s run), because exchange dominates. So the
+PBE penalty should vanish there: about parity, within the 3% band of the rule.
+Direct even avoids the interposer's small per-call overhead on about 8.8e8 DGEMV
+calls per rank, worth at most a few tenths of a percent. M1 (D, 8,064 s) against
+the weekend's I runs K1 and K4 (8,095 s, 8,136 s) is in line with that. The same-session
+pairs decide.
 
 ## 3. Converged HSE06, time to solution
 
@@ -118,11 +153,78 @@ built from v0.5.0 and differ only in `DBLAS_ACCELERATE_DEFAULT`.
   had just exited, still in the average.
 - **Decision.** Both runs converge, the step counts are equal and the pair is
   `CPU A/B consistent`, so the rule in §1 applies: **Accelerate becomes the default
-  for DGEMV/DGEMM.** The default changes in the code at release, together with the
-  other v0.6 decisions.
+  for DGEMV/DGEMM** (`DBLAS_ACCELERATE_DEFAULT=1` from v0.6;
+  `VMB_DBLAS_LIBRARY=openblas` restores OpenBLAS).
 - **Limits.** One pair, not ABBA (four converged runs would take about 48 h). Run
   order is covered by the fixed-work pairs (v0.5, and K1–K4 here). Stress is not in
   the output of this case, so it was not compared.
+
+### Why the forces gain 2.28× and the SCF steps 1.44×
+
+**The force phase does the same FFTs as an exchange step, with 4–6 times the BLAS.**
+Both phases loop over the same pairs of bands. For each pair they build the overlap
+density, including its PAW augmentation (`rholm_kernel`, DGEMV), and transform it
+forward and back (FFTW). What follows differs (VASP 6.6.1, CPU build, ISIF = 0):
+
+| Per block of band pairs | SCF step (`FOCK_ACC`, `fock.F`) | Forces (`FOCK_FORCE`, `fock_frc.F`) |
+| --- | --- | --- |
+| Overlap density, `rholm_kernel` (DGEMV) | 1 | 1 |
+| FFT forward and back | 1 | 1 |
+| Projection onto the augmentation spheres, `rpromu_hf` (DGEMM) | 1 | 1 + 3 directions = **4** |
+| D_LM transform, `calc_dllmm_trans` → `dllmm_kernel` (DGEMV) | 1 | 2 × 3 directions = **6** |
+
+- **Where the extra calls come from.** The force needs the derivative of the
+  augmentation charges with respect to each ion's position. VASP takes it by central
+  finite differences:
+  - for each of x, y, z it builds augmentation functions displaced by ±DIS
+    (`RSPHER_ALL`, scaled by 1/(2·DIS));
+  - it repeats the projection for each direction;
+  - for each direction, `DLLMM_TRANS_ECCP_NL_FOCK` transforms both the undisplaced
+    projections (`CDLM0`) and the displaced ones (`CDLM`), each through
+    `calc_dllmm_trans`.
+
+  With stress (ISIF ≥ 1) there are 9 directions, not 3.
+- **The samples bear this out.** Taking `rholm_kernel` as the per-pair yardstick, it
+  runs the same number of times in both phases. Data: v0.5's H1 OpenBLAS `sample`
+  windows, 60 s on 2 of 8 ranks, main thread; parsed by `tools/sample_tree.py` in
+  the workspace.
+
+  | Ratio to `rholm_kernel` time | SCF step | Forces | Forces / SCF | Expected |
+  | --- | --- | --- | --- | --- |
+  | `dllmm_kernel` (DGEMV) | 1.49 | 8.9 | **6.0** | 6 |
+  | `rpromu_hf` (DGEMM) | 0.34 | 1.15 | **3.4** | 4 |
+  | FFTW | 3.6 | 3.4 | **0.94** | 1, if all the SCF step's FFTs are exchange |
+
+- **So the force phase is BLAS-bound and the SCF step is not.** Shares of
+  main-thread samples:
+
+  | Phase | DGEMV + DGEMM | FFTW | MPI | VASP's own code |
+  | --- | --- | --- | --- | --- |
+  | SCF step | 32.9% | 38.4% | 13.9% | 13.4% |
+  | Forces | 58.7% | 17.7% | 13.7% | 9.3% |
+
+  `dllmm_kernel` alone is 46% of the force phase and 16% of an SCF step.
+- **Amdahl bounds the observed speedups.** Accelerate's BLAS is 6.6–8.3× faster on
+  these shapes (§4 of RESULTS-v0.5, weighted by VASP's time per shape). Two
+  assumptions about MPI give the bounds:
+  - MPI time fixed: SCF 1.39–1.41×, forces 1.99–2.07×;
+  - MPI time shrinking with the BLAS time (the wait at collectives for the
+    slowest rank's BLAS): SCF 1.66–1.70×, forces 2.59–2.75×.
+
+  The observed 1.44× and 2.28× lie inside both bounds, in the lower half: most MPI
+  time does not shrink.
+- **Not settled here.** These shares come from the OpenBLAS run; the same phases were
+  not sampled on the Accelerate route. Pinning down where each phase's speedup comes
+  from (BLAS, MPI wait, cache effects) would need one sampled Accelerate-route
+  fixed-work run (about 2.25 h). That is outside the v0.6 scope (see above), and
+  noted for the write-up (#10).
+- **Side observation, not pursued (it would mean changing VASP).** The undisplaced
+  transform of `CDLM0` is recomputed for each direction from the same input, so 2
+  of the 6 `calc_dllmm_trans` calls per pair repeat earlier work. The result does
+  not depend on the direction: `CALC_DLLMM_TRANS` overwrites its output, and
+  `ECCP_NL_FOCK` only reads it. Computing it once per band would need storage for
+  one `CDIJ` per band in the block. It would remove about a third of
+  `dllmm_kernel`'s time in the force phase, roughly 15% of that phase on OpenBLAS.
 
 ## 4. FFTW plan cache (#8)
 
@@ -141,7 +243,37 @@ built from v0.5.0 and differ only in `DBLAS_ACCELERATE_DEFAULT`.
   (1-minute load 5–17, Spotlight indexing and other applications at 50–120% CPU).
   The ceiling here is the 3.7% planning share. A quiet rerun is in phase C (Q1–Q6).
 
-*HSE06 fixed work: pending (phase B, K1–K4).*
+**HSE06 fixed work, phase B** (K1–K4, 14–15 Nov, ABBA, Accelerate route, binaries
+`v06a-accel` and `v06a-accel-cache`):
+
+| Pair | Off | Cache | Ratio | SCF steps, off / cache |
+| --- | --- | --- | --- | --- |
+| K1 / K2 | 8,094.8 s | 7,263.8 s | **1.114×** | 2,644, 2,643 / 2,344, 2,340 s |
+| K4 / K3 | 8,136.3 s | 7,202.4 s | **1.130×** | 2,657, 2,661 / 2,322, 2,321 s |
+
+- **1.122× mean, 1.114–1.130×, in both orders.** Each SCF step is 11.3–12.6% shorter;
+  the whole run (with the forces) is 10.3–11.5% shorter.
+- **The cache is used as designed:** 159,736,908 hits, 32 misses and no bypasses
+  per run, the same on every rank's report.
+- **Results:** `CPU A/B consistent` (|dTOTEN|/N_atoms 8.3e-10 and 3.3e-9 eV/atom,
+  forces identical). Unlike PBE they are not bit-identical, but neither are two HSE06
+  runs of the same binary. The first SCF energies of identical v0.5 binaries already
+  spread by 4.2e-7 eV; here K1 and K2 differ by 2.6e-7 eV at step 1 and 1.4e-8 eV
+  at step 2.
+- **Against the ceiling.** v0.5's timers put planning at 761–992 s per rank of an
+  HSE06 fixed-work run. The ranks with the most work (913–992 s) set the pace, and
+  against the 8,095–8,136 s here that is 11–12%. The measured 10.3–11.5% is most of it.
+
+**PBE single point, quiet rerun, phase C** (Q1–Q6, 15 Nov): 1.055×, 1.040×,
+1.044×, mean **1.046×**, spread 0.015. Results bit-identical; 294,576 hits and 16
+misses per run. This settles the inconclusive phase A series. It is slightly above
+the 3.7% planning share from the v0.5 timers. The likely reason, not measured, is
+that the cache also saves destroying and reallocating each plan, which the planning
+timer does not count.
+
+**Decision.** At least 1% in both HSE06 pairs with results unchanged: **the cache
+stays and is on by default from v0.6** (`PLAN_CACHE_DEFAULT=1`;
+`VMB_FFTW_PLAN_CACHE=0` turns it off).
 
 ## 5. FFTW built with NEON
 

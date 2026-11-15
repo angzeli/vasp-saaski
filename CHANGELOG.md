@@ -4,11 +4,30 @@
 
 CPU-only. This release places the v0.5 Accelerate gain against VASP linked directly
 to Accelerate (#9), measures a converged HSE06 run on each library and the FFTW
-plan cache (#8), and tests an FFTW built with NEON. The library itself is
-unchanged so far: every default build behaves as 0.5. Results (in progress):
+plan cache (#8), and tests an FFTW built with NEON. Results (in progress):
 [docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md).
 
+### Changed
+
+- **DGEMV and DGEMM go to Accelerate by default** (`DBLAS_ACCELERATE_DEFAULT=1`;
+  `VMB_DBLAS_LIBRARY=openblas` keeps them on OpenBLAS). A converged TiO2 HSE06
+  single point reaches its result 1.51× faster than on OpenBLAS (14.5 h → 9.6 h),
+  in the same 12 SCF steps and with the same energy, forces and band edges
+  (`CPU A/B consistent`). This meets the decision rule fixed before the run.
+  Results may differ from OpenBLAS in the last bits. All other BLAS calls stay on
+  OpenBLAS.
+- **The FFTW plan cache is on by default** (`PLAN_CACHE_DEFAULT=1`;
+  `VMB_FFTW_PLAN_CACHE=0` turns it off). On TiO2 HSE06 fixed work it is 1.114× and
+  1.130× faster in the two ABBA pairs; on the PBE single point, 1.046× (three quiet
+  pairs). Results are `CPU A/B consistent` in every pair (bit-identical on PBE).
+  This meets the decision rule fixed before the runs (at least 1% in both HSE06
+  pairs).
+
 ### Added
+
+- **`bench/blas_replay` replays ZGEMM shapes** (`op zgemm`, including conjugate
+  transposes), with the same exact long-double check, to compare OpenBLAS and
+  Accelerate on VASP's ZGEMM calls.
 
 - **`scripts/relink-vasp.sh --direct-accelerate`.** It links VASP against
   Accelerate with no `libvmb.a` and no OpenBLAS on the link line, for the #9
@@ -41,9 +60,14 @@ unchanged so far: every default build behaves as 0.5. Results (in progress):
   except two ScaLAPACK helpers. With the shim and Accelerate loaded first, a
   sampled rank runs only Accelerate's BLAS, and the PBE single point matches the
   interposer route (identical TOTEN and forces).
-- **FFTW plan cache:** on the PBE single point it hits 294,576 times against 16
-  misses per run, with bit-identical results. Timing on a busy host was
-  inconclusive (pair ratios 0.97–1.07×).
+- **FFTW plan cache:** 1.12× on HSE06 fixed work and 1.05× on PBE (see Changed),
+  with 159,736,908 hits against 32 misses per HSE06 run.
+- **Converged HSE06:** the Accelerate route reaches the converged result 1.51×
+  faster than OpenBLAS (14.5 h → 9.6 h), in the same 12 SCF steps.
+- **Direct Accelerate is about 9% slower than the interposer route on PBE**
+  (three ABBA pairs, 0.906–0.911×, identical results). The two differ only in the
+  BLAS calls other than DGEMV/DGEMM; samples point to ZGEMM, which the interposer
+  keeps on OpenBLAS. HSE06 pairs pending.
 - **NEON FFTW:** Homebrew's FFTW has no SIMD on Apple Silicon. A NEON build
   executes VASP's TiO2 transforms 1.29× (HSE06 shapes) and 1.26× (PBE shapes)
   faster in the standalone replay, with the same accuracy.
