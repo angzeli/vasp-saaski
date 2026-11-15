@@ -134,6 +134,14 @@ class ProfileRouteTest(unittest.TestCase):
         self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
         self.assertIsNone(result['profile'])
         self.assertFalse(list(self.dir.glob('*.profile.json')))
+        # The plan cache is on by default since v0.6.
+        self.assertTrue(result['fftw_plan_cache']['enabled'])
+        self.assertTrue(self.report()['fftw_plan_cache']['enabled'])
+
+    def test_plan_cache_off(self):
+        self.run_ranks(VMB_FFTW_PLAN_CACHE='0')
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
         self.assertIsNone(result['fftw_plan_cache'])
         self.assertEqual(self.report()['fftw_plan_cache'],
                          {'enabled': False, 'hits': 0, 'misses': 0, 'bypassed': 0,

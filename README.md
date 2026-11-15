@@ -203,7 +203,7 @@ group, no retries.
 | `VMB_EXPECT_WORLD_SIZE` | none | optional; must equal the launcher's world size |
 | `VMB_PROFILE` | `0` | v0.5: `1` times DGEMV, DGEMM and FFTW per shape into `rank-RRRRR.profile.json`; `reuse` adds the DGEMV reuse probe. Needs `VMB_TELEMETRY=rank`. Build default `PROFILE_DEFAULT` |
 | `VMB_DBLAS_LIBRARY` | `openblas` | v0.5: `accelerate` sends `dgemv_` and `dgemm_` to Accelerate (results may differ in the last bits). Build default `DBLAS_ACCELERATE_DEFAULT` |
-| `VMB_FFTW_PLAN_CACHE` | `0` | v0.5: `1` reuses repeated FFTW_ESTIMATE 3D plans (not yet measured on VASP). Build default `PLAN_CACHE_DEFAULT` |
+| `VMB_FFTW_PLAN_CACHE` | `1` | v0.5: `1` reuses repeated FFTW_ESTIMATE 3D plans; on by default since v0.6 (1.12× on TiO2 HSE06, 1.05× on PBE, results unchanged); `0` turns it off. Build default `PLAN_CACHE_DEFAULT` |
 | `VMB_MIN_WORK` | 0 | minimum m·n·k sent to the GPU |
 | `VMB_MAX_WORK` | 2^34 | maximum m·n·k sent to the GPU |
 | `VMB_MAX_BYTES` | 2^30 | maximum packed buffer size |

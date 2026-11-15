@@ -34,7 +34,8 @@ SOURCE_DIRTY  ?= $(shell test -z "$$(git status --porcelain -- src include Makef
 # with PROFILE_DEFAULT=1 (or 2), selected by its own reviewed manifest.
 PROFILE_DEFAULT ?= 0
 # Build-time default of VMB_FFTW_PLAN_CACHE (0 off, 1 on), for the same reason.
-PLAN_CACHE_DEFAULT ?= 0
+# On since v0.6: 1.12x on HSE06, 1.05x on PBE, results unchanged (docs/RESULTS-v0.6.md).
+PLAN_CACHE_DEFAULT ?= 1
 # Build-time default of VMB_DBLAS_LIBRARY (0 openblas, 1 accelerate), likewise.
 DBLAS_ACCELERATE_DEFAULT ?= 0
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
