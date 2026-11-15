@@ -152,7 +152,7 @@ the run reports per-phase medians and quartiles.
 - `--concurrency N` (1–8) starts N replicas, each with one CPU thread, behind a
   start barrier, to model N ranks sharing one GPU.
 
-`build/blas_replay replay|batch SHAPES.tsv --lib openblas|accelerate --output NEW.tsv`
+`build/blas_replay replay|batch SHAPES.tsv --lib openblas|accelerate --output NEW.tsv` (DGEMV, DGEMM, and since v0.6 ZGEMM)
 times observed DGEMV/DGEMM shapes with one thread, warm or with a cold matrix pool
 (`--cold-mb`), against an exact reference.
 

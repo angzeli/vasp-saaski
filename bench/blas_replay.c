@@ -1,4 +1,5 @@
-/* v0.5 standalone DGEMV/DGEMM benchmark on observed VASP shapes (no VASP).
+/* v0.5 standalone DGEMV/DGEMM benchmark on observed VASP shapes (no VASP);
+ * ZGEMM added in v0.6.
  *
  *   blas_replay replay SHAPES.tsv --lib openblas|accelerate [--reps R] [--calls N]
  *                      [--cold-mb MB] [--start-at UNIX_SECONDS] --output NEW.tsv
@@ -16,7 +17,8 @@
  * correct result matches the reference exactly, whatever the summation order.
  *
  * SHAPES.tsv: id op trans transb m n k lda ldb_or_incx ldc_or_incy beta
- * (op dgemv|dgemm; transb and k are '-'/0 for dgemv; beta zero|one|other).
+ * (op dgemv|dgemm|zgemm; transb and k are '-'/0 for dgemv; beta zero|one|other;
+ * trans may be C for zgemm). zgemm operands are complex, with alpha = 1.
  * OpenBLAS is the linked library; Accelerate is loaded explicitly. One thread
  * each (OPENBLAS_NUM_THREADS / VECLIB_MAXIMUM_THREADS = 1) unless set. */
 #define _DARWIN_C_SOURCE
@@ -41,11 +43,18 @@ void dgemv_(const char *, const int *, const int *, const double *, const double
 void dgemm_(const char *, const char *, const int *, const int *, const int *, const double *,
             const double *, const int *, const double *, const int *, const double *, double *,
             const int *, size_t, size_t);
+typedef void (*zgemm_fn)(const char *, const char *, const int *, const int *, const int *,
+                         const double *, const double *, const int *, const double *,
+                         const int *, const double *, double *, const int *, size_t, size_t);
+void zgemm_(const char *, const char *, const int *, const int *, const int *, const double *,
+            const double *, const int *, const double *, const int *, const double *, double *,
+            const int *, size_t, size_t);
 void openblas_set_num_threads(int);
 int openblas_get_num_threads(void);
 
 static dgemv_fn gemv;
 static dgemm_fn gemm;
+static zgemm_fn zgemm;
 static char lib_image[1024];
 
 struct shape {
@@ -63,10 +72,11 @@ __attribute__((noreturn)) static void die(const char *msg)
 
 static void load_library(const char *name)
 {
-    void *g, *m;
+    void *g, *m, *z;
     if (strcmp(name, "openblas") == 0) {
         g = (void *)dgemv_;
         m = (void *)dgemm_;
+        z = (void *)zgemm_;
     } else if (strcmp(name, "accelerate") == 0) {
         void *h = dlopen("/System/Library/Frameworks/Accelerate.framework/Accelerate",
                          RTLD_NOW | RTLD_LOCAL);
@@ -74,17 +84,19 @@ static void load_library(const char *name)
             die("cannot load Accelerate");
         g = dlsym(h, "dgemv_");
         m = dlsym(h, "dgemm_");
+        z = dlsym(h, "zgemm_");
     } else {
         die("--lib must be openblas or accelerate");
     }
     Dl_info info;
-    if (!g || !m || !dladdr(g, &info))
-        die("dgemv_/dgemm_ not found");
+    if (!g || !m || !z || !dladdr(g, &info))
+        die("dgemv_/dgemm_/zgemm_ not found");
     snprintf(lib_image, sizeof lib_image, "%s", info.dli_fname);
     if ((strcmp(name, "openblas") == 0) != (strstr(lib_image, "openblas") != NULL))
         die("resolved dgemv_ is not from the requested library");
     gemv = (dgemv_fn)g;
     gemm = (dgemm_fn)m;
+    zgemm = (zgemm_fn)z;
 }
 
 static int read_shapes(const char *path, struct shape **out)
@@ -108,8 +120,8 @@ static int read_shapes(const char *path, struct shape **out)
         x->ta = ta[0];
         x->tb = tb[0];
         int is_gemv = strcmp(x->op, "dgemv") == 0;
-        if (!is_gemv && strcmp(x->op, "dgemm") != 0)
-            die("op must be dgemv or dgemm");
+        if (!is_gemv && strcmp(x->op, "dgemm") != 0 && strcmp(x->op, "zgemm") != 0)
+            die("op must be dgemv, dgemm or zgemm");
         if (x->m < 1 || x->n < 1 || x->lda < 1 || (!is_gemv && x->k < 1))
             die("non-positive dimension");
         n++;
@@ -200,6 +212,44 @@ static double gemm_error(const struct shape *s, const double *a, const double *b
     return worst;
 }
 
+/* Element (i, j) of op(A) for a complex matrix stored as (re, im) pairs; t = C conjugates. */
+static void op_z(const double *a, int lda, char t, int i, int j, long double *re, long double *im)
+{
+    int n = t == 'N' || t == 'n';
+    size_t at = n ? i + (size_t)j * lda : j + (size_t)i * lda;
+    *re = a[2 * at];
+    *im = (t == 'C' || t == 'c') ? -a[2 * at + 1] : a[2 * at + 1];
+}
+
+/* As gemm_error, for ZGEMM with alpha = 1 and a real beta. */
+static double zgemm_error(const struct shape *s, const double *a, const double *b, const double *c0,
+                          const double *c, double beta)
+{
+    double worst = 0;
+    for (int j = 0; j < s->n; j++)
+        for (int i = 0; i < s->m; i++) {
+            long double re = 0, im = 0, mag = 0;
+            for (int l = 0; l < s->k; l++) {
+                long double ar, ai, br, bi;
+                op_z(a, s->lda, s->ta, i, l, &ar, &ai);
+                op_z(b, s->ldb, s->tb, l, j, &br, &bi);
+                re += ar * br - ai * bi;
+                im += ar * bi + ai * br;
+                mag += fabsl(ar * br) + fabsl(ai * bi) + fabsl(ar * bi) + fabsl(ai * br);
+            }
+            size_t ci = 2 * (i + (size_t)j * s->ldc);
+            for (int part = 0; part < 2; part++) {
+                long double ref = (part ? im : re) + (beta != 0 ? beta * (long double)c0[ci + part] : 0);
+                long double scale = mag + (beta != 0 ? fabsl(beta * (long double)c0[ci + part]) : 0);
+                double e = scale > 0 ? (double)(fabsl(ref - c[ci + part]) / scale)
+                                     : (ref == c[ci + part] ? 0 : INFINITY);
+                if (e > worst)
+                    worst = e;
+            }
+        }
+    return worst;
+}
+
 static void wait_until(double start_at)
 {
     if (start_at <= 0)
@@ -221,7 +271,9 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
     for (int si = 0; si < ns; si++) {
         const struct shape *x = &s[si];
         int is_gemv = strcmp(x->op, "dgemv") == 0, tr = x->ta != 'N' && x->ta != 'n';
+        int is_z = strcmp(x->op, "zgemm") == 0, w = is_z ? 2 : 1; /* doubles per element */
         double alpha = 1.0, beta = beta_value(x);
+        const double zalpha[2] = {1.0, 0.0}, zbeta[2] = {beta, 0.0};
         size_t a_elems = (size_t)x->lda * (is_gemv ? x->n : ((x->ta == 'N' || x->ta == 'n') ? x->k : x->m));
         size_t b_elems, c_elems;
         if (is_gemv) {
@@ -231,6 +283,7 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
             b_elems = (size_t)x->ldb * ((x->tb == 'N' || x->tb == 'n') ? x->n : x->k);
             c_elems = (size_t)x->ldc * x->n;
         }
+        a_elems *= w, b_elems *= w, c_elems *= w;
         int copies = 1;
         if (cold_mb > 0) {
             double bytes = 8.0 * (double)a_elems;
@@ -247,6 +300,10 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
         if (is_gemv) {
             gemv(&x->ta, &x->m, &x->n, &alpha, a, &x->lda, b, &x->ldb, &beta, c, &x->ldc, 1);
             err = gemv_error(x, a, b, c0, c, alpha, beta);
+        } else if (is_z) {
+            zgemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, zalpha, a, &x->lda, b, &x->ldb, zbeta, c,
+                  &x->ldc, 1, 1);
+            err = zgemm_error(x, a, b, c0, c, beta);
         } else {
             gemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, &alpha, a, &x->lda, b, &x->ldb, &beta, c,
                  &x->ldc, 1, 1);
@@ -260,6 +317,9 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
                 const double *ai = a + a_elems * (size_t)(i % copies);
                 if (is_gemv)
                     gemv(&x->ta, &x->m, &x->n, &alpha, ai, &x->lda, b, &x->ldb, &beta, c, &x->ldc, 1);
+                else if (is_z)
+                    zgemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, zalpha, ai, &x->lda, b, &x->ldb,
+                          zbeta, c, &x->ldc, 1, 1);
                 else
                     gemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, &alpha, ai, &x->lda, b, &x->ldb,
                          &beta, c, &x->ldc, 1, 1);
@@ -268,7 +328,7 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
         }
         double q[3];
         quartiles(t, reps, q);
-        double flops = is_gemv ? 2.0 * x->m * x->n : 2.0 * x->m * x->n * x->k;
+        double flops = is_gemv ? 2.0 * x->m * x->n : (is_z ? 8.0 : 2.0) * x->m * x->n * x->k;
         fprintf(out, "%s\t%s\t%c\t%c\t%d\t%d\t%d\t%d\t%d\t%d\t%s\t%d\t%d\t%d\t%.4f\t%.4f\t%.4f\t%.3f\t%.3e\n",
                 x->id, x->op, x->ta, is_gemv ? '-' : x->tb, x->m, x->n, is_gemv ? 0 : x->k, x->lda,
                 x->ldb, x->ldc, x->beta_class, copies, calls, reps, q[0], q[1], q[2],
