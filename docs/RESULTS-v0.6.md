@@ -1,18 +1,24 @@
 # v0.6 results: baselines, time to solution, and FFTW
 
-**Status: in progress.** The decision rules below were written on 13 Nov 2026, before
-the weekend VASP runs (phases B–D). Sections marked *pending* fill in as those
-runs finish. Same system, host and toolchain as v0.5 (anatase TiO2, MacBook Pro
-M3 Max). v0.6 is CPU-only: no GPU work is planned (v0.4 and v0.5 found no
-library-level work the GPU can win).
+**Status: complete** (runs 13–16 Nov 2026). The decision rules below were written
+on 13 Nov, before the timed VASP runs. Same system, host and toolchain as v0.5
+(anatase TiO2, 12 atoms, 8 ranks, MacBook Pro M3 Max). v0.6 is CPU-only.
 
-| Question | Answer so far |
+**Headline.** With the v0.6 defaults (DGEMV/DGEMM on Accelerate, the FFTW plan
+cache) and the NEON build of FFTW, TiO2 HSE06 fixed work runs **about 2.2× faster**
+than the OpenBLAS starting point (6,380–6,487 s against about 14,300 s), with
+results that match (§6). Converged HSE06, measured on the Accelerate route alone,
+reaches its result **1.51× faster** (§3). The full setup projects to about 1.9×.
+VASP is unchanged: every binary is a relink of the same 321 objects.
+
+| Question | Answer |
 | --- | --- |
 | Can VASP be linked directly against Accelerate? (#9) | **Yes, with two fixes.** `zdotc_`/`cdotc_` crash (f2c convention) and need a shim; and with Open MPI's flat namespace, Accelerate must load before ScaLAPACK, or VASP silently runs OpenBLAS (§2) |
-| Direct link against the interposer route (#9) | PBE: **direct 9% slower** (0.906–0.911×, three ABBA pairs), apparently from ZGEMM on Accelerate (§2). HSE06 *pending (phase C, M1–M4)*; parity expected |
-| Converged HSE06, time to solution (#10) | **1.51× faster on the Accelerate route** (14.5 h → 9.6 h). Both converge in 12 SCF steps to the same energy, forces and band edges: `CPU A/B consistent`. Per the decision rule, Accelerate becomes the default for DGEMV/DGEMM (§3) |
+| Direct link against the interposer route (#9) | **Equivalent on HSE06** (1.002× in the clean pair), **9% slower on PBE** (0.906–0.911×). Accelerate's ZGEMM is 1.3–1.5× slower than OpenBLAS's on TiO2's shapes (§2). **The interposer route stays recommended.** |
+| Converged HSE06, time to solution (#10) | **1.51× faster on the Accelerate route** (14.5 h → 9.6 h). Both converge in 12 SCF steps to the same energy, forces and band edges: `CPU A/B consistent`. **Accelerate is the default for DGEMV/DGEMM from v0.6** (§3) |
 | FFTW plan cache (#8) | **1.12× on HSE06** (1.114×, 1.130×) and **1.05× on PBE** (quiet rerun), results unchanged. **On by default from v0.6** (§4) |
-| FFTW built with NEON | Homebrew's FFTW has no SIMD on Apple Silicon. A NEON build executes VASP's transforms **1.29× faster** (HSE06 shapes), 1.26× (PBE), with the same accuracy (§5). End to end *pending (phase D)* |
+| FFTW built with NEON | Homebrew's FFTW has no SIMD on Apple Silicon. A NEON build is **1.11× faster on HSE06** (1.128×, 1.086×) and **1.15× on PBE**, results unchanged, and keeps its gain with the plan cache on (1.113×). **Recommended FFTW from v0.6** (§5, §6) |
+| The shipped setup, end to end | **About 2.2× on HSE06 fixed work, about 1.3× on PBE**, against v0.5's OpenBLAS runs (§6) |
 
 **Scope, frozen on 14 Nov 2026** (during phase B, before any phase B–D pair had
 finished):
@@ -26,6 +32,14 @@ finished):
 - **No new experiments in v0.6,** whatever the results suggest. In particular, a
   converged HSE06 run on the direct binary, if direct linking wins, moves to v0.7.
   So do ScaLAPACK built on Accelerate and a second system.
+- **Added after the freeze, and labelled as such:**
+  - phase E, a standalone ZGEMM replay, to explain the direct link's PBE result
+    (§2);
+  - phase F, the release candidates: `make test`, smoke runs, and an HSE06 pair of
+    NEON against Homebrew FFTW with the plan cache on (§6). This one was added at
+    the user's request; it measures the setup v0.6 recommends.
+
+  Neither changes a decision.
 
 ## 1. Decision rules (fixed before the timed runs)
 
@@ -104,17 +118,61 @@ direct, I = interposer route `v06a-accel`):
   these shapes. The sample ratio (1.4×) explains about 40% of it, but it compares
   two different runs, so it is only indicative. The shapes are small: 56×8×592
   (`C`/`N`) and 592×8×56, at 10–90 µs per call on OpenBLAS.
-- **Measured directly next** (phase E, after phase D): `bench/blas_replay`, now with
-  ZGEMM, times the census shapes (about 95% of ZGEMM time for PBE and for HSE06)
-  on both libraries, one thread, warm and cold, ABBA.
+**ZGEMM measured directly (phase E, 16 Nov, added after the freeze).**
+`bench/blas_replay`, which gained ZGEMM in v0.6, replayed the census shapes on both
+libraries: 18 PBE shapes (S1a) and 16 HSE06 shapes (H1), each about 95% of that
+case's ZGEMM time. One thread, warm and cold, ABBA. The host was quiet for every
+step except one warm Accelerate step.
 
-**What to expect on HSE06 (M1–M4).** ZGEMM is 0.005% of an HSE06 rank's time (v0.4
-census H1: 5.8 rank-seconds in a 14,467 s run), because exchange dominates. So the
-PBE penalty should vanish there: about parity, within the 3% band of the rule.
-Direct even avoids the interposer's small per-call overhead on about 8.8e8 DGEMV
-calls per rank, worth at most a few tenths of a percent. M1 (D, 8,064 s) against
-the weekend's I runs K1 and K4 (8,095 s, 8,136 s) is in line with that. The same-session
-pairs decide.
+| Shape (PBE census, in order of time) | OpenBLAS, warm | Accelerate, warm | Accelerate / OpenBLAS |
+| --- | --- | --- | --- |
+| 592×8×56 (N,N) | 55.8 µs | 76.6 µs | 1.37 |
+| 56×8×592 (C,N) | 51.9 µs | 92.7 µs | 1.79 |
+| 256×56×56 (N,N) | 159.7 µs | 63.7 µs | **0.40** |
+| 24×8×592 (C,N) | 22.4 µs | 44.0 µs | 1.96 |
+| 16×8×592 (C,N) | 15.1 µs | 29.6 µs | 1.96 |
+| **All 18, weighted by VASP's calls** | | | **1.54 warm, 1.34 cold** |
+
+- **Accelerate's ZGEMM is slower on TiO2's shapes:** on 16 of 18 PBE shapes, and 1.3–1.5×
+  overall. The HSE06 shapes give the same picture (1.49 warm, 1.29 cold). Every
+  result matched the long-double reference exactly on both libraries.
+- **It explains part of the PBE gap.** At about 3.4 s of ZGEMM per rank, 1.3–1.5×
+  costs 1.2–1.8 s of the 3.7 s measured. The single-process replay cannot show
+  the rest. A likely cause is eight ranks contending for the matrix units, which
+  slows Accelerate's DGEMV in the 8-process replay (§7); it was not measured for
+  ZGEMM.
+- **One shape goes the other way.** 256×56×56 (N,N), a thicker product, is 2.5×
+  faster on Accelerate. Thin band blocks (n = 8) favour OpenBLAS, thicker ones
+  Accelerate. Routing ZGEMM by shape is a v0.7 lead (#21).
+
+**Timing, HSE06 fixed work** (M1–M4, 15 Nov, D I I D; I = `v06a-accel`, plan cache
+off):
+
+| Pair | I | D | I / D | SCF steps, I / D |
+| --- | --- | --- | --- | --- |
+| M2 / M1 | 8,393.3 s | 8,064.4 s | 1.041× | 2,754, 2,752 / 2,635, 2,631 s |
+| M3 / M4 | 8,117.8 s | 8,098.7 s | **1.002×** | 2,656, 2,648 / 2,641, 2,645 s |
+
+- **M2 was disturbed.** Builds, relinks, tests and iCloud syncing of two new
+  binaries ran on the host during M2. Its steps took 2,753 s, against 2,644–2,661 s
+  for the same binary in K1 and K4 and in M3. The clean pair, M3/M4, is 1.002×.
+- **Both pairs are `CPU A/B consistent`** (|dTOTEN|/N_atoms 1.8e-8 and 2.3e-8
+  eV/atom, forces identical). Sampled D ranks show 182 and 166 BLAS frames in
+  Accelerate and none in OpenBLAS.
+- **As expected:** ZGEMM is 0.005% of an HSE06 rank's time (v0.4 census H1: 5.8
+  rank-seconds in a 14,467 s run), and both routes run DGEMV/DGEMM on the same
+  Accelerate routines.
+
+**Decision (#9).** Direct is not more than 3% faster in both pairs, so by the rule
+in §1 the two are **equivalent on HSE06**. On PBE direct is 9% slower. **The
+interposer route stays the recommended one.**
+- It routes each call to the faster library, keeping ZGEMM on OpenBLAS where that
+  wins.
+- It records per rank which library ran, which would have caught the silent
+  OpenBLAS fallback above.
+- It carries the plan cache (§4), which a direct link cannot.
+
+`--direct-accelerate` stays as the baseline and as a documented fallback.
 
 ## 3. Converged HSE06, time to solution
 
@@ -296,12 +354,137 @@ as VASP does, on the shapes and weights of the v0.5 profiles.
   ones, which the direct DFT does not cover.
 - **What it predicts end to end:** FFT execution is about 45% of an Accelerate-route
   HSE06 run and 35% of PBE, so about 1.11× and 1.07×.
-- **First VASP pair (smoke test):** PBE 33.8 s (NEON) against 38.9 s (Homebrew),
-  `CPU A/B consistent`. One pair; ABBA pending (phase D).
+- **First VASP pair (smoke test, 13 Nov):** PBE 33.8 s (NEON) against 38.9 s
+  (Homebrew), `CPU A/B consistent`.
+
+**End to end, phase D** (15–16 Nov; two binaries from one `libvmb.a` on the
+Accelerate route with the plan cache off, differing only in the FFTW they link:
+`v06n-accel-neon` and `v06n-accel-brew`). Every run's mapped `libfftw3` was checked
+with `lsof` in a running rank.
+
+| Case | Pair | Homebrew | NEON | Speedup |
+| --- | --- | --- | --- | --- |
+| PBE single point | F2 / F1 | 37.5 s | 32.6 s | 1.152× |
+| | F3 / F4 | 37.4 s | 32.5 s | 1.151× |
+| | F6 / F5 | 37.1 s | 32.6 s | 1.139× |
+| HSE06 fixed work | G2 / G1 | 8,083.4 s | 7,169.0 s | **1.128×** |
+| | G3 / G4 | 8,043.9 s | 7,407.3 s | **1.086×** |
+
+- **PBE: 1.147× mean,** spread 0.013, results identical at printed precision (16
+  SCF steps each).
+- **HSE06: 1.107× mean,** both pairs `CPU A/B consistent` (|dTOTEN|/N_atoms 7.5e-9
+  and 2.0e-8 eV/atom, forces identical). Per SCF step the gain is 1.09–1.14×
+  (2,304–2,398 s against 2,623–2,640 s). G4 ran about 3.6% slower per step than
+  G1, the other NEON run, which narrows the second pair; the host log shows no
+  cause.
+- **PBE beats the prediction (1.15× against 1.07×).** Saving 4.8 s per run needs
+  VASP's transforms to run about 1.4× faster, not the replay's 1.26×. Possible
+  causes are 8 ranks sharing memory bandwidth, where NEON's fewer instructions and
+  passes count for more, or the replay's shape weighting. Neither was measured.
+  The HSE06 result matches its prediction (1.11×).
+
+**Decision.** At least 3% end to end in both orders, every pair `CPU A/B
+consistent`: **the NEON build is the recommended FFTW from v0.6.** Build it as
+above and relink with `scripts/relink-vasp.sh --fftw-prefix PREFIX`. The plan cache
+keeps it (§6).
+
+## 6. The release candidates (phase F, 16 Nov, added after the freeze)
+
+Two binaries from one `libvmb.a`, built from the committed v0.6 code (`3016263`,
+clean tree, both new defaults on: DGEMV/DGEMM on Accelerate, plan cache on),
+relinked on Homebrew FFTW (`v06r-brew`) and on the NEON build (`v06r-neon`).
+
+- **`make test` passes in full on the idle host:** ZGEMM 138 cases, Fortran ABI,
+  `test_blas_fftw`, the Accelerate ABI test and the Python suites.
+- **Smoke runs pass on both binaries,** each declaring Accelerate and the cache on
+  every rank:
+  - si2 on one rank;
+  - PBE single point: 35.6 s on Homebrew FFTW, 30.7 s on NEON (1.161×), with
+    294,576 cache hits and 16 misses.
+
+**HSE06 fixed work, NEON against Homebrew with the cache on** (B N N B):
+
+| Pair | Homebrew | NEON | Speedup | SCF steps, Homebrew / NEON |
+| --- | --- | --- | --- | --- |
+| R1 / R2 | 7,154.8 s | 6,379.6 s | **1.122×** | 2,304, 2,303 / 2,028, 2,035 s |
+| R4 / R3 | 7,169.8 s | 6,486.7 s | **1.105×** | 2,309, 2,306 / 2,072, 2,070 s |
+
+- **NEON keeps its gain with the cache on: 1.113× mean,** against 1.107× with the
+  cache off (§5). The cache removes the planning, where NEON is slightly slower, and
+  leaves execution, where it is faster. Both pairs are `CPU A/B consistent`
+  (|dTOTEN|/N_atoms 1.7e-9 and 1.8e-8 eV/atom, forces identical). Each run had
+  159,736,908 cache hits and 32 misses.
+- **The Homebrew-FFTW release runs match K2/K3,** the cache runs built from v0.5.0
+  (7,155–7,170 s against 7,202–7,264 s). The release code reproduces the decided
+  configuration.
+
+**The shipped setup against the starting point.** These figures compare across
+sessions, same host and case. The OpenBLAS runs are v0.5's (12–13 Nov); the v0.6
+runs are 15–16 Nov.
+
+| Case | OpenBLAS (v0.5) | v0.6 setup (Accelerate, cache, NEON) | Speedup |
+| --- | --- | --- | --- |
+| HSE06 fixed work | 14,112–14,514 s (H7, H10, H2) | 6,380–6,487 s (R2, R3) | **about 2.2×** |
+| PBE single point | 40.2 s (v0.5 phase H, OpenBLAS mean) | 30.7 s (R0d) | **about 1.3×** |
+
+- **The factors multiply as expected.** From same-session pairs:
+  - HSE06: 1.76 (Accelerate) × 1.12 (cache) × 1.11 (NEON) = 2.19;
+  - PBE: 1.04 × 1.046 × 1.147 = 1.25.
+
+  Both are close to the direct comparison. PBE comes out a little higher there,
+  because the v0.6 Accelerate-route PBE runs were about 4% faster than v0.5's
+  (37.2 s against 38.6 s).
+- **Converged HSE06 (projection, not measured).** Release-candidate NEON runs take
+  about 2,050 s per SCF step and about 2,320 s for the forces. On T1's 12 steps,
+  that projects about 27,000 s against T1's 52,056 s: **about 1.9×**. One converged
+  run of the final configuration would settle it. It is planned once v0.7 has
+  frozen that configuration.
+
+## 7. The 8-process BLAS replay (quiet rerun, carried over from v0.5)
+
+`bench/blas_replay` on the H1 HSE06 DGEMV/DGEMM shapes, 8 replicas per step behind
+a common start barrier, one thread each, ABBA per mode. Each step waited up to 30
+min for a quiet host. Weighted by VASP's calls per shape (v0.5 H1 census):
+
+| Mode | Steps (quiet / exploratory) | Accelerate speedup, median replica | Slowest replica |
+| --- | --- | --- | --- |
+| Warm | 3 / 1 | **5.98×** (quiet steps), 5.58× (all) | 3.80× (quiet), 3.73× (all) |
+| Cold | 1 / 3 | 2.44× (all) | 1.64× (all) |
+
+- **Contention costs Accelerate, but less than v0.5's exploratory series showed.**
+  One process gets 8.3× (warm) and 6.6× (cold). Eight sharing the matrix units get
+  about 6× warm and 2.4× cold for the median replica.
+  - The slowest replica, which MPI ranks wait for, still gets 3.8× warm.
+  - v0.5's busy-host series (cold only, 5 of 8 steps) gave 2.9× and 1.7×. The cold
+    figures here agree with it.
+- **Which mode applies to VASP was not measured.** The projector matrices VASP
+  reuses (324×25 doubles, 65 KB) fit in cache, which favours the warm figures.
+- Every replica's result matched the reference exactly.
 
 ## Limitations
 
-- One system, one host, 8 ranks, NCORE 1, KPAR 1.
-- The direct-Accelerate baseline still runs ScaLAPACK's own BLAS calls on OpenBLAS
-  (Homebrew's ScaLAPACK links it); a ScaLAPACK built on Accelerate was not tried.
-- Run directories sit under the iCloud-synced Desktop (as in v0.5).
+- One system, one host, 8 ranks, NCORE 1, KPAR 1. The material series and the
+  second host (M5 Pro Mac mini) are planned for v0.8 and v0.9 (#12).
+- The end-to-end comparison against OpenBLAS (§6) is across sessions. Every
+  decision rests on same-session ABBA pairs.
+- The converged HSE06 figure for the full v0.6 setup is a projection (§6).
+- In the direct-Accelerate baseline, Accelerate loads first, so ScaLAPACK's BLAS
+  calls resolve to it too. A few LAPACK auxiliaries still came from OpenBLAS in the
+  samples (`zlaset_`, `dlarnv_`, one sample each). A ScaLAPACK built on Accelerate
+  was not tried.
+- Two disturbed runs, M2 (§2) and G4 (§5), are reported as measured. Neither
+  changes a decision.
+- Run directories sit under the iCloud-synced Desktop (as in v0.5). Syncing new
+  outputs and binaries is visible as load at some launches.
+
+## Next (v0.7)
+
+v0.7 closes the CPU-side exploration before the benchmarking in v0.8 and v0.9
+(#23). It covers:
+- FFTW measured plans through the plan cache, with a wisdom file, and a NEON FFTW
+  built for this CPU (#20);
+- the BLAS calls outside DGEMV/DGEMM: OpenBLAS's kernel family (it currently runs
+  Neoverse-N1 kernels on this M3), BLIS, and ZGEMM routed by shape (#21);
+- the DGEMV/DGEMM path itself (#22).
+
+The GPU track is deferred (#13–#19).

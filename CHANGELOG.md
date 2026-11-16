@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.6.0 (unreleased)
+## 0.6.0 (2026-11-16)
 
-CPU-only. This release places the v0.5 Accelerate gain against VASP linked directly
-to Accelerate (#9), measures a converged HSE06 run on each library and the FFTW
-plan cache (#8), and tests an FFTW built with NEON. Results (in progress):
-[docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md).
+CPU-only. The v0.5 routes become the defaults, and a NEON build of FFTW is
+recommended. TiO2 HSE06 fixed work now runs about 2.2× faster than the OpenBLAS
+starting point (6,380–6,487 s against about 14,300 s), with matching results, and
+VASP itself unchanged. Every decision follows a rule fixed before the timed runs.
+Results: [docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md).
 
 ### Changed
 
@@ -22,6 +23,16 @@ plan cache (#8), and tests an FFTW built with NEON. Results (in progress):
   pairs). Results are `CPU A/B consistent` in every pair (bit-identical on PBE).
   This meets the decision rule fixed before the runs (at least 1% in both HSE06
   pairs).
+
+### Recommended
+
+- **FFTW 3.3.11 built with `--enable-neon`** in place of Homebrew's FFTW, which has
+  no SIMD on Apple Silicon. Relink with `scripts/relink-vasp.sh --fftw-prefix`.
+  It is 1.128× and 1.086× faster on TiO2 HSE06 fixed work (two ABBA pairs), and
+  1.147× on the PBE single point (three pairs), `CPU A/B consistent`. With the plan
+  cache on it stays 1.105–1.122× faster.
+- **The interposer route over VASP linked directly against Accelerate.** A direct
+  link is equivalent on HSE06 (1.002× in the clean pair) and 9% slower on PBE.
 
 ### Added
 
@@ -54,23 +65,33 @@ plan cache (#8), and tests an FFTW built with NEON. Results (in progress):
   backend, as with VASP linked directly against a BLAS. That run must have no
   backend report, and counts as off mode for `CPU A/B consistent`.
 
-### Findings so far
+### Results
 
-- **Direct Accelerate:** every BLAS/LAPACK symbol VASP imports is in Accelerate
-  except two ScaLAPACK helpers. With the shim and Accelerate loaded first, a
-  sampled rank runs only Accelerate's BLAS, and the PBE single point matches the
-  interposer route (identical TOTEN and forces).
-- **FFTW plan cache:** 1.12× on HSE06 fixed work and 1.05× on PBE (see Changed),
-  with 159,736,908 hits against 32 misses per HSE06 run.
 - **Converged HSE06:** the Accelerate route reaches the converged result 1.51×
-  faster than OpenBLAS (14.5 h → 9.6 h), in the same 12 SCF steps.
-- **Direct Accelerate is about 9% slower than the interposer route on PBE**
-  (three ABBA pairs, 0.906–0.911×, identical results). The two differ only in the
-  BLAS calls other than DGEMV/DGEMM; samples point to ZGEMM, which the interposer
-  keeps on OpenBLAS. HSE06 pairs pending.
-- **NEON FFTW:** Homebrew's FFTW has no SIMD on Apple Silicon. A NEON build
-  executes VASP's TiO2 transforms 1.29× (HSE06 shapes) and 1.26× (PBE shapes)
-  faster in the standalone replay, with the same accuracy.
+  faster than OpenBLAS (14.5 h → 9.6 h), in the same 12 SCF steps, with the same
+  energy, forces and band edges. Per SCF step it is 1.44× faster, and on the
+  exact-exchange forces 2.28×. The forces gain more because VASP's
+  finite-difference force repeats the augmentation BLAS 4–6 times per band pair.
+- **FFTW plan cache:** 1.12× on HSE06 fixed work and 1.05× on PBE, with 159,736,908
+  hits against 32 misses per HSE06 run.
+- **Direct Accelerate (#9):**
+  - every BLAS/LAPACK symbol VASP imports is in Accelerate except two ScaLAPACK
+    helpers;
+  - with the shim and Accelerate loaded first, the results match the interposer
+    route;
+  - on timing it is equivalent on HSE06 and 9% slower on PBE.
+
+  A standalone replay finds Accelerate's ZGEMM 1.3–1.5× slower than OpenBLAS's on
+  TiO2's thin band blocks (n = 8), but 2.5× faster on the thicker 256×56×56 shape.
+- **NEON FFTW:** see Recommended. The PBE gain (1.15×) is larger than the
+  standalone replay predicted (1.07×).
+- **8-process BLAS replay (quiet):** Accelerate's DGEMV/DGEMM stay 6.0× faster
+  warm (3.8× for the slowest replica) and 2.4× cold with 8 processes sharing the
+  matrix units, against 8.3× and 6.6× for one process.
+- **The full setup:** about 2.2× on HSE06 fixed work and about 1.3× on PBE, against
+  v0.5's OpenBLAS runs. That comparison is across sessions; every decision rests on
+  same-session ABBA pairs. The converged HSE06 figure for the full setup is a
+  projection (about 1.9×).
 
 ## 0.5.0 (2026-11-13)
 
