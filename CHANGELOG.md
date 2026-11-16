@@ -1,5 +1,98 @@
 # Changelog
 
+## 0.6.0 (2026-11-16)
+
+CPU-only. The v0.5 routes become the defaults, and a NEON build of FFTW is
+recommended. TiO2 HSE06 fixed work now runs about 2.2× faster than the OpenBLAS
+starting point (6,380–6,487 s against about 14,300 s), with matching results, and
+VASP itself unchanged. Every decision follows a rule fixed before the timed runs.
+Results: [docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md).
+
+### Changed
+
+- **DGEMV and DGEMM go to Accelerate by default** (`DBLAS_ACCELERATE_DEFAULT=1`;
+  `VMB_DBLAS_LIBRARY=openblas` keeps them on OpenBLAS). A converged TiO2 HSE06
+  single point reaches its result 1.51× faster than on OpenBLAS (14.5 h → 9.6 h),
+  in the same 12 SCF steps and with the same energy, forces and band edges
+  (`CPU A/B consistent`). This meets the decision rule fixed before the run.
+  Results may differ from OpenBLAS in the last bits. All other BLAS calls stay on
+  OpenBLAS.
+- **The FFTW plan cache is on by default** (`PLAN_CACHE_DEFAULT=1`;
+  `VMB_FFTW_PLAN_CACHE=0` turns it off). On TiO2 HSE06 fixed work it is 1.114× and
+  1.130× faster in the two ABBA pairs; on the PBE single point, 1.046× (three quiet
+  pairs). Results are `CPU A/B consistent` in every pair (bit-identical on PBE).
+  This meets the decision rule fixed before the runs (at least 1% in both HSE06
+  pairs).
+
+### Recommended
+
+- **FFTW 3.3.11 built with `--enable-neon`** in place of Homebrew's FFTW, which has
+  no SIMD on Apple Silicon. Relink with `scripts/relink-vasp.sh --fftw-prefix`.
+  It is 1.128× and 1.086× faster on TiO2 HSE06 fixed work (two ABBA pairs), and
+  1.147× on the PBE single point (three pairs), `CPU A/B consistent`. With the plan
+  cache on it stays 1.105–1.122× faster.
+- **The interposer route over VASP linked directly against Accelerate.** A direct
+  link is equivalent on HSE06 (1.002× in the clean pair) and 9% slower on PBE.
+
+### Added
+
+- **`bench/blas_replay` replays ZGEMM shapes** (`op zgemm`, including conjugate
+  transposes), with the same exact long-double check, to compare OpenBLAS and
+  Accelerate on VASP's ZGEMM calls.
+
+- **`scripts/relink-vasp.sh --direct-accelerate`.** It links VASP against
+  Accelerate with no `libvmb.a` and no OpenBLAS on the link line, for the #9
+  baseline.
+  - Accelerate is passed to the linker first (`-Wl,-framework,Accelerate`).
+    Open MPI's `mpifort` links with `-flat_namespace` and Homebrew's ScaLAPACK loads
+    OpenBLAS, so otherwise VASP silently runs OpenBLAS.
+  - `relink.txt` records the variant, the namespace, the load order and the BLAS
+    ScaLAPACK loads.
+- **`scripts/accelerate-shim.c`.** gfortran-convention `zdotc_` and `cdotc_` over
+  Accelerate's CBLAS: Accelerate's legacy versions use the f2c convention and crash
+  when called from VASP.
+- **`tests/test_accelerate_abi.f90`.** It calls every value-returning BLAS/LAPACK
+  function VASP imports, as VASP declares them, against Accelerate with the shim.
+  `make test` runs it.
+- **`scripts/relink-vasp.sh --fftw-prefix`.** It links another FFTW install of the
+  same version, such as a NEON build. Every `relink.txt` now records the FFTW path
+  and digest.
+- **`bench/fftw_replay`.** It replays observed FFT shapes as VASP calls them (plan
+  with `FFTW_ESTIMATE`, execute once, destroy) on any libfftw3 loaded by path,
+  timing planning and execution separately, with a direct-DFT accuracy check and
+  cross-library comparison.
+- **`compare_runs.py --no-backend off|on`.** It declares that one run carries no
+  backend, as with VASP linked directly against a BLAS. That run must have no
+  backend report, and counts as off mode for `CPU A/B consistent`.
+
+### Results
+
+- **Converged HSE06:** the Accelerate route reaches the converged result 1.51×
+  faster than OpenBLAS (14.5 h → 9.6 h), in the same 12 SCF steps, with the same
+  energy, forces and band edges. Per SCF step it is 1.44× faster, and on the
+  exact-exchange forces 2.28×. The forces gain more because VASP's
+  finite-difference force repeats the augmentation BLAS 4–6 times per band pair.
+- **FFTW plan cache:** 1.12× on HSE06 fixed work and 1.05× on PBE, with 159,736,908
+  hits against 32 misses per HSE06 run.
+- **Direct Accelerate (#9):**
+  - every BLAS/LAPACK symbol VASP imports is in Accelerate except two ScaLAPACK
+    helpers;
+  - with the shim and Accelerate loaded first, the results match the interposer
+    route;
+  - on timing it is equivalent on HSE06 and 9% slower on PBE.
+
+  A standalone replay finds Accelerate's ZGEMM 1.3–1.5× slower than OpenBLAS's on
+  TiO2's thin band blocks (n = 8), but 2.5× faster on the thicker 256×56×56 shape.
+- **NEON FFTW:** see Recommended. The PBE gain (1.15×) is larger than the
+  standalone replay predicted (1.07×).
+- **8-process BLAS replay (quiet):** Accelerate's DGEMV/DGEMM stay 6.0× faster
+  warm (3.8× for the slowest replica) and 2.4× cold with 8 processes sharing the
+  matrix units, against 8.3× and 6.6× for one process.
+- **The full setup:** about 2.2× on HSE06 fixed work and about 1.3× on PBE, against
+  v0.5's OpenBLAS runs. That comparison is across sessions; every decision rests on
+  same-session ABBA pairs. The converged HSE06 figure for the full setup is a
+  projection (about 1.9×).
+
 ## 0.5.0 (2026-11-13)
 
 v0.4 showed that ZGEMM is not where TiO2's time goes. This release times DGEMV,

@@ -93,7 +93,7 @@ class ProfileRouteTest(unittest.TestCase):
             for s in blas['shapes'] + fftw['shapes']:
                 self.assertEqual(s['site']['image'], 'test_blas_fftw')
                 self.assertIsInstance(s['site']['offset'], int)
-            self.assertTrue(blas['cpu_library'].startswith('libopenblas'))
+            self.assertEqual(blas['cpu_library'], 'libBLAS.dylib')  # Accelerate, the v0.6 default
             self.assertTrue(fftw['library'].startswith('libfftw3.'))
         text = (self.dir / 'rank-00000.profile.json').read_text()
         self.assertNotIn(str(self.dir), text)
@@ -134,6 +134,14 @@ class ProfileRouteTest(unittest.TestCase):
         self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
         self.assertIsNone(result['profile'])
         self.assertFalse(list(self.dir.glob('*.profile.json')))
+        # The plan cache is on by default since v0.6.
+        self.assertTrue(result['fftw_plan_cache']['enabled'])
+        self.assertTrue(self.report()['fftw_plan_cache']['enabled'])
+
+    def test_plan_cache_off(self):
+        self.run_ranks(VMB_FFTW_PLAN_CACHE='0')
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
         self.assertIsNone(result['fftw_plan_cache'])
         self.assertEqual(self.report()['fftw_plan_cache'],
                          {'enabled': False, 'hits': 0, 'misses': 0, 'bypassed': 0,
@@ -201,8 +209,17 @@ class ProfileRouteTest(unittest.TestCase):
                          {'library': 'accelerate', 'image': 'libBLAS.dylib'})
         self.assertEqual(self.profile()['blas']['cpu_library'], 'libBLAS.dylib')
 
-    def test_dblas_default_is_openblas(self):
+    def test_dblas_default_is_accelerate(self):
+        # Accelerate is the default since v0.6.
         self.run_ranks(VMB_PROFILE=None)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_library'], 'accelerate')
+        self.assertEqual(self.report()['dblas_library']['library'], 'accelerate')
+        self.assertEqual(self.report()['dblas_library']['image'], 'libBLAS.dylib')
+
+    def test_dblas_openblas(self):
+        self.run_ranks(VMB_DBLAS_LIBRARY='openblas', VMB_PROFILE=None)
         result = self.aggregate()
         self.assertEqual(result['dblas_library'], 'openblas')
         self.assertEqual(self.report()['dblas_library']['library'], 'openblas')

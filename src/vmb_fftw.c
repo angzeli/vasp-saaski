@@ -7,7 +7,8 @@
  * execution time per shape. Many plans of one shape mean repeated planning.
  * No array contents or addresses are written.
  *
- * Opt-in plan cache (VMB_FFTW_PLAN_CACHE=1, or a build with PLAN_CACHE_DEFAULT=1).
+ * Plan cache, on by default since v0.6 (VMB_FFTW_PLAN_CACHE=0 turns it off, as does
+ * a build with PLAN_CACHE_DEFAULT=0).
  * VASP plans a 3D transform with FFTW_ESTIMATE, executes it once and destroys it,
  * every time. With the cache, dfftw_plan_dft_3d_ for an ESTIMATE plan returns a
  * handle onto a plan kept for the problem (sizes, sign, flags, in-place or not,
@@ -250,7 +251,7 @@ static void after_exec(plan_t p, int new_array, uint64_t ticks)
 /* ---- plan cache ------------------------------------------------------------ */
 
 #ifndef VMB_PLAN_CACHE_DEFAULT
-#define VMB_PLAN_CACHE_DEFAULT 0  /* build-time default for VMB_FFTW_PLAN_CACHE */
+#define VMB_PLAN_CACHE_DEFAULT 1  /* build-time default for VMB_FFTW_PLAN_CACHE */
 #endif
 #define CONFIG_ERROR 78
 /* FFTW planner flags (fftw3.h), kept here so this file needs no FFTW headers. */

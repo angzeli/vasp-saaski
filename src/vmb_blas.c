@@ -40,12 +40,13 @@ static dgemm_fn cpu_dgemm;
 static char blas_library[1024];
 static pthread_once_t resolve_once = PTHREAD_ONCE_INIT;
 
-/* v0.5 opt-in: DGEMV and DGEMM (only these two) forwarded to Accelerate instead
-   of OpenBLAS, selected by VMB_DBLAS_LIBRARY=openblas|accelerate or, for runners
-   that strip VMB_* settings, a build with DBLAS_ACCELERATE_DEFAULT=1. Results
-   are Accelerate's own, so they may differ from OpenBLAS in the last bits. */
+/* DGEMV and DGEMM (only these two) forwarded to Accelerate instead of OpenBLAS
+   (v0.5; the default since v0.6), selected by VMB_DBLAS_LIBRARY=openblas|accelerate
+   or, for runners that strip VMB_* settings, the build default
+   DBLAS_ACCELERATE_DEFAULT. Results are Accelerate's own, so they may differ from
+   OpenBLAS in the last bits. */
 #ifndef VMB_DBLAS_ACCELERATE_DEFAULT
-#define VMB_DBLAS_ACCELERATE_DEFAULT 0
+#define VMB_DBLAS_ACCELERATE_DEFAULT 1
 #endif
 #define CONFIG_ERROR 78
 #define ACCELERATE "/System/Library/Frameworks/Accelerate.framework/Accelerate"
