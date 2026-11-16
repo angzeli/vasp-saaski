@@ -64,6 +64,7 @@ struct vmb_snapshot {
     uint64_t work_decades[16];
 };
 void vmb_snapshot_get(struct vmb_snapshot *out);
+void vmb_zgemm_route_write_json(FILE *out);
 const char *vmb_mode_name(int mode);
 const char *vmb_status_name(int status);
 
@@ -95,6 +96,7 @@ uint64_t vmb_fftw_write_json(FILE *out);
 /* FFTW plan cache (v0.5; on by default since v0.6; VMB_FFTW_PLAN_CACHE, build default
    PLAN_CACHE_DEFAULT): its report section, written whether it is on or off. */
 void vmb_fftw_cache_write_json(FILE *out);
+void vmb_fftw_library_write_json(FILE *out);
 /* DGEMV/DGEMM library (v0.5; Accelerate by default since v0.6; VMB_DBLAS_LIBRARY,
    build default DBLAS_ACCELERATE_DEFAULT): its report section, written whichever is used. */
 void vmb_dblas_write_json(FILE *out);

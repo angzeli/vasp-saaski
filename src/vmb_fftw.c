@@ -22,6 +22,7 @@
 #include "vmb.h"
 #include "vmb_internal.h"
 
+#include <dlfcn.h>
 #include <os/lock.h>
 #include <pthread.h>
 #include <stdint.h>
@@ -49,6 +50,9 @@ static const char *const exec_names[E_ENTRIES] = {
 static void *plan_fn[K_KINDS], *exec_fn[E_ENTRIES];
 static int (*alignment_of)(double *);
 static char fftw_library[1024];
+/* The FFT library behind a v0.7 libfftw3 shim (scripts/armpl-fftw-shim.c), which
+   names it through vmb_fftw_backend(); empty for a real FFTW. */
+static char fftw_backend[1024];
 static pthread_once_t resolve_once = PTHREAD_ONCE_INIT;
 
 void dfftw_plan_dft_1d_(plan_t *, const int *, void *, void *, const int *, const int *);
@@ -99,6 +103,11 @@ static void resolve(void)
                         "link libvmb.a ahead of -lfftw3\n");
         abort();
     }
+    void *image = dlopen(fftw_library, RTLD_LAZY | RTLD_NOLOAD);
+    const char *(*backend)(void) = image ? (const char *(*)(void))dlsym(image, "vmb_fftw_backend")
+                                         : NULL;
+    if (backend)
+        snprintf(fftw_backend, sizeof fftw_backend, "%s", backend());
 }
 
 /* ---- shape table and plan map --------------------------------------------- */
@@ -631,6 +640,23 @@ void dfftw_destroy_plan_(plan_t *p)
 }
 
 /* ---- report section ------------------------------------------------------- */
+
+static void json_basename(FILE *out, const char *path)
+{
+    const char *base = strrchr(path, '/');
+    vmb_json_string(out, path[0] ? (base ? base + 1 : path) : NULL);
+}
+
+/* The FFT library this rank used (v0.7): the libfftw3 image and, behind a shim,
+   the library doing the work. Both null when the rank made no FFTW call. */
+void vmb_fftw_library_write_json(FILE *out)
+{
+    fprintf(out, "{\"image\": ");
+    json_basename(out, fftw_library);
+    fprintf(out, ", \"backend\": ");
+    json_basename(out, fftw_backend);
+    fprintf(out, "}");
+}
 
 uint64_t vmb_fftw_write_json(FILE *out)
 {
