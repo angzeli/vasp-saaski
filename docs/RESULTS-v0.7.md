@@ -1,6 +1,6 @@
 # v0.7 results: closing the CPU-side exploration
 
-**Status: phase B (standalone replays) complete, 16 Nov 2026; phases C–E open.**
+**Status: phases B (standalone replays) and C (implementation) complete, 16 Nov 2026; phases D–F open.**
 The decision rules below were fixed on 16 Nov 2026, before any v0.7 measurement.
 Same system, host and toolchain as v0.6 (anatase TiO2, 12 atoms, 8 ranks, MacBook
 Pro M3 Max). VASP is only relinked. Tracking issue: #23.
@@ -152,6 +152,19 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
    | D5 | One HSE06 fixed-work run on OpenBLAS with `armv8` kernels, only if the baseline rule triggers | The fair baseline |
 
    If D2's combined candidate fails, each FFTW change is paired alone on HSE06.
+
+   **Amended 16 Nov 2026, before any of the runs below.** D2 has 3 pairs (n = 3 per
+   condition), not 2. D4 moves to phase E, which adds two baselines, and the release
+   writing becomes phase F. No gate changes.
+
+   | Step | Runs | Gives |
+   | --- | --- | --- |
+   | E1 | One converged HSE06 run of the frozen configuration, set up as v0.6's T1/T2 (n = 1) | Time to solution, replacing v0.6's 1.9× projection |
+   | E2 | PBE single point: the v0.5 OpenBLAS start (`v06a-off`, as T1) against the frozen configuration, 3 pairs | The PBE headline, measured in one session rather than as a product of factors |
+   | E3 | PBE single point: stock VASP (the port's own `vasp_std`, OpenBLAS and Homebrew FFTW linked directly, no `libvmb`) against `v06a-off`, 3 pairs | Whether the interposer with everything off runs at the stock build's speed, so either can be the baseline |
+
+   The converged triplicate for the manuscript (baseline against the frozen
+   configuration, n = 3 each) is v0.8 work.
 
 ### Host
 MacBook Pro, Apple M3 Max (10 performance + 4 efficiency cores), 36 GiB, macOS
@@ -362,7 +375,74 @@ v0.6.0) and the trimmed one (b22bbe8). Weighted speedup against the direct call:
 - **The interposer's cost earlier in phase B** (2% warm, up to 17% cold) is the
   same artefact, not a per-call cost.
 
-## 4. Next
+## 4. Phase D: VASP pairs (16 Nov 2026)
 
-- **Phase D:** the VASP pairs in the run list (§1). D1 has one FFT change (ArmPL);
-  the CPU-targeted NEON build failed its gate.
+Binaries are relinked from commit 0ce7e30 (clean) and pinned by reviewed manifests:
+- `v06r-neon`: the v0.6 release setup, the reference;
+- `v07-armpl`: ArmPL behind the shim, route off;
+- `v07-armpl-zroute`: ArmPL with the ZGEMM route on (`ZGEMM_ROUTE_DEFAULT=1`), the
+  final candidate.
+
+Each run's rank reports declare its DGEMV/DGEMM library, plan cache, FFT backend and
+route, and the chain stops on any mismatch. 8 ranks, TiO2 (12 atoms).
+
+### 4.1 D1: ArmPL on the PBE single point (#20, #24)
+
+LOOP+ in seconds; speedup = reference / ArmPL. Each pair is `CPU A/B consistent`
+(dTOTEN = 0, forces identical); 16 SCF steps in every run.
+
+| Pair (order) | v0.6 reference | ArmPL | Speedup |
+| --- | --- | --- | --- |
+| 1 (ref, ArmPL) | 30.72 | 27.63 | 1.112× |
+| 2 (ArmPL, ref) | 30.53 | 27.60 | 1.106× |
+| 3 (ref, ArmPL) | 30.70 | 27.63 | 1.111× |
+
+- **Gate (≥3% in both orders): passes on PBE.** The spread is under 0.6%, against
+  an 11% gap. The 1-minute load at each launch (3.7–11.5) is the previous run's 8
+  ranks still in the average.
+- **Smaller than the replay predicts.** The census-weighted replay gave about
+  1.24× on PBE. The plan cache already served about 37,000 hits per rank, so
+  planning is not the difference. Plausibly the replay's transforms run alone,
+  while in VASP they share the caches and memory bandwidth with the rest of the
+  step.
+
+### 4.2 D3: the ZGEMM shape route on the PBE single point (#21)
+
+Both binaries use ArmPL; speedup = route off / route on. The route sends 2,250
+calls per rank to Accelerate. Each pair is `CPU A/B consistent` (dTOTEN = 0, forces
+identical).
+
+| Pair (order) | Route off | Route on | Speedup |
+| --- | --- | --- | --- |
+| 1 (off, on) | 27.60 | 27.52 | 1.003× |
+| 2 (on, off) | 27.67 | 27.47 | 1.007× |
+| 3 (off, on) | 27.52 | 27.54 | 0.999× |
+
+- **Gate (no slower in both orders): passes.** Both orders average at least 1.0×.
+  The 0.4% mean is close to §2.3's expected 0.5%.
+- **Decision:** the route becomes the default (`ZGEMM_ROUTE_DEFAULT=1`, set in the
+  Makefile with the release). The final candidate is `v07-armpl-zroute`.
+  `VMB_ZGEMM_ROUTE=off` restores OpenBLAS for every ZGEMM.
+
+### 4.3 D2: HSE06 fixed work, final candidate against v0.6 (in progress)
+
+3 pairs, both orders, restarted from the v0.4 H1b WAVECAR. The first run doubles as
+a trial: v0.7, then v0.6, then v0.6 and v0.7, then v0.7 and v0.6.
+
+- **Trial (v0.7):** 5,191 s, against 6,380–6,487 s for v0.6's release runs R2/R3
+  on the same case (1.23–1.25×, across sessions). `CPU A/B consistent` against R2
+  (dTOTEN 8e-9 eV/atom, forces identical).
+- **Pair 1:** v0.6 reference 6,499 s, so **1.252×**, `CPU A/B consistent`.
+  - **The reference's second SCF step was 4% slower than its first** (2,114 s
+    against 2,033 s), while R2/R3's steps agree to 0.4%.
+  - **Likely cause:** WindowServer was at 27% CPU and an animated wallpaper at
+    about 11%, which breaks the quiet rule.
+  - **Effect:** it slows the reference, so it can flatter the pair by up to about
+    1.5%. The remaining pairs decide whether the pair is kept in the headline.
+
+## 5. Next
+
+- **Phase D:** finish D2 (§4.3).
+- **Phase E:** E1–E3 (§1, amended run list).
+- **Phase F:** the results summary, README, CHANGELOG 0.7.0 and the frozen
+  configuration for v0.8 and v0.9.
