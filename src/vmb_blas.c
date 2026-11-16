@@ -269,66 +269,17 @@ out:
 
 /* ---- interposers ---------------------------------------------------------- */
 
-/* v0.7 (#22): the hot path. Once resolved with profiling off (the level is fixed
-   before the program runs), each call is one load and a tail call to the library:
-   no pthread_once, no profile check, no stack frame. Everything else, including
-   the first call, takes the slow path, which gets the caller's address as site. */
-static dgemv_fn fast_dgemv;
-static dgemm_fn fast_dgemm;
-
-static __attribute__((noinline)) void dgemv_slow(const char *trans, const int *m, const int *n,
-                                                 const double *alpha, const double *a,
-                                                 const int *lda, const double *x,
-                                                 const int *incx, const double *beta,
-                                                 double *y, const int *incy, size_t len_trans,
-                                                 const void *site);
-static __attribute__((noinline)) void dgemm_slow(const char *transa, const char *transb,
-                                                 const int *m, const int *n, const int *k,
-                                                 const double *alpha, const double *a,
-                                                 const int *lda, const double *b,
-                                                 const int *ldb, const double *beta, double *c,
-                                                 const int *ldc, size_t len_transa,
-                                                 size_t len_transb, const void *site);
-
 void dgemv_(const char *trans, const int *m, const int *n, const double *alpha,
             const double *a, const int *lda, const double *x, const int *incx,
             const double *beta, double *y, const int *incy, size_t len_trans)
 {
-    dgemv_fn f = __atomic_load_n(&fast_dgemv, __ATOMIC_RELAXED);
-    if (__builtin_expect(f != NULL, 1)) {
-        f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
-        return;
-    }
-    dgemv_slow(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans,
-               __builtin_return_address(0));
-}
-
-void dgemm_(const char *transa, const char *transb, const int *m, const int *n, const int *k,
-            const double *alpha, const double *a, const int *lda, const double *b,
-            const int *ldb, const double *beta, double *c, const int *ldc, size_t len_transa,
-            size_t len_transb)
-{
-    dgemm_fn f = __atomic_load_n(&fast_dgemm, __ATOMIC_RELAXED);
-    if (__builtin_expect(f != NULL, 1)) {
-        f(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc, len_transa, len_transb);
-        return;
-    }
-    dgemm_slow(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc, len_transa,
-               len_transb, __builtin_return_address(0));
-}
-
-static void dgemv_slow(const char *trans, const int *m, const int *n, const double *alpha,
-                       const double *a, const int *lda, const double *x, const int *incx,
-                       const double *beta, double *y, const int *incy, size_t len_trans,
-                       const void *site)
-{
     pthread_once(&resolve_once, resolve);
     int level = vmb_profile_level();
     if (level == VMB_PROFILE_OFF) {
-        __atomic_store_n(&fast_dgemv, cpu_dgemv, __ATOMIC_RELAXED);
         cpu_dgemv(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
         return;
     }
+    const void *site = __builtin_return_address(0);
     if (level == VMB_PROFILE_REUSE && *m > 0 && *n > 0)
         reuse_probe(site, *trans, *m, *n, a, *lda, x, *incx, y, *incy);
     struct key k = {.site = site, .op = OP_DGEMV, .m = *m, .n = *n, .lda = *lda,
@@ -339,19 +290,18 @@ static void dgemv_slow(const char *trans, const int *m, const int *n, const doub
     record(&k, vmb_ticks() - t0);
 }
 
-static void dgemm_slow(const char *transa, const char *transb, const int *m, const int *n,
-                       const int *k, const double *alpha, const double *a, const int *lda,
-                       const double *b, const int *ldb, const double *beta, double *c,
-                       const int *ldc, size_t len_transa, size_t len_transb, const void *site)
+void dgemm_(const char *transa, const char *transb, const int *m, const int *n, const int *k,
+            const double *alpha, const double *a, const int *lda, const double *b,
+            const int *ldb, const double *beta, double *c, const int *ldc, size_t len_transa,
+            size_t len_transb)
 {
     pthread_once(&resolve_once, resolve);
     if (vmb_profile_level() == VMB_PROFILE_OFF) {
-        __atomic_store_n(&fast_dgemm, cpu_dgemm, __ATOMIC_RELAXED);
         cpu_dgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc, len_transa,
                   len_transb);
         return;
     }
-    struct key key = {.site = site, .op = OP_DGEMM, .m = *m, .n = *n,
+    struct key key = {.site = __builtin_return_address(0), .op = OP_DGEMM, .m = *m, .n = *n,
                       .k = *k, .lda = *lda, .ldb = *ldb, .ldc = *ldc, .ta = *transa,
                       .tb = *transb, .alpha_class = scalar_class(*alpha),
                       .beta_class = scalar_class(*beta)};

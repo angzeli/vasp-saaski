@@ -290,13 +290,79 @@ Reference: Homebrew OpenBLAS, default kernels. Weighted per census.
   the configuration never loses to the slower library on larger cells. The exact
   boundary is fixed in phase C from these shapes, before the PBE pairs.
 
-## 3. Next
+## 3. Phase C: implementation (16 Nov 2026)
 
-- **Phase C:**
-  - ArmPL through a `libfftw3` shim. ArmPL loads privately (`RTLD_LOCAL`) and only
-    its FFTW entry points are forwarded, so its BLAS/LAPACK cannot bind VASP's calls
-    under Open MPI's flat namespace.
-  - PATIENT plans with a wisdom file in the plan cache, as the fallback.
-  - A trimmed DGEMV/DGEMM hot path, replayed under #22's gate.
-  - The ZGEMM shape rule.
-- **Phase D:** the VASP pairs in the run list (§1).
+- **ArmPL behind a `libfftw3` shim (#24), commit b22bbe8.**
+  - **Build:** `scripts/armpl-fftw-shim.c`, built with `make armpl-fftw ARMPL=...`. It
+    loads ArmPL privately (`RTLD_LOCAL`) and defines only the 13 FFTW entry points
+    libvmb's interposer forwards to, each a plain forward to ArmPL's own.
+  - **Tests:** `make test-armpl` checks that:
+    - every census transform shape gives bit-identical results through the
+      interposer (plan cache on) and the shim, against ArmPL's `dfftw_*` called
+      directly;
+    - no BLAS/LAPACK symbol binds to ArmPL;
+    - the new rank-report field `fft_library` names `libfftw3.dylib` and
+      `libarmpl_lp64.dylib`.
+  - **Provenance:** `relink.txt` records ArmPL's path and SHA-256, and the shim's
+    source digest.
+- **PATIENT wisdom in the plan cache (#20 fallback): deferred** (user decision, 16
+  Nov). It is built only if ArmPL fails in VASP.
+- **Trimmed DGEMV/DGEMM hot path (#22): built, then reverted after failing its gate.**
+  - **Change (b22bbe8):** after the first call (with profiling off), `dgemv_`/`dgemm_`
+    are one load and a tail call to Accelerate. Before, each call went through
+    `pthread_once`, a profile-level call and a 256-byte stack frame.
+  - **Checks:** results were bitwise identical on inexact inputs (11 of 11 shapes),
+    and `make test` passed.
+  - **Gate:** failed in the replay in §3.1.
+- **ZGEMM shape route (#21).**
+  - **Rule, fixed here before the PBE pairs:** CPU ZGEMM calls with **n ≥ 24, m ≥
+    32 and k ≥ 56** go to Accelerate, the rest to OpenBLAS. These are the measured
+    class with its measured edges: every winning census shape had k ≥ 56, and the
+    m = 17 shapes were at parity.
+  - **Controls and evidence:** `VMB_ZGEMM_ROUTE=off|shape`, build default
+    `ZGEMM_ROUTE_DEFAULT` (0 until the PBE pairs decide). Declared per rank as
+    `zgemm_route`, with the number of calls routed.
+  - **Tests:** `tests/test_zgemm_route.c`, run with the route on and off. Each call
+    is bit-identical to the library the rule names, and the two libraries agree to
+    ≤6e-15 on the boundary shapes.
+  - **Not replayed again through the interposer:** the route calls the same
+    library functions bit for bit, so its per-call speed is the direct replay's
+    (§2.3) plus the interposer's few nanoseconds. The PBE pairs (D3) are its test.
+
+### 3.1 Replay: the trimmed hot path (16 Nov, 14:05–14:36 UTC)
+
+Three variants in mirrored order, on the H1 DGEMV/DGEMM shapes: Accelerate's
+`dgemv_`/`dgemm_` called directly, the current interposer (`vmb_blas.c` as in
+v0.6.0) and the trimmed one (b22bbe8). Weighted speedup against the direct call:
+
+| Variant | 1 proc, warm / cold | 8 procs, warm (slowest) | 8 procs, cold (slowest) |
+| --- | --- | --- | --- |
+| Current interposer | 0.829 / 0.919× | 0.981× (1.005×) | 1.231× (0.926×) |
+| Trimmed interposer | 0.814 / 0.944× | 0.995× (0.984×) | 1.144× (0.969×) |
+
+- **The replay cannot resolve the interposer's cost.**
+  - **The gaps change sign between conditions.** The interposer is 17–19% slower
+    than the direct call with one process, warm. With 8 processes, cold, it comes
+    out 14–23% faster.
+  - **They change between sessions.** Phase B had the current interposer at 0.979×
+    in the same 1-process warm condition; here it is 0.829×.
+  - **They are far larger than the work involved.** Forwarding costs a few
+    nanoseconds, against calls of 0.4–7 µs.
+
+  So these differences come from something other than the forwarding, plausibly
+  code layout in the two replay binaries and where the scheduler places the
+  replicas. v0.6's VASP pair remains the best bound: direct Accelerate against the
+  interposer route, 1.002× on HSE06 fixed work.
+- **Gate (#22: ≥2% less time per call with 8 processes, on the hot shapes):
+  fails.** Against the current interposer, the trimmed path is 1.4% faster warm
+  (median) and slower warm (slowest replica). Cold it is slower (median) and 4.6%
+  faster (slowest). Results were bitwise unchanged throughout.
+- **Decision:** the v0.6 DGEMV/DGEMM path stays. `src/vmb_blas.c` is restored to
+  v0.6.0's, and #22 is closed with all its leads recorded as not worth it.
+- **The interposer's cost earlier in phase B** (2% warm, up to 17% cold) is the
+  same artefact, not a per-call cost.
+
+## 4. Next
+
+- **Phase D:** the VASP pairs in the run list (§1). D1 has one FFT change (ArmPL);
+  the CPU-targeted NEON build failed its gate.
