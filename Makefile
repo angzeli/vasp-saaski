@@ -53,7 +53,7 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 .PHONY: all test test-python bench clean FORCE
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
-     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay
+     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb
 
 $(BUILD):
 	mkdir -p $@
@@ -104,6 +104,11 @@ $(BUILD)/shape_replay: bench/shape_replay.c $(BUILD)/libvmb.a
 # without libvmb.a, so the measured calls do not pass through the interposer.
 $(BUILD)/blas_replay: bench/blas_replay.c | $(BUILD)
 	$(CC) $(CFLAGS) $< -L$(OPENBLAS)/lib -lopenblas -o $@
+
+# The same replay through the interposer (#22): linked like VASP, libvmb.a ahead
+# of OpenBLAS, so --lib interposer measures libvmb's own per-call cost.
+$(BUILD)/blas_replay_vmb: bench/blas_replay.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) -DVMB_INTERPOSED $< $(LIBS) -o $@
 
 # ABI of the value-returning BLAS/LAPACK functions VASP imports, against
 # Accelerate as a directly linked VASP sees it (#9): Accelerate first, with the

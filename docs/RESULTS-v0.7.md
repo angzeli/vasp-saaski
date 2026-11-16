@@ -78,10 +78,40 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
   at least **2% less time per call** on the hot HSE06 DGEMV shapes with 8
   processes, and results are **bitwise identical** to Accelerate's own
   `dgemv_`/`dgemm_`. It has no VASP pairs of its own. It rides in the final pairs.
-- **A fair OpenBLAS baseline.** If OpenBLAS with `OPENBLAS_CORETYPE=VORTEX` is at
-  least 1.1× faster than its default (Neoverse-N1 kernels) on the H1 DGEMV shapes,
+- **A fair OpenBLAS baseline.** If OpenBLAS with another kernel family (see below)
+  is at least 1.1× faster than its default (Neoverse-N1 kernels) on the H1 DGEMV shapes,
   one HSE06 fixed-work run on that OpenBLAS is added, and the headline is reported
   against both baselines.
+
+### Measurement details (fixed 16 Nov 2026, before the timed replays)
+- **Order and statistic.** Each replay runs every variant forward, then in
+  reverse (A B C … C B A), and each step starts only on a quiet host (as in
+  v0.6). With 8 processes, a shape's time in one step is the median over the 8
+  replicas; the slowest replica is reported beside it. A variant's time is the
+  mean over its steps.
+- **Weights.** The weighted speedup is Σw / Σ(w·t_variant/t_ref), with w the
+  shape's rank-seconds in its census: v0.5 H1 and A1 profiles for FFT and for
+  DGEMV/DGEMM, and the v0.4 censuses S1a (PBE), H1 (HSE06) and A5 (Co3O4) for
+  ZGEMM. Each census keeps its top 40 shapes, which cover 91–94% of its ZGEMM time.
+- **The FFTW gate applies to H1 and A1 each.** Both carry nearly all their weight
+  in the 3D c2c transforms 24×24×60 and 30×30×80, which the plan cache holds.
+- **Plans as the backend would use them.** The reference is the v0.6 setup:
+  NEON FFTW, an ESTIMATE plan made once and reused through FFTW's new-array
+  execute. Measured plans come from wisdom made once per build and flag, by one
+  process on a quiet host, over the union of H1 and A1 shapes. Every timed
+  replica imports it, so all 8 use the same plan, as VASP's ranks will.
+- **Bitwise checks for #22.** `blas_replay --dump` runs one extra call per shape on
+  inexact inputs, and the files are compared byte for byte.
+
+**Found while setting up (before any timing).**
+- Homebrew's OpenBLAS (0.3.34, DYNAMIC_ARCH) offers only two kernel families
+  on macOS: `neoversen1` (the default) and `armv8`. `OPENBLAS_CORETYPE=VORTEX`
+  maps to `neoversen1`. The other core types fall back to `armv8`. So #21's
+  OpenBLAS candidate is `armv8`.
+- That also bears on the fair-baseline rule. No faster OpenBLAS family exists in
+  this build, so v0.5's baseline already ran the best kernels Homebrew's OpenBLAS
+  has. The rule is kept with `armv8` in place of VORTEX. `armv8` is added to the
+  DGEMV/DGEMM replay, and D5 runs only if it wins there by 1.1×.
 
 ### Run list
 1. **Standalone replays** (no VASP):
@@ -101,7 +131,7 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
    | D2 | HSE06 fixed work: the combined candidate, 2 pairs, both orders | #20 (and #24) on HSE06; the headline factor |
    | D3 | PBE single point: ZGEMM routing on and off, 3 pairs | #21 |
    | D4 | One converged HSE06 run of the frozen configuration | Time to solution, replacing v0.6's 1.9× projection |
-   | D5 | One HSE06 fixed-work run on OpenBLAS with VORTEX, only if the baseline rule triggers | The fair baseline |
+   | D5 | One HSE06 fixed-work run on OpenBLAS with `armv8` kernels, only if the baseline rule triggers | The fair baseline |
 
    If D2's combined candidate fails, each FFTW change is paired alone on HSE06.
 
