@@ -85,8 +85,7 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
 
 ### Measurement details (fixed 16 Nov 2026, before the timed replays)
 - **Order and statistic.** Each replay runs every variant forward, then in
-  reverse (A B C … C B A), and each step starts only on a quiet host (as in
-  v0.6). With 8 processes, a shape's time in one step is the median over the 8
+  reverse (A B C … C B A), and each step starts only on a quiet host. With 8 processes, a shape's time in one step is the median over the 8
   replicas; the slowest replica is reported beside it. A variant's time is the
   mean over its steps.
 - **Weights.** The weighted speedup is Σw / Σ(w·t_variant/t_ref), with w the
@@ -100,6 +99,18 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
   execute. Measured plans come from wisdom made once per build and flag, by one
   process on a quiet host, over the union of H1 and A1 shapes. Every timed
   replica imports it, so all 8 use the same plan, as VASP's ranks will.
+- **Quiet host, recalibrated 16 Nov before any timed step.** v0.6's rule was 1-min
+  load ≤ 2.0 and no process above 20% CPU. This host never meets it while idle:
+  the load sits at about 2.9, and the Claude app driving this work runs at about
+  26% CPU. The v0.7 rule is:
+  - memory pressure normal;
+  - 1-min load ≤ 3.5;
+  - no process above 20% CPU except the Claude app and Claude Code. Their CPU
+    share is logged with every step.
+
+  Steps that wait longer than 10 minutes run anyway and are marked exploratory.
+  The wisdom files were made under the old rule (two quiet, four busy); wisdom is
+  not timed. The one replay step that ran before the change is set aside, not used.
 - **Bitwise checks for #22.** `blas_replay --dump` runs one extra call per shape on
   inexact inputs, and the files are compared byte for byte.
 
