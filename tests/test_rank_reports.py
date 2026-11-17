@@ -255,6 +255,22 @@ class RankReportTest(unittest.TestCase):
         res = self.tampered(lambda d: (d.pop('timing'), d.pop('work_decades')))
         self.assertEqual(res['evidence'], 'COMPLETE', res['problems'])
 
+    def test_backend_names(self):
+        # Every rank carries the same name, so only the name check is exercised.
+        for name, verdict in (('vasp-saaski', 'COMPLETE'), ('vasp-metal-backend', 'COMPLETE'),
+                              ('other-backend', 'INVALID')):
+            with self.subTest(name=name):
+                self.tearDown()
+                self.setUp()
+                self.launch(4, calls='0,1', ranks=None)
+                for path in self.dir.glob('rank-*.report.json'):
+                    data = json.loads(path.read_text())
+                    data['backend']['name'] = name
+                    path.chmod(0o600)
+                    path.write_text(json.dumps(data))
+                res = self.agg(world=4)
+                self.assertEqual(res['evidence'], verdict, res['problems'])
+
     def test_malformed_timing_rejected(self):
         for edit in (lambda d: d['timing'].__setitem__('cpu_s', -1.0),
                      lambda d: d['timing'].__setitem__('try_s', 'fast'),

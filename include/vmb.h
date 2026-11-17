@@ -1,5 +1,5 @@
 /*
- * vasp-metal-backend: opt-in Apple Metal backend for complex GEMM (ZGEMM).
+ * vasp-saaski: opt-in Apple Metal backend for complex GEMM (ZGEMM).
  *
  * The library defines the reference-BLAS symbol `zgemm_` (LP64, 32-bit
  * integers, gfortran hidden character lengths). When linked ahead of OpenBLAS

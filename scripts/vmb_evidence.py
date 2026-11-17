@@ -20,6 +20,8 @@ SCHEMA = 'vmb.attempt-evidence.v1'
 REPORT_SCHEMA = 'vmb.rank-report.v1'
 CLAIM_SCHEMA = 'vmb.rank-claim.v1'
 PROFILE_SCHEMA = 'vmb.rank-profile.v1'
+# Backend names a rank report may carry: the current one, then the pre-0.8 name.
+BACKEND_NAMES = ('vasp-saaski', 'vasp-metal-backend')
 PROFILE_LEVELS = ('profile', 'reuse')
 COUNTERS = ('calls', 'gpu_submitted', 'gpu_completed', 'consumed', 'cpu_calls', 'checked')
 STATUSES = ('ok', 'disabled', 'trivial', 'badarg', 'nonfinite', 'too_small', 'too_large',
@@ -74,7 +76,7 @@ def check_rank_report(report, rank, attempt_id, world_size):
     _require(report.get('world_size') == world_size, 'report world size differs from the attempt')
     _require(report.get('attempt_id') == attempt_id, 'report belongs to another attempt')
     backend = report.get('backend')
-    _require(isinstance(backend, dict) and backend.get('name') == 'vasp-metal-backend'
+    _require(isinstance(backend, dict) and backend.get('name') in BACKEND_NAMES
              and isinstance(backend.get('version'), str) and isinstance(backend.get('source_commit'), str)
              and isinstance(backend.get('source_digest'), str)
              and isinstance(backend.get('source_dirty'), bool), 'malformed backend identity')

@@ -1,4 +1,7 @@
-# vasp-metal-backend
+# vasp-saaski
+
+Formerly `vasp-metal-backend`. The `VMB_*` settings, `libvmb.a` and the `vmb.*.v1`
+report schemas keep their names.
 
 > [!IMPORTANT]
 > Independent, unofficial and experimental. This project is not affiliated with

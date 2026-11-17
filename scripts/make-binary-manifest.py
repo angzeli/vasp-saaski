@@ -75,7 +75,7 @@ def main(argv=None):
         'executable': {'path': str(executable), 'sha256': sha256(executable),
                        'bytes': executable.stat().st_size},
         'vasp': {'version': '6.6.1', 'variant': 'std'},
-        'backend': {'name': 'vasp-metal-backend', 'version': '0.3.0',
+        'backend': {'name': 'vasp-saaski', 'version': '0.3.0',
                     'source_commit': args.source_commit, 'source_digest': args.source_digest,
                     'source_dirty': args.source_dirty == '1',
                     'library_sha256': info['library_sha256'], 'report_schema': 'vmb.rank-report.v1',
