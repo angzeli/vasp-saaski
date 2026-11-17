@@ -53,6 +53,8 @@ def main(argv=None):
     p.add_argument('--source-commit', required=True)
     p.add_argument('--source-digest', required=True)
     p.add_argument('--source-dirty', required=True, choices=('0', '1'))
+    p.add_argument('--variant', default='std', choices=('std', 'gam'),
+                   help='VASP build the relink used: its object directory must be build/VARIANT')
     args = p.parse_args(argv)
     if not NAME.fullmatch(args.name):
         p.error('--name must be 1-64 characters of [A-Za-z0-9._-]')
@@ -60,6 +62,10 @@ def main(argv=None):
     relink = args.relink_dir.resolve(strict=True)
     executable = relink / 'vasp_std_vmb'
     info = dict(line.split('=', 1) for line in (relink / 'relink.txt').read_text().splitlines())
+    # relink-vasp.sh names the executable vasp_std_vmb for any object build, so the
+    # variant is checked against the object directory it was linked from.
+    if Path(info['objects']).name != args.variant:
+        p.error(f"--variant {args.variant} but the relink used objects from {info['objects']}")
     toolchain = dict(line.split('=', 1) for line in subprocess.check_output(
         ['/usr/bin/python3', '-I', '-B', str(port / 'scripts/toolchain.py')], text=True).splitlines()
         if '=' in line and not line.startswith('#'))
@@ -74,7 +80,7 @@ def main(argv=None):
         'schema': 'vasp-port.binary-manifest.v1', 'name': args.name, 'status': 'reviewed',
         'executable': {'path': str(executable), 'sha256': sha256(executable),
                        'bytes': executable.stat().st_size},
-        'vasp': {'version': '6.6.1', 'variant': 'std'},
+        'vasp': {'version': '6.6.1', 'variant': args.variant},
         'backend': {'name': 'vasp-metal-backend', 'version': '0.3.0',
                     'source_commit': args.source_commit, 'source_digest': args.source_digest,
                     'source_dirty': args.source_dirty == '1',

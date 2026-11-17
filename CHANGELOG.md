@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (v0.8)
+
+v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). The plan,
+fixed before any run, is in [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
+
+### Added
+
+- **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
+  total and site magnetic moments of two runs (`pair`), or the energy per atom across
+  cells that fold exactly (`fold`), against thresholds fixed before the runs. Tested
+  by `tests/test_compare_observables.py`, part of `make test-python`.
+- **`scripts/make-binary-manifest.py --variant gam`** writes a manifest for a
+  `vasp_gam` relink. The variant must match the object directory the relink used.
+
 ## 0.7.0 (2026-11-17)
 
 CPU-only. v0.7 closes the CPU-side exploration (#23) and freezes the configuration
