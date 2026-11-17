@@ -1,15 +1,17 @@
 # v0.7 results: closing the CPU-side exploration
 
-**Status: phases B (standalone replays) and C (implementation) complete, 16 Nov 2026; phases D–F open.**
+**Status: phases B (standalone replays), C (implementation) and D (VASP pairs) complete, 16–17 Nov 2026; phases E and F open.**
 The decision rules below were fixed on 16 Nov 2026, before any v0.7 measurement.
 Same system, host and toolchain as v0.6 (anatase TiO2, 12 atoms, 8 ranks, MacBook
 Pro M3 Max). VASP is only relinked. Tracking issue: #23.
 
 **So far.** Arm Performance Libraries' FFT runs VASP's 3D transforms **2.0–2.15×
 faster** than the v0.6 setup with 8 processes, at the same accuracy. That is
-1.34–1.53× ahead of the best FFTW configuration (§2.1). If VASP keeps that gain,
-HSE06 fixed work projects to about 2.8–3.0× against the OpenBLAS start. None of
-this is measured in VASP yet; phase D decides it.
+1.34–1.53× ahead of the best FFTW configuration (§2.1). In VASP, the frozen
+configuration (ArmPL FFT and the ZGEMM shape route) is **1.11× faster on the PBE
+single point** and **1.24× faster on HSE06 fixed work** (1.235–1.252×, 3 of 3
+pairs) against v0.6. Every pair is `CPU A/B consistent`. HSE06 fixed work is
+**2.71–2.75×** against the v0.5 OpenBLAS start, across sessions (§4).
 
 v0.7 tests the last library-level leads on top of the v0.6 setup (DGEMV/DGEMM on
 Accelerate, the FFTW plan cache, NEON FFTW). It then freezes the configuration
@@ -424,7 +426,7 @@ identical).
   Makefile with the release). The final candidate is `v07-armpl-zroute`.
   `VMB_ZGEMM_ROUTE=off` restores OpenBLAS for every ZGEMM.
 
-### 4.3 D2: HSE06 fixed work, final candidate against v0.6 (in progress)
+### 4.3 D2: HSE06 fixed work, final candidate against v0.6
 
 3 pairs, both orders, restarted from the v0.4 H1b WAVECAR. The first run doubles as
 a trial: v0.7, then v0.6, then v0.6 and v0.7, then v0.7 and v0.6.
@@ -439,10 +441,34 @@ a trial: v0.7, then v0.6, then v0.6 and v0.7, then v0.7 and v0.6.
     about 11%, which breaks the quiet rule.
   - **Effect:** it slows the reference, so it can flatter the pair by up to about
     1.5%. The remaining pairs decide whether the pair is kept in the headline.
+- **Pairs 2 and 3:**
+
+  | Pair | Order | v0.6 (s) | v0.7 (s) | Speedup | dTOTEN (eV/atom) |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | v0.7, v0.6 | 6,499.0 | 5,191.0 | 1.252× | 5.8e-9 |
+  | 2 | v0.6, v0.7 | 6,492.2 | 5,257.8 | 1.235× | 1.75e-8 |
+  | 3 | v0.7, v0.6 | 6,510.8 | 5,273.2 | 1.235× | 6.7e-9 |
+
+  All three pairs are `CPU A/B consistent`, and forces are identical.
+- **Host noise:** iCloud sync was busy from pair 2 on. At the end of each run,
+  fileproviderd was at 57–90% CPU and cloudd at 30–64%. That is host noise, as for
+  every run in this workspace. It slowed both sides: v0.7's steps rose from
+  1,594 s to 1,614–1,624 s, and v0.6's from 2,068 s to 2,078 s. Pairs 2 and 3 agree
+  to 0.01%.
+- **Pair 1 is kept.** Its reference (6,499 s) lies between pair 2's and pair 3's, so
+  the disturbance cost it about 0.1%, not the 1.5% bound. Its higher figure comes
+  from the trial's quiet v0.7 run.
+- **Decision: #20's gate passes on HSE06** (≥3% in both orders, every pair
+  consistent). With D1 and D3, ArmPL and the ZGEMM route make up the frozen
+  configuration (`v07-armpl-zroute`).
+- **Headline (fixed work):** 1.235–1.252× against v0.6, mean 1.241×.
+  - v0.7's three runs take 5,191–5,273 s, against about 14,300 s for the v0.5
+    OpenBLAS start: **2.71–2.75×**, across sessions.
+  - E2 measures the same start against v0.7 in one session, on PBE.
 
 ## 5. Next
 
-- **Phase D:** finish D2 (§4.3).
+- **Phase D:** complete (§4.1–§4.3).
 - **Phase E:** E1–E3 (§1, amended run list).
 - **Phase F:** the results summary, README, CHANGELOG 0.7.0 and the frozen
   configuration for v0.8 and v0.9.
