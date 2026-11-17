@@ -208,7 +208,7 @@ def write_multi(path, mode, world=4, consumed_ranks=(0, 2), skip=(), attempt='at
         statuses['ok'] = used
         statuses['disabled' if mode == 'off' else 'range'] = 2 - used
         report = {'schema': 'vmb.rank-report.v1', 'complete': True,
-                  'backend': {'name': 'vasp-metal-backend', 'version': '0.3.0', 'source_commit': 'c',
+                  'backend': {'name': 'vasp-saaski', 'version': '0.3.0', 'source_commit': 'c',
                               'source_digest': 'd', 'source_dirty': False},
                   'attempt_id': attempt, 'rank': rank, 'world_size': world,
                   'process': {'pid': pid, 'hostname': 'h', 'executable': '/x/vasp_std_vmb',

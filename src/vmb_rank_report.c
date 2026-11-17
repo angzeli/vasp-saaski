@@ -274,7 +274,7 @@ static void write_report(FILE *out, void *arg)
     const char *device = vmb_gpu_device_name();
 
     fprintf(out, "{\"schema\": \"vmb.rank-report.v1\", \"complete\": true,\n");
-    fprintf(out, " \"backend\": {\"name\": \"vasp-metal-backend\", \"version\": \"%s\", "
+    fprintf(out, " \"backend\": {\"name\": \"vasp-saaski\", \"version\": \"%s\", "
                  "\"source_commit\": \"%s\", \"source_digest\": \"%s\", \"source_dirty\": %s},\n",
             VMB_VERSION, VMB_SOURCE_COMMIT, VMB_SOURCE_DIGEST, VMB_SOURCE_DIRTY ? "true" : "false");
     fprintf(out, " \"attempt_id\": ");
