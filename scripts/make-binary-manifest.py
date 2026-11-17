@@ -20,6 +20,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z')
+# The port runner's v1 manifest contract (docs/CONTRACT-v0.3.md, section C) accepts
+# only this backend name, so manifests keep it after the rename to vasp-saaski, as the
+# vmb.*.v1 schemas keep theirs. Rank reports carry the new name.
+RUNNER_BACKEND_NAME = 'vasp-metal-backend'
 TOOLCHAIN_KEYS = ('PORT_GCC_VERSION', 'PORT_OPENMPI_VERSION', 'PORT_PRRTE_VERSION',
                   'PORT_OPENBLAS_VERSION', 'PORT_SCALAPACK_VERSION', 'PORT_FFTW_VERSION')
 
@@ -75,7 +79,7 @@ def main(argv=None):
         'executable': {'path': str(executable), 'sha256': sha256(executable),
                        'bytes': executable.stat().st_size},
         'vasp': {'version': '6.6.1', 'variant': 'std'},
-        'backend': {'name': 'vasp-saaski', 'version': '0.3.0',
+        'backend': {'name': RUNNER_BACKEND_NAME, 'version': '0.3.0',
                     'source_commit': args.source_commit, 'source_digest': args.source_digest,
                     'source_dirty': args.source_dirty == '1',
                     'library_sha256': info['library_sha256'], 'report_schema': 'vmb.rank-report.v1',
