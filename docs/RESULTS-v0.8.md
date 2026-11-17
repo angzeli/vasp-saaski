@@ -89,6 +89,28 @@ session.
 4. **#30, converged runs,** chosen from S1–S3 and added to the run list here before
    they start.
 
+**Amended 17 Nov 2026, before any v0.8 run.**
+- **Probes only where they decide something.** The probes set timeouts and feed the
+  budget rule, which only bears on the expensive systems. So only `s221`, `s331` and
+  `c14` are probed (`P-<sys>`). `b12` and the Γ systems (`g331s`, `g331g`, `v331`)
+  run their precursor alone (`W-<sys>`; for v331 also the PBE+U relaxation).
+- **Their timeouts come from estimates:** about 3× the estimated A run, so they only
+  stop a hung run (`tools/timeouts08.txt`).
+
+  | System | PBE timeout | HSE06 timeout | Estimated A run (PBE / HSE06) |
+  | --- | --- | --- | --- |
+  | `b12` | 600 s | 14,400 s | ≈0.5 min / ≈1.3 h |
+  | `g331s`, `g331g`, `v331` | 7,200 s | 14,400 s | ≤ ≈30 min / ≤ ≈1.5 h |
+
+- **First block:**
+  1. **Untimed:** the precursors `W-b12 W-g331s W-g331g W-v331`, the last including
+     `R-v331`. Estimated at 1.5–5 h, almost all of it the relaxation.
+  2. **Timed:** `S-b12 S-g331s S-g331g S-v331`, in that order, in one quiet session.
+     Estimated at 14–16 h. The least certain systems come last, so an overrun can be
+     stopped at a system boundary.
+
+  No gate, threshold or measure changes.
+
 **Budget rule.** The fixed-work series was estimated at about 125 h of quiet
 machine time. If the probes project more than 1.5× that (about 190 h), step 3
 (`s331`) is dropped first, since step 4 still gives a 108-atom point. Any further
