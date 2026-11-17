@@ -39,9 +39,9 @@ PLAN_CACHE_DEFAULT ?= 1
 # Build-time default of VMB_DBLAS_LIBRARY (0 openblas, 1 accelerate), likewise.
 # Accelerate since v0.6: converged TiO2 HSE06 1.51x faster, same result (docs/RESULTS-v0.6.md).
 DBLAS_ACCELERATE_DEFAULT ?= 1
-# Build-time default of VMB_ZGEMM_ROUTE (0 off, 1 shape), likewise. Off until the
-# v0.7 PBE pairs decide it (docs/RESULTS-v0.7.md).
-ZGEMM_ROUTE_DEFAULT ?= 0
+# Build-time default of VMB_ZGEMM_ROUTE (0 off, 1 shape), likewise. Shape since v0.7:
+# no slower on the TiO2 PBE single point in either order (docs/RESULTS-v0.7.md).
+ZGEMM_ROUTE_DEFAULT ?= 1
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -169,7 +169,8 @@ test-armpl: $(BUILD)/test_fftw_shim
 	$(BUILD)/test_fftw_shim
 
 test: all
-	$(BUILD)/test_zgemm
+	@# The GPU safety suite's CPU reference is OpenBLAS; test_zgemm_route covers the route.
+	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm
 	VMB_ZGEMM_ROUTE=shape $(BUILD)/test_zgemm_route
 	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm_route
 	$(BUILD)/test_fortran_abi

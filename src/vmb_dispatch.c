@@ -61,15 +61,16 @@ static pthread_once_t init_once = PTHREAD_ONCE_INIT;
 static zgemm_fn cpu_zgemm;
 static char cpu_library[1024];
 
-/* CPU ZGEMM routed by shape (v0.7, #21): with VMB_ZGEMM_ROUTE=shape (or the build
-   default ZGEMM_ROUTE_DEFAULT=1, for runners that strip VMB_* settings), calls
+/* CPU ZGEMM routed by shape (v0.7, #21): with VMB_ZGEMM_ROUTE=shape (the build
+   default ZGEMM_ROUTE_DEFAULT=1 since v0.7, which also covers runners that strip
+   VMB_* settings; VMB_ZGEMM_ROUTE=off restores OpenBLAS), calls
    the CPU serves go to Accelerate when n >= 24, m >= 32 and k >= 56, and to
    OpenBLAS otherwise. In the v0.7 replay (8 processes, warm and cold) Accelerate
    was 1.16-3.5x faster on every census shape in that class and 0.5-0.9x on the
    thin n = 8 blocks (docs/RESULTS-v0.7.md, section 2.3). Results are each
    library's own. */
 #ifndef VMB_ZGEMM_ROUTE_DEFAULT
-#define VMB_ZGEMM_ROUTE_DEFAULT 0
+#define VMB_ZGEMM_ROUTE_DEFAULT 1
 #endif
 #define ZGEMM_ROUTE_RULE "n>=24,m>=32,k>=56"
 #define CONFIG_ERROR 78

@@ -225,9 +225,18 @@ class ProfileRouteTest(unittest.TestCase):
         self.assertEqual(self.report()['dblas_library']['library'], 'openblas')
         self.assertTrue(self.report()['dblas_library']['image'].startswith('libopenblas'))
 
-    def test_zgemm_route_default_off(self):
-        # v0.7: declared off by default; such ranks add nothing to the evidence.
+    def test_zgemm_route_default_shape(self):
+        # The shape route is the default since v0.7.
         self.run_ranks(VMB_PROFILE=None)
+        rule = {'rule': 'n>=24,m>=32,k>=56', 'accelerate_calls': 0}
+        self.assertEqual(self.report()['zgemm_route'], rule)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['zgemm_route'], rule)
+
+    def test_zgemm_route_off(self):
+        # Declared off; such ranks add nothing to the evidence.
+        self.run_ranks(VMB_ZGEMM_ROUTE='off', VMB_PROFILE=None)
         result = self.aggregate()
         self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
         self.assertEqual(self.report()['zgemm_route'], {'rule': 'off', 'accelerate_calls': 0})
