@@ -123,6 +123,44 @@ session.
 - **The relaxation uses EDIFF = 1e-5** (forces still to 0.02 eV/Å). It is untimed and
   only supplies the geometry. Every timed run keeps EDIFF = 1e-6.
 
+**Amended 17 Nov 2026, before any timed run: the ZGEMM rule question (#37) comes first
+for the `vasp_std` systems.**
+- **Why:** with the default NSIM (4) and 8 band groups, the Davidson block is n = 8,
+  below the shape route's n ≥ 24. The precursors on B routed 1.8% (`W-b12`) and 1.5%
+  (`W-g331s`) of their ZGEMM calls. If the rule changed after the std runs, they would
+  all have to be redone. NSIM is not changed: it is an input setting tuned to one
+  system.
+- **Not affected:** `vasp_gam` makes no ZGEMM calls (0 in `W-g331g`, `W-v331`,
+  `P-g331g`). It does that work with DGEMM, which B sends to Accelerate whatever its
+  shape. So `g331g` and `v331` run now, under any outcome.
+- **The replay** (`tools/plans08.py`, `tools/replay08.py`, no VASP):
+  - **Shapes:** the four Davidson families from the v0.4 TiO2 census, scaled by
+    NBANDS and plane waves per rank (36 shapes in all):
+    - `ORTH1` C,N NB×n×P;
+    - `EDDAV` N,N P×n×NB;
+    - the subspace shapes, C,N (n·it)×n×P and N,N P×n×(n·it), with it = 2 and 4.
+  - **Sizes:** `b12` (NB 56, P 592) as the control, `s221` (224, 2,363) and `g331`
+    (504, 5,277).
+  - **Runs:** OpenBLAS against Accelerate, warm and cold, in mirrored order, with 1
+    and then 8 processes. Each step waits up to 10 min for a quiet host, then runs
+    marked exploratory.
+  - **n = 16**, the Mac mini's block with 16 ranks, is recorded for v0.9 but decides
+    nothing here.
+- **Decision rule, fixed before the replay:**
+  - **Candidate:** a family at the `s221` and `g331` sizes with n = 8, if Accelerate
+    is at least 1.1× faster per call than OpenBLAS with 8 processes, warm and cold, by
+    both the median and the slowest replica.
+  - **No candidate:** the rule stays (#37 item 3, not worth it on the M3 Max), and
+    `b12` and `g331s` run on `v07r`.
+  - **A candidate:** a widened rule that routes only those classes and none of the
+    `b12` control shapes. It must then pass #21's VASP gate (TiO2 PBE single point no
+    slower, 3 pairs) and ships as a new configuration. The std systems then run on it.
+    The gam results stand, since they made no ZGEMM calls.
+- **One smoke test** (1 process, 3 repeats, busy host) checked that the tool runs.
+  Its numbers decide nothing.
+- **First night:** `tools/night08a.zsh` runs the replay, then `S-g331g S-v331`.
+  Estimated at ≈1 h plus 6–8 h.
+
 **Budget rule.** The fixed-work series was estimated at about 125 h of quiet
 machine time. If the probes project more than 1.5× that (about 190 h), step 3
 (`s331`) is dropped first, since step 4 still gives a 108-atom point. Any further
