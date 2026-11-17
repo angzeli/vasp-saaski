@@ -14,6 +14,13 @@ fixed before any run, is in [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 - **`scripts/make-binary-manifest.py --variant gam`** writes a manifest for a
   `vasp_gam` relink. The variant must match the object directory the relink used.
 
+### Changed
+
+- **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank
+  reports and binary manifests now record `"name": "vasp-saaski"`. The evidence
+  aggregator accepts both names, so earlier reports still verify. The `VMB_*`
+  settings, `libvmb.a`, `include/vmb.h` and the `vmb.*.v1` schemas keep their names.
+
 ## 0.7.0 (2026-11-17)
 
 CPU-only. v0.7 closes the CPU-side exploration (#23) and freezes the configuration
