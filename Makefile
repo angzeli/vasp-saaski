@@ -187,6 +187,7 @@ test-python:
 	python3 -B tests/test_profile_route.py
 	python3 -B tests/test_compare_runs.py
 	python3 -B tests/test_compare_observables.py
+	python3 -B tests/test_make_binary_manifest.py
 	python3 -B tests/test_vmb_shapes.py
 	python3 -B tests/test_vmb_profile.py
 
