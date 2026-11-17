@@ -5,9 +5,12 @@
 ### Changed
 
 - **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank
-  reports and binary manifests now record `"name": "vasp-saaski"`. The evidence
-  aggregator accepts both names, so earlier reports still verify. The `VMB_*`
-  settings, `libvmb.a`, `include/vmb.h` and the `vmb.*.v1` schemas keep their names.
+  reports now record `"name": "vasp-saaski"`. The evidence aggregator accepts both
+  names, so earlier reports still verify. The `VMB_*` settings, `libvmb.a`,
+  `include/vmb.h` and the `vmb.*.v1` schemas keep their names.
+- **Binary manifests keep `"name": "vasp-metal-backend"`,** the backend name the port
+  runner's v1 manifest contract requires (docs/CONTRACT-v0.3.md, section C). Written
+  with `vasp-saaski`, as the rename first did, the runner refuses them (#35).
 
 ## 0.7.0 (2026-11-17)
 
