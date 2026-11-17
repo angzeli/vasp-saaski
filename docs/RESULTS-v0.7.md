@@ -1,6 +1,6 @@
 # v0.7 results: closing the CPU-side exploration
 
-**Status: phases B (standalone replays), C (implementation) and D (VASP pairs) complete, 16–17 Nov 2026; phases E and F open.**
+**Status: phases B (standalone replays), C (implementation) and D (VASP pairs) complete, 16–17 Nov 2026; phase E has E1 left; phase F open.**
 The decision rules below were fixed on 16 Nov 2026, before any v0.7 measurement.
 Same system, host and toolchain as v0.6 (anatase TiO2, 12 atoms, 8 ranks, MacBook
 Pro M3 Max). VASP is only relinked. Tracking issue: #23.
@@ -466,9 +466,56 @@ a trial: v0.7, then v0.6, then v0.6 and v0.7, then v0.7 and v0.6.
     OpenBLAS start: **2.71–2.75×**, across sessions.
   - E2 measures the same start against v0.7 in one session, on PBE.
 
-## 5. Next
+## 5. Phase E: baselines and the converged run (17 Nov 2026)
 
-- **Phase D:** complete (§4.1–§4.3).
-- **Phase E:** E1–E3 (§1, amended run list).
+All runs are the PBE single point (16 SCF steps, converged), 8 ranks, A B B A A B.
+Times are VASP's `LOOP+`; whole-job wall times are in brackets.
+
+### 5.1 E2: the v0.5 OpenBLAS start against the frozen configuration
+
+v06a-off (OpenBLAS, no plan cache, Homebrew FFTW: the start behind v0.6's T1)
+against v07-armpl-zroute, 08:24–08:28 UTC.
+
+| Pair | Order | v0.5 start (s) | v0.7 (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1 | start, v0.7 | 39.03 (40.40) | 27.75 (29.45) | 1.406× (1.372×) |
+| 2 | v0.7, start | 38.98 (40.24) | 27.62 (29.17) | 1.412× (1.379×) |
+| 3 | start, v0.7 | 38.82 (40.06) | 27.64 (29.30) | 1.404× (1.367×) |
+
+- Every pair is `CPU A/B consistent`, with identical energies and forces.
+- **1.40–1.41× in one session.** That agrees with the product of the separate
+  factors (about 1.3× for v0.6, then 1.11× for v0.7, §4.1).
+- The whole-job factor is lower (1.37–1.38×), because start-up and file input/output
+  take a fixed 1.3–1.7 s that the libraries don't change.
+
+### 5.2 E3: stock VASP against the interposer with everything off
+
+The port's own `vasp_std` (OpenBLAS and Homebrew FFTW linked directly, no libvmb)
+against v06a-off, 08:29–08:34 UTC. Judged with `compare_runs.py --no-backend off`.
+
+| Pair | Order | Stock (s) | v06a-off (s) | Stock ahead by |
+| --- | --- | --- | --- | --- |
+| 1 | stock, off | 38.72 (40.10) | 38.90 (40.19) | 0.47% |
+| 2 | off, stock | 38.79 (40.02) | 38.95 (40.38) | 0.40% |
+| 3 | stock, off | 38.79 (40.05) | 38.80 (40.05) | 0.04% |
+
+- Every pair is `CPU A/B consistent`, with identical energies and forces.
+- **The interposer costs at most 0.5% with everything off.** v06a-off is a fair
+  stand-in for stock VASP, so the v0.5 start stands as the baseline. Against stock,
+  E2's factor would be at most 0.5% lower, about 1.40×.
+- **Launcher note:** the first E3 launch was refused before VASP started. The private
+  runner copy holds no stock binary, so stock runs now go through the port's own
+  runner, whose scripts are identical.
+
+### 5.3 E1: the converged HSE06 run (not yet measured)
+
+The first attempt (00:41 UTC) was stopped by SIGTERM after 4 h 02 min. The chain was
+a background task of the agent's session, and the app shut that session down after
+4 h idle. Its 7 completed SCF steps took 1,615–1,627 s each, as in fixed work, but
+a stopped run is not a result. It reruns detached from the session.
+
+## 6. Next
+
+- **Phase E:** E1 (§5.3).
 - **Phase F:** the results summary, README, CHANGELOG 0.7.0 and the frozen
   configuration for v0.8 and v0.9.
