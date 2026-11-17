@@ -158,8 +158,13 @@ for the `vasp_std` systems.**
     The gam results stand, since they made no ZGEMM calls.
 - **One smoke test** (1 process, 3 repeats, busy host) checked that the tool runs.
   Its numbers decide nothing.
-- **First night:** `tools/night08a.zsh` runs the replay, then `S-g331g S-v331`.
-  Estimated at ≈1 h plus 6–8 h.
+- **First night** (`tools/night08a.zsh`, started 17 Nov 2026):
+  1. The replay.
+  2. The gate, applied automatically by `tools/gate08.py` on the 8-process replay.
+  3. **No candidate:** `S-g331s S-b12 S-g331g S-v331` on `v07r`, in that order, about
+     20–25 h in all. The most expensive and least predictable system goes first, so an
+     overrun past the 12:30 window falls on `v331`, the cheapest to redo.
+     **A candidate or incomplete data:** only `S-g331g S-v331`.
 
 **Budget rule.** The fixed-work series was estimated at about 125 h of quiet
 machine time. If the probes project more than 1.5× that (about 190 h), step 3
