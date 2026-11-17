@@ -1,17 +1,25 @@
 # v0.7 results: closing the CPU-side exploration
 
-**Status: phases B (standalone replays), C (implementation) and D (VASP pairs) complete, 16–17 Nov 2026; phase E has E1 left; phase F open.**
+**Status: complete, 16–17 Nov 2026.** E1, the converged run, is deferred to v0.8 (§1, amended run list).
 The decision rules below were fixed on 16 Nov 2026, before any v0.7 measurement.
 Same system, host and toolchain as v0.6 (anatase TiO2, 12 atoms, 8 ranks, MacBook
 Pro M3 Max). VASP is only relinked. Tracking issue: #23.
 
-**So far.** Arm Performance Libraries' FFT runs VASP's 3D transforms **2.0–2.15×
-faster** than the v0.6 setup with 8 processes, at the same accuracy. That is
-1.34–1.53× ahead of the best FFTW configuration (§2.1). In VASP, the frozen
-configuration (ArmPL FFT and the ZGEMM shape route) is **1.11× faster on the PBE
-single point** and **1.24× faster on HSE06 fixed work** (1.235–1.252×, 3 of 3
-pairs) against v0.6. Every pair is `CPU A/B consistent`. HSE06 fixed work is
-**2.71–2.75×** against the v0.5 OpenBLAS start, across sessions (§4).
+**Result.** v0.7 adds Arm Performance Libraries' FFT, loaded behind a `libfftw3`
+shim, and routes large ZGEMM calls to Accelerate. Everything else stays as in v0.6.
+- **HSE06 fixed work:** 1.24× faster than v0.6 (1.235–1.252×, 3 of 3 pairs). That
+  is **about 2.7×** against the v0.5 OpenBLAS start (≈14,300 s → 5,191–5,273 s),
+  across sessions, so **the 2.5× aim is met**.
+- **PBE single point:** 1.11× against v0.6, and **1.40–1.41× against the v0.5 start**
+  measured in one session (E2).
+- **Converged HSE06 (projection):** about 2.4–2.5× against T1. It is measured in
+  v0.8.
+- **Accuracy:** every pair is `CPU A/B consistent`. With everything off, the
+  interposer costs at most 0.5% against stock VASP (E3), so the baseline is fair.
+
+In the replays, ArmPL ran VASP's 3D transforms 2.0–2.15× faster than the v0.6 setup
+with 8 processes, at the same accuracy, 1.34–1.53× ahead of the best FFTW
+configuration (§2.1). The frozen configuration is in §6.2.
 
 v0.7 tests the last library-level leads on top of the v0.6 setup (DGEMV/DGEMM on
 Accelerate, the FFTW plan cache, NEON FFTW). It then freezes the configuration
@@ -167,6 +175,11 @@ in ABBA order; one VASP run at a time, memory gate, no retries.
 
    The converged triplicate for the manuscript (baseline against the frozen
    configuration, n = 3 each) is v0.8 work.
+
+   **Amended 17 Nov 2026, after E2 and E3.** E1 moves to v0.8, which runs the
+   converged triplicate in one session anyway. A single cross-session run would not
+   be the headline. v0.7 gives the converged figure as a projection only (§6.1).
+   No gate changes.
 
 ### Host
 MacBook Pro, Apple M3 Max (10 performance + 4 efficiency cores), 36 GiB, macOS
@@ -507,15 +520,103 @@ against v06a-off, 08:29–08:34 UTC. Judged with `compare_runs.py --no-backend o
   runner copy holds no stock binary, so stock runs now go through the port's own
   runner, whose scripts are identical.
 
-### 5.3 E1: the converged HSE06 run (not yet measured)
+### 5.3 E1: deferred to v0.8
 
 The first attempt (00:41 UTC) was stopped by SIGTERM after 4 h 02 min. The chain was
 a background task of the agent's session, and the app shut that session down after
-4 h idle. Its 7 completed SCF steps took 1,615–1,627 s each, as in fixed work, but
-a stopped run is not a result. It reruns detached from the session.
+4 h idle. The 7 SCF steps it completed took 1,615–1,627 s each, as in fixed work,
+but a stopped run is not a result. From then on, chains run in their own process
+session. E1 is deferred to v0.8 (§1, amended run list).
 
-## 6. Next
+## 6. Phase F: release (17 Nov 2026)
 
-- **Phase E:** E1 (§5.3).
-- **Phase F:** the results summary, README, CHANGELOG 0.7.0 and the frozen
-  configuration for v0.8 and v0.9.
+**The code change.** `ZGEMM_ROUTE_DEFAULT=1` in the Makefile (commit `8dd290a`), so
+the shape route is on by default; `VMB_ZGEMM_ROUTE=off` restores OpenBLAS.
+- The GPU safety suite (`test_zgemm`) keeps OpenBLAS as its CPU reference, so
+  `make test` runs it with the route off. `test_zgemm_route` checks the route under
+  both settings.
+- `tests/test_profile_route.py` tests the new default and the explicit off setting.
+
+**Tests.** All pass:
+- `make test`: ZGEMM 138 cases, the route under both settings, the Fortran and
+  Accelerate ABI tests, `test_blas_fftw`, and the Python suites;
+- `make test-armpl`;
+- `tests/test_compare_runs.py`, 31 cases.
+
+**Release candidate `v07r`.** Built from `8dd290a` (clean tree) with no flag on the
+command line, relinked on the ArmPL shim and pinned by a reviewed manifest. Smoke
+runs on a busy host, so their times are not measurements:
+- si2 on one rank: complete;
+- PBE single point on 8 ranks: 31.0 s, with energies and forces identical to E2's
+  `v07-armpl-zroute` runs. The run is `CPU A/B consistent`, with the same 37,092
+  cache hits and 2,250 routed ZGEMM calls per rank.
+
+Every rank declares Accelerate, the plan cache, ArmPL behind the shim, and the shape
+route.
+
+### 6.1 Headline
+
+| Case | v0.5 OpenBLAS start | v0.6 setup | v0.7 | v0.7 against the start |
+| --- | --- | --- | --- | --- |
+| HSE06 fixed work | 14,112–14,514 s (v0.5: H7, H10, H2) | 6,380–6,511 s (R2, R3, D2) | 5,191–5,273 s (D2) | **about 2.7×**, across sessions |
+| PBE single point | 38.8–39.0 s (E2) | — | 27.6–27.8 s (E2) | **1.40–1.41×**, one session |
+| Converged HSE06 | 52,056 s (T1) | ≈27,000 s (projected, v0.6 §6) | ≈21,100–21,500 s (projected) | **about 2.4–2.5×**, projected |
+
+- **The factors multiply as expected.** From same-session pairs:
+  - HSE06: 2.19 (v0.6) × 1.24 (v0.7) = 2.72;
+  - PBE: 1.25 × 1.11 = 1.39, against 1.40–1.41× measured directly in E2.
+- **The converged projection** takes T1's 12 SCF steps at v0.7's 1,595–1,627 s per
+  step, plus about 2,000 s for initialisation and the forces (from D2's `LOOP+`).
+  The stopped E1 attempt's steps fall in that range.
+- **Whole-job times are a little lower.** VASP's start-up and file input/output
+  take a fixed few seconds: 1.37–1.38× on PBE, against 1.40–1.41× from `LOOP+`. On
+  HSE06 they are negligible.
+
+### 6.2 The frozen configuration (input to v0.8 and v0.9)
+
+| Part | Frozen choice | Identity |
+| --- | --- | --- |
+| VASP | 6.6.1 `vasp_std`, the port's 321 objects, relinked only | port build `std` |
+| Toolchain | GCC 16.1.0, Open MPI 5.0.9, ScaLAPACK 2.2.3 (Homebrew) | port `toolchain-defaults.txt` |
+| libvmb | commit `8dd290a`, every default | source digest `508918f8…`, `libvmb.a` `fbc0194a…` |
+| DGEMV, DGEMM | Accelerate (`VMB_DBLAS_LIBRARY=accelerate`) | macOS 27.2 |
+| ZGEMM | n ≥ 24, m ≥ 32, k ≥ 56 to Accelerate, the rest to OpenBLAS (`VMB_ZGEMM_ROUTE=shape`) | |
+| Other BLAS, LAPACK | OpenBLAS 0.3.34 (Homebrew), default kernels | |
+| FFT | ArmPL 26.07 (flang-22 build) behind the `libfftw3` shim, `FFTW_ESTIMATE` plans reused by the plan cache (`VMB_FFTW_PLAN_CACHE=1`) | `libarmpl_lp64.dylib` `2af76452…`; shim `0837f0b6…`, source `0804aee8…` |
+| Relink | `make armpl-fftw ARMPL=… ARMPL_PREFIX=DIR`, then `scripts/relink-vasp.sh --fftw-prefix DIR` | manifest `v07r` `03de9c3b…` |
+
+Run settings (ranks, NCORE, KPAR) belong to each system, not to the configuration. On
+the Mac mini (v0.9) the same versions are installed, and new digests are recorded.
+
+**Fallback without ArmPL:** the v0.6 NEON FFTW with the plan cache (`v06r-neon`'s
+FFT). PATIENT wisdom (1.36–1.44× in the replay, §2.1) is the documented next step
+there, not yet implemented.
+
+## 7. Limitations
+
+- One system (TiO2, 12 atoms), one host (M3 Max), 8 ranks, NCORE 1, KPAR 1. The
+  material series and the second host are v0.8 and v0.9 (#12).
+- **Across sessions:** the HSE06 headline against the v0.5 start. Every decision,
+  and the PBE headline, rests on same-session pairs.
+- **Projected, not measured:** the converged HSE06 figure (§6.1). It is measured in
+  v0.8.
+- **ArmPL is a separate download under Arm's licence**, not redistributed here. It
+  ignores FFTW's planner flags and wisdom.
+- **VASP gains less from ArmPL than the replay predicts:** 1.11× on PBE, against
+  1.24×. Plausibly the transforms share caches and memory bandwidth with the rest of
+  the step; this was not investigated.
+- **The ZGEMM route changes results in the last bits,** as Accelerate's DGEMV/DGEMM
+  did in v0.6. Every pair stays `CPU A/B consistent`.
+- **iCloud sync was busy during D2's pairs 2 and 3, and during E2.** It slowed both
+  sides of each pair and changes no decision.
+
+## 8. Next (v0.8)
+
+v0.8 benchmarks the frozen configuration on this host:
+- the material series;
+- the converged TiO2 HSE06 triplicate: the v0.5 start against v0.7, n = 3 each, in
+  one session, timed end to end;
+- every long chain runs in its own process session.
+
+v0.9 repeats the series on the M5 Pro Mac mini (#12). The GPU track stays deferred
+(#13–#19).
