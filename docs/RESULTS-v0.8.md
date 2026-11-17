@@ -111,6 +111,18 @@ session.
 
   No gate, threshold or measure changes.
 
+**Amended 17 Nov 2026, during the untimed block, before any timed run.**
+- **The vacancy's total moment is fixed at 2 μB** (`NUPDOWN = 2`, a spin triplet:
+  two Ti³⁺) in every vacancy input: the relaxation, the PBE+U single point, PBE and
+  HSE06.
+  - The first relaxation (free moment, kept as `superseded/R-v331-free-moment`, 2
+    ionic steps) lost the moment during its first SCF cycle (2 → 0 μB). Every site
+    ended at 0 μB, a non-magnetic state with no Ti³⁺ moments to compare.
+  - The perfect 3×3×1 cell keeps a free moment, so steps 4 and 5 differ by the
+    vacancy and this setting.
+- **The relaxation uses EDIFF = 1e-5** (forces still to 0.02 eV/Å). It is untimed and
+  only supplies the geometry. Every timed run keeps EDIFF = 1e-6.
+
 **Budget rule.** The fixed-work series was estimated at about 125 h of quiet
 machine time. If the probes project more than 1.5× that (about 190 h), step 3
 (`s331`) is dropped first, since step 4 still gives a 108-atom point. Any further
