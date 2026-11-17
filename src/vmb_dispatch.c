@@ -61,6 +61,38 @@ static pthread_once_t init_once = PTHREAD_ONCE_INIT;
 static zgemm_fn cpu_zgemm;
 static char cpu_library[1024];
 
+/* CPU ZGEMM routed by shape (v0.7, #21): with VMB_ZGEMM_ROUTE=shape (the build
+   default ZGEMM_ROUTE_DEFAULT=1 since v0.7, which also covers runners that strip
+   VMB_* settings; VMB_ZGEMM_ROUTE=off restores OpenBLAS), calls
+   the CPU serves go to Accelerate when n >= 24, m >= 32 and k >= 56, and to
+   OpenBLAS otherwise. In the v0.7 replay (8 processes, warm and cold) Accelerate
+   was 1.16-3.5x faster on every census shape in that class and 0.5-0.9x on the
+   thin n = 8 blocks (docs/RESULTS-v0.7.md, section 2.3). Results are each
+   library's own. */
+#ifndef VMB_ZGEMM_ROUTE_DEFAULT
+#define VMB_ZGEMM_ROUTE_DEFAULT 1
+#endif
+#define ZGEMM_ROUTE_RULE "n>=24,m>=32,k>=56"
+#define CONFIG_ERROR 78
+static int route_on;
+static zgemm_fn route_zgemm;  /* Accelerate's, resolved in init() when route_on */
+static _Atomic uint64_t routed_calls;
+
+static int route_selects(int m, int n, int k) { return n >= 24 && m >= 32 && k >= 56; }
+
+__attribute__((constructor)) static void zgemm_route_init(void)
+{
+    const char *v = getenv("VMB_ZGEMM_ROUTE");
+    if (!v)
+        route_on = VMB_ZGEMM_ROUTE_DEFAULT;
+    else if (strcmp(v, "off") == 0 || strcmp(v, "shape") == 0)
+        route_on = v[0] == 's';
+    else {
+        fprintf(stderr, "vmb: VMB_ZGEMM_ROUTE must be off or shape\n");
+        exit(CONFIG_ERROR);
+    }
+}
+
 static const char *const status_names[VMB_NSTATUS] = {
     "ok", "disabled", "trivial", "badarg", "nonfinite", "too_small", "too_large",
     "no_device", "gpu_error", "gpu_nonfinite", "check_failed", "range", "auto_cpu",
@@ -177,6 +209,15 @@ static void init(void)
         fprintf(stderr, "vmb: OpenBLAS zgemm_ not found among loaded images; "
                         "link libvmb.a ahead of -lopenblas\n");
         abort();
+    }
+    if (route_on) {
+        void *h = dlopen("/System/Library/Frameworks/Accelerate.framework/Accelerate",
+                         RTLD_NOW | RTLD_LOCAL);
+        route_zgemm = h ? (zgemm_fn)dlsym(h, "zgemm_") : NULL;
+        if (!route_zgemm) {
+            fprintf(stderr, "vmb: Accelerate zgemm_ not found for VMB_ZGEMM_ROUTE=shape\n");
+            abort();
+        }
     }
     vmb_config_reload();
     if (cfg.report[0] || cfg.telemetry[0])
@@ -506,8 +547,14 @@ void zgemm_(const char *transa, const char *transb, const int *m, const int *n,
     try_ns += t1 - t0;
     if (status != VMB_OK) {
         stats[VMB_STAT_CPU_CALLS]++;
-        cpu_zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc,
-                  len_transa, len_transb);
+        if (route_on && route_selects(*m, *n, *k)) {
+            routed_calls++;
+            route_zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc,
+                        len_transa, len_transb);
+        } else {
+            cpu_zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc,
+                      len_transa, len_transb);
+        }
     }
     uint64_t t2 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     if (status != VMB_OK)
@@ -598,6 +645,13 @@ void vmb_snapshot_get(struct vmb_snapshot *out)
     pthread_mutex_unlock(&gpu_lock);
 }
 
+/* The ZGEMM route declaration for the rank report (v0.7). */
+void vmb_zgemm_route_write_json(FILE *out)
+{
+    fprintf(out, "{\"rule\": \"%s\", \"accelerate_calls\": %llu}",
+            route_on ? ZGEMM_ROUTE_RULE : "off", (unsigned long long)routed_calls);
+}
+
 const char *vmb_cpu_library(void)
 {
     pthread_once(&init_once, init);
@@ -617,6 +671,8 @@ void vmb_report(FILE *out)
     if (err && *err)
         fprintf(out, "vmb.device_error=%s\n", err);
     fprintf(out, "vmb.cpu_library=%s\n", cpu_library);
+    fprintf(out, "vmb.zgemm_route=%s\nvmb.zgemm_route_accelerate_calls=%llu\n",
+            route_on ? ZGEMM_ROUTE_RULE : "off", (unsigned long long)routed_calls);
     for (int i = 0; i < VMB_STAT_REASON_BASE; i++)
         fprintf(out, "vmb.%s=%llu\n", names[i], (unsigned long long)stats[i]);
     for (int s = 0; s < VMB_NSTATUS; s++)

@@ -1,5 +1,90 @@
 # Changelog
 
+## 0.7.0 (2026-11-17)
+
+CPU-only. v0.7 closes the CPU-side exploration (#23) and freezes the configuration
+that v0.8 and v0.9 benchmark. Arm Performance Libraries' FFT, behind a `libfftw3`
+shim, and ZGEMM routed by shape make TiO2 HSE06 fixed work 1.24× faster than v0.6.
+That is **about 2.7×** faster than the OpenBLAS starting point (5,191–5,273 s
+against about 14,300 s), with matching results and VASP itself unchanged. The PBE
+single point is 1.40× faster than the start, measured in one session. Every decision
+follows a rule fixed before measuring.
+Results: [docs/RESULTS-v0.7.md](docs/RESULTS-v0.7.md).
+
+### Changed
+
+- **ZGEMM is routed by shape by default** (`ZGEMM_ROUTE_DEFAULT=1`;
+  `VMB_ZGEMM_ROUTE=off` keeps every call on OpenBLAS).
+  - CPU ZGEMM calls with n ≥ 24, m ≥ 32 and k ≥ 56 go to Accelerate, which was
+    1.16–3.5× faster on them in the replay with 8 processes. The rest stay on
+    OpenBLAS, which is faster on the thin band blocks.
+  - On the TiO2 PBE single point it is no slower in either order (0.999–1.007×,
+    three pairs), `CPU A/B consistent`. This meets the rule fixed before the runs.
+  - Results may differ from OpenBLAS in the last bits.
+- **`make test` runs the GPU safety suite with the route off,** since its CPU
+  reference is OpenBLAS. `test_zgemm_route` covers the route.
+
+### Recommended
+
+- **Arm Performance Libraries 26.07 FFT behind the new `libfftw3` shim,** in place
+  of the NEON FFTW.
+  - TiO2 HSE06 fixed work: 1.235–1.252× faster (three ABBA pairs).
+  - PBE single point: 1.106–1.112× faster (three pairs).
+  - Every pair is `CPU A/B consistent`.
+  - In the replay with 8 processes it ran VASP's transforms 2.0–2.15× faster than
+    the v0.6 setup.
+  - ArmPL is a separate download under Arm's licence and is not redistributed. The
+    NEON FFTW stays the fallback.
+
+### Added
+
+- **`scripts/armpl-fftw-shim.c`** (`make armpl-fftw ARMPL=PATH ARMPL_PREFIX=DIR`).
+  - It is a `libfftw3` that loads ArmPL privately (`RTLD_LOCAL`) and forwards only
+    the 13 FFTW entry points the interposer uses, so ArmPL's BLAS and LAPACK never
+    bind.
+  - `make test-armpl` checks that the transforms are bit-identical to ArmPL called
+    directly and that no BLAS or LAPACK symbol binds to ArmPL.
+  - `scripts/relink-vasp.sh` records ArmPL's path and digest and the shim's source
+    digest in `relink.txt`.
+- **Rank-report fields `fft_library` and `zgemm_route`.**
+  - `fft_library` gives the FFTW image and its backend.
+  - `zgemm_route` gives the rule and the number of routed calls.
+  - `scripts/vmb_evidence.py` checks both on every rank.
+- **`tests/test_zgemm_route.c`.** Every routed call is bit-identical to the library
+  the rule names, with the route on and off.
+- **`bench/fftw_replay`:**
+  - `--flags estimate|measure|patient`;
+  - `--wisdom-in` and `--wisdom-out`;
+  - new-array execute on scratch plans, as the plan cache does;
+  - `--start-at`, so several replicas start together.
+- **`bench/blas_replay`:**
+  - `--lib PATH`, to load any BLAS image such as BLIS;
+  - `--entry fortran|cblas|newlapack`, to pick Accelerate's entry point;
+  - `--dump`, for bitwise checks.
+- **`build/blas_replay_vmb`.** The replay linked like VASP, to measure the
+  interposer itself.
+
+### Not adopted
+
+- **FFTW measured plans (#20).** In the replay, PATIENT was 1.36–1.44× faster and
+  MEASURE 1.20–1.30×, both passing the standalone gate, but ArmPL is faster still.
+  PATIENT wisdom is the documented next step on the FFTW fallback.
+- **A NEON FFTW built for the M3 (#20):** 1.00–1.01×, below the 5% gate.
+- **Another Accelerate entry point for DGEMV/DGEMM (#22):** CBLAS and `$NEWLAPACK`
+  ran 0.92–1.00×.
+- **A trimmed interposer hot path (#22):** it fails the ≥2% gate, so v0.6's path
+  stays.
+- **Another library for the other BLAS calls (#21):** OpenBLAS `armv8` is at parity,
+  BLIS ran 0.46–0.71× and Accelerate 0.52–0.83×.
+
+### Measured
+
+- **Stock VASP against the interposer with everything off:** within 0.5% on the PBE
+  single point (three pairs), with identical results. The v0.5 OpenBLAS start is a
+  fair baseline.
+- **The converged HSE06 run is deferred to v0.8,** which runs it three times per
+  condition in one session. v0.7 projects about 2.4–2.5× against the OpenBLAS start.
+
 ## 0.6.0 (2026-11-16)
 
 CPU-only. The v0.5 routes become the defaults, and a NEON build of FFTW is

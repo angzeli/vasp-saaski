@@ -39,6 +39,9 @@ PLAN_CACHE_DEFAULT ?= 1
 # Build-time default of VMB_DBLAS_LIBRARY (0 openblas, 1 accelerate), likewise.
 # Accelerate since v0.6: converged TiO2 HSE06 1.51x faster, same result (docs/RESULTS-v0.6.md).
 DBLAS_ACCELERATE_DEFAULT ?= 1
+# Build-time default of VMB_ZGEMM_ROUTE (0 off, 1 shape), likewise. Shape since v0.7:
+# no slower on the TiO2 PBE single point in either order (docs/RESULTS-v0.7.md).
+ZGEMM_ROUTE_DEFAULT ?= 1
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -53,7 +56,8 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 .PHONY: all test test-python bench clean FORCE
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
-     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay
+     $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
+     $(BUILD)/test_zgemm_route
 
 $(BUILD):
 	mkdir -p $@
@@ -61,8 +65,8 @@ $(BUILD):
 $(BUILD)/zgemm_df64_metal.h: src/zgemm_df64.metal | $(BUILD)
 	xxd -i -n vmb_kernel_source $< > $@
 
-$(BUILD)/vmb_dispatch.o: src/vmb_dispatch.c include/vmb.h src/vmb_internal.h | $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/vmb_dispatch.o: src/vmb_dispatch.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
+	$(CC) $(CFLAGS) -DVMB_ZGEMM_ROUTE_DEFAULT=$(ZGEMM_ROUTE_DEFAULT) -c $< -o $@
 
 $(BUILD)/vmb_metal.o: src/vmb_metal.m src/vmb_internal.h $(BUILD)/zgemm_df64_metal.h
 	$(CC) $(OBJCFLAGS) -c $< -o $@
@@ -82,9 +86,9 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT)' > $@; \
-	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o; }
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT)' > $@; \
+	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
                    $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_fftw.o
@@ -93,6 +97,10 @@ $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_tel
 
 $(BUILD)/test_zgemm: tests/test_zgemm.c tests/oracle.c tests/oracle.h $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) -Itests tests/test_zgemm.c tests/oracle.c $(LIBS) -o $@
+
+# ZGEMM shape route (v0.7), linked like VASP.
+$(BUILD)/test_zgemm_route: tests/test_zgemm_route.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) -Isrc $< $(LIBS) -o $@
 
 $(BUILD)/test_fortran_abi: tests/test_fortran_abi.f90 $(BUILD)/libvmb.a
 	$(FC) $(FFLAGS) -J$(BUILD) $< $(LIBS) -o $@
@@ -104,6 +112,11 @@ $(BUILD)/shape_replay: bench/shape_replay.c $(BUILD)/libvmb.a
 # without libvmb.a, so the measured calls do not pass through the interposer.
 $(BUILD)/blas_replay: bench/blas_replay.c | $(BUILD)
 	$(CC) $(CFLAGS) $< -L$(OPENBLAS)/lib -lopenblas -o $@
+
+# The same replay through the interposer (#22): linked like VASP, libvmb.a ahead
+# of OpenBLAS, so --lib interposer measures libvmb's own per-call cost.
+$(BUILD)/blas_replay_vmb: bench/blas_replay.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) -DVMB_INTERPOSED $< $(LIBS) -o $@
 
 # ABI of the value-returning BLAS/LAPACK functions VASP imports, against
 # Accelerate as a directly linked VASP sees it (#9): Accelerate first, with the
@@ -130,8 +143,36 @@ $(BUILD)/test_blas_fftw: tests/test_blas_fftw.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) -I$(FFTW)/include $< $(LIBS) \
 	    -L$(FFTW)/lib -lfftw3 -o $@
 
+# ArmPL's FFT behind a libfftw3 shim (v0.7, #24). Not part of `all`: it needs
+# Arm Performance Libraries, which are not in Homebrew's formulae.
+#   make armpl-fftw test-armpl ARMPL=/path/to/libarmpl_lp64.dylib [ARMPL_PREFIX=DIR]
+# VASP then relinks with scripts/relink-vasp.sh --fftw-prefix $(ARMPL_PREFIX).
+# The shim's install name is absolute, so keep ARMPL_PREFIX outside build/ for
+# binaries that must outlive `make clean`.
+ARMPL        ?=
+ARMPL_PREFIX ?= $(abspath $(BUILD))/armpl-fftw
+.PHONY: armpl-fftw test-armpl
+armpl-fftw: $(ARMPL_PREFIX)/lib/libfftw3.dylib
+
+$(ARMPL_PREFIX)/lib/libfftw3.dylib: scripts/armpl-fftw-shim.c
+	@test -f "$(ARMPL)" || { echo "set ARMPL to the path of libarmpl_lp64.dylib" >&2; exit 2; }
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -dynamiclib -install_name $@ -DVMB_ARMPL_LIBRARY='"$(ARMPL)"' $< -o $@
+	printf 'backend=%s\nbackend_sha256=%s\nshim_source_sha256=%s\n' "$(ARMPL)" \
+	    "$$(shasum -a 256 '$(ARMPL)' | cut -d' ' -f1)" "$$(shasum -a 256 $< | cut -d' ' -f1)" \
+	    > $(dir $@)fftw-backend.txt
+
+$(BUILD)/test_fftw_shim: tests/test_fftw_shim.c $(BUILD)/libvmb.a $(ARMPL_PREFIX)/lib/libfftw3.dylib
+	$(CC) $(CFLAGS) -DVMB_ARMPL_LIBRARY='"$(ARMPL)"' $< $(LIBS) -L$(ARMPL_PREFIX)/lib -lfftw3 -o $@
+
+test-armpl: $(BUILD)/test_fftw_shim
+	$(BUILD)/test_fftw_shim
+
 test: all
-	$(BUILD)/test_zgemm
+	@# The GPU safety suite's CPU reference is OpenBLAS; test_zgemm_route covers the route.
+	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm
+	VMB_ZGEMM_ROUTE=shape $(BUILD)/test_zgemm_route
+	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm_route
 	$(BUILD)/test_fortran_abi
 	$(BUILD)/test_blas_fftw
 	@for f in $(ABI_FUNCTIONS); do $(BUILD)/test_accelerate_abi $$f | grep -q ' ok' \

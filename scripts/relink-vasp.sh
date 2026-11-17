@@ -13,6 +13,9 @@
 #   --fftw-prefix   link this FFTW install (PREFIX/lib/libfftw3.dylib, same
 #                   version as the port's) instead of Homebrew's, e.g. a NEON
 #                   build (v0.6); its path and library digest go in relink.txt.
+#                   A prefix from `make armpl-fftw` (v0.7) is a shim over Arm
+#                   Performance Libraries; its fftw-backend.txt (ArmPL's path and
+#                   digest, and the shim's source digest) is copied in too.
 #   PORT_ROOT       VASP port checkout whose toolchain to use: its
 #                   config/toolchain-defaults.txt plus host-local
 #                   private/toolchain.env, read by its scripts/toolchain.py.
@@ -107,6 +110,10 @@ fi
     fftw_lib=$(otool -L "$out/vasp_std_vmb" | awk '/libfftw3/ {print $1}')
     echo "fftw=$fftw_lib"
     echo "fftw_sha256=$(shasum -a 256 "$fftw_lib" | cut -d' ' -f1)"
+    backend_record=$(dirname "$fftw_lib")/fftw-backend.txt
+    if [[ -f $backend_record ]]; then
+        sed 's/^/fftw_/' "$backend_record"
+    fi
     echo "library_sha256=$(shasum -a 256 "$library" | cut -d' ' -f1)"
     if [[ $direct == 1 ]]; then
         # Open MPI's mpifort links with -flat_namespace, so VASP's BLAS references

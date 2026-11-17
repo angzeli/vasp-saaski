@@ -1,10 +1,23 @@
 /* v0.5 standalone DGEMV/DGEMM benchmark on observed VASP shapes (no VASP);
- * ZGEMM added in v0.6.
+ * ZGEMM added in v0.6; other libraries, entry points and the interposer in v0.7.
  *
- *   blas_replay replay SHAPES.tsv --lib openblas|accelerate [--reps R] [--calls N]
- *                      [--cold-mb MB] [--start-at UNIX_SECONDS] --output NEW.tsv
- *   blas_replay batch  SHAPES.tsv --lib openblas|accelerate [--batches 1,2,4,...]
+ *   blas_replay replay SHAPES.tsv --lib openblas|accelerate|PATH [--entry E] [--reps R]
+ *                      [--calls N] [--cold-mb MB] [--start-at UNIX_SECONDS] --output NEW.tsv
+ *   blas_replay batch  SHAPES.tsv --lib openblas|accelerate|PATH [--batches 1,2,4,...]
  *                      [--reps R] --output NEW.tsv
+ *   blas_replay_vmb replay SHAPES.tsv --lib interposer ...   (see below)
+ *
+ * --lib PATH (any value containing '/') loads that BLAS image, for example BLIS.
+ * --entry, for Accelerate only: fortran (the legacy dgemv_ etc., default), cblas
+ * (cblas_* called from a Fortran-argument adapter, as an interposer would), or
+ * newlapack (the dgemv$NEWLAPACK etc. symbols). OpenBLAS's kernel family follows
+ * OPENBLAS_CORETYPE, read when OpenBLAS loads; the header records the core used.
+ * --dump PREFIX writes, per shape, the result of one extra call on inexact inputs
+ * (full-precision values, so the summation order shows in the last bits) to
+ * PREFIX.ID.bin; identical files mean bitwise-identical results.
+ * blas_replay_vmb is this file linked like VASP, libvmb.a ahead of OpenBLAS, and
+ * --lib interposer calls libvmb's dgemv_/dgemm_/zgemm_, which forward to the
+ * library VMB_DBLAS_LIBRARY (or the build default) selects.
  *
  * replay times N consecutive calls of each shape, R times, and reports the median
  * and quartiles per call. With --cold-mb the matrix rotates through a pool at
@@ -51,6 +64,49 @@ void zgemm_(const char *, const char *, const int *, const int *, const int *, c
             const int *, size_t, size_t);
 void openblas_set_num_threads(int);
 int openblas_get_num_threads(void);
+char *openblas_get_corename(void);
+
+/* CBLAS, column-major only (enum values from cblas.h). */
+enum { COL_MAJOR = 102, NO_TRANS = 111, TRANS = 112, CONJ_TRANS = 113 };
+typedef void (*cblas_dgemv_fn)(int, int, int, int, double, const double *, int, const double *,
+                               int, double, double *, int);
+typedef void (*cblas_dgemm_fn)(int, int, int, int, int, int, double, const double *, int,
+                               const double *, int, double, double *, int);
+typedef void (*cblas_zgemm_fn)(int, int, int, int, int, int, const void *, const void *, int,
+                               const void *, int, const void *, void *, int);
+static cblas_dgemv_fn cb_dgemv;
+static cblas_dgemm_fn cb_dgemm;
+static cblas_zgemm_fn cb_zgemm;
+
+static int cb_trans(char t) { return t == 'N' || t == 'n' ? NO_TRANS : t == 'C' || t == 'c' ? CONJ_TRANS : TRANS; }
+
+static void cb_dgemv_adapter(const char *ta, const int *m, const int *n, const double *alpha,
+                             const double *a, const int *lda, const double *x, const int *incx,
+                             const double *beta, double *y, const int *incy, size_t len)
+{
+    (void)len;
+    cb_dgemv(COL_MAJOR, cb_trans(*ta), *m, *n, *alpha, a, *lda, x, *incx, *beta, y, *incy);
+}
+
+static void cb_dgemm_adapter(const char *ta, const char *tb, const int *m, const int *n,
+                             const int *k, const double *alpha, const double *a, const int *lda,
+                             const double *b, const int *ldb, const double *beta, double *c,
+                             const int *ldc, size_t la, size_t lb)
+{
+    (void)la, (void)lb;
+    cb_dgemm(COL_MAJOR, cb_trans(*ta), cb_trans(*tb), *m, *n, *k, *alpha, a, *lda, b, *ldb, *beta,
+             c, *ldc);
+}
+
+static void cb_zgemm_adapter(const char *ta, const char *tb, const int *m, const int *n,
+                             const int *k, const double *alpha, const double *a, const int *lda,
+                             const double *b, const int *ldb, const double *beta, double *c,
+                             const int *ldc, size_t la, size_t lb)
+{
+    (void)la, (void)lb;
+    cb_zgemm(COL_MAJOR, cb_trans(*ta), cb_trans(*tb), *m, *n, *k, alpha, a, *lda, b, *ldb, beta,
+             c, *ldc);
+}
 
 static dgemv_fn gemv;
 static dgemm_fn gemm;
@@ -70,33 +126,62 @@ __attribute__((noreturn)) static void die(const char *msg)
     exit(2);
 }
 
-static void load_library(const char *name)
+static void load_library(const char *name, const char *entry)
 {
     void *g, *m, *z;
+    int is_accelerate = strcmp(name, "accelerate") == 0;
+    if (strcmp(entry, "fortran") && !is_accelerate)
+        die("--entry cblas|newlapack is for --lib accelerate only");
+#ifdef VMB_INTERPOSED
+    if (strcmp(name, "interposer"))
+        die("blas_replay_vmb takes --lib interposer only");
+    g = (void *)dgemv_;
+    m = (void *)dgemm_;
+    z = (void *)zgemm_;
+#else
     if (strcmp(name, "openblas") == 0) {
         g = (void *)dgemv_;
         m = (void *)dgemm_;
         z = (void *)zgemm_;
-    } else if (strcmp(name, "accelerate") == 0) {
-        void *h = dlopen("/System/Library/Frameworks/Accelerate.framework/Accelerate",
-                         RTLD_NOW | RTLD_LOCAL);
+    } else if (is_accelerate || strchr(name, '/')) {
+        void *h = dlopen(is_accelerate ? "/System/Library/Frameworks/Accelerate.framework/Accelerate"
+                                       : name, RTLD_NOW | RTLD_LOCAL);
         if (!h)
-            die("cannot load Accelerate");
-        g = dlsym(h, "dgemv_");
-        m = dlsym(h, "dgemm_");
-        z = dlsym(h, "zgemm_");
+            die("cannot load the library");
+        const char *suffix = strcmp(entry, "newlapack") ? "_" : "$NEWLAPACK";
+        char sym[64];
+        snprintf(sym, sizeof sym, "dgemv%s", suffix), g = dlsym(h, sym);
+        snprintf(sym, sizeof sym, "dgemm%s", suffix), m = dlsym(h, sym);
+        snprintf(sym, sizeof sym, "zgemm%s", suffix), z = dlsym(h, sym);
+        if (!strcmp(entry, "cblas")) {
+            *(void **)&cb_dgemv = dlsym(h, "cblas_dgemv");
+            *(void **)&cb_dgemm = dlsym(h, "cblas_dgemm");
+            *(void **)&cb_zgemm = dlsym(h, "cblas_zgemm");
+            if (!cb_dgemv || !cb_dgemm || !cb_zgemm)
+                die("cblas_dgemv/dgemm/zgemm not found");
+        } else if (strcmp(entry, "fortran") && strcmp(entry, "newlapack")) {
+            die("--entry must be fortran, cblas or newlapack");
+        }
     } else {
-        die("--lib must be openblas or accelerate");
+        die("--lib must be openblas, accelerate or a library path");
     }
+#endif
     Dl_info info;
     if (!g || !m || !z || !dladdr(g, &info))
-        die("dgemv_/dgemm_/zgemm_ not found");
+        die("dgemv/dgemm/zgemm entry points not found");
     snprintf(lib_image, sizeof lib_image, "%s", info.dli_fname);
+#ifndef VMB_INTERPOSED
     if ((strcmp(name, "openblas") == 0) != (strstr(lib_image, "openblas") != NULL))
         die("resolved dgemv_ is not from the requested library");
+#endif
     gemv = (dgemv_fn)g;
     gemm = (dgemm_fn)m;
     zgemm = (zgemm_fn)z;
+    if (!strcmp(entry, "cblas")) {
+        gemv = cb_dgemv_adapter;
+        gemm = cb_dgemm_adapter;
+        zgemm = cb_zgemm_adapter;
+    }
 }
 
 static int read_shapes(const char *path, struct shape **out)
@@ -142,6 +227,13 @@ static void fill(double *x, size_t n, unsigned seed)
         seed = seed * 1103515245u + 12345u;
         x[i] = ((seed >> 8) & 0xffff) / 32768.0 - 1.0;
     }
+}
+
+/* Full-precision values in [-1, 1), deterministic per seed. */
+static void fill_inexact(double *x, size_t n, unsigned seed)
+{
+    for (size_t i = 0; i < n; i++)
+        x[i] = sin(0.7071 * (double)(i + 1) * (double)(seed + 1)) * 0.999;
 }
 
 static int cmp_double(const void *a, const void *b)
@@ -264,7 +356,37 @@ static void wait_until(double start_at)
     }
 }
 
-static void replay(const struct shape *s, int ns, int reps, int calls, double cold_mb, FILE *out)
+static void call_once(const struct shape *x, const double *a, const double *b, double *c)
+{
+    double alpha = 1.0, beta = beta_value(x);
+    const double zalpha[2] = {1.0, 0.0}, zbeta[2] = {beta, 0.0};
+    if (!strcmp(x->op, "dgemv"))
+        gemv(&x->ta, &x->m, &x->n, &alpha, a, &x->lda, b, &x->ldb, &beta, c, &x->ldc, 1);
+    else if (!strcmp(x->op, "zgemm"))
+        zgemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, zalpha, a, &x->lda, b, &x->ldb, zbeta, c,
+              &x->ldc, 1, 1);
+    else
+        gemm(&x->ta, &x->tb, &x->m, &x->n, &x->k, &alpha, a, &x->lda, b, &x->ldb, &beta, c,
+             &x->ldc, 1, 1);
+}
+
+static void dump_inexact(const struct shape *x, size_t a_elems, size_t b_elems, size_t c_elems,
+                         const char *prefix)
+{
+    double *a = malloc(sizeof(double) * a_elems), *b = malloc(sizeof(double) * b_elems);
+    double *c = malloc(sizeof(double) * c_elems);
+    fill_inexact(a, a_elems, 1), fill_inexact(b, b_elems, 2), fill_inexact(c, c_elems, 3);
+    call_once(x, a, b, c);
+    char path[512];
+    snprintf(path, sizeof path, "%s.%s.bin", prefix, x->id);
+    FILE *f = fopen(path, "wbx");
+    if (!f || fwrite(c, sizeof(double), c_elems, f) != c_elems || fclose(f))
+        die("cannot write dump");
+    free(a), free(b), free(c);
+}
+
+static void replay(const struct shape *s, int ns, int reps, int calls, double cold_mb, FILE *out,
+                   const char *dump)
 {
     fprintf(out, "id\top\ttrans\ttransb\tm\tn\tk\tlda\tldb_or_incx\tldc_or_incy\tbeta\t"
                  "pool_copies\tcalls\treps\tq1_us\tmedian_us\tq3_us\tgflops\tmax_rel_err\n");
@@ -309,6 +431,8 @@ static void replay(const struct shape *s, int ns, int reps, int calls, double co
                  &x->ldc, 1, 1);
             err = gemm_error(x, a, b, c0, c, alpha, beta);
         }
+        if (dump)
+            dump_inexact(x, a_elems, b_elems, c_elems, dump);
         double *t = malloc(sizeof(double) * reps);
         for (int r = 0; r < reps; r++) {
             memcpy(c, c0, sizeof(double) * c_elems);
@@ -406,7 +530,7 @@ int main(int argc, char **argv)
 {
     if (argc < 3 || (strcmp(argv[1], "replay") && strcmp(argv[1], "batch")))
         die("usage: blas_replay replay|batch SHAPES.tsv --lib L --output NEW.tsv [options]");
-    const char *lib = NULL, *output = NULL, *batches = "1,2,4,8,16,32,64";
+    const char *lib = NULL, *output = NULL, *batches = "1,2,4,8,16,32,64", *entry = "fortran", *dump = NULL;
     int reps = 15, calls = 200;
     double cold_mb = 0, start_at = 0;
     for (int i = 3; i < argc; i += 2) {
@@ -420,6 +544,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--cold-mb")) cold_mb = atof(v);
         else if (!strcmp(argv[i], "--start-at")) start_at = atof(v);
         else if (!strcmp(argv[i], "--batches")) batches = v;
+        else if (!strcmp(argv[i], "--entry")) entry = v;
+        else if (!strcmp(argv[i], "--dump")) dump = v;
         else die("unknown option");
     }
     if (!lib || !output || reps < 3 || calls < 1)
@@ -429,17 +555,21 @@ int main(int argc, char **argv)
     setenv("OPENBLAS_NUM_THREADS", getenv("OPENBLAS_NUM_THREADS") ? getenv("OPENBLAS_NUM_THREADS") : "1", 1);
     setenv("VECLIB_MAXIMUM_THREADS", getenv("VECLIB_MAXIMUM_THREADS") ? getenv("VECLIB_MAXIMUM_THREADS") : "1", 1);
     openblas_set_num_threads(atoi(getenv("OPENBLAS_NUM_THREADS")));
-    load_library(lib);
+    load_library(lib, entry);
     struct shape *s;
     int ns = read_shapes(argv[2], &s);
     FILE *out = fopen(output, "wx");
     if (!out)
         die("cannot create output (it must not exist)");
-    fprintf(out, "# blas_replay %s lib=%s image=%s openblas_threads=%d veclib_threads=%s\n", argv[1],
-            lib, lib_image, openblas_get_num_threads(), getenv("VECLIB_MAXIMUM_THREADS"));
+    const char *dblas = getenv("VMB_DBLAS_LIBRARY");
+    fprintf(out, "# blas_replay %s lib=%s entry=%s image=%s openblas_threads=%d openblas_core=%s "
+                 "veclib_threads=%s blis_threads=%s vmb_dblas_library=%s\n", argv[1], lib, entry,
+            lib_image, openblas_get_num_threads(), openblas_get_corename(),
+            getenv("VECLIB_MAXIMUM_THREADS"), getenv("BLIS_NUM_THREADS") ? getenv("BLIS_NUM_THREADS") : "-",
+            dblas ? dblas : "build-default");
     wait_until(start_at);
     if (!strcmp(argv[1], "replay")) {
-        replay(s, ns, reps, calls, cold_mb, out);
+        replay(s, ns, reps, calls, cold_mb, out, dump);
     } else {
         int bs[32], nb = 0;
         for (const char *p = batches; *p && nb < 32;) {

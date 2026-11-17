@@ -194,6 +194,41 @@ def check_dblas(report):
     return record['library']
 
 
+ZGEMM_ROUTE_RULES = ('off', 'n>=24,m>=32,k>=56')
+
+
+def check_zgemm_route(report, cpu_calls):
+    """Optional v0.7 ZGEMM shape-route declaration; absent in earlier reports (off)."""
+    record = report.get('zgemm_route')
+    if record is None:
+        return ('off', 0)
+    _require(isinstance(record, dict) and set(record) == {'rule', 'accelerate_calls'}
+             and record['rule'] in ZGEMM_ROUTE_RULES
+             and type(record['accelerate_calls']) is int and record['accelerate_calls'] >= 0,
+             'malformed zgemm_route declaration')
+    _require(record['rule'] != 'off' or record['accelerate_calls'] == 0,
+             'zgemm_route used while declared off')
+    _require(record['accelerate_calls'] <= cpu_calls, 'zgemm_route routed more calls than the CPU served')
+    return (record['rule'], record['accelerate_calls'])
+
+
+def check_fft_library(report):
+    """Optional v0.7 FFT library declaration: the libfftw3 image and, behind a shim
+    (scripts/armpl-fftw-shim.c), the library doing the work. Absent in earlier
+    reports; both fields null when the rank made no FFTW call."""
+    record = report.get('fft_library')
+    if record is None:
+        return None
+    _require(isinstance(record, dict) and set(record) == {'image', 'backend'}
+             and all(record[k] is None or isinstance(record[k], str) for k in record),
+             'malformed fft_library declaration')
+    _require(record['image'] is None or record['image'].startswith('libfftw3'),
+             'fft_library image is not a libfftw3')
+    _require(record['image'] is not None or record['backend'] is None,
+             'fft_library backend without an image')
+    return (record['image'], record['backend']) if record['image'] else None
+
+
 def _shared(report):
     process = report['process']
     return {'backend': json.dumps(report['backend'], sort_keys=True), 'mode': report['mode'],
@@ -213,6 +248,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'gpu_qualified': False, 'backend': None, 'mode': None, 'check': None,
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
+              'fft_library': None, 'zgemm_route': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -262,8 +298,8 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
                 and claim.get('world_size') == world_size and type(claim.get('pid')) is int):
             problems.append(f'rank {rank}: malformed or foreign claim')
 
-    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas = \
-        {}, {}, [], [], {}, {}, {}
+    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route = \
+        {}, {}, [], [], {}, {}, {}, {}, {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -282,6 +318,8 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             check_profile(report, profiles.get(rank), rank, attempt_id, world_size)
             cache_enabled[rank] = check_plan_cache(report)
             dblas[rank] = check_dblas(report)
+            fft[rank] = check_fft_library(report)
+            route[rank] = check_zgemm_route(report, c['cpu_calls'])
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
             continue
@@ -332,6 +370,18 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             'enabled': True, 'ranks': cached,
             **{k: sum(reports[r]['fftw_plan_cache'][k] for r in cached)
                for k in ('hits', 'misses', 'bypassed')}}
+    rules = {route[r][0] for r in counters if r in route}
+    if len(rules) > 1:
+        problems.append('ranks disagree on the ZGEMM route')
+    elif rules and rules != {'off'}:
+        result['zgemm_route'] = {'rule': rules.pop(),
+                                 'accelerate_calls': sum(route[r][1] for r in counters)}
+    ffts = {fft[r] for r in counters if fft.get(r)}
+    if len(ffts) > 1:
+        problems.append('ranks disagree on the FFT library')
+    elif ffts:
+        image, backend = ffts.pop()
+        result['fft_library'] = {'image': image, 'backend': backend}
     libraries = {dblas[r] for r in counters if r in dblas}
     if len(libraries) > 1:
         problems.append('ranks disagree on the DGEMV/DGEMM library')

@@ -225,6 +225,81 @@ class ProfileRouteTest(unittest.TestCase):
         self.assertEqual(self.report()['dblas_library']['library'], 'openblas')
         self.assertTrue(self.report()['dblas_library']['image'].startswith('libopenblas'))
 
+    def test_zgemm_route_default_shape(self):
+        # The shape route is the default since v0.7.
+        self.run_ranks(VMB_PROFILE=None)
+        rule = {'rule': 'n>=24,m>=32,k>=56', 'accelerate_calls': 0}
+        self.assertEqual(self.report()['zgemm_route'], rule)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['zgemm_route'], rule)
+
+    def test_zgemm_route_off(self):
+        # Declared off; such ranks add nothing to the evidence.
+        self.run_ranks(VMB_ZGEMM_ROUTE='off', VMB_PROFILE=None)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(self.report()['zgemm_route'], {'rule': 'off', 'accelerate_calls': 0})
+        self.assertIsNone(result['zgemm_route'])
+
+    def test_zgemm_route_setting_is_checked(self):
+        env = env_for(self.dir, 0, 1, VMB_ZGEMM_ROUTE='on')
+        code = subprocess.run([str(PROBE)], env=env, capture_output=True).returncode
+        self.assertEqual(code, CONFIG_ERROR)
+
+    def test_zgemm_route_declaration_is_checked(self):
+        self.run_ranks(VMB_ZGEMM_ROUTE='shape', VMB_PROFILE=None)
+        self.assertEqual(self.report()['zgemm_route'],
+                         {'rule': 'n>=24,m>=32,k>=56', 'accelerate_calls': 0})
+        result = self.aggregate()
+        self.assertEqual(result['zgemm_route'],
+                         {'rule': 'n>=24,m>=32,k>=56', 'accelerate_calls': 0})
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['zgemm_route'].update(rule='always'), 'malformed zgemm_route'),
+                (lambda d: d['zgemm_route'].update(accelerate_calls=-1), 'malformed zgemm_route'),
+                (lambda d: d['zgemm_route'].update(rule='off', accelerate_calls=1),
+                 'used while declared off'),
+                (lambda d: d['zgemm_route'].update(accelerate_calls=10**9),
+                 'routed more calls than the CPU served'),
+                (lambda d: d['zgemm_route'].update(rule='off'), 'ranks disagree on the ZGEMM route')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertTrue(any(message in p for p in result['problems']), (message, result))
+        path.write_text(json.dumps(original))
+
+    def test_fft_library_declared(self):
+        # v0.7: the libfftw3 image each rank used; no backend behind a real FFTW.
+        self.run_ranks(VMB_PROFILE=None)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        record = self.report()['fft_library']
+        self.assertTrue(record['image'].startswith('libfftw3'), record)
+        self.assertIsNone(record['backend'])
+        self.assertEqual(result['fft_library'], record)
+
+    def test_fft_library_declaration_is_checked(self):
+        self.run_ranks(VMB_PROFILE=None)
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['fft_library'].update(extra=1), 'malformed fft_library'),
+                (lambda d: d['fft_library'].update(image='libarmpl_lp64.dylib'),
+                 'is not a libfftw3'),
+                (lambda d: d['fft_library'].update(image=None, backend='x'),
+                 'backend without an image'),
+                (lambda d: d['fft_library'].update(backend='libarmpl_lp64.dylib'),
+                 'ranks disagree on the FFT library')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertTrue(any(message in p for p in result['problems']), (message, result))
+        path.write_text(json.dumps(original))
+
     def test_dblas_declaration_is_checked(self):
         self.run_ranks(VMB_DBLAS_LIBRARY='accelerate')
         path = self.dir / 'rank-00001.report.json'
