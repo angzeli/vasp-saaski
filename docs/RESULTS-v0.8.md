@@ -161,8 +161,12 @@ localised states, that is reported as a finding, with both states.
 - One VASP run at a time, memory gate (normal pressure, at least 20% free).
 - Host load is recorded before and after each run. Runs that overlap other activity
   are flagged in the analysis, not dropped.
-- Timed runs write no WAVECAR or CHGCAR. The workspace stays on the iCloud-synced
-  Desktop, so sync noise is a stated limitation.
+- Timed runs write no WAVECAR or CHGCAR.
+- **Run outputs are written outside iCloud** (amended 17 Nov 2026, before any timed
+  run), to `~/vasp-runs/v0.8`. After each run ends, and before the next starts, the
+  chain copies it to an external disk (`/Volumes/Scratch/vasp-saaski/vasp-runs-v0.8`).
+  The executables, inputs and libraries stay on the iCloud-synced Desktop: the reviewed
+  manifests pin their paths, and they are only read during a run.
 
 ## 2. Results
 
