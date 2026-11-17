@@ -15,12 +15,73 @@ profile them and to offer two opt-in CPU-side routes.
 
 ## Status
 
-| | v0.1 (`d3be811`) | v0.2 (final safety fix `afb272e`) | v0.3 (`v0.3.0`) | v0.4 (`v0.4.0`) | v0.5 (`v0.5.0`) | v0.6 (`v0.6.0`) | v0.7 (`v0.7.0`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Standalone correctness | verified | **passed** at `afb272e`: 138 C cases, 12 Fortran ABI calls, 15 run-comparison cases | numerical gates unchanged and passing; per-rank report and aggregation tests added | numerical gates unchanged and passing; census, profile and relaxation-comparison tests added | numerical gates unchanged; forwarding, profiling, plan-cache, Accelerate-route and fixed-work comparison tests added | numerical gates unchanged; Accelerate ABI, ZGEMM replay and no-backend comparison tests added; full `make test` passes on the release candidate | numerical gates unchanged; ZGEMM route, ArmPL shim and FFT-library declaration tests added; full `make test` and `make test-armpl` pass on the release candidate |
-| Private relink | verified | verified (link only, `0344fdb` build) | link-only relink on the Mac mini with the port's toolchain convention | link-only relink on the MacBook (M3 Max) | link-only relink on the MacBook (M3 Max) | link-only relink on the MacBook (M3 Max), also linked directly against Accelerate and against a NEON FFTW | link-only relink on the MacBook (M3 Max), with ArmPL behind a `libfftw3` shim |
-| VASP integration | **verified** on Si2: 802/802 GPU results consumed, same TOTEN | **verified on the earlier `0344fdb` build** (Si2: 802/802 consumed, 0 shadow failures, 0 range fallbacks, same TOTEN); **`afb272e` not VASP-tested** | 16-rank managed qualification: see [docs/RESULTS-v0.3.md](docs/RESULTS-v0.3.md) | TiO2 at 8 ranks, two series: PBE relaxation and single point with forced GPU results VASP-verified (4.9M and 1.0M calls, 0 shadow failures); HSE06 single point measured on the CPU only: see [docs/RESULTS-v0.4.md](docs/RESULTS-v0.4.md) | TiO2 at 8 ranks: DGEMV/DGEMM on Accelerate `CPU A/B consistent` with OpenBLAS on the HSE06 fixed-work case (\|dTOTEN\|/N_atoms 7.5e-9 eV/atom): see [docs/RESULTS-v0.5.md](docs/RESULTS-v0.5.md) | TiO2 at 8 ranks: every v0.6 pair `CPU A/B consistent`, including a converged HSE06 run on each library (same energy, forces and band edges in 12 SCF steps): see [docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md) | TiO2 at 8 ranks: every v0.7 pair `CPU A/B consistent`; stock VASP and the interposer with everything off within 0.5%: see [docs/RESULTS-v0.7.md](docs/RESULTS-v0.7.md) |
-| VASP performance acceleration | not established | **not established**; synthetic benchmarks exploratory only (busy host) | **not established** | **not established**: no TiO2 ZGEMM call reaches the GPU-win region; forcing ZGEMM onto the GPU is 2.6× slower end to end with PBE, and ZGEMM is 0.008% of rank time with HSE06 | **CPU-side only, opt-in**: DGEMV/DGEMM on Accelerate is 1.76× faster end to end on the TiO2 HSE06 fixed-work case (two pairs in opposite orders), 1.04× on the PBE single point. No GPU speedup | **CPU-side, on by default**: TiO2 HSE06 fixed work **about 2.2× faster** than OpenBLAS with the NEON FFTW (Accelerate DGEMV/DGEMM and the plan cache, both default, give about 1.97×); converged HSE06 1.51× on the Accelerate route alone; PBE about 1.3×. No GPU speedup | **CPU-side, on by default**: TiO2 HSE06 fixed work **about 2.7× faster** than OpenBLAS with ArmPL's FFT (1.24× over v0.6); PBE 1.40× in one session; converged HSE06 projected at about 2.4–2.5×. No GPU speedup |
+**Current release: v0.7.0** (CPU only). TiO2 HSE06 fixed work runs **about 2.7×
+faster** than the OpenBLAS starting point, and the PBE single point 1.40×, with
+results `CPU A/B consistent`. The GPU route gives no VASP speedup.
+
+| Release | Focus | Main result | Results |
+| --- | --- | --- | --- |
+| **v0.7.0** | ArmPL FFT; ZGEMM routed by shape | HSE06 fixed work **≈2.7×** vs OpenBLAS; PBE 1.40× | [v0.7](docs/RESULTS-v0.7.md) |
+| v0.6.0 | CPU routes on by default; NEON FFTW | HSE06 fixed work ≈2.2×; PBE ≈1.3× | [v0.6](docs/RESULTS-v0.6.md) |
+| v0.5.0 | Call profiles; opt-in CPU routes | DGEMV/DGEMM on Accelerate: 1.76× on HSE06 fixed work | [v0.5](docs/RESULTS-v0.5.md) |
+| v0.4.0 | TiO2 on the M3 Max | No ZGEMM call reaches the GPU-win region | [v0.4](docs/RESULTS-v0.4.md) |
+| v0.3.0 | Managed 16-rank evidence | Per-rank reports; pinned binary manifests | [v0.3](docs/RESULTS-v0.3.md) |
+| v0.2 | Safety fix (`afb272e`) | v0.1's silent wrong-result defect fixed | [v0.2](docs/RESULTS-v0.2.md) |
+| v0.1 | Metal ZGEMM (`d3be811`) | Si2: GPU results consumed, same TOTEN; slower than the CPU | [v0.1](docs/RESULTS-v0.1.md) |
+
+<details>
+<summary>Full status by release</summary>
+
+**v0.7 (`v0.7.0`)**
+
+- Standalone correctness: numerical gates unchanged; ZGEMM route, ArmPL shim and FFT-library declaration tests added; full `make test` and `make test-armpl` pass on the release candidate
+- Private relink: link-only relink on the MacBook (M3 Max), with ArmPL behind a `libfftw3` shim
+- VASP integration: TiO2 at 8 ranks: every v0.7 pair `CPU A/B consistent`; stock VASP and the interposer with everything off within 0.5%: see [docs/RESULTS-v0.7.md](docs/RESULTS-v0.7.md)
+- VASP performance acceleration: **CPU-side, on by default**: TiO2 HSE06 fixed work **about 2.7× faster** than OpenBLAS with ArmPL's FFT (1.24× over v0.6); PBE 1.40× in one session; converged HSE06 projected at about 2.4–2.5×. No GPU speedup
+
+**v0.6 (`v0.6.0`)**
+
+- Standalone correctness: numerical gates unchanged; Accelerate ABI, ZGEMM replay and no-backend comparison tests added; full `make test` passes on the release candidate
+- Private relink: link-only relink on the MacBook (M3 Max), also linked directly against Accelerate and against a NEON FFTW
+- VASP integration: TiO2 at 8 ranks: every v0.6 pair `CPU A/B consistent`, including a converged HSE06 run on each library (same energy, forces and band edges in 12 SCF steps): see [docs/RESULTS-v0.6.md](docs/RESULTS-v0.6.md)
+- VASP performance acceleration: **CPU-side, on by default**: TiO2 HSE06 fixed work **about 2.2× faster** than OpenBLAS with the NEON FFTW (Accelerate DGEMV/DGEMM and the plan cache, both default, give about 1.97×); converged HSE06 1.51× on the Accelerate route alone; PBE about 1.3×. No GPU speedup
+
+**v0.5 (`v0.5.0`)**
+
+- Standalone correctness: numerical gates unchanged; forwarding, profiling, plan-cache, Accelerate-route and fixed-work comparison tests added
+- Private relink: link-only relink on the MacBook (M3 Max)
+- VASP integration: TiO2 at 8 ranks: DGEMV/DGEMM on Accelerate `CPU A/B consistent` with OpenBLAS on the HSE06 fixed-work case (|dTOTEN|/N_atoms 7.5e-9 eV/atom): see [docs/RESULTS-v0.5.md](docs/RESULTS-v0.5.md)
+- VASP performance acceleration: **CPU-side only, opt-in**: DGEMV/DGEMM on Accelerate is 1.76× faster end to end on the TiO2 HSE06 fixed-work case (two pairs in opposite orders), 1.04× on the PBE single point. No GPU speedup
+
+**v0.4 (`v0.4.0`)**
+
+- Standalone correctness: numerical gates unchanged and passing; census, profile and relaxation-comparison tests added
+- Private relink: link-only relink on the MacBook (M3 Max)
+- VASP integration: TiO2 at 8 ranks, two series: PBE relaxation and single point with forced GPU results VASP-verified (4.9M and 1.0M calls, 0 shadow failures); HSE06 single point measured on the CPU only: see [docs/RESULTS-v0.4.md](docs/RESULTS-v0.4.md)
+- VASP performance acceleration: **not established**: no TiO2 ZGEMM call reaches the GPU-win region; forcing ZGEMM onto the GPU is 2.6× slower end to end with PBE, and ZGEMM is 0.008% of rank time with HSE06
+
+**v0.3 (`v0.3.0`)**
+
+- Standalone correctness: numerical gates unchanged and passing; per-rank report and aggregation tests added
+- Private relink: link-only relink on the Mac mini with the port's toolchain convention
+- VASP integration: 16-rank managed qualification: see [docs/RESULTS-v0.3.md](docs/RESULTS-v0.3.md)
+- VASP performance acceleration: **not established**
+
+**v0.2 (final safety fix `afb272e`)**
+
+- Standalone correctness: **passed** at `afb272e`: 138 C cases, 12 Fortran ABI calls, 15 run-comparison cases
+- Private relink: verified (link only, `0344fdb` build)
+- VASP integration: **verified on the earlier `0344fdb` build** (Si2: 802/802 consumed, 0 shadow failures, 0 range fallbacks, same TOTEN); **`afb272e` not VASP-tested**
+- VASP performance acceleration: **not established**; synthetic benchmarks exploratory only (busy host)
+
+**v0.1 (`d3be811`)**
+
+- Standalone correctness: verified
+- Private relink: verified
+- VASP integration: **verified** on Si2: 802/802 GPU results consumed, same TOTEN
+- VASP performance acceleration: not established
+
+</details>
 
 **Companion repositories.** Relinking and managed runs use the VASP port
 [angzeli/vasp-6.6.1-macos-arm64-port](https://github.com/angzeli/vasp-6.6.1-macos-arm64-port)
