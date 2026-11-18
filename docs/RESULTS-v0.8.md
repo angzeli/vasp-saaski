@@ -1,7 +1,17 @@
 # v0.8 results: the material series on the MacBook
 
-**Status: planned, 17 Nov 2026. Nothing has been measured yet.** The plan below is
-fixed before any v0.8 VASP run. Tracking issue: #31, with sub-issues #27–#30.
+**Status: stage v0.8a in progress, 18 Nov 2026.** The first night is measured. The
+B′ gates are running. The plan and every amendment below were fixed before the runs
+they govern. Tracking: #31.
+
+**Stages** (decided 18 Nov 2026). v0.8 runs in three stages, each with its own PR into
+`main`. Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8c.
+
+| Stage | Purpose | Tracking |
+| --- | --- | --- |
+| v0.8a | The frozen v0.7 configuration on the first systems, the diagnosis, and the DGEMV stride route (#39) | #42, PR #34 |
+| v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43 |
+| v0.8c | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
 
 v0.8 benchmarks the configuration v0.7 froze ([RESULTS-v0.7.md](RESULTS-v0.7.md)
 §6.2), unchanged, against the v0.5 OpenBLAS start. The systems are TiO2 at three
