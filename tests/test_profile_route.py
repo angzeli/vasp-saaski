@@ -308,7 +308,10 @@ class ProfileRouteTest(unittest.TestCase):
                 (lambda d: d['dblas_library'].update(library='mkl'), 'malformed dblas_library'),
                 (lambda d: d['dblas_library'].update(image='libopenblas.0.dylib'),
                  'image does not match'),
-                (lambda d: d.update(dblas_library={'library': 'openblas', 'image': None}),
+                (lambda d: d.update(dblas_library={'library': 'openblas', 'image': None},
+                                    dblas_route={'dgemv': 'off', 'dgemm': 'off',
+                                                 'dgemv_strided_calls': 0,
+                                                 'dgemv_unit_stride_calls': 0}),
                  'ranks disagree on the DGEMV/DGEMM library')):
             doc = json.loads(json.dumps(original))
             change(doc)
@@ -316,6 +319,67 @@ class ProfileRouteTest(unittest.TestCase):
             result = self.aggregate()
             self.assertEqual(result['evidence'], 'INVALID')
             self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dblas_route_declaration_is_checked(self):
+        # v0.8 (#39): the DGEMV stride route and DGEMM library declaration.
+        self.run_ranks(VMB_DBLAS_LIBRARY='accelerate', VMB_DGEMV_ROUTE='stride')
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_route']['dgemv'], 'stride')
+        self.assertEqual(result['dblas_route']['dgemm'], 'accelerate')
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['dblas_route'].update(dgemv='size'), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv_strided_calls=-1), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv='off'), 'disagrees with the declared'),
+                (lambda d: d['dblas_route'].update(dgemv='all', dgemv_strided_calls=3),
+                 'counted calls without the stride route'),
+                (lambda d: d['dblas_route'].update(dgemm='openblas'),
+                 'ranks disagree on the DGEMV/DGEMM route')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertEqual(result['evidence'], 'INVALID')
+            self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dblas_route_small_threshold_is_checked(self):
+        # v0.8 (#39): stride+small, and the earlier four-field declaration still verifies.
+        self.run_ranks(VMB_DBLAS_LIBRARY='accelerate', VMB_DGEMV_ROUTE='stride+small')
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_route']['dgemv'], 'stride+small')
+        paths = sorted(self.dir.glob('rank-*.report.json'))
+        originals = {p: json.loads(p.read_text()) for p in paths}
+        for p, doc in originals.items():  # as a v08s1 report: no threshold fields
+            d = json.loads(json.dumps(doc))
+            d['dblas_route'] = {k: v for k, v in d['dblas_route'].items()
+                                if k not in ('small_bytes', 'dgemv_unit_small_calls')}
+            d['dblas_route']['dgemv'] = 'stride'
+            p.write_text(json.dumps(d))
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_route']['dgemv_unit_small_calls'], 0)
+        path = paths[1]
+        for change, message in (
+                (lambda d: d['dblas_route'].update(dgemv='stride', dgemv_unit_small_calls=2),
+                 'small calls without stride+small'),
+                (lambda d: d['dblas_route'].pop('small_bytes'), 'malformed dblas_route')):
+            for p, doc in originals.items():
+                p.write_text(json.dumps(doc))
+            doc = json.loads(json.dumps(originals[path]))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertEqual(result['evidence'], 'INVALID')
+            self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dblas_route_settings_are_checked(self):
+        for name in ('VMB_DGEMV_ROUTE', 'VMB_DGEMM_LIBRARY', 'VMB_DGEMV_SMALL_BYTES'):
+            env = env_for(self.dir, 0, 1, VMB_DBLAS_LIBRARY='accelerate', **{name: 'bogus'})
+            code = subprocess.run([str(PROBE)], env=env, capture_output=True).returncode
+            self.assertEqual(code, CONFIG_ERROR, name)
 
     def test_dblas_setting_is_checked(self):
         env = env_for(self.dir, 0, 1, VMB_DBLAS_LIBRARY='mkl')

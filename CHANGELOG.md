@@ -1,9 +1,52 @@
 # Changelog
 
-## Unreleased
+## Unreleased (v0.8)
+
+v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
+three stages, v0.8a, v0.8b and v0.8c. The stages aren't tagged; v0.8.0 is released at
+the end of v0.8c. The plan, fixed before any run, is in
+[docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
+
+**Stage v0.8a (18 Nov 2026).**
+- **v0.7's configuration, measured in triplicate, one session:** TiO2 HSE06 fixed work
+  2.70×, PBE 1.39× (12 atoms). On the 108-atom cell, HSE06 1.77× but PBE **0.76×**. On
+  `vasp_gam`, HSE06 0.93×.
+- **Both losses diagnosed:** the projector DGEMVs of large cells (#39), and the plan
+  cache missing `vasp_gam`'s real-to-complex FFTs (#40, for v0.8b).
+- **The new DGEMV route** fixes the first: the 108-atom PBE run is now 1.02× faster
+  than the OpenBLAS start and 1.35× faster than v0.7, and the 12-atom results are
+  unchanged.
+
+### Added
+
+- **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
+  total and site magnetic moments of two runs (`pair`), or the energy per atom across
+  cells that fold exactly (`fold`), against thresholds fixed before the runs. Tested
+  by `tests/test_compare_observables.py`, part of `make test-python`.
+- **`scripts/make-binary-manifest.py --variant gam`** writes a manifest for a
+  `vasp_gam` relink. The variant must match the object directory the relink used.
 
 ### Changed
 
+- **DGEMV is routed by stride and size (#39), the new default** (`DGEMV_ROUTE_DEFAULT=2`,
+  `stride+small`; `VMB_DGEMV_ROUTE=stride` or `=all`, the latter restoring v0.7's
+  every-DGEMV-to-Accelerate). With Accelerate selected:
+  - DGEMV calls with `incx` or `incy` other than 1 go to Accelerate. These are the
+    HSE06 augmentation DGEMVs, on which OpenBLAS is 10–14× slower.
+  - Unit-stride DGEMV calls go to Accelerate when the matrix is at most
+    `DGEMV_SMALL_BYTES` (1 MiB; `VMB_DGEMV_SMALL_BYTES`). That covers the projector
+    tables of small cells, which stay in cache. Larger ones go to OpenBLAS.
+  - The evidence for the split:
+    - with stride alone, 12-atom TiO2 PBE ran 3.3–4.1% slower than `v07r`;
+    - on the 108-atom cell, `v07r` was 1.32× slower than the OpenBLAS start, while
+      the stride route made it 1.02× faster than the start and 1.35× faster than
+      `v07r`.
+  - The 1 MiB boundary is this host's; #38 calibrates it per machine.
+  - The rank report's new `dblas_route` section declares the route, the threshold and
+    the three kinds of call, and `scripts/vmb_evidence.py` checks it.
+  - Results may differ in the last bits from v0.7's.
+- **DGEMM's library is a build default** (`DGEMM_ACCELERATE_DEFAULT`, 1 = Accelerate,
+  as before; `VMB_DGEMM_LIBRARY=accelerate|openblas`). v0.8 decides it by VASP pairs.
 - **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank
   reports now record `"name": "vasp-saaski"`. The evidence aggregator accepts both
   names, so earlier reports still verify. The `VMB_*` settings, `libvmb.a`,

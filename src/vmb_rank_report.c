@@ -342,6 +342,10 @@ static void write_report(FILE *out, void *arg)
     fprintf(out, " \"dblas_library\": ");
     vmb_dblas_write_json(out);
     fprintf(out, ",\n");
+    /* DGEMV/DGEMM route declaration (v0.8, #39): additive. */
+    fprintf(out, " \"dblas_route\": ");
+    vmb_dblas_route_write_json(out);
+    fprintf(out, ",\n");
     /* ZGEMM route declaration (v0.7): additive. */
     fprintf(out, " \"zgemm_route\": ");
     vmb_zgemm_route_write_json(out);
