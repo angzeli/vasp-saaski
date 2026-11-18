@@ -1,7 +1,9 @@
 # v0.8 results: the material series on the MacBook
 
-**Status: stage v0.8a complete, 18 Nov 2026 (§2.1).** Stages v0.8b and v0.8c follow. The
-plan and every amendment below were fixed before the runs they govern. Tracking: #31.
+**Status: stage v0.8a complete, 18 Nov 2026 (§2.1). Stage v0.8b: the gam plan cache is
+built and its standalone gate passes; its VASP gates are fixed (§1, last amendment) and
+not yet run.** Stage v0.8c follows. The plan and every amendment below were fixed before
+the runs they govern. Tracking: #31.
 
 **Stages** (decided 18 Nov 2026). v0.8 runs in three stages, each with its own PR into
 `main`. Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8c.
@@ -261,6 +263,63 @@ localised states, that is reported as a finding, with both states.
     show no small unit-stride calls on the projector tables.
 - G3 (`b12` HSE06) then runs on B‴ against `v07r`. G4 moves to v0.8b: DGEMM stays on
   Accelerate, as in v0.7, until it's decided.
+
+**Amended 18 Nov 2026, stage v0.8b, before any v0.8b VASP run: the gam plan cache (#40),
+G4, and v0.8c's probes.**
+- **Which plans:** `vasp_gam`'s FFTW calls, from its source (`fftw.F`, `fft_base.F`).
+  The 108-atom cell uses serial 3D FFTs for the orbitals and the exact exchange (OUTCAR).
+  Those go through `FFTBRC_PLAN`, which plans an `FFTW_ESTIMATE` r2c or c2r 3D plan in
+  place, executes it once and destroys it, on every transform. The batched and 1D plans
+  (`FFTBRC_PLAN_MPI`, the parallel charge FFTs) run far less often and stay uncached.
+- **The cache change** (commit `46ee3ba`): `dfftw_plan_dft_r2c_3d_` and
+  `dfftw_plan_dft_c2r_3d_` are cached as `dfftw_plan_dft_3d_` is. The rank report counts
+  hits and misses per kind. Bit-identical to fresh plans on FFTW and on ArmPL, on the
+  108-atom grids, in place, with new arrays and through `dfftw_execute_`.
+- **Standalone gate, passed before any VASP run** (`tools/fftgate08b.zsh`; 8 replicas on
+  ArmPL, rounds P C C P, medians of 16 replica runs). Gate: planned per call over planned
+  once, per transform, at least 1.1 for every shape:
+
+  | Shape | Planned per call (µs) | Planned once (µs) | Ratio |
+  | --- | --- | --- | --- |
+  | orbitals, r2c 90×90×80 | 1,944 | 1,641 | 1.19 |
+  | orbitals, c2r 90×90×80 | 3,180 | 2,775 | 1.15 |
+  | exact exchange, r2c 70×70×60 | 869 | 636 | 1.37 |
+  | exact exchange, c2r 70×70×60 | 1,156 | 862 | 1.34 |
+
+  Every shape passing is stronger than #40's census-weighted figure, whatever the weights.
+- **Builds** (ArmPL FFT, ZGEMM shape route, DGEMV `stride+small`, as B‴):
+
+  | Build | Plan cache | DGEMM | Manifests |
+  | --- | --- | --- | --- |
+  | R = B‴ (v0.8a) | 3D complex plans | Accelerate | `v08s3`, `v08s3g` |
+  | C | also r2c/c2r 3D plans | Accelerate | `v08b1`, `v08b1g` |
+  | D | as C | OpenBLAS | `v08b2g` |
+
+- **Gates** (`tools/night08b.zsh`, one session, in this order, every pair
+  `CPU A/B consistent`, "no slower" = within 3% in every pair):
+
+  | Step | Case | Order | Passes when |
+  | --- | --- | --- | --- |
+  | G4p | `g331g` PBE | A C D D C A A C D | G4's PBE half (below); also reports C against A on gam PBE |
+  | F1 | `g331g` HSE06 fixed work | A R C C R A A R C | C no slower than A, and faster than R |
+  | F2 | `v331` HSE06 fixed work | A R C C R A A R C | as F1 |
+  | F3 | `b12` HSE06 fixed work | R C C R R C | C no slower than R |
+  | F3p | `b12` PBE | R C C R R C | C no slower than R |
+  | G4h | `g331g` HSE06 fixed work | C D D C C D | G4's HSE06 half |
+
+  - **#40 passes** when F1 to F3p all pass. C then replaces B‴ as the configuration, and
+    the gam cases are re-measured on it in v0.8c. Otherwise B‴ stays, and the result
+    and its cause are recorded in #40.
+  - **G4's rule, unchanged:** DGEMM moves to OpenBLAS (D) only if D is at least 3% faster
+    than C in every pair of G4p and G4h. Otherwise it stays on Accelerate. G4 now runs
+    on C, not on B′ and B″, so it tests the build that ships.
+  - **The chain stops** at the first gam C or D run with no real-to-complex cache hits
+    in its rank report.
+- **v0.8c's probes, run at the end of the same chain:** `W-<sys>` (the PBE precursor)
+  and `P-<sys>` (HSE06, 1 SCF step plus forces) for `s221`, `s331` and `c14`, with
+  `series08.zsh`'s timeouts. They run on R (B‴), not on `v07r` as first planned: R is
+  v0.8a's configuration, and on std C plans exactly as R does. The probes only time the
+  cases, for v0.8c's budget rule, so G4's outcome moves them by a few percent at most.
 
 ## 2. Results
 
