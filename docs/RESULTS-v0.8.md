@@ -247,6 +247,22 @@ localised states, that is reported as a finding, with both states.
   is a size threshold on top of the stride rule, decided by its own replay and gates
   and recorded here first.
 
+**Amended 18 Nov 2026, after G1 and G2 and before any B‴ run.**
+- **G1 passes, G2 fails:**
+  - **G1** (`g331s` PBE): B′ is 1.02–1.05× faster than A and 1.34–1.41× faster than
+    `v07r`, in every block.
+  - **G2** (`b12` PBE): B′ is 3.3–4.1% slower than `v07r`, against the 3% limit.
+- **B‴ = B′ plus a size threshold** (`stride+small`, commit `7f124e8`, manifests
+  `v08s3`, `v08s3g`): unit-stride DGEMV whose matrix is at most 1 MiB also goes to
+  Accelerate. That covers every 12-atom projector table (Ti 0.68 MB, O 0.30 MB) and
+  none of the 48- or 108-atom ones (Ti 2.7–6.1 MB).
+- **Its gates** (`tools/gates08.zsh`, every pair `CPU A/B consistent`):
+  - **G2b** (`b12` PBE, B R R B B R): B‴ no slower than `v07r` in every pair.
+  - **G1s** (`g331s` PBE spot-check, P R): B‴ within 3% of B′, and its route counts
+    show no small unit-stride calls on the projector tables.
+- G3 (`b12` HSE06) then runs on B‴ against `v07r`. G4 moves to v0.8b: DGEMM stays on
+  Accelerate, as in v0.7, until it's decided.
+
 ## 2. Results
 
 Pending.
