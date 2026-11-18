@@ -211,6 +211,32 @@ localised states, that is reported as a finding, with both states.
   The executables, inputs and libraries stay on the iCloud-synced Desktop: the reviewed
   manifests pin their paths, and they are only read during a run.
 
+**Amended 18 Nov 2026, after the first night and before any B′ run: the B′ gates (#39).**
+- **Builds,** all from commit `23edc89`, ArmPL FFT, plan cache, ZGEMM shape route:
+
+  | Build | DGEMV | DGEMM | Manifests |
+  | --- | --- | --- | --- |
+  | B′ | stride route | Accelerate | `v08s1`, `v08s1g` |
+  | B″ | stride route | OpenBLAS | `v08s2`, `v08s2g` |
+
+  The stride route: DGEMV with `incx` or `incy` ≠ 1 to Accelerate, unit stride to
+  OpenBLAS (#39, from the boundary replay).
+- **Gates** (`tools/gates08.zsh`, one session, every pair `CPU A/B consistent`):
+
+  | Gate | Case | Order | Passes when |
+  | --- | --- | --- | --- |
+  | G1 | `g331s` PBE | A B P P B A A B P | B′ no slower than A, and faster than `v07r` |
+  | G2 | `b12` PBE | B P P B B P | B′ no slower than `v07r` |
+  | G3 | `b12` HSE06 fixed work | B P P B B P | B′ no slower than `v07r` |
+  | G4 | `g331g` PBE and HSE06 (gam, DGEMM-heavy) | P Q Q P P Q | see below |
+
+  - **G4's rule:** DGEMM moves to OpenBLAS (B″) only if B″ is at least 3% faster
+    than B′ in every pair of both. Otherwise it stays on Accelerate.
+  - "No slower" uses #21's 3% band in every pair.
+- **If G2 fails:** at 12 atoms the projector tables fit in cache. The candidate fix
+  is a size threshold on top of the stride rule, decided by its own replay and gates
+  and recorded here first.
+
 ## 2. Results
 
 Pending.
