@@ -8,7 +8,11 @@
  *    and the shim are bit-identical to ArmPL's own dfftw_* called directly: the
  *    3D shapes of the HSE06 and PBE censuses in both directions, a batched 1D
  *    transform, and batched real-to-complex and back.
- * 3. The rank report's fft_library names the shim's libfftw3 and ArmPL. */
+ * 3. Since v0.8 (#40): vasp_gam's 3D real-to-complex transforms in place, on the
+ *    108-atom cell's orbital and exact-exchange grids, through the cache (a new
+ *    entry, then a hit on other arrays, and dfftw_execute_ on a handle) are
+ *    bit-identical to ArmPL's own plans, both ways; the cache declares them.
+ * 4. The rank report's fft_library names the shim's libfftw3 and ArmPL. */
 #define _DARWIN_C_SOURCE
 #include <complex.h>
 #include <dlfcn.h>
@@ -33,10 +37,17 @@ void dfftw_plan_many_dft_r2c_(plan_t *, const int *, const int *, const int *, v
 void dfftw_plan_many_dft_c2r_(plan_t *, const int *, const int *, const int *, void *,
                               const int *, const int *, const int *, void *, const int *,
                               const int *, const int *, const int *);
+void dfftw_plan_dft_r2c_3d_(plan_t *, const int *, const int *, const int *, void *, void *,
+                            const int *);
+void dfftw_plan_dft_c2r_3d_(plan_t *, const int *, const int *, const int *, void *, void *,
+                            const int *);
 void dfftw_execute_(const plan_t *);
 void dfftw_execute_dft_(const plan_t *, void *, void *);
+void dfftw_execute_dft_r2c_(const plan_t *, void *, void *);
+void dfftw_execute_dft_c2r_(const plan_t *, void *, void *);
 void dfftw_destroy_plan_(const plan_t *);
 void vmb_fftw_library_write_json(FILE *out);
+void vmb_fftw_cache_write_json(FILE *out);
 
 static int failures;
 static void check(int ok, const char *what)
@@ -66,6 +77,8 @@ static struct {
     void (*plan_many_c)(plan_t *, const int *, const int *, const int *, void *, const int *,
                         const int *, const int *, void *, const int *, const int *, const int *,
                         const int *);
+    void (*plan_real[2])(plan_t *, const int *, const int *, const int *, void *, void *,
+                         const int *);  /* r2c, c2r */
     void (*execute)(const plan_t *);
     void (*destroy)(const plan_t *);
 } ref;
@@ -171,6 +184,45 @@ static void case_many_real(void)
     free(pristine), free(a), free(c);
 }
 
+/* In place, as vasp_gam's FFTBRC_PLAN: r2c on real data, then c2r on its result. */
+static void case_real_3d(int nx, int ny, int nz)
+{
+    typedef void (*plan_fn)(plan_t *, const int *, const int *, const int *, void *, void *,
+                            const int *);
+    typedef void (*exec_fn)(const plan_t *, void *, void *);
+    static const plan_fn plan[2] = {dfftw_plan_dft_r2c_3d_, dfftw_plan_dft_c2r_3d_};
+    static const exec_fn exec[2] = {dfftw_execute_dft_r2c_, dfftw_execute_dft_c2r_};
+    static const char *const name[2] = {"r2c", "c2r"};
+    const int flags = 64;  /* FFTW_ESTIMATE, as VASP plans */
+    size_t n = 2 * (size_t)(nx / 2 + 1) * ny * nz;  /* padded real grid = complex half grid */
+    double *pristine = alloc(n), *a = alloc(n), *b = alloc(n), *c = alloc(n);
+    fill(pristine, n, nx + 5);
+    for (int d = 0; d < 2; d++) {
+        /* A new entry executed through dfftw_execute_ on its own arrays, then a hit
+           planned on other arrays and run through the new-array execute. */
+        plan_t p, q;
+        plan[d](&p, &nx, &ny, &nz, a, a, &flags);
+        memcpy(a, pristine, n * 8);
+        dfftw_execute_(&p);
+        plan[d](&q, &nx, &ny, &nz, b, b, &flags);
+        memcpy(b, pristine, n * 8);
+        exec[d](&q, b, b);
+        dfftw_destroy_plan_(&p);
+        dfftw_destroy_plan_(&q);
+        memcpy(c, pristine, n * 8);
+        ref.plan_real[d](&p, &nx, &ny, &nz, c, c, &flags);
+        memcpy(c, pristine, n * 8);
+        ref.execute(&p);
+        ref.destroy(&p);
+        char what[112];
+        snprintf(what, sizeof what, "%s 3D %dx%dx%d in place bit-identical (cached: execute, "
+                 "new-array execute)", name[d], nx, ny, nz);
+        check(!memcmp(a, c, n * 8) && !memcmp(b, c, n * 8), what);
+        memcpy(pristine, c, n * 8);  /* c2r runs on the r2c result */
+    }
+    free(pristine), free(a), free(b), free(c);
+}
+
 int main(void)
 {
     blas_not_from_armpl();  /* before this test loads ArmPL itself */
@@ -183,6 +235,8 @@ int main(void)
     *(void **)&ref.plan_many = dlsym(h, "dfftw_plan_many_dft_");
     *(void **)&ref.plan_many_r = dlsym(h, "dfftw_plan_many_dft_r2c_");
     *(void **)&ref.plan_many_c = dlsym(h, "dfftw_plan_many_dft_c2r_");
+    *(void **)&ref.plan_real[0] = dlsym(h, "dfftw_plan_dft_r2c_3d_");
+    *(void **)&ref.plan_real[1] = dlsym(h, "dfftw_plan_dft_c2r_3d_");
     *(void **)&ref.execute = dlsym(h, "dfftw_execute_");
     *(void **)&ref.destroy = dlsym(h, "dfftw_destroy_plan_");
     case_3d(24, 24, 60, 1);
@@ -191,6 +245,17 @@ int main(void)
     case_3d(30, 30, 80, -1);
     case_many_1d();
     case_many_real();
+    case_real_3d(90, 90, 80);  /* g331g orbitals */
+    case_real_3d(70, 70, 60);  /* g331g exact exchange */
+
+    char cache[1024];
+    FILE *fc = fmemopen(cache, sizeof cache, "w");
+    vmb_fftw_cache_write_json(fc);
+    fclose(fc);
+    printf("     fftw_plan_cache %s\n", cache);
+    check(strstr(cache, "\"dft_r2c_3d\": {\"hits\": 2, \"misses\": 2, \"bypassed\": 0}") &&
+              strstr(cache, "\"dft_c2r_3d\": {\"hits\": 2, \"misses\": 2, \"bypassed\": 0}"),
+          "fftw_plan_cache declares the real-to-complex hits and misses");
 
     char json[2048];
     FILE *f = fmemopen(json, sizeof json, "w");

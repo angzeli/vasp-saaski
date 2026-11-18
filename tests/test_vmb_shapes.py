@@ -137,7 +137,7 @@ class CensusTest(unittest.TestCase):
         self.assertEqual(len(dft_3d), 3)
         (repeated,) = [s for s in dft_3d if s['flags'] == 64 and not s['inplace']]
         self.assertEqual((repeated['plans'], repeated['executes'], repeated['ranks']), (12, 18, 2))
-        self.assertEqual(result['fftw']['totals']['plans'], 22)
+        self.assertEqual(result['fftw']['totals']['plans'], 34)  # 17 per rank (fftw_plans)
         (site,) = result['reuse']['sites']
         self.assertEqual((site['calls'], site['same_content'], site['runs'][:3]), (14, 6, [4, 2, 2]))
         # A profile file with the wrong rank is rejected, not silently merged.

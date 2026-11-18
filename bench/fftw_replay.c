@@ -27,9 +27,12 @@
  * (this covers the real-to-complex shapes, which have no reference here).
  *
  * SHAPES.tsv: id kind rank n0 n1 n2 howmany istride idist ostride odist sign weight
- * kind dft_3d|many_dft|many_dft_r2c|many_dft_c2r; n0..n2 as VASP passed them to
- * the Fortran interface (Fortran order: reversed here into FFTW's C order);
- * weight is VASP's execute time for the shape (any unit), used by the analysis. */
+ * kind dft_3d|many_dft|many_dft_r2c|many_dft_c2r|dft_r2c_3d|dft_c2r_3d; n0..n2 as
+ * VASP passed them to the Fortran interface (Fortran order: reversed here into
+ * FFTW's C order); weight is VASP's execute time for the shape (any unit), used by
+ * the analysis. dft_r2c_3d and dft_c2r_3d (v0.8, #40) are vasp_gam's 3D transforms,
+ * in place on the padded real grid as FFTBRC_PLAN plans them (rank 3; the stride,
+ * dist and sign columns are ignored). */
 #define _DARWIN_C_SOURCE
 #include <complex.h>
 #include <dlfcn.h>
@@ -53,6 +56,10 @@ typedef plan_t (*many_r2c_fn)(int, const int *, int, double *, const int *, int,
                               double complex *, const int *, int, int, unsigned);
 typedef plan_t (*many_c2r_fn)(int, const int *, int, double complex *, const int *, int, int,
                               double *, const int *, int, int, unsigned);
+typedef plan_t (*r2c_3d_fn)(int, int, int, double *, double complex *, unsigned);
+typedef plan_t (*c2r_3d_fn)(int, int, int, double complex *, double *, unsigned);
+static r2c_3d_fn plan_r2c_3d;
+static c2r_3d_fn plan_c2r_3d;
 static many_dft_fn plan_many_dft;
 static many_r2c_fn plan_many_r2c;
 static many_c2r_fn plan_many_c2r;
@@ -97,6 +104,8 @@ static void load(const char *path)
     *(void **)&execute = need(h, "fftw_execute");
     *(void **)&destroy = need(h, "fftw_destroy_plan");
     /* Needed only by --flags and the wisdom options; checked there. */
+    *(void **)&plan_r2c_3d = dlsym(h, "fftw_plan_dft_r2c_3d");  /* checked where used */
+    *(void **)&plan_c2r_3d = dlsym(h, "fftw_plan_dft_c2r_3d");
     *(void **)&execute_dft = dlsym(h, "fftw_execute_dft");
     *(void **)&execute_r2c = dlsym(h, "fftw_execute_dft_r2c");
     *(void **)&execute_c2r = dlsym(h, "fftw_execute_dft_c2r");
@@ -165,6 +174,8 @@ static size_t buffer_doubles(const struct shape *s)
     long span = p / last;
     if (!strcmp(s->kind, "dft_3d"))
         return 2 * (size_t)p;
+    if (!strcmp(s->kind, "dft_r2c_3d") || !strcmp(s->kind, "dft_c2r_3d"))
+        return 2 * (size_t)span * (last / 2 + 1);  /* padded real = complex half grid */
     if (!strcmp(s->kind, "many_dft")) {
         long in = (long)(s->howmany - 1) * s->idist + (p - 1) * s->istride + 1;
         long out = (long)(s->howmany - 1) * s->odist + (p - 1) * s->ostride + 1;
@@ -196,15 +207,21 @@ static plan_t make_plan(const struct shape *s, double *buf, unsigned flags)
     if (!strcmp(s->kind, "many_dft_c2r"))
         return plan_many_c2r(s->rank, d, s->howmany, (double complex *)buf, NULL, s->istride,
                              s->idist, buf, NULL, s->ostride, s->odist, flags);
+    if (!strcmp(s->kind, "dft_r2c_3d") || !strcmp(s->kind, "dft_c2r_3d")) {
+        if (s->rank != 3 || !plan_r2c_3d || !plan_c2r_3d)
+            die("dft_r2c_3d/dft_c2r_3d need rank 3 and fftw_plan_dft_r2c_3d/c2r_3d");
+        return s->kind[4] == 'r' ? plan_r2c_3d(d[0], d[1], d[2], buf, (double complex *)buf, flags)
+                                 : plan_c2r_3d(d[0], d[1], d[2], (double complex *)buf, buf, flags);
+    }
     die("unknown kind");
 }
 
 /* Execute a reused plan on buf (in place), through the new-array interface. */
 static void execute_on(const struct shape *s, plan_t p, double *buf)
 {
-    if (!strcmp(s->kind, "many_dft_r2c"))
+    if (!strcmp(s->kind, "many_dft_r2c") || !strcmp(s->kind, "dft_r2c_3d"))
         execute_r2c(p, buf, (double complex *)buf);
-    else if (!strcmp(s->kind, "many_dft_c2r"))
+    else if (!strcmp(s->kind, "many_dft_c2r") || !strcmp(s->kind, "dft_c2r_3d"))
         execute_c2r(p, (double complex *)buf, buf);
     else
         execute_dft(p, (double complex *)buf, (double complex *)buf);

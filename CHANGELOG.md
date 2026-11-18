@@ -47,6 +47,18 @@ the end of v0.8c. The plan, fixed before any run, is in
   - Results may differ in the last bits from v0.7's.
 - **DGEMM's library is a build default** (`DGEMM_ACCELERATE_DEFAULT`, 1 = Accelerate,
   as before; `VMB_DGEMM_LIBRARY=accelerate|openblas`). v0.8 decides it by VASP pairs.
+- **The FFTW plan cache also keeps `vasp_gam`'s real-to-complex plans (#40, stage
+  v0.8b).** `dfftw_plan_dft_r2c_3d_` and `dfftw_plan_dft_c2r_3d_` with
+  `FFTW_ESTIMATE` are cached the way `dfftw_plan_dft_3d_` has been since v0.6. These
+  are the plans `vasp_gam` makes around every orbital and exact-exchange transform,
+  which before went to ArmPL's planner each time.
+  - **Replay** (8 processes, the 108-atom cell's grids): planning once is 1.15–1.37×
+    faster per transform than planning every call.
+  - **The rank report's `fftw_plan_cache`** now carries per-kind counts (`kinds`:
+    `dft_3d`, `dft_r2c_3d`, `dft_c2r_3d`). `scripts/vmb_evidence.py` checks that they
+    add up to the totals, and still accepts reports without them.
+  - **The batched and 1D plans** (`dfftw_plan_many_dft*_`, `dfftw_plan_dft_1d_`) still
+    go to the planner. The 1D plans (the parallel charge FFTs) aren't on the hot path.
 - **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank
   reports now record `"name": "vasp-saaski"`. The evidence aggregator accepts both
   names, so earlier reports still verify. The `VMB_*` settings, `libvmb.a`,
