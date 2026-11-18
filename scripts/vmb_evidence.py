@@ -196,6 +196,29 @@ def check_dblas(report):
     return record['library']
 
 
+DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride')
+DBLAS_ROUTE_DGEMM = ('off', 'accelerate', 'openblas')
+
+
+def check_dblas_route(report, library):
+    """Optional v0.8 DGEMV/DGEMM route declaration (#39); absent in earlier reports,
+    where every DGEMV and DGEMM went to the declared library ('all'/'accelerate')."""
+    record = report.get('dblas_route')
+    if record is None:
+        return ('off', 'off', 0, 0) if library == 'openblas' else ('all', 'accelerate', 0, 0)
+    counts = ('dgemv_strided_calls', 'dgemv_unit_stride_calls')
+    _require(isinstance(record, dict) and set(record) == {'dgemv', 'dgemm', *counts}
+             and record['dgemv'] in DBLAS_ROUTE_DGEMV and record['dgemm'] in DBLAS_ROUTE_DGEMM
+             and all(type(record[k]) is int and record[k] >= 0 for k in counts),
+             'malformed dblas_route declaration')
+    _require((record['dgemv'] == 'off') == (library == 'openblas')
+             and (record['dgemm'] == 'off') == (library == 'openblas'),
+             'dblas_route disagrees with the declared DGEMV/DGEMM library')
+    _require(record['dgemv'] == 'stride' or record[counts[0]] == record[counts[1]] == 0,
+             'dblas_route counted calls without the stride route')
+    return (record['dgemv'], record['dgemm'], record[counts[0]], record[counts[1]])
+
+
 ZGEMM_ROUTE_RULES = ('off', 'n>=24,m>=32,k>=56')
 
 
@@ -250,7 +273,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'gpu_qualified': False, 'backend': None, 'mode': None, 'check': None,
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
-              'fft_library': None, 'zgemm_route': None,
+              'fft_library': None, 'zgemm_route': None, 'dblas_route': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -300,8 +323,8 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
                 and claim.get('world_size') == world_size and type(claim.get('pid')) is int):
             problems.append(f'rank {rank}: malformed or foreign claim')
 
-    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route = \
-        {}, {}, [], [], {}, {}, {}, {}, {}
+    counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
+        {}, {}, [], [], {}, {}, {}, {}, {}, {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -320,6 +343,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             check_profile(report, profiles.get(rank), rank, attempt_id, world_size)
             cache_enabled[rank] = check_plan_cache(report)
             dblas[rank] = check_dblas(report)
+            droute[rank] = check_dblas_route(report, dblas[rank])
             fft[rank] = check_fft_library(report)
             route[rank] = check_zgemm_route(report, c['cpu_calls'])
         except EvidenceError as exc:
@@ -389,6 +413,14 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
         problems.append('ranks disagree on the DGEMV/DGEMM library')
     elif libraries:
         result['dblas_library'] = libraries.pop()
+    droutes = {droute[r][:2] for r in counters if r in droute}
+    if len(droutes) > 1:
+        problems.append('ranks disagree on the DGEMV/DGEMM route')
+    elif droutes:
+        dgemv, dgemm = droutes.pop()
+        result['dblas_route'] = {'dgemv': dgemv, 'dgemm': dgemm,
+                                 'dgemv_strided_calls': sum(droute[r][2] for r in counters),
+                                 'dgemv_unit_stride_calls': sum(droute[r][3] for r in counters)}
     timed = [reports[r] for r in counters if reports[r].get('timing') is not None]
     if timed:
         result['timing'] = {'try_s': sum(r['timing']['try_s'] for r in timed),

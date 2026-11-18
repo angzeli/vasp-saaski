@@ -42,6 +42,10 @@ DBLAS_ACCELERATE_DEFAULT ?= 1
 # Build-time default of VMB_ZGEMM_ROUTE (0 off, 1 shape), likewise. Shape since v0.7:
 # no slower on the TiO2 PBE single point in either order (docs/RESULTS-v0.7.md).
 ZGEMM_ROUTE_DEFAULT ?= 1
+# v0.8 (#39): strided DGEMV to Accelerate, unit-stride DGEMV to OpenBLAS (0: all to
+# Accelerate, as v0.5-v0.7); DGEMM on Accelerate (0: OpenBLAS). Active with Accelerate.
+DGEMV_ROUTE_DEFAULT ?= 1
+DGEMM_ACCELERATE_DEFAULT ?= 1
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -57,7 +61,7 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
-     $(BUILD)/test_zgemm_route
+     $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route
 
 $(BUILD):
 	mkdir -p $@
@@ -75,7 +79,8 @@ $(BUILD)/vmb_telemetry.o: src/vmb_telemetry.c include/vmb.h src/vmb_internal.h |
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/vmb_blas.o: src/vmb_blas.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
-	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) -c $< -o $@
+	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) \
+	    -DVMB_DGEMV_ROUTE_DEFAULT=$(DGEMV_ROUTE_DEFAULT) -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) -c $< -o $@
 
 $(BUILD)/vmb_fftw.o: src/vmb_fftw.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) -DVMB_PLAN_CACHE_DEFAULT=$(PLAN_CACHE_DEFAULT) -c $< -o $@
@@ -86,8 +91,8 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT)' > $@; \
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMM_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMM_ACCELERATE_DEFAULT)' > $@; \
 	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
@@ -100,6 +105,10 @@ $(BUILD)/test_zgemm: tests/test_zgemm.c tests/oracle.c tests/oracle.h $(BUILD)/l
 
 # ZGEMM shape route (v0.7), linked like VASP.
 $(BUILD)/test_zgemm_route: tests/test_zgemm_route.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) -Isrc $< $(LIBS) -o $@
+
+# DGEMV stride route and DGEMM library choice (v0.8, #39), linked like VASP.
+$(BUILD)/test_dgemv_route: tests/test_dgemv_route.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) -Isrc $< $(LIBS) -o $@
 
 $(BUILD)/test_fortran_abi: tests/test_fortran_abi.f90 $(BUILD)/libvmb.a
@@ -173,6 +182,10 @@ test: all
 	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm
 	VMB_ZGEMM_ROUTE=shape $(BUILD)/test_zgemm_route
 	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm_route
+	VMB_DGEMV_ROUTE=stride $(BUILD)/test_dgemv_route
+	VMB_DGEMV_ROUTE=all $(BUILD)/test_dgemv_route
+	VMB_DGEMM_LIBRARY=openblas $(BUILD)/test_dgemv_route
+	VMB_DBLAS_LIBRARY=openblas $(BUILD)/test_dgemv_route
 	$(BUILD)/test_fortran_abi
 	$(BUILD)/test_blas_fftw
 	@for f in $(ABI_FUNCTIONS); do $(BUILD)/test_accelerate_abi $$f | grep -q ' ok' \

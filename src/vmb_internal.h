@@ -100,5 +100,6 @@ void vmb_fftw_library_write_json(FILE *out);
 /* DGEMV/DGEMM library (v0.5; Accelerate by default since v0.6; VMB_DBLAS_LIBRARY,
    build default DBLAS_ACCELERATE_DEFAULT): its report section, written whichever is used. */
 void vmb_dblas_write_json(FILE *out);
+void vmb_dblas_route_write_json(FILE *out);
 
 #endif
