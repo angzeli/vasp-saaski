@@ -196,7 +196,7 @@ def check_dblas(report):
     return record['library']
 
 
-DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride')
+DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride', 'stride+small')
 DBLAS_ROUTE_DGEMM = ('off', 'accelerate', 'openblas')
 
 
@@ -205,18 +205,26 @@ def check_dblas_route(report, library):
     where every DGEMV and DGEMM went to the declared library ('all'/'accelerate')."""
     record = report.get('dblas_route')
     if record is None:
-        return ('off', 'off', 0, 0) if library == 'openblas' else ('all', 'accelerate', 0, 0)
-    counts = ('dgemv_strided_calls', 'dgemv_unit_stride_calls')
-    _require(isinstance(record, dict) and set(record) == {'dgemv', 'dgemm', *counts}
+        return ('off', 'off', 0, 0, 0) if library == 'openblas' else ('all', 'accelerate', 0, 0, 0)
+    # v0.8 builds before the small-matrix threshold have the first four fields only.
+    first = {'dgemv', 'dgemm', 'dgemv_strided_calls', 'dgemv_unit_stride_calls'}
+    full = first | {'small_bytes', 'dgemv_unit_small_calls'}
+    numbers = [k for k in record if k not in ('dgemv', 'dgemm')] if isinstance(record, dict) else []
+    _require(isinstance(record, dict) and set(record) in (first, full)
              and record['dgemv'] in DBLAS_ROUTE_DGEMV and record['dgemm'] in DBLAS_ROUTE_DGEMM
-             and all(type(record[k]) is int and record[k] >= 0 for k in counts),
+             and all(type(record[k]) is int and record[k] >= 0 for k in numbers),
              'malformed dblas_route declaration')
+    small = record.get('dgemv_unit_small_calls', 0)
     _require((record['dgemv'] == 'off') == (library == 'openblas')
              and (record['dgemm'] == 'off') == (library == 'openblas'),
              'dblas_route disagrees with the declared DGEMV/DGEMM library')
-    _require(record['dgemv'] == 'stride' or record[counts[0]] == record[counts[1]] == 0,
+    _require(record['dgemv'] in ('stride', 'stride+small')
+             or record['dgemv_strided_calls'] == record['dgemv_unit_stride_calls'] == small == 0,
              'dblas_route counted calls without the stride route')
-    return (record['dgemv'], record['dgemm'], record[counts[0]], record[counts[1]])
+    _require(record['dgemv'] == 'stride+small' or (small == 0 and record.get('small_bytes', 0) == 0),
+             'dblas_route counted small calls without stride+small')
+    return (record['dgemv'], record['dgemm'], record['dgemv_strided_calls'],
+            record['dgemv_unit_stride_calls'], small)
 
 
 ZGEMM_ROUTE_RULES = ('off', 'n>=24,m>=32,k>=56')
@@ -420,7 +428,8 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
         dgemv, dgemm = droutes.pop()
         result['dblas_route'] = {'dgemv': dgemv, 'dgemm': dgemm,
                                  'dgemv_strided_calls': sum(droute[r][2] for r in counters),
-                                 'dgemv_unit_stride_calls': sum(droute[r][3] for r in counters)}
+                                 'dgemv_unit_stride_calls': sum(droute[r][3] for r in counters),
+                                 'dgemv_unit_small_calls': sum(droute[r][4] for r in counters)}
     timed = [reports[r] for r in counters if reports[r].get('timing') is not None]
     if timed:
         result['timing'] = {'try_s': sum(r['timing']['try_s'] for r in timed),

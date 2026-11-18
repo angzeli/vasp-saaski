@@ -16,16 +16,22 @@ fixed before any run, is in [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 ### Changed
 
-- **DGEMV is routed by stride (#39), the new default** (`DGEMV_ROUTE_DEFAULT=1`;
-  `VMB_DGEMV_ROUTE=all` restores v0.7's every-DGEMV-to-Accelerate). With Accelerate
-  selected:
+- **DGEMV is routed by stride and size (#39), the new default** (`DGEMV_ROUTE_DEFAULT=2`,
+  `stride+small`; `VMB_DGEMV_ROUTE=stride` or `=all`, the latter restoring v0.7's
+  every-DGEMV-to-Accelerate). With Accelerate selected:
   - DGEMV calls with `incx` or `incy` other than 1 go to Accelerate. These are the
     HSE06 augmentation DGEMVs, on which OpenBLAS is 10–14× slower.
-  - Unit-stride DGEMV calls (the projectors) go to OpenBLAS. In the v0.8 replay with 8
-    processes, Accelerate's slowest replica lost on every one of them, and on the
-    108-atom TiO2 cell `v07r` ran PBE 1.32× slower than the OpenBLAS start.
-  - The rank report's new `dblas_route` section declares the route and counts both
-    kinds of call, and `scripts/vmb_evidence.py` checks it.
+  - Unit-stride DGEMV calls go to Accelerate when the matrix is at most
+    `DGEMV_SMALL_BYTES` (1 MiB; `VMB_DGEMV_SMALL_BYTES`). That covers the projector
+    tables of small cells, which stay in cache. Larger ones go to OpenBLAS.
+  - The evidence for the split:
+    - with stride alone, 12-atom TiO2 PBE ran 3.3–4.1% slower than `v07r`;
+    - on the 108-atom cell, `v07r` was 1.32× slower than the OpenBLAS start, while
+      the stride route made it 1.02× faster than the start and 1.35× faster than
+      `v07r`.
+  - The 1 MiB boundary is this host's; #38 calibrates it per machine.
+  - The rank report's new `dblas_route` section declares the route, the threshold and
+    the three kinds of call, and `scripts/vmb_evidence.py` checks it.
   - Results may differ in the last bits from v0.7's.
 - **DGEMM's library is a build default** (`DGEMM_ACCELERATE_DEFAULT`, 1 = Accelerate,
   as before; `VMB_DGEMM_LIBRARY=accelerate|openblas`). v0.8 decides it by VASP pairs.

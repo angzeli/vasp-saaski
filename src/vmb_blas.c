@@ -56,24 +56,36 @@ static int use_accelerate;
 
 /* With Accelerate selected (v0.8, #39), two refinements, as build defaults (runners
    strip VMB_* settings) and settings:
-   - DGEMV stride route, VMB_DGEMV_ROUTE=stride|all, build default DGEMV_ROUTE_DEFAULT
-     (1 = stride): a DGEMV with incx or incy other than 1 goes to Accelerate, a
-     unit-stride one to OpenBLAS. In the v0.8 replay with 8 processes, OpenBLAS was
-     10-14x slower than Accelerate on strided DGEMV (the HSE06 augmentation shapes,
-     incx = incy = 2), while on unit-stride DGEMV (the projectors) Accelerate's
-     per-call times spread across processes and its slowest replica lost
-     (docs/RESULTS-v0.8.md). "all" sends every DGEMV to Accelerate, as v0.5-v0.7.
+   - DGEMV route, VMB_DGEMV_ROUTE=stride+small|stride|all, build default
+     DGEMV_ROUTE_DEFAULT (2 = stride+small, 1 = stride, 0 = all):
+     - "stride": a DGEMV with incx or incy other than 1 goes to Accelerate, a
+       unit-stride one to OpenBLAS. In the v0.8 replay with 8 processes, OpenBLAS was
+       10-14x slower than Accelerate on strided DGEMV (the HSE06 augmentation shapes,
+       incx = incy = 2), while on large unit-stride DGEMV (the projectors of large
+       cells) Accelerate's per-call times spread across processes and the slowest
+       rank set the pace (docs/RESULTS-v0.8.md).
+     - "stride+small": as "stride", but a unit-stride DGEMV whose matrix (m x n
+       doubles) is at most DGEMV_SMALL_BYTES (VMB_DGEMV_SMALL_BYTES, default 1 MiB)
+       also goes to Accelerate. Small projector tables stay in cache, where
+       Accelerate's DGEMV won in VASP (12-atom TiO2 PBE: "stride" was 3.3-4.1% slower
+       than all-Accelerate). The boundary is this host's; #38 calibrates it per machine.
+     - "all" sends every DGEMV to Accelerate, as v0.5-v0.7.
    - DGEMM library, VMB_DGEMM_LIBRARY=accelerate|openblas, build default
      DGEMM_ACCELERATE_DEFAULT (1).
    Both are inactive with VMB_DBLAS_LIBRARY=openblas. */
 #ifndef VMB_DGEMV_ROUTE_DEFAULT
-#define VMB_DGEMV_ROUTE_DEFAULT 1
+#define VMB_DGEMV_ROUTE_DEFAULT 2
+#endif
+#ifndef VMB_DGEMV_SMALL_BYTES
+#define VMB_DGEMV_SMALL_BYTES 1048576
 #endif
 #ifndef VMB_DGEMM_ACCELERATE_DEFAULT
 #define VMB_DGEMM_ACCELERATE_DEFAULT 1
 #endif
-static int dgemv_stride, dgemm_accelerate;
-static uint64_t dgemv_calls[2];  /* stride route: [0] unit stride (OpenBLAS), [1] strided */
+static int dgemv_stride, dgemv_small, dgemm_accelerate;
+static size_t small_bytes;  /* "stride+small": unit-stride matrices up to this size to Accelerate */
+/* stride route: [0] unit stride to OpenBLAS, [1] strided, [2] unit stride, small, to Accelerate */
+static uint64_t dgemv_calls[3];
 
 static int setting(const char *name, const char *a, const char *b, int dflt)
 {
@@ -90,8 +102,33 @@ __attribute__((constructor)) static void dblas_init(void)
 {
     use_accelerate = setting("VMB_DBLAS_LIBRARY", "accelerate", "openblas",
                              VMB_DBLAS_ACCELERATE_DEFAULT);
-    dgemv_stride = use_accelerate && setting("VMB_DGEMV_ROUTE", "stride", "all",
-                                             VMB_DGEMV_ROUTE_DEFAULT);
+    const char *route = getenv("VMB_DGEMV_ROUTE");
+    int r = VMB_DGEMV_ROUTE_DEFAULT;
+    if (route) {
+        if (strcmp(route, "all") == 0)
+            r = 0;
+        else if (strcmp(route, "stride") == 0)
+            r = 1;
+        else if (strcmp(route, "stride+small") == 0)
+            r = 2;
+        else {
+            fprintf(stderr, "vmb: VMB_DGEMV_ROUTE must be stride+small, stride or all\n");
+            exit(CONFIG_ERROR);
+        }
+    }
+    dgemv_stride = use_accelerate && r >= 1;
+    dgemv_small = use_accelerate && r == 2;
+    small_bytes = VMB_DGEMV_SMALL_BYTES;
+    const char *sb = getenv("VMB_DGEMV_SMALL_BYTES");
+    if (sb) {
+        char *end;
+        unsigned long long v = strtoull(sb, &end, 10);
+        if (!*sb || *end) {
+            fprintf(stderr, "vmb: VMB_DGEMV_SMALL_BYTES must be a byte count\n");
+            exit(CONFIG_ERROR);
+        }
+        small_bytes = (size_t)v;
+    }
     dgemm_accelerate = use_accelerate && setting("VMB_DGEMM_LIBRARY", "accelerate", "openblas",
                                                  VMB_DGEMM_ACCELERATE_DEFAULT);
 }
@@ -131,21 +168,33 @@ void vmb_dblas_write_json(FILE *out)
    Accelerate is selected ("off" with OpenBLAS), and the stride route's call counts. */
 void vmb_dblas_route_write_json(FILE *out)
 {
-    fprintf(out, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"dgemv_strided_calls\": %llu, "
+    fprintf(out, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"small_bytes\": %llu, "
+                 "\"dgemv_strided_calls\": %llu, \"dgemv_unit_small_calls\": %llu, "
                  "\"dgemv_unit_stride_calls\": %llu}",
-            !use_accelerate ? "off" : dgemv_stride ? "stride" : "all",
+            !use_accelerate ? "off" : dgemv_small ? "stride+small" : dgemv_stride ? "stride" : "all",
             !use_accelerate ? "off" : dgemm_accelerate ? "accelerate" : "openblas",
-            (unsigned long long)dgemv_calls[1], (unsigned long long)dgemv_calls[0]);
+            (unsigned long long)(dgemv_small ? small_bytes : 0),
+            (unsigned long long)dgemv_calls[1], (unsigned long long)dgemv_calls[2],
+            (unsigned long long)dgemv_calls[0]);
 }
 
-/* The DGEMV a call goes to: under the stride route, unit stride to OpenBLAS. */
-static inline dgemv_fn pick_dgemv(const int *incx, const int *incy)
+/* The DGEMV a call goes to: under the stride route, unit stride to OpenBLAS, except
+   (stride+small) matrices of at most small_bytes. */
+static inline dgemv_fn pick_dgemv(const int *m, const int *n, const int *incx, const int *incy)
 {
     if (!dgemv_stride)
         return cpu_dgemv;
-    int strided = *incx != 1 || *incy != 1;
-    dgemv_calls[strided]++;  /* VASP's ranks call BLAS from one thread */
-    return strided ? cpu_dgemv : unit_dgemv;
+    /* VASP's ranks call BLAS from one thread, so plain counters suffice. */
+    if (*incx != 1 || *incy != 1) {
+        dgemv_calls[1]++;
+        return cpu_dgemv;
+    }
+    if (dgemv_small && *m > 0 && *n > 0 && (size_t)*m * (size_t)*n * sizeof(double) <= small_bytes) {
+        dgemv_calls[2]++;
+        return cpu_dgemv;
+    }
+    dgemv_calls[0]++;
+    return unit_dgemv;
 }
 
 /* ---- shape table ---------------------------------------------------------- */
@@ -331,7 +380,7 @@ void dgemv_(const char *trans, const int *m, const int *n, const double *alpha,
 {
     pthread_once(&resolve_once, resolve);
     int level = vmb_profile_level();
-    dgemv_fn f = pick_dgemv(incx, incy);
+    dgemv_fn f = pick_dgemv(m, n, incx, incy);
     if (level == VMB_PROFILE_OFF) {
         f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
         return;

@@ -42,9 +42,11 @@ DBLAS_ACCELERATE_DEFAULT ?= 1
 # Build-time default of VMB_ZGEMM_ROUTE (0 off, 1 shape), likewise. Shape since v0.7:
 # no slower on the TiO2 PBE single point in either order (docs/RESULTS-v0.7.md).
 ZGEMM_ROUTE_DEFAULT ?= 1
-# v0.8 (#39): strided DGEMV to Accelerate, unit-stride DGEMV to OpenBLAS (0: all to
-# Accelerate, as v0.5-v0.7); DGEMM on Accelerate (0: OpenBLAS). Active with Accelerate.
-DGEMV_ROUTE_DEFAULT ?= 1
+# v0.8 (#39), active with Accelerate: DGEMV route 2 = stride+small (strided and small
+# unit-stride DGEMV to Accelerate, large unit-stride to OpenBLAS), 1 = stride, 0 = all to
+# Accelerate (v0.5-v0.7); DGEMV_SMALL_BYTES bounds "small"; DGEMM on Accelerate (0: OpenBLAS).
+DGEMV_ROUTE_DEFAULT ?= 2
+DGEMV_SMALL_BYTES ?= 1048576
 DGEMM_ACCELERATE_DEFAULT ?= 1
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
@@ -80,7 +82,8 @@ $(BUILD)/vmb_telemetry.o: src/vmb_telemetry.c include/vmb.h src/vmb_internal.h |
 
 $(BUILD)/vmb_blas.o: src/vmb_blas.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) \
-	    -DVMB_DGEMV_ROUTE_DEFAULT=$(DGEMV_ROUTE_DEFAULT) -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) -c $< -o $@
+	    -DVMB_DGEMV_ROUTE_DEFAULT=$(DGEMV_ROUTE_DEFAULT) -DVMB_DGEMV_SMALL_BYTES=$(DGEMV_SMALL_BYTES) \
+	    -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) -c $< -o $@
 
 $(BUILD)/vmb_fftw.o: src/vmb_fftw.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) -DVMB_PLAN_CACHE_DEFAULT=$(PLAN_CACHE_DEFAULT) -c $< -o $@
@@ -91,8 +94,8 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMM_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMM_ACCELERATE_DEFAULT)' > $@; \
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT)' > $@; \
 	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
@@ -182,6 +185,8 @@ test: all
 	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm
 	VMB_ZGEMM_ROUTE=shape $(BUILD)/test_zgemm_route
 	VMB_ZGEMM_ROUTE=off $(BUILD)/test_zgemm_route
+	VMB_DGEMV_ROUTE=stride+small $(BUILD)/test_dgemv_route
+	VMB_DGEMV_ROUTE=stride+small VMB_DGEMV_SMALL_BYTES=0 $(BUILD)/test_dgemv_route
 	VMB_DGEMV_ROUTE=stride $(BUILD)/test_dgemv_route
 	VMB_DGEMV_ROUTE=all $(BUILD)/test_dgemv_route
 	VMB_DGEMM_LIBRARY=openblas $(BUILD)/test_dgemv_route

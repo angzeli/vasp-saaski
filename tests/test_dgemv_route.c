@@ -1,9 +1,11 @@
-/* v0.8 DGEMV stride route and DGEMM library choice (#39), linked like VASP (libvmb.a
- * ahead of OpenBLAS). make test runs it with VMB_DGEMV_ROUTE=stride and =all, with
+/* v0.8 DGEMV route and DGEMM library choice (#39), linked like VASP (libvmb.a ahead of
+ * OpenBLAS). make test runs it with VMB_DGEMV_ROUTE=stride+small, =stride and =all, with
  * VMB_DGEMM_LIBRARY=openblas, and with VMB_DBLAS_LIBRARY=openblas:
  * - each DGEMV result is bit-identical to the library the rule names: under "stride",
  *   Accelerate for incx or incy other than 1 and OpenBLAS for unit stride; under
- *   "all", Accelerate; with OpenBLAS selected, OpenBLAS;
+ *   "stride+small", also Accelerate for unit-stride matrices of at most
+ *   VMB_DGEMV_SMALL_BYTES (default 1 MiB); under "all", Accelerate; with OpenBLAS
+ *   selected, OpenBLAS;
  * - each DGEMM result is bit-identical to the selected DGEMM library;
  * - the two libraries agree to 1e-12 relative, so either route is safe;
  * - the dblas_route declaration names the route and counts the stride route's calls. */
@@ -56,7 +58,10 @@ int main(void)
     /* The build defaults this test is built with (Makefile): Accelerate, stride, DGEMM on
        Accelerate. The settings below override them as libvmb does. */
     int accelerate = strcmp(env("VMB_DBLAS_LIBRARY", "accelerate"), "accelerate") == 0;
-    int stride = accelerate && strcmp(env("VMB_DGEMV_ROUTE", "stride"), "stride") == 0;
+    const char *route = env("VMB_DGEMV_ROUTE", "stride+small");
+    int stride = accelerate && strncmp(route, "stride", 6) == 0;
+    int small = accelerate && strcmp(route, "stride+small") == 0;
+    unsigned long long small_bytes = strtoull(env("VMB_DGEMV_SMALL_BYTES", "1048576"), NULL, 10);
     int dgemm_acc = accelerate && strcmp(env("VMB_DGEMM_LIBRARY", "accelerate"), "accelerate") == 0;
     dgemv_fn ob_gemv = (dgemv_fn)vmb_find_symbol("libopenblas", "dgemv_", (const void *)dgemv_,
                                                  NULL, 0);
@@ -74,9 +79,10 @@ int main(void)
     static const struct shape shapes[] = {
         {'N', 324, 25, 2, 2}, {'T', 324, 9, 2, 2},   {'N', 324, 25, 1, 2}, {'T', 324, 25, 2, 1},
         {'T', 4727, 18, 1, 1}, {'N', 4727, 8, 1, 1}, {'N', 648, 9, 1, 1},  {'T', 21, 3, -1, 1},
+        {'T', 21108, 18, 1, 1}, {'N', 21108, 8, 1, 1},
     };
     const double alpha = 1.0, beta = 0.5;
-    unsigned long long strided = 0, unit = 0;
+    unsigned long long strided = 0, unit = 0, unit_small = 0;
     for (size_t i = 0; i < sizeof shapes / sizeof *shapes; i++) {
         const struct shape *s = &shapes[i];
         int lx = s->t == 'N' ? s->n : s->m, ly = s->t == 'N' ? s->m : s->n, lda = s->m;
@@ -89,9 +95,10 @@ int main(void)
         ob_gemv(&s->t, &s->m, &s->n, &alpha, a, &lda, x, &s->incx, &beta, viaob, &s->incy, 1);
         acc_gemv(&s->t, &s->m, &s->n, &alpha, a, &lda, x, &s->incx, &beta, viaacc, &s->incy, 1);
         int is_strided = s->incx != 1 || s->incy != 1;
-        int want_acc = accelerate && (!stride || is_strided);
+        int is_small = (unsigned long long)s->m * (unsigned long long)s->n * 8ull <= small_bytes;
+        int want_acc = accelerate && (!stride || is_strided || (small && is_small));
         if (stride)
-            is_strided ? strided++ : unit++;
+            is_strided ? strided++ : (small && is_small) ? unit_small++ : unit++;
         double diff = 0, mag = 0;
         for (size_t j = 0; j < ny; j++) {
             diff = fmax(diff, fabs(viaacc[j] - viaob[j]));
@@ -119,15 +126,17 @@ int main(void)
                         : "dgemm T 25x88x324: bit-identical to OpenBLAS");
         free(a), free(b), free(c0), free(got), free(viaob), free(viaacc);
     }
-    char json[256];
+    char json[512];
     FILE *f = fmemopen(json, sizeof json, "w");
     vmb_dblas_route_write_json(f);
     fclose(f);
-    char want[256];
-    snprintf(want, sizeof want, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"dgemv_strided_calls\": "
-             "%llu, \"dgemv_unit_stride_calls\": %llu}",
-             !accelerate ? "off" : stride ? "stride" : "all",
-             !accelerate ? "off" : dgemm_acc ? "accelerate" : "openblas", strided, unit);
+    char want[512];
+    snprintf(want, sizeof want, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"small_bytes\": %llu, "
+             "\"dgemv_strided_calls\": %llu, \"dgemv_unit_small_calls\": %llu, "
+             "\"dgemv_unit_stride_calls\": %llu}",
+             !accelerate ? "off" : small ? "stride+small" : stride ? "stride" : "all",
+             !accelerate ? "off" : dgemm_acc ? "accelerate" : "openblas",
+             small ? small_bytes : 0ull, strided, unit_small, unit);
     printf("     dblas_route %s\n", json);
     check(strcmp(json, want) == 0, "dblas_route declaration names the route and counts its calls");
     printf("%s: %d failures (VMB_DBLAS_LIBRARY=%s VMB_DGEMV_ROUTE=%s VMB_DGEMM_LIBRARY=%s)\n",
