@@ -2,8 +2,20 @@
 
 ## Unreleased (v0.8)
 
-v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). The plan,
-fixed before any run, is in [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
+v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
+three stages, v0.8a, v0.8b and v0.8c. The stages aren't tagged; v0.8.0 is released at
+the end of v0.8c. The plan, fixed before any run, is in
+[docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
+
+**Stage v0.8a (18 Nov 2026).**
+- **v0.7's configuration, measured in triplicate, one session:** TiO2 HSE06 fixed work
+  2.70×, PBE 1.39× (12 atoms). On the 108-atom cell, HSE06 1.77× but PBE **0.76×**. On
+  `vasp_gam`, HSE06 0.93×.
+- **Both losses diagnosed:** the projector DGEMVs of large cells (#39), and the plan
+  cache missing `vasp_gam`'s real-to-complex FFTs (#40, for v0.8b).
+- **The new DGEMV route** fixes the first: the 108-atom PBE run is now 1.02× faster
+  than the OpenBLAS start and 1.35× faster than v0.7, and the 12-atom results are
+  unchanged.
 
 ### Added
 

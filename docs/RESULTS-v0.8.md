@@ -1,8 +1,7 @@
 # v0.8 results: the material series on the MacBook
 
-**Status: stage v0.8a in progress, 18 Nov 2026.** The first night is measured. The
-B′ gates are running. The plan and every amendment below were fixed before the runs
-they govern. Tracking: #31.
+**Status: stage v0.8a complete, 18 Nov 2026 (§2.1).** Stages v0.8b and v0.8c follow. The
+plan and every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages** (decided 18 Nov 2026). v0.8 runs in three stages, each with its own PR into
 `main`. Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8c.
@@ -265,4 +264,81 @@ localised states, that is reported as a finding, with both states.
 
 ## 2. Results
 
-Pending.
+### 2.1 v0.8a (17–18 Nov 2026)
+
+#### First night: the frozen v0.7 configuration (`v07r`) against the v0.5 start
+
+A B B A A B, n = 3 each, one session (17 Nov 18:33 – 18 Nov 09:08 UTC). Every pair is
+`CPU A/B consistent`, and the observables agree (`compare_observables.py`: gaps and
+moments within 1 meV and 0.001 μB). Times are `LOOP+`, in seconds; the speedup is mean A
+over mean B, with the per-pair range in brackets.
+
+| System | PBE: A | PBE: B | PBE speedup | HSE06: A | HSE06: B | HSE06 speedup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` (12 atoms, std, 6×6×4) | 25.7–26.0 | 18.5–18.7 | **1.39×** (1.38–1.40) | 5,245–5,271 | 1,949–1,953 | **2.70×** (2.69–2.70) |
+| `g331s` (108 atoms, Γ, std) | 970–974 | 1,277–1,297 | **0.76×** (0.75–0.76) | 1,911–1,919 | 1,080–1,084 | **1.77×** (1.77–1.78) |
+| `g331g` (108 atoms, Γ, gam) | 431–432 | 422–442 | **0.99×** (0.97–1.02) | 742–744 | 799–804 | **0.93×** (0.92–0.93) |
+| `v331` (O vacancy, Γ, gam) | 474–475 | 461–469 | **1.02×** (1.01–1.03) | 729–732 | 787–790 | **0.93×** (0.93) |
+
+- **The 12-atom headline is reproduced in one session:** v0.7's 2.7× on TiO2 HSE06
+  fixed work, now an in-session triplicate with under 0.5% spread.
+- **The vacancy** (`NUPDOWN = 2`, PBE+U relaxed geometry) ends with the moment spread
+  over the three Ti next to the vacancy (0.26, 0.25 and 0.20 μB), not two localised
+  Ti³⁺. A and B agree on it.
+- **Disturbance:** a background Spotlight/ML job (`spotlightknowledged`) ran during
+  `g331g` PBE runs 2–5. The A runs didn't move, but B's did (422–442 s). That would fit
+  the job using the matrix units, though it's an inference. The pairs stay inside the
+  gates' noise and are reported as measured.
+
+#### The two large-cell regressions
+
+- **#37, Davidson ZGEMM (no change):** at the default block (NSIM 4, 8 band groups,
+  n = 8), the replay of the large-cell Davidson families (`tools/plans08.py`, 36
+  shapes) found no candidate. With 8 processes, OpenBLAS was 2–2.5× faster than
+  Accelerate. The ZGEMM rule stays.
+- **#39, projector DGEMV (std, large cells):**
+  - **Where:** all of `g331s` PBE's loss is in EDDAV (VASP's timers), with ZGEMM and
+    FFT ruled out. On A, unit-stride DGEMV (`PROJ1`/`VNLAC0`) is about 65% of a rank's
+    time. On B, every rank lost 16–22% to MPI waits.
+  - **Per call:** in the projector replay with 8 processes, Accelerate is faster on
+    average, but its per-call times spread widely across processes, and its slowest
+    replica lost.
+  - **The boundary:** the boundary replay showed it's the **stride**. VASP's HSE06
+    augmentation DGEMVs have `incx = incy = 2`, where OpenBLAS is 10–14× slower than
+    with stride 1. That is where v0.5's HSE06 gain came from.
+- **#40, gam FFT plans:** on `vasp_gam` the plan cache never fires (0 hits, against
+  285,592 on `g331s` HSE06). B re-plans every real-to-complex FFT through ArmPL's
+  planner. That's for stage v0.8b.
+
+#### The DGEMV route: B′ and B‴
+
+Same session as each other within a gate, every pair `CPU A/B consistent`.
+
+| Gate | Case | Result | Verdict |
+| --- | --- | --- | --- |
+| G1 | `g331s` PBE: A, `v07r`, B′ (stride) | B′ 949–953 s; A 971–972 s; `v07r` 1,276–1,286 s. B′ is 1.02–1.05× faster than A and 1.34–1.41× faster than `v07r` in every block | pass |
+| G2 | `b12` PBE: `v07r` against B′ | B′ 3.3–4.1% slower | **fail** |
+| G2b | `b12` PBE: `v07r` against B‴ (stride + small) | B‴ / `v07r` = 1.011, 0.999, 0.993 | pass |
+| G1s | `g331s` PBE: B′ against B‴ | 951.4 s against 951.0 s; no small calls (3,320,352 large unit-stride calls per rank) | pass |
+| G3 | `b12` HSE06: `v07r` against B‴ | B‴ / `v07r` = 1.0015, 0.999, 0.999 (`v07r` 1,947–1,955 s, B‴ 1,949–1,953 s) | pass |
+
+At 12 atoms, B‴ sends every DGEMV where `v07r` does: on HSE06, 330,946,560 strided and
+66,288 small unit-stride calls per rank, and no large ones. On the 108-atom
+projectors it sends them to OpenBLAS, as B′ does.
+
+**The v0.8a configuration: B‴**, i.e. `v07r` with the DGEMV route `stride+small`
+(`v08s3`, `v08s3g`; commit `7f124e8`). It passes every v0.8a gate. DGEMM stays on
+Accelerate until G4 decides it in v0.8b.
+
+| Case | B‴ over A (v0.5 start) | B‴ over `v07r` |
+| --- | --- | --- |
+| `b12` PBE (12 atoms) | ≈1.39× | ≈1.00× (G2b) |
+| `b12` HSE06 (12 atoms) | ≈2.70× | ≈1.00× (G3) |
+| `g331s` PBE (108 atoms, std) | ≈1.02× (G1 via B′, G1s) | ≈1.35× (G1 via B′, G1s) |
+
+- **B‴ against A at 12 atoms** comes from comparing across gates: B‴ matches `v07r`
+  within each gate, and `v07r` against A is the first night's triplicate.
+- **Not yet measured on B‴:** `g331s` HSE06 and the gam cases. Those are re-measured on
+  the final configuration in v0.8c, after v0.8b's gam fix.
+- **Gate runs** are in `~/vasp-runs/v0.8` (`G1-…`, `G2-…`, `G2b-…`, `G1s-…`, `G3-…`) and
+  copied to Scratch.
