@@ -2,8 +2,8 @@
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026) and v0.8b (§2.2, 19 Nov 2026) complete.
 v0.8c, the FFT library choice (#47), is built; its gates are fixed (§1's last amendment)
-and running. v0.8d, the tiny-DGEMV fast path (#48), is planned for the session after
-it. v0.8e, the series, has its plan (§1's first amendment of 19 Nov 2026) and hasn't
+and running. v0.8d, the tiny-DGEMV fast path (#48), is built; its replay criterion and
+gates are fixed (§1's last amendment) for the session after it. v0.8e, the series, has its plan (§1's first amendment of 19 Nov 2026) and hasn't
 started.** The plan and every
 amendment below were fixed before the runs they govern. Tracking: #31.
 
@@ -512,6 +512,96 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
 - **Expectation, not a gate:** at face value the replays imply `vasp_gam` HSE06 14–19%
   faster, if FFTs are about 45% of C's run. Replay-to-VASP carry-over has been mixed
   (§2.2), so 8–18% is the working estimate.
+
+**Amended 19 Nov 2026, stage v0.8d, before its replays and before any v0.8d VASP run: the
+tiny DGEMV fast path (#48), its replay criterion, its gates, and three checks of the
+setup.** The session was approved by the user on 19 Nov 2026 to start by itself after
+v0.8c's chain, between about 23:45 and 10:00 UTC, on the conditions below.
+
+- **Why.** HSE06's exchange augmentation (`DLLMM_KERNEL`, `RHOLM_KERNEL`) calls DGEMV on
+  324×9 and 324×25 matrices:
+  - **`vasp_std`:** 330,946,560 calls per rank on `b12` (C, §2.2's F3), with
+    `incx = incy = 2`.
+  - **`vasp_gam`:** 51.7 million per rank on `g331g`, with unit stride (v0.8c's census).
+  - **v0.8a's replay** (8 processes, matrices in cache): Accelerate takes 0.73 and 1.16 µs
+    on the strided non-transposed calls, against 0.22 and 0.44 µs at unit stride. The
+    transposed ones take 0.45 and 1.10 µs strided, 0.45 and 0.80 µs at unit stride.
+  - **Estimate, not a measurement:** with `b12`'s call counts those replay times come to
+    about 270 s per rank, 14% of its 1,950 s HSE06 run. The strided calls haven't been
+    timed inside VASP.
+- **The change** (commit `26f3b09`): `VMB_DGEMV_TINY=off|destride|kernel-strided|kernel`,
+  off by default.
+  - **What it serves:** a call bound for Accelerate with at most 16,384 matrix elements,
+    trans N or T, increments 1 or 2 and a non-zero alpha.
+  - **`destride`:** gather a strided call, run Accelerate's unit-stride DGEMV, scatter.
+  - **`kernel-strided`, `kernel`:** a NEON kernel, for strided calls only or for
+    unit-stride ones too.
+  - **Tests, passed:** 8,329 exact-arithmetic cases per mode, each bit-identical to a
+    reference loop, with guards on every element DGEMV may not write.
+- **Replay 1, the variant** (`tools/tinyreplay08d.zsh`, no VASP):
+  - **Setup:** the eight shapes (N and T, 324×9 and 324×25, strided and unit) through
+    libvmb's own `dgemv_`, 8 replicas, rounds O D K K D O (off, destride, kernel), with
+    the matrix in cache ("warm") and rotating through a 16 MB pool ("cold").
+  - **Weights:** VASP's call mix, the same on std and gam: N 324×9 47.1%, N 324×25
+    23.6%, T 324×9 19.5%, T 324×25 9.8%. W is the weighted time per call.
+  - **Strided:** the candidate is D or K, whichever has the lower W warm. It passes when
+    W / W(off) ≤ 0.70 warm and ≤ 1.00 cold.
+  - **Unit:** K passes when W(K) / W(off) ≤ 0.85 warm and ≤ 1.00 cold.
+  - **Mode for build T:**
+    - strided fails: none, and the path isn't built in;
+    - strided passes with D: `destride`;
+    - strided passes with K: `kernel` if unit passes, else `kernel-strided`.
+  - **Exactness:** every row must be exact (the replay's inputs make every sum exact).
+- **Replay 2, ArmPL's plan flags** (`tools/armplflags08d.zsh`, no VASP): ArmPL planned
+  once with `FFTW_ESTIMATE`, `FFTW_MEASURE` and `FFTW_PATIENT` on `b12`'s and `g331s`'s
+  complex grids, 8 replicas, 64 buffers in turn. Not a gate, and nothing is built from
+  it in this stage: it's worth a follow-up if MEASURE or PATIENT is at least 5% faster
+  than ESTIMATE on an exchange grid with refill after execution.
+- **Builds:** S is v0.8c's configuration (`v08c1`, `v08c1g`). T is S plus the fast path
+  in the replay's mode (`v08d1`, `v08d1g`). A is unchanged. K is stock VASP, the port's
+  own `vasp_gam` with no libvmb.
+- **Steps and gates** (`tools/night08d.zsh`, one session, in this order; "no slower" =
+  within 3% in every pair; every pair `CPU A/B consistent`, with gaps, edges and moments
+  within the tolerances fixed above):
+
+  | Step | Case | Order | Passes when |
+  | --- | --- | --- | --- |
+  | D1 | `b12` HSE06 fixed work (std) | S T T S S T | T at least 3% faster than S in every pair |
+  | D2 | `g331g` HSE06 fixed work (gam) | S T T S S T | T no slower than S |
+  | D4 | `b12` PBE, then `g331g` PBE | S T T S S T each | T no slower than S |
+  | D3 | `c14` HSE06 fixed work (std) | S T T S S T | T no slower than S |
+  | E | `g331g` HSE06 fixed work, then PBE (gam) | A K K A each | check, below |
+  | L | `g331-lreal-pbe-sp` on `vasp_std` | A S S A | exploratory, below |
+
+  - **#48 passes** when D1, D2, D4 and D3 pass. T then replaces S for v0.8e. If D1
+    fails, the later T steps are skipped and S stays.
+  - **Every T run on HSE06** must show calls served by the fast path, and every S and T
+    run the selection's digest with 0 fallbacks.
+  - **T and S aren't expected to be bit-identical** in kernel modes: the kernel sums in
+    its own order.
+- **Check E, stock `vasp_gam` against A.** v0.7's E3 found stock VASP within 0.5% of A
+  on `vasp_std` PBE. Reported here for `vasp_gam`: K over A per pair on HSE06 and PBE.
+  If stock differs from A by more than 1% in every pair of either case, the series'
+  gam speedups are also reported against stock.
+- **Check L, `LREAL = Auto`** (exploratory, not a gate; nothing changes in the series'
+  inputs from it).
+  - **What it is:** `g331-lreal-pbe-sp` is `g331-pbe-sp` with only `LREAL` changed
+    (generator `tools/build_inputs08.py lreal`). VASP recommends real-space projection
+    at this size, while the series fixes `LREAL = .FALSE.` at every size.
+  - **Reported:** S over A per pair, beside the 1.02–1.05× of `LREAL = .FALSE.`
+    (§2.1), and each build's time under both settings.
+- **Conditions and stop rules.**
+  - **Start:** the session starts only if every v0.8c gate passed (H1, H2, P1, B12,
+    C14). Otherwise nothing runs.
+  - **Deadline:** no run is launched that would end after 10:00 UTC on 20 Nov 2026,
+    judged from its estimated length.
+  - **Stop:** the chain ends at a selection fallback or a broken serving rule.
+  - **T dropped:** if a T run on HSE06 shows no call served by the fast path, T is not
+    used further and the chain goes on to E and L.
+  - **No T:** if replay 1 gives no mode, the session runs E, L, and then V: one
+    converged `v331` HSE06 pair, A then S (`v331-hse-conv`, timed launch to exit).
+- **Expectation, not a gate:** `b12` HSE06 about 6–10% faster on T than on S, and
+  `g331g` HSE06 about 2%.
 
 ## 2. Results
 
