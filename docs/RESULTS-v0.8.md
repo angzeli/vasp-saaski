@@ -1,18 +1,24 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026) and v0.8b (§2.2, 19 Nov 2026) complete.
-v0.8c runs on configuration C: B‴ plus the gam plan cache, DGEMM on Accelerate. Its plan
-is §1's last amendment, fixed 19 Nov 2026; its runs haven't started.** The plan and every
+v0.8c, the FFT library choice (#47), is built and not yet gated. v0.8d, the series, has
+its plan (§1's amendment of 19 Nov 2026) and hasn't started.** The plan and every
 amendment below were fixed before the runs they govern. Tracking: #31.
 
-**Stages** (decided 18 Nov 2026). v0.8 runs in three stages, each with its own PR into
-`main`. Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8c.
+**Stages.** v0.8 runs in four stages, each with its own PR into `main` (three decided
+18 Nov 2026; v0.8c added 19 Nov 2026). Stages aren't tagged; the one release is
+**v0.8.0**, at the end of v0.8d.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
 | v0.8a | The frozen v0.7 configuration on the first systems, the diagnosis, and the DGEMV stride route (#39) | #42, PR #34 |
 | v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43 |
-| v0.8c | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
+| v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47 |
+| v0.8d | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
+
+**Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
+v0.8c and is now v0.8d. Text written before that date (the v0.8b amendment in §1, and
+§2.1 and §2.2) says "v0.8c" for it.
 
 v0.8 benchmarks the configuration v0.7 froze ([RESULTS-v0.7.md](RESULTS-v0.7.md)
 §6.2), unchanged, against the v0.5 OpenBLAS start. The systems are TiO2 at three
@@ -321,12 +327,15 @@ G4, and v0.8c's probes.**
   v0.8a's configuration, and on std C plans exactly as R does. The probes only time the
   cases, for v0.8c's budget rule, so G4's outcome moves them by a few percent at most.
 
-**Amended 19 Nov 2026, stage v0.8c, before any v0.8c run: configuration C, the run
-list, the budget rule applied, and a fold criterion without the Ewald term.** The `s331`,
-fold-check and chain decisions were taken with the user on 19 Nov 2026.
+**Amended 19 Nov 2026, stage v0.8d (recorded as v0.8c, renamed the same day), before
+any of its runs: the run list, the budget rule applied, and a fold criterion without the
+Ewald term.** The `s331`, fold-check and chain decisions were taken with the user on
+19 Nov 2026.
 
-- **B is configuration C** (§2.2): std `v08b1`, gam `v08b1g` (commit `46ee3ba`), DGEMM on
-  Accelerate. A is unchanged.
+- **B is the configuration v0.8c ends with:** C (§2.2), or C with the FFT library choice
+  if that passes its gates. The manifests and the declaration below are C's (std
+  `v08b1`, gam `v08b1g`, commit `46ee3ba`); they are replaced here, before the runs, if
+  v0.8c changes the configuration. A is unchanged.
   - **What every B run must declare:** `accelerate true+kinds libarmpl_lp64.dylib
     n>=24,m>=32,k>=56 stride+small/accelerate`.
   - **On gam,** every B run must also show real-to-complex cache hits.
@@ -336,7 +345,7 @@ fold-check and chain decisions were taken with the user on 19 Nov 2026.
   - **Restarts:** every HSE06 run restarts from the system's existing precursor. Those
     are `W-b12`, `W-g331s`, `W-g331g` and `W-v331` from v0.8a, and `W-s221` and `W-c14`
     from v0.8b. A and B restart from the same file.
-  - **Labels:** `Sc-<sys>-<pbe|hse>-<i>-<A|B>`.
+  - **Labels:** `Sd-<sys>-<pbe|hse>-<i>-<A|B>`.
   - **The chain:** `tools/series08.zsh S-b12 S-g331s S-g331g S-v331 S-c14 S-s221`, one
     detached chain in two parts run back to back. The systems with measured times come
     first, `s221` last.
@@ -358,10 +367,10 @@ fold-check and chain decisions were taken with the user on 19 Nov 2026.
 - **The budget rule, applied.** With `s331` (PBE 7.8 h; HSE06 211–278 h, projected from
   `s221`'s probe), the series projects to about 280–350 h. That is above the rule's
   190 h, so step 3 (`s331`) is dropped first.
-  - **Dropped for now, not ruled out:** at the end of v0.8c, whether at least one set of
+  - **Dropped for now, not ruled out:** at the end of v0.8d, whether at least one set of
     its runs (one A B B A A B set) fits is decided, and recorded here before it runs.
   - **Without it,** the series is about 60 h, inside the 125 h estimate.
-- **Fold check, a criterion added before any v0.8c run.**
+- **Fold check, a criterion added before any v0.8d run.**
   - **The original criterion is kept and reported:** TOTEN per atom across steps 1–3
     within 1e-5 eV/atom. v0.8b's precursors fail it (§2.2), almost entirely through
     VASP's Ewald term.
@@ -374,7 +383,7 @@ fold-check and chain decisions were taken with the user on 19 Nov 2026.
     labelled as such.
   - **Not an independent test:** the added criterion was chosen after v0.8b's precursors
     showed the Ewald difference, and those precursors pass it (residuals +1.8e-7 eV/atom).
-    v0.8c's B runs are the first it is applied to.
+    v0.8d's B runs are the first it is applied to.
 - **Agreement otherwise unchanged:**
   - `compare_runs.py` on every A/B pair (`--fixed-work` for HSE06);
   - `compare_observables.py pair` on every A/B pair: gaps and edges within 1 meV, moments
@@ -403,7 +412,7 @@ fold-check and chain decisions were taken with the user on 19 Nov 2026.
   | `c14` | about 21–43 h |
   | `v331` | about 6–12 h |
   | `s221` and larger | 270 h or more |
-- **The end of v0.8c:**
+- **The end of v0.8d:**
   - the v0.8 summary (speedup against size, functional and code path, with spread) and
     the agreement tables;
   - the README and CHANGELOG, and #10 updated;

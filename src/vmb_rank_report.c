@@ -354,6 +354,10 @@ static void write_report(FILE *out, void *arg)
     fprintf(out, " \"fft_library\": ");
     vmb_fftw_library_write_json(out);
     fprintf(out, ",\n");
+    /* FFT library selection (v0.8c, #47): additive. */
+    fprintf(out, " \"fft_select\": ");
+    vmb_fft_select_write_json(out);
+    fprintf(out, ",\n");
     if (ra->telemetry_file)
         fprintf(out, " \"telemetry\": {\"file\": \"%s\", \"dropped_shapes\": %llu}}\n",
                 ra->telemetry_file, (unsigned long long)ra->dropped);

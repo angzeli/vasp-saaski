@@ -48,6 +48,9 @@ ZGEMM_ROUTE_DEFAULT ?= 1
 DGEMV_ROUTE_DEFAULT ?= 2
 DGEMV_SMALL_BYTES ?= 1048576
 DGEMM_ACCELERATE_DEFAULT ?= 1
+# Build-time default of VMB_FFT_SELECT (v0.8c, #47): the absolute path of a selection
+# file from scripts/make-fft-select.py, or empty for no selection.
+FFT_SELECT_DEFAULT ?=
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -63,7 +66,7 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
-     $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route
+     $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route $(BUILD)/test_fft_select
 
 $(BUILD):
 	mkdir -p $@
@@ -86,7 +89,8 @@ $(BUILD)/vmb_blas.o: src/vmb_blas.c include/vmb.h src/vmb_internal.h $(BUILD)/so
 	    -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) -c $< -o $@
 
 $(BUILD)/vmb_fftw.o: src/vmb_fftw.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
-	$(CC) $(CFLAGS) -DVMB_PLAN_CACHE_DEFAULT=$(PLAN_CACHE_DEFAULT) -c $< -o $@
+	$(CC) $(CFLAGS) -DVMB_PLAN_CACHE_DEFAULT=$(PLAN_CACHE_DEFAULT) \
+	    -DVMB_FFT_SELECT_DEFAULT='"$(FFT_SELECT_DEFAULT)"' -c $< -o $@
 
 $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) $(IDENTITY) -c $< -o $@
@@ -94,8 +98,8 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT)' > $@; \
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(FFT_SELECT_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(FFT_SELECT_DEFAULT)' > $@; \
 	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
@@ -155,6 +159,23 @@ $(BUILD)/test_blas_fftw: tests/test_blas_fftw.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) -I$(FFTW)/include $< $(LIBS) \
 	    -L$(FFTW)/lib -lfftw3 -o $@
 
+# The plan cache's FFT library selection (v0.8c, #47). FFT_ALT is the libfftw3 the test
+# selects: Homebrew's by default (then the linked and the selected library are one
+# image, and the test checks the route and its accounting); `make test-armpl FFT_ALT=...`
+# runs it with ArmPL linked and a real FFTW selected.
+FFT_ALT ?= $(FFTW)/lib/libfftw3.3.dylib
+FFT_SELECT_TEST = dft_r2c_3d:12,10,8 dft_c2r_3d:12,10,8 dft_3d:12,10,8 dft_r2c_3d:8,6,4
+# $(1) the test binary, $(2) its scratch directory
+define run_fft_select
+	rm -rf $(2) && mkdir -p $(2)
+	$(1) prepare $(2) $(FFT_ALT)
+	python3 -B scripts/make-fft-select.py --library $(FFT_ALT) --wisdom $(2)/wisdom \
+	    $(addprefix --problem ,$(FFT_SELECT_TEST)) --output $(2)/select
+	VMB_FFT_SELECT=$(2)/select $(1) check $(2) $(FFT_ALT)
+endef
+$(BUILD)/test_fft_select: tests/test_fft_select.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) $< $(LIBS) -L$(FFTW)/lib -lfftw3 -o $@
+
 # ArmPL's FFT behind a libfftw3 shim (v0.7, #24). Not part of `all`: it needs
 # Arm Performance Libraries, which are not in Homebrew's formulae.
 #   make armpl-fftw test-armpl ARMPL=/path/to/libarmpl_lp64.dylib [ARMPL_PREFIX=DIR]
@@ -177,8 +198,12 @@ $(ARMPL_PREFIX)/lib/libfftw3.dylib: scripts/armpl-fftw-shim.c
 $(BUILD)/test_fftw_shim: tests/test_fftw_shim.c $(BUILD)/libvmb.a $(ARMPL_PREFIX)/lib/libfftw3.dylib
 	$(CC) $(CFLAGS) -DVMB_ARMPL_LIBRARY='"$(ARMPL)"' $< $(LIBS) -L$(ARMPL_PREFIX)/lib -lfftw3 -o $@
 
-test-armpl: $(BUILD)/test_fftw_shim
+$(BUILD)/test_fft_select_armpl: tests/test_fft_select.c $(BUILD)/libvmb.a $(ARMPL_PREFIX)/lib/libfftw3.dylib
+	$(CC) $(CFLAGS) $< $(LIBS) -L$(ARMPL_PREFIX)/lib -lfftw3 -o $@
+
+test-armpl: $(BUILD)/test_fftw_shim $(BUILD)/test_fft_select_armpl
 	$(BUILD)/test_fftw_shim
+	$(call run_fft_select,$(BUILD)/test_fft_select_armpl,$(BUILD)/fft-select-armpl)
 
 test: all
 	@# The GPU safety suite's CPU reference is OpenBLAS; test_zgemm_route covers the route.
@@ -193,6 +218,7 @@ test: all
 	VMB_DBLAS_LIBRARY=openblas $(BUILD)/test_dgemv_route
 	$(BUILD)/test_fortran_abi
 	$(BUILD)/test_blas_fftw
+	$(call run_fft_select,$(BUILD)/test_fft_select,$(BUILD)/fft-select-test)
 	@for f in $(ABI_FUNCTIONS); do $(BUILD)/test_accelerate_abi $$f | grep -q ' ok' \
 	    || { echo "Accelerate ABI: $$f failed"; exit 1; }; done; echo "Accelerate ABI: all ok"
 	python3 -B tests/test_profile_route.py

@@ -276,6 +276,35 @@ def check_fft_library(report):
     return (record['image'], record['backend']) if record['image'] else None
 
 
+SELECT_KEYS = {'enabled', 'sha256', 'library', 'problems', 'fallbacks', 'plans'}
+
+
+def check_fft_select(report):
+    """Optional v0.8c FFT library selection declaration (#47): the selection file's
+    digest, the selected library, the problems listed, those its wisdom lacked, and the
+    plan-cache requests it served per kind. Absent in earlier reports. Returns None
+    when off, else (sha256, library, problems, fallbacks, plans)."""
+    record = report.get('fft_select')
+    if record is None or record == {'enabled': False}:
+        return None
+    _require(isinstance(record, dict) and set(record) == SELECT_KEYS and record['enabled'] is True
+             and isinstance(record['sha256'], str) and re.fullmatch('[0-9a-f]{64}', record['sha256'])
+             and isinstance(record['library'], str) and record['library'].startswith('libfftw3')
+             and type(record['problems']) is int and 1 <= record['problems'] <= 64
+             and type(record['fallbacks']) is int and record['fallbacks'] >= 0
+             and isinstance(record['plans'], dict) and set(record['plans']) == set(CACHE_KINDS)
+             and all(type(v) is int and v >= 0 for v in record['plans'].values()),
+             'malformed fft_select declaration')
+    cache = report.get('fftw_plan_cache')
+    _require(isinstance(cache, dict) and cache.get('enabled') is True and 'kinds' in cache,
+             'fft_select without the FFTW plan cache and its kinds')
+    _require(all(record['plans'][k] <= cache['kinds'][k]['hits'] + cache['kinds'][k]['misses']
+                 for k in CACHE_KINDS),
+             'fft_select served more requests than the plan cache')
+    return (record['sha256'], record['library'], record['problems'], record['fallbacks'],
+            record['plans'])
+
+
 def _shared(report):
     process = report['process']
     return {'backend': json.dumps(report['backend'], sort_keys=True), 'mode': report['mode'],
@@ -296,6 +325,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
               'fft_library': None, 'zgemm_route': None, 'dblas_route': None,
+              'fft_select': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -347,6 +377,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
 
     counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
         {}, {}, [], [], {}, {}, {}, {}, {}, {}
+    select = {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -367,6 +398,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             dblas[rank] = check_dblas(report)
             droute[rank] = check_dblas_route(report, dblas[rank])
             fft[rank] = check_fft_library(report)
+            select[rank] = check_fft_select(report)  # after the plan cache it counts against
             route[rank] = check_zgemm_route(report, c['cpu_calls'])
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
@@ -438,6 +470,16 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     elif ffts:
         image, backend = ffts.pop()
         result['fft_library'] = {'image': image, 'backend': backend}
+    selecting = [r for r in counters if select.get(r)]
+    if selecting:
+        if len(selecting) != len(counters) or len({select[r][:3] for r in selecting}) > 1:
+            problems.append('ranks disagree on the FFT library selection')
+        else:
+            sha256, library, listed = select[selecting[0]][:3]
+            result['fft_select'] = {
+                'sha256': sha256, 'library': library, 'problems': listed,
+                'fallbacks': sum(select[r][3] for r in selecting),
+                'plans': {k: sum(select[r][4][k] for r in selecting) for k in CACHE_KINDS}}
     libraries = {dblas[r] for r in counters if r in dblas}
     if len(libraries) > 1:
         problems.append('ranks disagree on the DGEMV/DGEMM library')

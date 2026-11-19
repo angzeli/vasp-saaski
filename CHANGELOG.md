@@ -3,8 +3,8 @@
 ## Unreleased (v0.8)
 
 v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
-three stages, v0.8a, v0.8b and v0.8c. The stages aren't tagged; v0.8.0 is released at
-the end of v0.8c. The plan, fixed before any run, is in
+four stages, v0.8a to v0.8d. The stages aren't tagged; v0.8.0 is released at
+the end of v0.8d. The plan, fixed before any run, is in
 [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 **Stage v0.8a (18 Nov 2026).**
@@ -33,14 +33,41 @@ the end of v0.8c. The plan, fixed before any run, is in
   - This is a plausible contributor to the small gain. VASP's own buffer use wasn't
     measured.
   - In the replay, a fixed buffer per plan didn't help.
-- **v0.8c's probes:** five of the six probe runs completed.
+- **The series' probes:** five of the six probe runs completed.
   - The 48-atom HSE06 fixed work takes about 3.8 h per run (projected from its probe).
   - The 108-atom 2×2×4 case is projected at 19–25 h per run.
   - The 1e-5 eV/atom fold check failed (4.8e-5 and 9.6e-5 eV/atom), almost all of it in
     VASP's Ewald term.
 
+**Stage v0.8c (in progress).** The plan cache can choose the FFT library per plan kind
+and grid (#47). Built and tested; its VASP gates haven't run.
+
 ### Added
 
+- **FFT library selection in the plan cache (#47, stage v0.8c)**, off by default
+  (`VMB_FFT_SELECT`, build default `FFT_SELECT_DEFAULT`).
+  - **What it does:** a selection file names a second FFTW library, a wisdom file for
+    it, and the cached problems it serves (plan kind and grid). On a cache miss for a
+    listed problem, the kept plan comes from that library's wisdom
+    (`FFTW_PATIENT | FFTW_WISDOM_ONLY`). So it's never measured at run time, and it's
+    the same plan in every rank and run. Everything not listed is unchanged.
+  - **Fallback:** a listed problem the wisdom lacks is planned by the linked library
+    and counted.
+  - **Checks:** the library is loaded privately. Both files are checked against the
+    SHA-256 the selection file records, and a wrong file stops the program at start.
+  - **`scripts/make-fft-select.py`** writes the selection file, and
+    `scripts/relink-vasp.sh --fft-select` records it in `relink.txt`.
+  - **The rank report's new `fft_select` section** declares the selection file's
+    digest, the library, the problems listed, the fallbacks and the requests served
+    per kind. `scripts/vmb_evidence.py` checks it against the plan cache's counts and
+    across ranks.
+  - **Tests:** `tests/test_fft_select.c` checks the results bit for bit against the
+    selected library's own wisdom plans, with FFTW linked (`make test`) and with ArmPL
+    linked and a NEON FFTW selected (`make test-armpl FFT_ALT=...`).
+  - **Why:** in replays with 8 processes and 64 buffers in turn, a NEON build of FFTW
+    3.3.11 with PATIENT plans took 0.58–0.65× the FFT time of ArmPL on `vasp_gam`'s
+    real-to-complex transforms. On `vasp_std`'s complex ones it won on two of eight
+    grids (48×48×60 and 48×48×48). Homebrew's FFTW has no NEON codelets.
 - **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
   total and site magnetic moments of two runs (`pair`), or the energy per atom across
   cells that fold exactly (`fold`), against thresholds fixed before the runs. Tested
@@ -54,7 +81,7 @@ the end of v0.8c. The plan, fixed before any run, is in
   - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
 
   With the defaults, it runs as before.
-- **`scripts/compare_observables.py fold --without-ewald`** (stage v0.8c): compares
+- **`scripts/compare_observables.py fold --without-ewald`** (for the series, stage v0.8d): compares
   TOTEN − TEWEN per atom, VASP's total without its Ewald term, and prints each run's
   signed TEWEN difference per atom beside it. Without the flag, `fold` is unchanged.
   Tested in `tests/test_compare_observables.py`.
