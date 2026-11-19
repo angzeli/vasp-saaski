@@ -3,6 +3,7 @@
  *   fftw_replay replay SHAPES.tsv --lib PATH/libfftw3.dylib [--reps R] [--calls N]
  *                      --output NEW.tsv [--dump PREFIX] [--flags estimate|measure|patient]
  *                      [--wisdom-in FILE] [--wisdom-out FILE] [--start-at EPOCH_S]
+ *                      [--arrays K] [--cold] [--fixed]
  *   fftw_replay compare A.bin B.bin
  *
  * replay loads the given libfftw3 and, for each shape, repeats what VASP does
@@ -19,6 +20,15 @@
  * plan came from it (FFTW_WISDOM_ONLY succeeded: 1) or was planned afresh (0),
  * and is -1 without wisdom. --wisdom-out exports the wisdom after the last shape.
  * --start-at waits until that wall-clock time, so several replicas start together.
+ * --arrays K (v0.8b) rotates the timed calls through K arrays of the shape, so each
+ * call works on a different address, as VASP's transforms may. The input is still
+ * restored just before each execute, so it is warm in cache. With --cold it is
+ * restored just after instead (not timed), so each execute reads an array last
+ * written K calls earlier: with K arrays larger than the caches, from memory.
+ * --fixed (with --flags) keeps the plan on its own array and, per call, copies the
+ * caller's array in, executes the plan there and copies the result back, all timed:
+ * a candidate for the backend's plan cache, which today runs the plan on the caller's
+ * array through the new-array interface.
  *
  * Accuracy: each complex transform's result is checked against an independent
  * separable DFT computed here (relative max error, reported per shape). With
@@ -283,17 +293,21 @@ static double relmax(const double *a, const double *b, size_t n)
 
 /* reuse: plan once with these flags (the plan cache's way); otherwise plan per call. */
 static void replay(const struct shape *s, int reps, int calls, FILE *out, const char *dump,
-                   int reuse, unsigned flags, int have_wisdom)
+                   int reuse, unsigned flags, int have_wisdom, int arrays, int cold, int fixed)
 {
     size_t nd = buffer_doubles(s), bytes = ((nd * sizeof(double) + 63) / 64) * 64;
-    double *buf = aligned_alloc(64, bytes);
+    double **bufs = malloc(arrays * sizeof *bufs);
+    for (int k = 0; k < arrays; k++)
+        if (!(bufs[k] = aligned_alloc(64, bytes)))
+            die("out of memory for --arrays");
+    double *buf = bufs[0];
     double *pristine = malloc(nd * sizeof(double));
     for (size_t i = 0; i < nd; i++)  /* deterministic, O(1) values */
         pristine[i] = sin(0.37 * (double)i) + 0.25 * cos(1.3 * (double)(i % 97));
     double *tp = malloc(reps * sizeof(double)), *te = malloc(reps * sizeof(double));
     plan_t p = NULL;
     int wisdom = -1;
-    double reuse_plan_us = NAN;
+    double reuse_plan_us = NAN, *own = NULL;
 
     if (reuse) {
         double *scratch = aligned_alloc(64, bytes);
@@ -306,7 +320,10 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
         if (!p)
             p = make_plan(s, scratch, flags);
         reuse_plan_us = (now_ns() - t0) / 1e3;
-        free(scratch);
+        if (fixed)
+            own = scratch;  /* the plan's own array */
+        else
+            free(scratch);
     }
 
     /* First call: result for the accuracy check and the dump. */
@@ -316,7 +333,11 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
     if (!p)
         die("FFTW returned no plan");
     memcpy(buf, pristine, nd * sizeof(double));
-    if (reuse) {
+    if (own) {  /* as the timed calls do, so the dump checks this path */
+        memcpy(own, buf, nd * sizeof(double));
+        execute(p);
+        memcpy(buf, own, nd * sizeof(double));
+    } else if (reuse) {
         execute_on(s, p, buf);
     } else {
         execute(p);
@@ -338,21 +359,34 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
             die("cannot write dump");
     }
 
+    if (cold)
+        for (int k = 0; k < arrays; k++)
+            memcpy(bufs[k], pristine, nd * sizeof(double));
+    long call = 0;
     for (int r = 0; r < reps; r++) {
         uint64_t plan_ns = 0, exec_ns = 0;
         for (int c = 0; c < calls; c++) {
-            memcpy(buf, pristine, nd * sizeof(double));
+            double *b = bufs[call++ % arrays];
+            if (!cold)
+                memcpy(b, pristine, nd * sizeof(double));
             uint64_t t0 = now_ns();
             if (!reuse)
-                p = make_plan(s, buf, FFTW_ESTIMATE);
+                p = make_plan(s, b, FFTW_ESTIMATE);
             uint64_t t1 = now_ns();
-            if (reuse)
-                execute_on(s, p, buf);
-            else
+            if (own) {
+                memcpy(own, b, nd * sizeof(double));
                 execute(p);
+                memcpy(b, own, nd * sizeof(double));
+            } else if (reuse) {
+                execute_on(s, p, b);
+            } else {
+                execute(p);
+            }
             uint64_t t2 = now_ns();
             if (!reuse)
                 destroy(p);
+            if (cold)
+                memcpy(b, pristine, nd * sizeof(double));
             plan_ns += t1 - t0;
             exec_ns += t2 - t1;
         }
@@ -361,6 +395,7 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
     }
     if (reuse)
         destroy(p);
+    free(own);
     qsort(tp, reps, sizeof(double), cmp_double);
     qsort(te, reps, sizeof(double), cmp_double);
     fprintf(out, "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%.6g\t%.3f\t%.3f\t%.3f\t%.3f\t%.3e\t%d\n", s->id,
@@ -368,7 +403,9 @@ static void replay(const struct shape *s, int reps, int calls, FILE *out, const 
             reuse ? reuse_plan_us : tp[reps / 2], te[reps / 4], te[reps / 2], te[3 * reps / 4], err,
             wisdom);
     fflush(out);
-    free(buf);
+    for (int k = 0; k < arrays; k++)
+        free(bufs[k]);
+    free(bufs);
     free(pristine);
     free(tp);
     free(te);
@@ -403,9 +440,14 @@ int main(int argc, char **argv)
         die("usage: fftw_replay replay SHAPES.tsv --lib PATH --output NEW.tsv [options] | compare A B");
     const char *lib = NULL, *output = NULL, *dump = NULL, *flag_name = NULL;
     const char *wisdom_in = NULL, *wisdom_out = NULL;
-    int reps = 11, calls = 200;
+    int reps = 11, calls = 200, arrays = 1, cold = 0, fixed = 0;
     double start_at = 0;
     for (int i = 3; i < argc; i += 2) {
+        if (!strcmp(argv[i], "--cold") || !strcmp(argv[i], "--fixed")) {  /* no value */
+            *(argv[i][2] == 'c' ? &cold : &fixed) = 1;
+            i--;
+            continue;
+        }
         const char *v = i + 1 < argc ? argv[i + 1] : NULL;
         if (!v)
             die("option without a value");
@@ -418,10 +460,11 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--wisdom-in")) wisdom_in = v;
         else if (!strcmp(argv[i], "--wisdom-out")) wisdom_out = v;
         else if (!strcmp(argv[i], "--start-at")) start_at = atof(v);
+        else if (!strcmp(argv[i], "--arrays")) arrays = atoi(v);
         else die("unknown option");
     }
-    if (!lib || !output || reps < 3 || calls < 1)
-        die("--lib and --output are required; --reps >= 3, --calls >= 1");
+    if (!lib || !output || reps < 3 || calls < 1 || arrays < 1)
+        die("--lib and --output are required; --reps >= 3, --calls >= 1, --arrays >= 1");
     unsigned flags = FFTW_ESTIMATE;
     int reuse = flag_name != NULL;
     if (!flag_name || !strcmp(flag_name, "estimate")) flags = FFTW_ESTIMATE;
@@ -430,6 +473,8 @@ int main(int argc, char **argv)
     else die("--flags must be estimate, measure or patient");
     if ((wisdom_in || wisdom_out) && !reuse)
         die("--wisdom-in and --wisdom-out need --flags");
+    if (fixed && !reuse)
+        die("--fixed needs --flags");
     load(lib);
     if (reuse && (!execute_dft || !execute_r2c || !execute_c2r))
         die("--flags needs FFTW's new-array execute functions");
@@ -442,13 +487,14 @@ int main(int argc, char **argv)
     FILE *out = fopen(output, "wx");
     if (!out)
         die("cannot create --output (it must not exist)");
-    fprintf(out, "# lib=%s reps=%d calls=%d mode=%s wisdom_in=%s\n", lib, reps, calls,
-            reuse ? flag_name : "per-call-estimate", wisdom_in ? wisdom_in : "-");
+    fprintf(out, "# lib=%s reps=%d calls=%d mode=%s wisdom_in=%s arrays=%d cold=%d fixed=%d\n", lib,
+            reps, calls, reuse ? flag_name : "per-call-estimate", wisdom_in ? wisdom_in : "-", arrays,
+            cold, fixed);
     fprintf(out, "id\tkind\tn0\tn1\tn2\thowmany\tsign\tweight\tplan_us\texec_q1_us\texec_us"
                  "\texec_q3_us\tref_relmax\twisdom\n");
     wait_until(start_at);
     for (int i = 0; i < ns; i++)
-        replay(&s[i], reps, calls, out, dump, reuse, flags, wisdom_in != NULL);
+        replay(&s[i], reps, calls, out, dump, reuse, flags, wisdom_in != NULL, arrays, cold, fixed);
     fclose(out);
     if (wisdom_out && !export_wisdom(wisdom_out))
         die("cannot write --wisdom-out");

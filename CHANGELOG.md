@@ -17,6 +17,18 @@ the end of v0.8c. The plan, fixed before any run, is in
   than the OpenBLAS start and 1.35× faster than v0.7, and the 12-atom results are
   unchanged.
 
+**Stage v0.8b (19 Nov 2026).**
+- **The plan cache now keeps `vasp_gam`'s real-to-complex plans (#40).** `vasp_gam`
+  HSE06 is 1.09× faster than v0.8a's configuration, and level with the OpenBLAS start
+  (1.00–1.01×). `vasp_std` is unchanged.
+- **DGEMM stays on Accelerate:** with OpenBLAS, `vasp_gam` ran up to 2.9% slower.
+- **Why `vasp_gam` gains only 1% from ArmPL's FFTs:** with 8 ranks on changing arrays,
+  memory bandwidth takes away most of ArmPL's single-process advantage. Copying into a
+  fixed buffer per plan costs more than it saves.
+- **v0.8c's probes:** the 48-atom HSE06 fixed work takes about 3.8 h per run, and the
+  108-atom one is projected at 19–25 h. The fold check needs an amendment: VASP's Ewald
+  term alone differs by 5e-5 to 1e-4 eV/atom across the supercells.
+
 ### Added
 
 - **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
@@ -25,6 +37,13 @@ the end of v0.8c. The plan, fixed before any run, is in
   by `tests/test_compare_observables.py`, part of `make test-python`.
 - **`scripts/make-binary-manifest.py --variant gam`** writes a manifest for a
   `vasp_gam` relink. The variant must match the object directory the relink used.
+- **`bench/fftw_replay` memory options** (stage v0.8b):
+  - `--arrays K` rotates the timed calls through K arrays;
+  - `--cold` refills each array after its call instead of before, so with enough arrays
+    the data comes from memory;
+  - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
+
+  With the defaults, it runs as before.
 
 ### Changed
 
