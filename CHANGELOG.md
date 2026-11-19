@@ -18,16 +18,26 @@ the end of v0.8c. The plan, fixed before any run, is in
   unchanged.
 
 **Stage v0.8b (19 Nov 2026).**
-- **The plan cache now keeps `vasp_gam`'s real-to-complex plans (#40).** `vasp_gam`
-  HSE06 is 1.09× faster than v0.8a's configuration, and level with the OpenBLAS start
-  (1.00–1.01×). `vasp_std` is unchanged.
-- **DGEMM stays on Accelerate:** with OpenBLAS, `vasp_gam` ran up to 2.9% slower.
-- **Why `vasp_gam` gains only 1% from ArmPL's FFTs:** with 8 ranks on changing arrays,
-  memory bandwidth takes away most of ArmPL's single-process advantage. Copying into a
-  fixed buffer per plan costs more than it saves.
-- **v0.8c's probes:** the 48-atom HSE06 fixed work takes about 3.8 h per run, and the
-  108-atom one is projected at 19–25 h. The fold check needs an amendment: VASP's Ewald
-  term alone differs by 5e-5 to 1e-4 eV/atom across the supercells.
+- **The plan cache now keeps `vasp_gam`'s real-to-complex plans (#40).** On the two
+  Γ-point TiO2 HSE06 workloads (one M3 Max, eight ranks, three blocks each), `vasp_gam`
+  runs:
+  - 1.085–1.091× as fast as v0.8a's configuration;
+  - 1.003–1.014× as fast as the v0.5 OpenBLAS start.
+
+  That recovers v0.8a's gam regression. #40's estimate of 1.3–1.5× did not
+  materialise. The two 12-atom `vasp_std` controls match v0.8a.
+- **DGEMM stays on Accelerate.** On the 108-atom PBE blocks, OpenBLAS was 2.7–2.9%
+  slower, which alone rules the switch out. The HSE06 blocks were mixed.
+- **FFT replays:** at eight processes, rotating through 64 buffers took the replay's
+  ratio from 1.48× to 1.08–1.11× (FFTW planned per call against ArmPL cached).
+  - This is a plausible contributor to the small gain. VASP's own buffer use wasn't
+    measured.
+  - In the replay, a fixed buffer per plan didn't help.
+- **v0.8c's probes:** five of the six probe runs completed.
+  - The 48-atom HSE06 fixed work takes about 3.8 h per run (projected from its probe).
+  - The 108-atom 2×2×4 case is projected at 19–25 h per run.
+  - The 1e-5 eV/atom fold check failed (4.8e-5 and 9.6e-5 eV/atom), almost all of it in
+    VASP's Ewald term.
 
 ### Added
 
@@ -44,6 +54,11 @@ the end of v0.8c. The plan, fixed before any run, is in
   - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
 
   With the defaults, it runs as before.
+- **`docs/data/`: v0.8b's run and replay data, as TSV files.**
+  - Every night08b run: case, manifest, block and position, `LOOP+`, elapsed time, host
+    flags, and the `compare_runs.py` result.
+  - The observables comparisons.
+  - The FFT replay medians, with their invocations, weights and criteria.
 
 ### Changed
 

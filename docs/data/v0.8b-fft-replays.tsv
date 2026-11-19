@@ -1,0 +1,200 @@
+# v0.8b FFT replays (no VASP): bench/fftw_replay at ce3eb33, one process per replica,
+# OMP_NUM_THREADS=1, 4 shapes (orb_* 90x90x80 and fock_* 70x70x60, dft_r2c_3d/dft_c2r_3d
+# in place), --reps 11 --calls 100 each. per_call_us: per call, plan + execute for
+# the per-call configurations (xP), execute only for the cached ones; median, min and
+# max over n replica-runs (replicas x 2 rounds, mirrored order).
+# Libraries: F = Homebrew FFTW 3.3.11 (/opt/homebrew/opt/fftw/lib/libfftw3.3.dylib),
+#   A = ArmPL 26.07 (libarmpl_lp64.dylib).
+# Configurations: FP F, plan per call (no flags); AP A, plan per call; AC A, --flags
+#   estimate (planned once, new-array execute on the caller's array); FC F, --flags
+#   estimate; AX A, --flags estimate --fixed (copy in, execute on the plan's array,
+#   copy out, all timed).
+# Treatments: one-array (fftmem08b, defaults); W1 --arrays 1; W64 --arrays 64 (refill
+#   before execution); C64 --arrays 64 --cold (refill after execution).
+# Scripts (workspace tools/): fftmem08b.zsh, fftrot08b.zsh, fftfix08b.zsh; each fixed
+#   its criterion in its header before its run:
+#   fftmem08b: holds if FC/AC >= 1.3 with 1 replica and <= 1.1 with 8, every shape
+#     (result: mixed);
+#   fftrot08b: per-rank FP/AC with 8 replicas at the exchange shapes, <= 1.1 explains
+#     the gap, >= 1.3 does not (W1 1.481, W64 1.106, C64 1.083);
+#   fftfix08b: worth building if AX/AC <= 0.93 in W64 and C64 with 8 replicas, not if
+#     >= 0.98 (W64 1.017, C64 1.018: not worth it).
+# Per-rank weights: dft_r2c_3d 141446, dft_c2r_3d 144146 calls
+#   (F1-g331g-hse-3-C, rank 0 plan cache counts); per-rank time = sum of weight x median.
+replay	replicas	treatment	config	shape	per_call_us_median	per_call_us_min	per_call_us_max	n
+fftmem08b	1	one-array	AC	fock_c2r	695.6	689.9	701.4	2
+fftmem08b	1	one-array	AC	fock_r2c	586.5	584.0	589.0	2
+fftmem08b	1	one-array	AC	orb_c2r	1523.1	1508.9	1537.3	2
+fftmem08b	1	one-array	AC	orb_r2c	1285.7	1275.7	1295.7	2
+fftmem08b	1	one-array	AP	fock_c2r	946.5	929.0	963.9	2
+fftmem08b	1	one-array	AP	fock_r2c	786.9	776.8	797.0	2
+fftmem08b	1	one-array	AP	orb_c2r	1853.8	1837.8	1869.8	2
+fftmem08b	1	one-array	AP	orb_r2c	1562.2	1538.5	1585.8	2
+fftmem08b	1	one-array	FC	fock_c2r	982.6	981.7	983.5	2
+fftmem08b	1	one-array	FC	fock_r2c	972.3	971.8	972.7	2
+fftmem08b	1	one-array	FC	orb_c2r	2408.0	2407.7	2408.3	2
+fftmem08b	1	one-array	FC	orb_r2c	2392.1	2391.5	2392.7	2
+fftmem08b	1	one-array	FP	fock_c2r	1008.7	990.6	1026.8	2
+fftmem08b	1	one-array	FP	fock_r2c	1000.8	988.5	1013.1	2
+fftmem08b	1	one-array	FP	orb_c2r	2443.7	2412.4	2475.0	2
+fftmem08b	1	one-array	FP	orb_r2c	2434.4	2408.3	2460.6	2
+fftmem08b	8	one-array	AC	fock_c2r	867.6	822.1	914.5	16
+fftmem08b	8	one-array	AC	fock_r2c	637.1	630.4	640.6	16
+fftmem08b	8	one-array	AC	orb_c2r	2921.9	2642.7	3087.7	16
+fftmem08b	8	one-array	AC	orb_r2c	1661.6	1542.6	1724.4	16
+fftmem08b	8	one-array	AP	fock_c2r	1155.0	1122.3	1176.8	16
+fftmem08b	8	one-array	AP	fock_r2c	867.7	861.6	876.0	16
+fftmem08b	8	one-array	AP	orb_c2r	3167.7	3009.1	3367.7	16
+fftmem08b	8	one-array	AP	orb_r2c	1938.9	1825.7	2031.7	16
+fftmem08b	8	one-array	FC	fock_c2r	1081.2	1071.9	1086.6	16
+fftmem08b	8	one-array	FC	fock_r2c	1077.5	1067.0	1084.5	16
+fftmem08b	8	one-array	FC	orb_c2r	2764.4	2709.5	2802.9	16
+fftmem08b	8	one-array	FC	orb_r2c	2767.9	2728.4	2795.5	16
+fftmem08b	8	one-array	FP	fock_c2r	1115.9	1108.6	1131.5	16
+fftmem08b	8	one-array	FP	fock_r2c	1109.8	1100.5	1118.9	16
+fftmem08b	8	one-array	FP	orb_c2r	2812.3	2776.8	2835.4	16
+fftmem08b	8	one-array	FP	orb_r2c	2804.3	2765.1	2840.4	16
+fftrot08b	1	C64	AC	fock_c2r	805.1	800.3	809.9	2
+fftrot08b	1	C64	AC	fock_r2c	612.3	612.3	612.4	2
+fftrot08b	1	C64	AC	orb_c2r	1832.2	1831.5	1833.0	2
+fftrot08b	1	C64	AC	orb_r2c	1390.5	1390.4	1390.7	2
+fftrot08b	1	C64	AP	fock_c2r	1071.8	1066.4	1077.3	2
+fftrot08b	1	C64	AP	fock_r2c	829.6	829.1	830.0	2
+fftrot08b	1	C64	AP	orb_c2r	2161.5	2153.8	2169.2	2
+fftrot08b	1	C64	AP	orb_r2c	1689.7	1683.7	1695.6	2
+fftrot08b	1	C64	FC	fock_c2r	1061.9	1058.6	1065.2	2
+fftrot08b	1	C64	FC	fock_r2c	1026.4	1024.5	1028.4	2
+fftrot08b	1	C64	FC	orb_c2r	2710.4	2703.5	2717.4	2
+fftrot08b	1	C64	FC	orb_r2c	2584.1	2569.8	2598.4	2
+fftrot08b	1	C64	FP	fock_c2r	1088.0	1084.8	1091.2	2
+fftrot08b	1	C64	FP	fock_r2c	1057.2	1049.0	1065.4	2
+fftrot08b	1	C64	FP	orb_c2r	2751.7	2737.6	2765.8	2
+fftrot08b	1	C64	FP	orb_r2c	2622.5	2617.0	2628.0	2
+fftrot08b	1	W1	AC	fock_c2r	692.3	687.4	697.1	2
+fftrot08b	1	W1	AC	fock_r2c	584.8	580.5	589.2	2
+fftrot08b	1	W1	AC	orb_c2r	1524.6	1514.1	1535.1	2
+fftrot08b	1	W1	AC	orb_r2c	1282.7	1272.5	1292.8	2
+fftrot08b	1	W1	AP	fock_c2r	947.5	937.7	957.2	2
+fftrot08b	1	W1	AP	fock_r2c	782.8	774.7	790.8	2
+fftrot08b	1	W1	AP	orb_c2r	1851.5	1834.1	1868.9	2
+fftrot08b	1	W1	AP	orb_r2c	1560.3	1539.8	1580.8	2
+fftrot08b	1	W1	FC	fock_c2r	982.5	980.9	984.0	2
+fftrot08b	1	W1	FC	fock_r2c	980.9	979.7	982.0	2
+fftrot08b	1	W1	FC	orb_c2r	2414.6	2406.7	2422.6	2
+fftrot08b	1	W1	FC	orb_r2c	2395.8	2384.7	2407.0	2
+fftrot08b	1	W1	FP	fock_c2r	1010.2	991.7	1028.6	2
+fftrot08b	1	W1	FP	fock_r2c	1002.5	986.5	1018.6	2
+fftrot08b	1	W1	FP	orb_c2r	2454.9	2429.7	2480.1	2
+fftrot08b	1	W1	FP	orb_r2c	2450.1	2421.7	2478.5	2
+fftrot08b	1	W64	AC	fock_c2r	742.0	739.9	744.0	2
+fftrot08b	1	W64	AC	fock_r2c	609.8	609.7	609.9	2
+fftrot08b	1	W64	AC	orb_c2r	1654.9	1648.8	1661.0	2
+fftrot08b	1	W64	AC	orb_r2c	1372.8	1368.9	1376.6	2
+fftrot08b	1	W64	AP	fock_c2r	1006.4	1002.8	1010.0	2
+fftrot08b	1	W64	AP	fock_r2c	814.5	809.9	819.1	2
+fftrot08b	1	W64	AP	orb_c2r	1998.6	1986.1	2011.1	2
+fftrot08b	1	W64	AP	orb_r2c	1657.4	1647.1	1667.6	2
+fftrot08b	1	W64	FC	fock_c2r	1029.9	1021.0	1038.9	2
+fftrot08b	1	W64	FC	fock_r2c	1015.2	1014.0	1016.4	2
+fftrot08b	1	W64	FC	orb_c2r	2556.5	2556.3	2556.7	2
+fftrot08b	1	W64	FC	orb_r2c	2539.8	2539.7	2540.0	2
+fftrot08b	1	W64	FP	fock_c2r	1048.0	1042.6	1053.3	2
+fftrot08b	1	W64	FP	fock_r2c	1035.1	1027.7	1042.6	2
+fftrot08b	1	W64	FP	orb_c2r	2614.7	2612.8	2616.5	2
+fftrot08b	1	W64	FP	orb_r2c	2566.8	2533.5	2600.1	2
+fftrot08b	8	C64	AC	fock_c2r	1385.0	1361.2	1427.9	16
+fftrot08b	8	C64	AC	fock_r2c	744.8	730.4	759.7	16
+fftrot08b	8	C64	AC	orb_c2r	3560.8	3518.1	3692.2	16
+fftrot08b	8	C64	AC	orb_r2c	1910.0	1857.6	1983.6	16
+fftrot08b	8	C64	AP	fock_c2r	1487.4	1449.1	1522.0	16
+fftrot08b	8	C64	AP	fock_r2c	943.0	931.5	954.4	16
+fftrot08b	8	C64	AP	orb_c2r	3694.9	3656.0	3782.0	16
+fftrot08b	8	C64	AP	orb_r2c	2193.0	2139.8	2259.9	16
+fftrot08b	8	C64	FC	fock_c2r	1143.1	1137.2	1170.7	16
+fftrot08b	8	C64	FC	fock_r2c	1107.3	1102.5	1127.5	16
+fftrot08b	8	C64	FC	orb_c2r	2954.5	2920.6	3014.6	16
+fftrot08b	8	C64	FC	orb_r2c	2885.3	2852.5	2938.8	16
+fftrot08b	8	C64	FP	fock_c2r	1173.1	1165.3	1177.3	16
+fftrot08b	8	C64	FP	fock_r2c	1140.0	1132.0	1143.5	16
+fftrot08b	8	C64	FP	orb_c2r	2988.2	2972.7	3014.9	16
+fftrot08b	8	C64	FP	orb_r2c	2918.0	2900.8	2950.5	16
+fftrot08b	8	W1	AC	fock_c2r	867.8	809.5	900.7	16
+fftrot08b	8	W1	AC	fock_r2c	636.2	628.8	661.3	16
+fftrot08b	8	W1	AC	orb_c2r	2778.8	2648.6	3093.8	16
+fftrot08b	8	W1	AC	orb_r2c	1649.0	1525.5	1744.7	16
+fftrot08b	8	W1	AP	fock_c2r	1160.8	1110.8	1183.4	16
+fftrot08b	8	W1	AP	fock_r2c	869.4	863.0	878.0	16
+fftrot08b	8	W1	AP	orb_c2r	3192.0	2990.5	3301.4	16
+fftrot08b	8	W1	AP	orb_r2c	1954.0	1845.9	2026.5	16
+fftrot08b	8	W1	FC	fock_c2r	1086.4	1075.5	1102.1	16
+fftrot08b	8	W1	FC	fock_r2c	1079.9	1075.8	1093.6	16
+fftrot08b	8	W1	FC	orb_c2r	2769.4	2718.5	2798.8	16
+fftrot08b	8	W1	FC	orb_r2c	2767.6	2719.0	2811.9	16
+fftrot08b	8	W1	FP	fock_c2r	1117.0	1109.4	1125.8	16
+fftrot08b	8	W1	FP	fock_r2c	1113.7	1102.7	1120.8	16
+fftrot08b	8	W1	FP	orb_c2r	2812.1	2779.5	2825.5	16
+fftrot08b	8	W1	FP	orb_r2c	2816.3	2763.3	2836.3	16
+fftrot08b	8	W64	AC	fock_c2r	1313.9	1242.3	1333.1	16
+fftrot08b	8	W64	AC	fock_r2c	760.6	721.9	792.9	16
+fftrot08b	8	W64	AC	orb_c2r	3392.9	3343.9	3597.7	16
+fftrot08b	8	W64	AC	orb_r2c	2047.4	1983.0	2148.4	16
+fftrot08b	8	W64	AP	fock_c2r	1499.8	1443.4	1517.2	16
+fftrot08b	8	W64	AP	fock_r2c	953.2	929.8	977.8	16
+fftrot08b	8	W64	AP	orb_c2r	3797.5	3710.2	4079.2	16
+fftrot08b	8	W64	AP	orb_r2c	2306.3	2278.2	2350.9	16
+fftrot08b	8	W64	FC	fock_c2r	1116.8	1110.8	1126.7	16
+fftrot08b	8	W64	FC	fock_r2c	1111.2	1085.9	1121.9	16
+fftrot08b	8	W64	FC	orb_c2r	2943.4	2905.3	2976.7	16
+fftrot08b	8	W64	FC	orb_r2c	3069.2	3027.6	3110.0	16
+fftrot08b	8	W64	FP	fock_c2r	1153.6	1137.6	1161.1	16
+fftrot08b	8	W64	FP	fock_r2c	1146.5	1125.3	1155.7	16
+fftrot08b	8	W64	FP	orb_c2r	2988.8	2955.4	3014.2	16
+fftrot08b	8	W64	FP	orb_r2c	3103.1	3059.8	3149.1	16
+fftfix08b	1	C64	AC	fock_c2r	774.2	772.4	775.9	2
+fftfix08b	1	C64	AC	fock_r2c	598.2	596.9	599.5	2
+fftfix08b	1	C64	AC	orb_c2r	1762.9	1762.5	1763.4	2
+fftfix08b	1	C64	AC	orb_r2c	1347.2	1341.3	1353.1	2
+fftfix08b	1	C64	AX	fock_c2r	756.0	754.7	757.3	2
+fftfix08b	1	C64	AX	fock_r2c	648.0	646.3	649.7	2
+fftfix08b	1	C64	AX	orb_c2r	1688.3	1687.5	1689.0	2
+fftfix08b	1	C64	AX	orb_r2c	1432.5	1432.2	1432.9	2
+fftfix08b	1	C64	FP	fock_c2r	1050.9	1037.0	1064.7	2
+fftfix08b	1	C64	FP	fock_r2c	1023.0	1014.4	1031.6	2
+fftfix08b	1	C64	FP	orb_c2r	2632.7	2623.0	2642.4	2
+fftfix08b	1	C64	FP	orb_r2c	2495.7	2477.7	2513.8	2
+fftfix08b	1	W64	AC	fock_c2r	709.1	706.7	711.5	2
+fftfix08b	1	W64	AC	fock_r2c	578.8	573.8	583.8	2
+fftfix08b	1	W64	AC	orb_c2r	1580.2	1577.2	1583.3	2
+fftfix08b	1	W64	AC	orb_r2c	1306.4	1301.5	1311.3	2
+fftfix08b	1	W64	AX	fock_c2r	734.6	730.4	738.8	2
+fftfix08b	1	W64	AX	fock_r2c	631.7	628.4	635.0	2
+fftfix08b	1	W64	AX	orb_c2r	1635.2	1629.5	1640.9	2
+fftfix08b	1	W64	AX	orb_r2c	1378.8	1376.0	1381.6	2
+fftfix08b	1	W64	FP	fock_c2r	1005.6	1000.6	1010.7	2
+fftfix08b	1	W64	FP	fock_r2c	996.4	988.0	1004.7	2
+fftfix08b	1	W64	FP	orb_c2r	2504.0	2500.4	2507.6	2
+fftfix08b	1	W64	FP	orb_r2c	2472.1	2467.9	2476.4	2
+fftfix08b	8	C64	AC	fock_c2r	1391.2	1370.4	1423.6	16
+fftfix08b	8	C64	AC	fock_r2c	735.5	727.7	754.6	16
+fftfix08b	8	C64	AC	orb_c2r	3564.9	3511.0	3613.6	16
+fftfix08b	8	C64	AC	orb_r2c	1957.1	1873.8	1990.2	16
+fftfix08b	8	C64	AX	fock_c2r	1378.7	1315.4	1496.2	16
+fftfix08b	8	C64	AX	fock_r2c	787.0	757.6	820.0	16
+fftfix08b	8	C64	AX	orb_c2r	3458.6	3354.1	3642.6	16
+fftfix08b	8	C64	AX	orb_r2c	2332.0	2222.1	2618.2	16
+fftfix08b	8	C64	FP	fock_c2r	1180.1	1167.5	1257.3	16
+fftfix08b	8	C64	FP	fock_r2c	1157.8	1138.0	1181.1	16
+fftfix08b	8	C64	FP	orb_c2r	2999.3	2979.3	3073.4	16
+fftfix08b	8	C64	FP	orb_r2c	2926.9	2902.5	2979.0	16
+fftfix08b	8	W64	AC	fock_c2r	1346.4	1293.0	1363.7	16
+fftfix08b	8	W64	AC	fock_r2c	744.6	722.6	784.7	16
+fftfix08b	8	W64	AC	orb_c2r	3323.3	3281.4	3423.3	16
+fftfix08b	8	W64	AC	orb_r2c	2038.5	2001.1	2057.0	16
+fftfix08b	8	W64	AX	fock_c2r	1324.1	1058.9	1481.6	16
+fftfix08b	8	W64	AX	fock_r2c	804.3	753.8	906.8	16
+fftfix08b	8	W64	AX	orb_c2r	3476.4	3384.8	3714.7	16
+fftfix08b	8	W64	AX	orb_r2c	2470.6	2366.5	2821.2	16
+fftfix08b	8	W64	FP	fock_c2r	1152.8	1140.2	1159.6	16
+fftfix08b	8	W64	FP	fock_r2c	1145.4	1126.3	1153.8	16
+fftfix08b	8	W64	FP	orb_c2r	2984.2	2966.6	3010.2	16
+fftfix08b	8	W64	FP	orb_r2c	3116.6	3061.0	3153.3	16

@@ -1,0 +1,61 @@
+# v0.8b runs (tools/night08b.zsh, 18-19 Nov 2026), from ~/vasp-runs/v0.8 by the
+# workspace tool tools/extract08b.py. loop_plus_s: VASP LOOP+ (the timed measure);
+# elapsed_s: runner launch to exit. busy_*: non-VASP processes at >= 30% CPU in the
+# host snapshot before/after the run. compare_runs: scripts/compare_runs.py
+# (--fixed-work for *-fw) against compared_with, each run against its rotation's first
+# C run and that run against the rotation's first run. For single points it
+# thresholds |dTOTEN|/N at 1e-5 eV/atom and reports the force and stress differences
+# (thresholded for relaxations only). Probes: build R (v08s3), no pairing;
+# compare_runs holds the evidence status. P-s331 was stopped by decision.
+step	label	case	binary	build	manifest	block	position	loop_plus_s	elapsed_s	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after	compared_with	compare_runs	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
+G4p	G4-g331g-pbe-1-A	g331-pbe-sp	gam	A	v08g-off	1	1	429.5649	434.018716	20	-966.00198171	2.55	8.30			G4-g331g-pbe-2-C	CPU A/B consistent	9.259e-11	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-2-C	g331-pbe-sp	gam	C	v08b1g	1	2	429.2911	434.479099	20	-966.00198170	8.30	8.14	Claude Helper (Renderer) 221.1%; mds_stores 95.0%		G4-g331g-pbe-1-A	CPU A/B consistent	9.259e-11	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-3-D	g331-pbe-sp	gam	D	v08b2g	1	3	441.1446	446.169206	20	-966.00198171	8.14	8.88	mds_stores 96.9%		G4-g331g-pbe-2-C	CPU A/B consistent	9.259e-11	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-4-D	g331-pbe-sp	gam	D	v08b2g	2	4	441.2605	446.020348	20	-966.00198170	8.88	8.54	mds_stores 100.4%		G4-g331g-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-5-C	g331-pbe-sp	gam	C	v08b1g	2	5	429.6920	434.607519	20	-966.00198171	8.54	8.43	mds_stores 101.4%; deleted_helper 34.5%		G4-g331g-pbe-2-C	CPU A/B consistent	9.259e-11	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-6-A	g331-pbe-sp	gam	A	v08g-off	2	6	431.5821	435.939494	20	-966.00198170	8.43	8.44	mds_stores 100.2%		G4-g331g-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-7-A	g331-pbe-sp	gam	A	v08g-off	3	7	431.9103	436.269741	20	-966.00198170	8.44	8.42	mds_stores 103.5%		G4-g331g-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-8-C	g331-pbe-sp	gam	C	v08b1g	3	8	428.8171	433.642038	20	-966.00198170	8.42	8.28	mds_stores 102.0%		G4-g331g-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+G4p	G4-g331g-pbe-9-D	g331-pbe-sp	gam	D	v08b2g	3	9	441.2040	445.853716	20	-966.00198171	8.28	8.33	mds_stores 98.8%		G4-g331g-pbe-2-C	CPU A/B consistent	9.259e-11	0.000e+00	1.000e-05
+F1	F1-g331g-hse-1-A	g331-hse-fw	gam	A	v08g-off	1	1	742.9190	747.728015	2	-1190.99371621	8.33	8.73	mds_stores 135.7%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-2-R	g331-hse-fw	gam	R	v08s3g	1	2	800.3023	806.182633	2	-1190.99371621	8.73	8.26	mds_stores 100.1%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-3-C	g331-hse-fw	gam	C	v08b1g	1	3	734.2420	739.74644	2	-1190.99371621	8.26	12.74	mds_stores 108.5%		F1-g331g-hse-1-A	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-4-C	g331-hse-fw	gam	C	v08b1g	2	4	736.8491	742.333575	2	-1190.99371621	12.74	8.42	mds_stores 103.2%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-5-R	g331-hse-fw	gam	R	v08s3g	2	5	799.4081	804.946935	2	-1190.99371621	8.42	8.20	mds_stores 114.6%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-6-A	g331-hse-fw	gam	A	v08g-off	2	6	741.7988	746.632639	2	-1190.99371621	8.20	8.17	mds_stores 96.6%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-7-A	g331-hse-fw	gam	A	v08g-off	3	7	743.7929	748.555822	2	-1190.99371621	7.51	9.43	mds_stores 98.4%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-8-R	g331-hse-fw	gam	R	v08s3g	3	8	798.9961	804.519377	2	-1190.99371621	8.76	8.97	mds_stores 112.0%	mediaanalysisd 74.0%	F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F1	F1-g331g-hse-9-C	g331-hse-fw	gam	C	v08b1g	3	9	733.4499	738.919402	2	-1190.99371621	8.57	8.42	mds_stores 100.8%		F1-g331g-hse-3-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+F2	F2-v331-hse-1-A	v331-hse-fw	gam	A	v08g-off	1	1	730.2760	735.01785	2	-1179.02856515	7.90	7.92	mds_stores 102.5%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-2-R	v331-hse-fw	gam	R	v08s3g	1	2	791.3400	796.867467	2	-1179.02856515	7.92	8.44	mds_stores 99.7%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-3-C	v331-hse-fw	gam	C	v08b1g	1	3	725.1387	730.611517	2	-1179.02856515	8.44	9.23	mds_stores 96.5%		F2-v331-hse-1-A	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-4-C	v331-hse-fw	gam	C	v08b1g	2	4	726.5960	732.064464	2	-1179.02856515	8.49	8.60	mds_stores 104.4%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-5-R	v331-hse-fw	gam	R	v08s3g	2	5	790.4212	795.980093	2	-1179.02856515	8.60	8.21	mds_stores 101.8%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-6-A	v331-hse-fw	gam	A	v08g-off	2	6	728.6285	733.321609	2	-1179.02856515	8.21	8.40	mds_stores 97.9%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-7-A	v331-hse-fw	gam	A	v08g-off	3	7	728.0019	732.730382	2	-1179.02856515	8.40	10.47	mds_stores 98.0%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-8-R	v331-hse-fw	gam	R	v08s3g	3	8	790.4210	795.956229	2	-1179.02856515	10.47	8.86	mds_stores 101.8%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F2	F2-v331-hse-9-C	v331-hse-fw	gam	C	v08b1g	3	9	725.3099	730.779491	2	-1179.02856515	8.86	8.31	mds_stores 108.3%		F2-v331-hse-3-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F3	F3-b12-hse-1-R	b12-k664-hse-fw	std	R	v08s3	1	1	1950.5097	1952.626533	2	-132.25896794	8.04	8.35	mds_stores 100.3%		F3-b12-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F3	F3-b12-hse-2-C	b12-k664-hse-fw	std	C	v08b1	1	2	1951.8045	1954.199268	2	-132.25896794	8.35	8.68			F3-b12-hse-1-R	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F3	F3-b12-hse-3-C	b12-k664-hse-fw	std	C	v08b1	2	3	1949.7162	1951.724213	2	-132.25896795	8.68	8.36		deleted_helper 37.9%	F3-b12-hse-2-C	CPU A/B consistent	8.333e-10	0.000e+00	nan
+F3	F3-b12-hse-4-R	b12-k664-hse-fw	std	R	v08s3	2	4	1948.4020	1950.422709	2	-132.25896795	8.36	8.51	launchd 38.7%; deleted_helper 36.6%		F3-b12-hse-2-C	CPU A/B consistent	8.333e-10	0.000e+00	nan
+F3	F3-b12-hse-5-R	b12-k664-hse-fw	std	R	v08s3	3	5	1946.9458	1949.048264	2	-132.25896794	8.51	9.20		assistant_service 100.0%	F3-b12-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+F3	F3-b12-hse-6-C	b12-k664-hse-fw	std	C	v08b1	3	6	1948.5823	1950.650857	2	-132.25896793	9.20	13.73	assistant_service 98.3%; claude 40.6%	spotlightknowledged 98.4%	F3-b12-hse-2-C	CPU A/B consistent	8.333e-10	0.000e+00	nan
+F3p	F3p-b12-pbe-1-R	b12-k664-pbe-sp	std	R	v08s3	1	1	18.7368	19.687828	16	-107.30667679	13.73	14.53	spotlightknowledged 89.4%; claude 38.3%	corespotlightd 116.1%; coreduetd 79.7%; IMDPersistenceAgent 47.4%; spotlightknowledged.updater 33.6%	F3p-b12-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+F3p	F3p-b12-pbe-2-C	b12-k664-pbe-sp	std	C	v08b1	1	2	18.6870	19.621382	16	-107.30667679	14.53	14.76	corespotlightd 195.7%; spotlightknowledged 32.3%; ScreenTimeAgent 30.8%	spotlightknowledged 98.1%	F3p-b12-pbe-1-R	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+F3p	F3p-b12-pbe-3-C	b12-k664-pbe-sp	std	C	v08b1	2	3	18.6321	19.621455	16	-107.30667679	14.76	12.71	spotlightknowledged 89.5%	spotlightknowledged 98.7%	F3p-b12-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+F3p	F3p-b12-pbe-4-R	b12-k664-pbe-sp	std	R	v08s3	2	4	18.6009	19.600256	16	-107.30667679	12.71	11.66	spotlightknowledged 89.5%	spotlightknowledged 98.2%	F3p-b12-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+F3p	F3p-b12-pbe-5-R	b12-k664-pbe-sp	std	R	v08s3	3	5	18.5291	19.503572	16	-107.30667679	11.66	10.90	spotlightknowledged 95.1%	spotlightknowledged 98.7%	F3p-b12-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+F3p	F3p-b12-pbe-6-C	b12-k664-pbe-sp	std	C	v08b1	3	6	18.5454	19.548034	16	-107.30667679	10.90	10.36	spotlightknowledged 92.7%	spotlightknowledged 99.5%	F3p-b12-pbe-2-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+G4h	G4-g331g-hse-1-C	g331-hse-fw	gam	C	v08b1g	1	1	744.3876	749.83202	2	-1190.99371621	10.36	9.00	spotlightknowledged 91.8%	spotlightknowledged 98.5%	G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+G4h	G4-g331g-hse-2-D	g331-hse-fw	gam	D	v08b2g	1	2	743.6176	749.016641	2	-1190.99371621	9.00	9.71	mds_stores 95.9%; spotlightknowledged 90.2%	spotlightknowledged 99.3%	G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+G4h	G4-g331g-hse-3-D	g331-hse-fw	gam	D	v08b2g	2	3	746.8294	752.280788	2	-1190.99371621	9.71	10.13	mds_stores 131.3%; spotlightknowledged.updater 94.0%; spotlightknowledged 74.8%; claude 39.2%	spotlightknowledged 98.8%	G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+G4h	G4-g331g-hse-4-C	g331-hse-fw	gam	C	v08b1g	2	4	738.2609	743.83641	2	-1190.99371621	10.13	9.40	mediaanalysisd 106.7%; mds_stores 95.7%; spotlightknowledged 85.7%; claude 42.1%	spotlightknowledged 99.6%	G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+G4h	G4-g331g-hse-5-C	g331-hse-fw	gam	C	v08b1g	3	5	739.6050	745.161257	2	-1190.99371621	9.40	9.15	mds_stores 106.4%; spotlightknowledged 93.4%	coreduetd 78.8%; IMDPersistenceAgent 77.7%; corespotlightd 73.9%	G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+G4h	G4-g331g-hse-6-D	g331-hse-fw	gam	D	v08b2g	3	6	742.3624	747.773125	2	-1190.99371621	9.15	9.40	IMDPersistenceAgent 67.0%; corespotlightd 53.5%; coreduetd 43.0%		G4-g331g-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+probe	W-s221	s221-k334-pbe-wave	std	R	v08s3			303.5551	307.039446	17	-429.22902229	9.40	12.22	mds_stores 98.5%	corespotlightd 222.1%; coreduetd 42.5%		COMPLETE			
+probe	P-s221	s221-k334-hse-probe	std	R	v08s3			9260.3223	9265.144557	1	-531.23926097	12.22	8.61	corespotlightd 232.3%; mds_stores 39.4%			COMPLETE			
+probe	W-s331	s331-k224-pbe-wave	std	R	v08s3			3923.3960	3953.254073	18	-965.77043242	8.16	8.20				COMPLETE			
+probe	P-s331	s331-k224-hse-probe	std	R	v08s3				3093.392589	0		7.63	8.57				INCOMPLETE			
+probe	W-c14	c14-k444-pbe-wave	std	R	v08s3			25.3611	26.370699	19	-96.48467364	8.04	7.66				COMPLETE			
+probe	P-c14	c14-k444-hse-probe	std	R	v08s3			815.2523	817.632589	1	-131.99620589	7.66	8.32				COMPLETE			

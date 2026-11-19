@@ -403,122 +403,193 @@ Accelerate until G4 decides it in v0.8b.
 
 ### 2.2 v0.8b (18–19 Nov 2026)
 
-One chain (`tools/night08b.zsh`), 18 Nov 18:58 – 19 Nov 09:17 UTC: 51 runs, 50 complete
-and one stopped (`P-s331`, below). Every gate run is `CPU A/B consistent` with its
-partner. Gaps and moments agree in every build pair checked (A–C, R–C, C–D on `g331g`
-and `v331`; R–C on `b12`), within 1 meV and 0.001 μB. Times are `LOOP+`, in seconds. "X
-over Y" is Y's time over X's per block (one run of each build), so above 1 means X is
-faster.
+**Result.** These runs used one M3 Max at eight ranks, with three blocks per case.
+- **On the two Γ-point TiO2 HSE06 workloads** (`g331g`, and `v331` with its O vacancy;
+  2 SCF steps plus forces, VASP's `LOOP+`), C (B‴ plus the r2c/c2r plan cache) ran:
+  - 1.085–1.091× as fast as R, v0.8a's configuration B‴;
+  - 1.003–1.014× as fast as A, the v0.5 OpenBLAS/FFTW start.
+- **The cache recovered v0.8a's gam regression:** on these workloads, R ran 0.92–0.93×
+  as fast as A. #40's estimate of perhaps 1.3–1.5× over A did not materialise.
+- **On `vasp_std`, only the two `b12` controls were measured:** C matches R on both.
+- **G4 keeps DGEMM on Accelerate.** Its PBE blocks alone rule the switch out under the
+  predeclared rule. Its HSE06 blocks were mixed and overlapped Spotlight activity.
 
-#### The gam plan cache (#40) and G4
+**The chain.** One chain (`tools/night08b.zsh`) ran from 18 Nov 18:58 to 19 Nov 09:17 UTC:
+45 gate runs, then 6 probe runs, of which 5 completed (`P-s331` was stopped, below).
+- **Times** are `LOOP+`, in seconds. "X over Y" is Y's time over X's within a block (one
+  run of each build), so above 1 means X is faster.
+- **Per-run data:** [`docs/data/v0.8b-runs.tsv`](data/v0.8b-runs.tsv) gives case,
+  manifest, block, position, `LOOP+`, elapsed time, host load and flags, and the
+  `compare_runs.py` result. [`docs/data/v0.8b-observables.tsv`](data/v0.8b-observables.tsv)
+  gives the observables comparisons.
 
-| Gate | Case | Times (s) | Per block | Verdict |
+**Numerical checks.** Each gate run was compared with its rotation's first C run, and
+that run with the rotation's first run: 45 comparisons.
+- **`compare_runs.py`** (`--fixed-work` for HSE06): all 45 are `CPU A/B consistent`.
+  - **What it checks:** for these single points it thresholds |ΔTOTEN|/N at 1e-5 eV/atom
+    and reports the force and stress differences. It thresholds those only for
+    relaxations.
+  - **Largest differences:** |ΔTOTEN|/N 8.3e-10 eV/atom (F3); force 1e-6 eV/Å (F1, G4h);
+    stress at most 1e-5 kB where VASP wrote it (the PBE runs).
+- **`compare_observables.py pair`**, on the same 45 comparisons:
+  - **What it compares:** band edges and gaps, per spin and overall. For the
+    spin-polarised `g331g` and `v331`, also the total moment and every site moment (108
+    and 107 sites).
+  - **Result:** every difference is 0 at the printed resolution (1e-4 eV for
+    eigenvalues, 1e-3 μB for moments).
+  - **Build pairs covered:**
+    - on `g331g`: A–C and C–D on PBE (G4p); A–C and R–C on HSE06 (F1); C–D on HSE06 (G4h);
+    - on `v331`: A–C and R–C on HSE06 (F2);
+    - on `b12`: R–C (F3, F3p);
+    - plus C–C repeats in each.
+- **Test coverage of the cache** (§1's amendment says "on FFTW and on ArmPL, on the
+  108-atom grids"; precisely):
+  - cached r2c/c2r plans are bit-identical to fresh plans in place, with new arrays and
+    through `dfftw_execute_`;
+  - on FFTW, only at 6×5×8 (`tests/test_blas_fftw.c`);
+  - on ArmPL, at 90×90×80 and 70×70×60 (`tests/test_fftw_shim.c`, `make test-armpl`);
+  - the production grids are not tested on FFTW.
+
+#### Gates: the gam plan cache (#40) and G4
+
+| Gate | Case | Mean ± SD (s), n = 3 | Per block | Verdict |
 | --- | --- | --- | --- | --- |
-| F1 | `g331g` HSE06 fixed work (gam) | A 741.8–743.8, R 799.0–800.3, C 733.4–736.8 | C over A 1.007–1.014; C over R 1.085–1.090 | pass |
-| F2 | `v331` HSE06 fixed work (gam) | A 728.0–730.3, R 790.4–791.3, C 725.1–726.6 | C over A 1.003–1.007; C over R 1.088–1.091 | pass |
-| F3 | `b12` HSE06 fixed work (std) | R 1,946.9–1,950.5, C 1,948.6–1,951.8 | C over R 0.9992–0.9993 | pass |
-| F3p | `b12` PBE (std) | R 18.5–18.7, C 18.5–18.7 | C over R 0.998–1.003 | pass |
-| G4p | `g331g` PBE (gam) | A 429.6–431.9, C 428.8–429.7, D 441.1–441.3 | D 2.7–2.9% slower than C; C over A 1.001–1.007 | DGEMM stays |
-| G4h | `g331g` HSE06 fixed work (gam) | C 738.3–744.4, D 742.4–746.8 | D 0.1% faster, then 1.2% and 0.4% slower | DGEMM stays |
+| F1 | `g331g` HSE06 fixed work (gam) | A 742.8 ± 1.0; R 799.6 ± 0.7; C 734.9 ± 1.8 | C over A 1.0118, 1.0067, 1.0141; C over R 1.0900, 1.0849, 1.0894 | pass |
+| F2 | `v331` HSE06 fixed work (gam) | A 729.0 ± 1.2; R 790.7 ± 0.5; C 725.7 ± 0.8 | C over A 1.0071, 1.0028, 1.0037; C over R 1.0913, 1.0878, 1.0898 | pass |
+| F3 | `b12` HSE06 fixed work (std) | R 1,948.6 ± 1.8; C 1,950.0 ± 1.6 | C over R 0.9993, 0.9993, 0.9992 | pass |
+| F3p | `b12` PBE (std) | R 18.62 ± 0.11; C 18.62 ± 0.07 | C over R 1.0027, 0.9983, 0.9991 | pass |
+| G4p | `g331g` PBE (gam) | A 431.0 ± 1.3; C 429.3 ± 0.4; D 441.2 ± 0.1 | C over D 1.0276, 1.0269, 1.0289; C over A 1.0006, 1.0044, 1.0072 | DGEMM stays |
+| G4h | `g331g` HSE06 fixed work (gam) | C 740.8 ± 3.2; D 744.3 ± 2.3 | C over D 0.9990, 1.0116, 1.0037 | DGEMM stays |
 
-- **#40 passes** (F1 to F3p). C replaces B‴ as the configuration.
-  - **On `vasp_gam`** it wins back B‴'s planning loss: HSE06 is 8.5–9.1% faster than
-    B‴, and level with the OpenBLAS start (1.00–1.01×).
+- **#40 passes** (F1 to F3p), so C replaces B‴.
   - **The cache serves the r2c/c2r plans.** Rank 0 of `g331g` HSE06 has 285,592 hits
-    (141,446 r2c, 144,146 c2r) against 4 misses; `v331` HSE06 282,338; `g331g` PBE
-    18,578.
-  - **On `vasp_std`** nothing changes, as expected: these cases make no r2c/c2r plans.
-- **G4: DGEMM stays on Accelerate.** The rule needed D at least 3% faster than C in
-  every pair of both halves. D is slower in every block but one, where it's 0.1% faster.
-- **Disturbance:** a Spotlight/ML burst (`corespotlightd`, `spotlightknowledged`) ran
-  03:09–04:25 UTC, over F3p and all of G4h. G4h's runs spread 0.8% (C) and 0.6% (D);
-  the other gates stay within about 0.5% per build (F3p's 18 s runs within 0.2 s).
-  Neither verdict is near its margin. The other host flags are Spotlight's indexer
-  (`mds_stores`) at run boundaries.
+    (141,446 r2c, 144,146 c2r) against 4 misses. `v331` HSE06 has 282,338 and `g331g`
+    PBE 18,578.
+  - **`vasp_std`:** only the two `b12` controls were measured, and C matches R on both.
+    They make no r2c/c2r plans.
+- **G4: DGEMM stays on Accelerate.**
+  - **The rule:** DGEMM moves to OpenBLAS only if D is at least 3% faster than C in
+    every pair of both halves.
+  - **G4p:** D is 2.7–2.9% slower in every block, which alone rules the switch out.
+  - **G4h:** mixed (D 0.1% faster, then 1.2% and 0.4% slower). It ran during the
+    Spotlight activity below.
+- **Host:** a Spotlight/ML burst (`corespotlightd`, `spotlightknowledged`) ran
+  03:09–04:25 UTC, over F3p and all of G4h.
+  - **G4h's SDs** are 0.43% (C) and 0.31% (D). Every other build's is at most 0.29%,
+    except F3p's 18.6 s runs (0.4–0.6%, about 0.1 s).
+  - **The other flags** are Spotlight's indexer (`mds_stores`) at run boundaries. Each
+    run's flags are in the runs extract.
+- **The 12-atom std figures are carried forward across gates,** not measured against A
+  within one session on C:
+  - C matches R on `b12` (F3, F3p);
+  - R matches `v07r` (v0.8a's G2b and G3);
+  - `v07r` against A is v0.8a's first night: 2.70× on HSE06, 1.39× on PBE.
 
-#### Why `vasp_gam` gains only 1% from ArmPL's FFTs
+#### FFT replays: buffer reuse in `vasp_gam`'s transforms
 
-Alone, ArmPL runs `vasp_gam`'s r2c and c2r transforms 1.3–1.9× faster than FFTW. On
-`vasp_gam`, C (ArmPL, cached plans) is only 1.01× faster than A (FFTW, planned per
-call), although the transforms take about 40–50% of a rank's time. Three replays explain
-it, with no VASP (`bench/fftw_replay`, scripts `tools/fftmem08b.zsh`, `fftrot08b.zsh`
-and `fftfix08b.zsh`; each criterion was fixed in its script before its run). Per rank,
-with `g331g` HSE06's transform counts at the exchange shapes (70×70×60), 8 processes at
-once:
+- **With one process,** ArmPL runs `vasp_gam`'s r2c and c2r transforms 1.3–1.9× as fast
+  as FFTW (replays below).
+- **In VASP,** C (ArmPL, cached plans) is 1.01× as fast as A (FFTW, planned per call)
+  over the whole `LOOP+`. That ratio also covers the non-FFT work, and A and C differ in
+  BLAS routing too.
+- **FFTW's share:** FFTW took about half of an A rank's samples on gam HSE06 (#40's
+  10 s sample).
 
-| Replay | A's FFTs (FFTW, planned per call) | C's FFTs (ArmPL, cached) | A over C |
+Three replays, with no VASP, examine how buffer reuse affects the FFT part. Each fixed
+its criterion in its script before its run. The invocations, weights, criteria and every
+median are in [`docs/data/v0.8b-fft-replays.tsv`](data/v0.8b-fft-replays.tsv).
+
+The table gives per-rank times. It weights each median by `g331g` HSE06's transform
+counts (141,446 r2c and 144,146 c2r: rank 0 of F1's third run), at the exchange shapes
+(70×70×60), with 8 processes at once:
+
+| Replay treatment | FFTW, planned per call (A's mode) | ArmPL, cached (C's mode) | Ratio |
 | --- | --- | --- | --- |
-| One array per process (`fftmem08b`) | 318 s | 215 s | 1.48× |
-| 64 arrays in turn, data in cache (`fftrot08b`) | 329 s | 297 s | 1.11× |
-| 64 arrays in turn, data from memory (`fftrot08b`) | 330 s | 305 s | 1.08× |
-| VASP, F1, whole run | 742.8 s | 734.8 s | 1.01× |
+| One buffer per process, refilled before execution (`fftmem08b`) | 318 s | 215 s | 1.48× |
+| 64 buffers in turn, refilled before execution (`fftrot08b`) | 329 s | 297 s | 1.11× |
+| 64 buffers in turn, refilled after execution (`fftrot08b`) | 330 s | 305 s | 1.08× |
 
-- **What changes:** with 8 processes, changing arrays slow ArmPL's exchange-shape
-  transforms by 1.2× (forward) and 1.5–1.6× (inverse), and FFTW's by 2–5%. With one
-  process, changing arrays cost both libraries 3–20%. On one array with 8 processes,
-  ArmPL keeps most of its advantage on the forward transforms and loses much of it on
-  the inverse ones (`fftmem08b`'s criterion: mixed).
-- **Only the changing-array replays match VASP:**
-  - they bring C's FFT edge to 1.08–1.11×, near the 1.02–1.03× that VASP's 1.01×
-    implies;
-  - they put R's per-call ArmPL 5–7% behind A's FFTW, as in VASP (R 7.6% slower than
-    A), where the one-array replay had it ahead.
-- **Reading:** with 8 ranks on large, changing arrays, memory bandwidth limits ArmPL's
-  transforms far more than FFTW's. That VASP passes changing arrays is inferred from the
-  match, not observed.
-- **A fixed buffer per plan doesn't help** (`fftfix08b`; it needed at least 7% off C's
-  FFT time). Copying each array into the plan's own buffer and back costs more than it
-  saves: C's FFT time rises 1.7% (data in cache) and 1.8% (from memory) at the exchange
-  shapes, and 5–11% at the orbital shapes. No backend change follows.
+- **What the replays show:** at 8 processes, the transforms are sensitive to buffer
+  reuse.
+  - Rotating through 64 exchange-grid buffers lowers the ratio from 1.48× to 1.11×.
+    Refilling after execution instead of before lowers it to 1.08×.
+  - With rotation, ArmPL's exchange-shape transforms slow by 1.2× (forward) and 1.5–1.6×
+    (inverse), and FFTW's by 2–5%.
+  - With one process, rotation costs both libraries 3–20%.
+- **What they don't show:** VASP's buffer addresses, cache residency and DRAM bandwidth
+  were not measured, and the replays cover the FFT part only. Buffer-reuse sensitivity
+  is a plausible contributor to C's small gain over A, not an established cause.
+- **A fixed buffer per plan** (`fftfix08b`; its criterion was at least 7% off ArmPL's
+  cached FFT time):
+  - in this replay, copying each buffer into the plan's own array and back raises the
+    per-rank time 1.7% (refill before execution) and 1.8% (refill after) at the
+    exchange shapes, and 5–11% at the orbital shapes;
+  - not worth building on this evidence.
+- **`fftmem08b`'s own criterion came out mixed.** It required FFTW over ArmPL cached at
+  least 1.3 with 1 process and at most 1.1 with 8, in every shape. With one buffer and 8
+  processes, ArmPL kept most of its advantage on the forward transforms and lost much of
+  it on the inverse ones.
 
 #### v0.8c's probes (on R)
 
-| System | `W-` (PBE precursor) | `P-` (HSE06): 1 SCF step | forces (`FORHF`) | `LOOP+` |
+Six probe runs; five completed.
+
+| System | `W-` (PBE precursor) | `P-` (HSE06): 1 SCF step | forces (`FORHF`) | `P-` `LOOP+` |
 | --- | --- | --- | --- | --- |
 | `s221` (48 atoms, 3×3×4) | 303.6 s, 17 steps | 4,362 s | 4,889 s | 9,260 s (2.6 h) |
-| `s331` (108 atoms, 2×2×4) | 3,923 s, 18 steps | stopped | — | — |
+| `s331` (108 atoms, 2×2×4) | 3,923 s, 18 steps | not reached | — | stopped at 51 min |
 | `c14` (Co3O4, 14 atoms, 4×4×4) | 25.4 s, 19 steps | 345 s | 469 s | 815 s |
 
-- **`P-s331` was stopped** at 09:03 UTC, 51 min in, before its first step finished. That
-  was the user's decision, and a deviation from this plan's probe list.
-  - **Why:** from `s221`, its step would take 6–8 h and its forces 7–9 h, past its 12 h
-    timeout. That scales k-point pairs × bands² × grid, plus the 1.5× extra seen from
-    12 to 48 atoms.
-  - **What was lost:** a single-build time, which can't change v0.8c's budget decision
-    (below).
-  - **The run's metadata reads `reason: completed`,** with `launcher_status: 1` and
-    evidence `INCOMPLETE`. The chain's check read the latter two and logged the run as
-    not completed.
-- **Co3O4 keeps its antiferromagnetic start:** the tetrahedral Co are at ±2.28 μB (PBE)
-  and ±2.56 μB after one HSE06 step, the octahedral Co at 0, and the total moment is 0.
-- **Cost for v0.8c's HSE06 fixed work** (2 SCF steps plus forces), per run on R:
-  - `s221` about 3.8 h; `s331` about 19–25 h (projected); `c14` about 19 min.
-  - A is slower by a factor that falls with size on std HSE06 (2.70× at 12 atoms,
-    1.77× for 108 atoms at Γ; §2.1). With A at 1.8–2.7×, n = 3 each: `s221` 32–42 h,
-    `s331` 160–280 h, `c14` 3–4 h.
-  - v0.8c applies its budget rule to these before its runs.
-- **The fold check would fail as fixed.** The agreement table requires the PBE energy per
-  atom to match across steps 1–3 within 1e-5 eV/atom (`compare_observables.py fold`).
-  Against `b12` PBE (F3p), the precursors differ by:
-  - 4.82e-5 eV/atom (48 atoms) and 9.58e-5 eV/atom (108 atoms);
-  - all of it in VASP's Ewald term (`TEWEN` per atom: −446.512768, −446.512816 and
-    −446.512864 eV);
-  - without that term, 2e-7 eV/atom.
+- **`P-s331` was stopped** at 09:03 UTC, 51 min in, before its first SCF step finished.
+  That was the user's decision, and a deviation from the plan's probe list.
+  - **Why:** projected from `s221`, its step would take 6–8 h and its forces 7–9 h, past
+    its 12 h timeout. The projection scales k-point pairs × bands² × grid, plus the 1.5×
+    extra seen from 12 to 48 atoms.
+  - **Its metadata reads `reason: completed`,** with `launcher_status: 1` and evidence
+    `INCOMPLETE`. The chain logged it as not completed.
+- **Co3O4:** the antiferromagnetic start holds in the PBE precursor and after the probe's
+  one HSE06 step. The tetrahedral Co are at ±2.28 and ±2.56 μB, the octahedral Co at 0,
+  and the total moment is 0. A converged HSE06 run hasn't checked it yet.
+- **Projected HSE06 fixed-work cost** (2 SCF steps plus forces; all of these are
+  projections):
+  - **Per R run:** `s221` about 3.8 h and `c14` about 19 min, from their probes. `s331`
+    about 19–25 h, from `s221`'s probe, since its own was stopped.
+  - **Six runs:** A takes 1.8–2.7× R's time (std HSE06 A/B was 2.70× at 12 atoms and
+    1.77× for 108 atoms at Γ, §2.1). That gives `s221` 32–42 h, `s331` 160–280 h and
+    `c14` 3–4 h.
+  - **v0.8c applies its budget rule** to these before its runs.
 
-  The inputs fold exactly (grids, k-meshes, cell, INCAR). The check needs an amendment
-  before v0.8c's runs, for example comparing TOTEN − TEWEN. That is not decided here.
+#### Fold check: failed as fixed
+
+The agreement table requires the PBE energy per atom across steps 1–3 to agree within
+1e-5 eV/atom (`compare_observables.py fold`). Against `b12` PBE (F3p's first run), the R
+precursors fail it:
+
+| Cell | ΔTOTEN/N (eV/atom) | ΔTEWEN/N (eV/atom) | Residual: all other terms (eV/atom) |
+| --- | --- | --- | --- |
+| `s221` (48 atoms) | −4.823e-5 | −4.841e-5 | +1.77e-7 |
+| `s331` (108 atoms) | −9.575e-5 | −9.594e-5 | +1.83e-7 |
+
+- **Failed:** |ΔTOTEN/N| is 4.82e-5 and 9.58e-5 eV/atom, against 1e-5. Almost all of it
+  is VASP's Ewald term (TEWEN). The sum of the other terms differs by about 2e-7 eV/atom.
+- **The inputs fold exactly:**
+  - the INCARs differ only in `LWAVE`, `SYSTEM`, `NBANDS` and the FFT grids, which
+    scale 4× and 9× with the cells;
+  - the k-meshes are 6×6×4, 3×3×4 and 2×2×4.
+- **This result stands.** Any revised criterion is recorded prospectively in #44, before
+  v0.8c's runs.
 
 #### The v0.8b configuration: C
 
 C is B‴ plus the r2c/c2r plan cache (commit `46ee3ba`; manifests `v08b1`, `v08b1g`), with
 DGEMM on Accelerate. It passes every v0.8b gate and replaces B‴ for v0.8c.
 
-| Case | C over A (v0.5 start) | C over B‴ |
+| Case | C over A (v0.5 start), per block | C over B‴, per block |
 | --- | --- | --- |
-| `g331g` HSE06 (108 atoms, Γ, gam) | 1.01× (F1) | 1.09× (F1) |
-| `v331` HSE06 (O vacancy, Γ, gam) | 1.005× (F2) | 1.09× (F2) |
-| `g331g` PBE (108 atoms, Γ, gam) | 1.004× (G4p) | not measured |
-| `b12` HSE06 and PBE (12 atoms, std) | ≈2.70× and ≈1.39× (via B‴, §2.1) | 1.00× (F3, F3p) |
+| `g331g` HSE06 (108 atoms, Γ, gam) | 1.007–1.014 (F1) | 1.085–1.090 (F1) |
+| `v331` HSE06 (O vacancy, Γ, gam) | 1.003–1.007 (F2) | 1.088–1.091 (F2) |
+| `g331g` PBE (108 atoms, Γ, gam) | 1.001–1.007 (G4p) | not measured |
+| `b12` HSE06 and PBE (12 atoms, std) | 2.70× and 1.39×, carried forward across gates (above) | 0.999 and 0.998–1.003 (F3, F3p) |
 
-- **Runs** are in `~/vasp-runs/v0.8` (`G4-…`, `F1-…`, `F2-…`, `F3-…`, `F3p-…`, `W-…`,
-  `P-…`, `fftmem08b`, `fftrot08b`, `fftfix08b`) and copied to Scratch.
+- **Runs** are in `~/vasp-runs/v0.8`, copied to Scratch. The extracts above are versioned
+  in `docs/data/`, generated by the workspace's `tools/extract08b.py`.
