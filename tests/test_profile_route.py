@@ -18,6 +18,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 PROBE = ROOT / 'build/test_blas_fftw'
+KINDS = ('dft_3d', 'dft_r2c_3d', 'dft_c2r_3d')  # the plan cache's kinds (v0.8, #40)
 spec = importlib.util.spec_from_file_location('vmb_evidence', ROOT / 'scripts/vmb_evidence.py')
 evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
@@ -145,7 +146,8 @@ class ProfileRouteTest(unittest.TestCase):
         self.assertIsNone(result['fftw_plan_cache'])
         self.assertEqual(self.report()['fftw_plan_cache'],
                          {'enabled': False, 'hits': 0, 'misses': 0, 'bypassed': 0,
-                          'entries': 0, 'live_handles': 0})
+                          'entries': 0, 'live_handles': 0,
+                          'kinds': {k: {'hits': 0, 'misses': 0, 'bypassed': 0} for k in KINDS}})
 
     def test_plan_cache(self):
         # Results are checked bit for bit inside the probe; here, that the cache
@@ -158,13 +160,20 @@ class ProfileRouteTest(unittest.TestCase):
                 result = self.aggregate()
                 self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
                 hits = calls['cache_plans'] - calls['cache_misses']
+                kinds = {k: {'hits': calls[f'{k}_plans'] - calls[f'{k}_misses'],
+                             'misses': calls[f'{k}_misses'], 'bypassed': 0} for k in KINDS}
+                # every kind is used, and the per-kind counts add up to the totals
+                self.assertTrue(all(c['hits'] and c['misses'] for c in kinds.values()))
+                self.assertEqual(sum(c['hits'] for c in kinds.values()), hits)
                 self.assertEqual(result['fftw_plan_cache'],
                                  {'enabled': True, 'ranks': [0, 1], 'hits': 2 * hits,
-                                  'misses': 2 * calls['cache_misses'], 'bypassed': 0})
+                                  'misses': 2 * calls['cache_misses'], 'bypassed': 0,
+                                  'kinds': {k: {n: 2 * v for n, v in c.items()}
+                                            for k, c in kinds.items()}})
                 self.assertEqual(self.report()['fftw_plan_cache'],
                                  {'enabled': True, 'hits': hits, 'misses': calls['cache_misses'],
                                   'bypassed': 0, 'entries': calls['cache_misses'],
-                                  'live_handles': 0})
+                                  'live_handles': 0, 'kinds': kinds})
                 if profile:  # handles are tracked like FFTW's own plans
                     fftw = self.profile()['fftw']
                     self.assertEqual(fftw['totals']['plans'], calls['fftw_plans'])
@@ -182,6 +191,15 @@ class ProfileRouteTest(unittest.TestCase):
                 (lambda d: d['fftw_plan_cache'].update(hits=-1), 'malformed fftw_plan_cache'),
                 (lambda d: d['fftw_plan_cache'].update(extra=1), 'malformed fftw_plan_cache'),
                 (lambda d: d['fftw_plan_cache'].update(entries=99), 'entries exceed misses'),
+                (lambda d: d['fftw_plan_cache']['kinds']['dft_r2c_3d'].update(hits=0),
+                 'kinds do not add up to the totals'),
+                (lambda d: d['fftw_plan_cache']['kinds'].pop('dft_c2r_3d'),
+                 'malformed fftw_plan_cache'),
+                (lambda d: d['fftw_plan_cache']['kinds']['dft_3d'].update(live=1),
+                 'malformed fftw_plan_cache'),
+                (lambda d: d['fftw_plan_cache'].pop('kinds'),
+                 'ranks disagree on the FFTW plan cache kinds'),
+                (lambda d: d['fftw_plan_cache'].update(kinds=None), 'malformed fftw_plan_cache'),
                 (lambda d: d.update(fftw_plan_cache={'enabled': False, 'hits': 0, 'misses': 0,
                                                      'bypassed': 0, 'entries': 0,
                                                      'live_handles': 0}),

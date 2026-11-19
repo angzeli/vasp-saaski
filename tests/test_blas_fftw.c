@@ -217,6 +217,47 @@ int main(void)
     fftw_destroy_plan(q2);
     check(same_bits((double *)h1, (double *)h2, 2 * nh), "dfftw_plan_dft_r2c_3d_ forwarding");
     check(same_bits(r_back1, r_back2, n3), "dfftw_plan_dft_c2r_3d_ forwarding");
+    /* Since v0.8 (#40) the cache also keeps real-to-complex plans: each of the two
+       out-of-place ESTIMATE plans above is its kind's first entry. */
+    int r2c_plans = 1, r2c_misses = 1, c2r_plans = 1, c2r_misses = 1;
+
+    /* Real-to-complex plans in place, as vasp_gam plans them (FFTBRC_PLAN): one new
+       entry per kind, then hits, one planned on other arrays and one executed through
+       dfftw_execute_, which must run that kind's transform on the handle's arrays.
+       Each result is bit-identical to a fresh FFTW plan (or to forwarding, cache off). */
+    size_t np = 2 * (size_t)(nx / 2 + 1) * ny * nz;  /* padded real grid = complex half grid */
+    double *g1 = fftw_alloc_real(np), *g2 = fftw_alloc_real(np), *gref = fftw_alloc_real(np);
+    for (int r = 0; r < 3; r++) {
+        double *g = r == 1 ? g2 : g1;
+        fill(g, np, 20 + r);
+        memcpy(gref, g, np * sizeof(double));
+        dfftw_plan_dft_r2c_3d_(&pr, &nx, &ny, &nz, g, g, &flags);
+        if (r == 2)
+            dfftw_execute_(&pr);
+        else
+            dfftw_execute_dft_r2c_(&pr, g, g);
+        dfftw_destroy_plan_(&pr);
+        fftw_plans++, fftw_execs++, fftw_destroys++, r2c_plans++, r2c_misses += r == 0;
+        q1 = fftw_plan_dft_r2c_3d(nz, ny, nx, gref, (fftw_complex *)gref, flags);
+        fftw_execute(q1);
+        fftw_destroy_plan(q1);
+        char what[64];
+        snprintf(what, sizeof what, "in-place r2c %d bit-identical", r);
+        check(same_bits(g, gref, np), what);
+        memcpy(gref, g, np * sizeof(double));
+        dfftw_plan_dft_c2r_3d_(&pc, &nx, &ny, &nz, g, g, &flags);
+        if (r == 2)
+            dfftw_execute_(&pc);
+        else
+            dfftw_execute_dft_c2r_(&pc, g, g);
+        dfftw_destroy_plan_(&pc);
+        fftw_plans++, fftw_execs++, fftw_destroys++, c2r_plans++, c2r_misses += r == 0;
+        q2 = fftw_plan_dft_c2r_3d(nz, ny, nx, (fftw_complex *)gref, gref, flags);
+        fftw_execute(q2);
+        fftw_destroy_plan(q2);
+        snprintf(what, sizeof what, "in-place c2r %d bit-identical", r);
+        check(same_bits(g, gref, np), what);
+    }
 
     /* Plan cache paths (each identical to FFTW with the cache off). The three
        out-of-place ESTIMATE plans above share one cache entry. */
@@ -274,10 +315,14 @@ int main(void)
     dfftw_destroy_plan_(&p1);
     fftw_plans++, fftw_execs++, fftw_destroys++;
 
+    /* cache_plans and cache_misses are totals over the kinds; the per-kind counts
+       follow (dft_3d, then the real-to-complex pair). */
     printf("calls dgemv=%d dgemm=%d fftw_plans=%d fftw_executes=%d fftw_destroys=%d "
-           "cache_plans=%d cache_misses=%d\n",
-           dgemv_calls, dgemm_calls, fftw_plans, fftw_execs, fftw_destroys, cache_plans,
-           cache_misses);
+           "cache_plans=%d cache_misses=%d dft_3d_plans=%d dft_3d_misses=%d "
+           "dft_r2c_3d_plans=%d dft_r2c_3d_misses=%d dft_c2r_3d_plans=%d dft_c2r_3d_misses=%d\n",
+           dgemv_calls, dgemm_calls, fftw_plans, fftw_execs, fftw_destroys,
+           cache_plans + r2c_plans + c2r_plans, cache_misses + r2c_misses + c2r_misses,
+           cache_plans, cache_misses, r2c_plans, r2c_misses, c2r_plans, c2r_misses);
     printf("%s: %d failures\n", failures ? "FAIL" : "PASS", failures);
     return failures != 0;
 }

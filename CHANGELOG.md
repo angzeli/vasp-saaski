@@ -17,6 +17,28 @@ the end of v0.8c. The plan, fixed before any run, is in
   than the OpenBLAS start and 1.35× faster than v0.7, and the 12-atom results are
   unchanged.
 
+**Stage v0.8b (19 Nov 2026).**
+- **The plan cache now keeps `vasp_gam`'s real-to-complex plans (#40).** On the two
+  Γ-point TiO2 HSE06 workloads (one M3 Max, eight ranks, three blocks each), `vasp_gam`
+  runs:
+  - 1.085–1.091× as fast as v0.8a's configuration;
+  - 1.003–1.014× as fast as the v0.5 OpenBLAS start.
+
+  That recovers v0.8a's gam regression. #40's estimate of 1.3–1.5× did not
+  materialise. The two 12-atom `vasp_std` controls match v0.8a.
+- **DGEMM stays on Accelerate.** On the 108-atom PBE blocks, OpenBLAS was 2.7–2.9%
+  slower, which alone rules the switch out. The HSE06 blocks were mixed.
+- **FFT replays:** at eight processes, rotating through 64 buffers took the replay's
+  ratio from 1.48× to 1.08–1.11× (FFTW planned per call against ArmPL cached).
+  - This is a plausible contributor to the small gain. VASP's own buffer use wasn't
+    measured.
+  - In the replay, a fixed buffer per plan didn't help.
+- **v0.8c's probes:** five of the six probe runs completed.
+  - The 48-atom HSE06 fixed work takes about 3.8 h per run (projected from its probe).
+  - The 108-atom 2×2×4 case is projected at 19–25 h per run.
+  - The 1e-5 eV/atom fold check failed (4.8e-5 and 9.6e-5 eV/atom), almost all of it in
+    VASP's Ewald term.
+
 ### Added
 
 - **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
@@ -25,6 +47,18 @@ the end of v0.8c. The plan, fixed before any run, is in
   by `tests/test_compare_observables.py`, part of `make test-python`.
 - **`scripts/make-binary-manifest.py --variant gam`** writes a manifest for a
   `vasp_gam` relink. The variant must match the object directory the relink used.
+- **`bench/fftw_replay` memory options** (stage v0.8b):
+  - `--arrays K` rotates the timed calls through K arrays;
+  - `--cold` refills each array after its call instead of before, so with enough arrays
+    the data comes from memory;
+  - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
+
+  With the defaults, it runs as before.
+- **`docs/data/`: v0.8b's run and replay data, as TSV files.**
+  - Every night08b run: case, manifest, block and position, `LOOP+`, elapsed time, host
+    flags, and the `compare_runs.py` result.
+  - The observables comparisons.
+  - The FFT replay medians, with their invocations, weights and criteria.
 
 ### Changed
 
@@ -47,6 +81,20 @@ the end of v0.8c. The plan, fixed before any run, is in
   - Results may differ in the last bits from v0.7's.
 - **DGEMM's library is a build default** (`DGEMM_ACCELERATE_DEFAULT`, 1 = Accelerate,
   as before; `VMB_DGEMM_LIBRARY=accelerate|openblas`). v0.8 decides it by VASP pairs.
+- **The FFTW plan cache also keeps `vasp_gam`'s real-to-complex plans (#40, stage
+  v0.8b).** `dfftw_plan_dft_r2c_3d_` and `dfftw_plan_dft_c2r_3d_` with
+  `FFTW_ESTIMATE` are cached the way `dfftw_plan_dft_3d_` has been since v0.6. These
+  are the plans `vasp_gam` makes around every orbital and exact-exchange transform,
+  which before went to ArmPL's planner each time.
+  - **Replay** (8 processes, the 108-atom cell's grids): planning once is 1.15–1.37×
+    faster per transform than planning every call.
+  - **The rank report's `fftw_plan_cache`** now carries per-kind counts (`kinds`:
+    `dft_3d`, `dft_r2c_3d`, `dft_c2r_3d`). `scripts/vmb_evidence.py` checks that they
+    add up to the totals, and still accepts reports without them. It rejects `kinds`
+    set to null as a malformed declaration; before, the aggregator raised a
+    `TypeError` instead of returning a verdict.
+  - **The batched and 1D plans** (`dfftw_plan_many_dft*_`, `dfftw_plan_dft_1d_`) still
+    go to the planner. The 1D plans (the parallel charge FFTs) aren't on the hot path.
 - **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank
   reports now record `"name": "vasp-saaski"`. The evidence aggregator accepts both
   names, so earlier reports still verify. The `VMB_*` settings, `libvmb.a`,

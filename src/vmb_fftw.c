@@ -10,14 +10,16 @@
  * Plan cache, on by default since v0.6 (VMB_FFTW_PLAN_CACHE=0 turns it off, as does
  * a build with PLAN_CACHE_DEFAULT=0).
  * VASP plans a 3D transform with FFTW_ESTIMATE, executes it once and destroys it,
- * every time. With the cache, dfftw_plan_dft_3d_ for an ESTIMATE plan returns a
- * handle onto a plan kept for the problem (sizes, sign, flags, in-place or not,
- * and the FFTW alignment of both arrays): FFTW's new-array execute rule makes
- * one plan valid for every array pair that matches those. The handle remembers
- * the arrays it was planned for, so dfftw_execute_ still transforms them, and
- * destroying it releases only the handle. ESTIMATE planning never touches the
- * arrays, so skipping it has no side effect. Everything else, and any request
- * the bounded tables cannot hold, goes to FFTW's planner unchanged. */
+ * every time. With the cache, an ESTIMATE plan from dfftw_plan_dft_3d_ (vasp_std),
+ * or since v0.8 from dfftw_plan_dft_r2c_3d_ or dfftw_plan_dft_c2r_3d_ (vasp_gam's
+ * real-to-complex transforms, #40), returns a handle onto a plan kept for the
+ * problem (kind, sizes, sign, flags, in-place or not, and the FFTW alignment of
+ * both arrays): FFTW's new-array execute rule makes one plan valid for every array
+ * pair that matches those. The handle remembers the arrays it was planned for, so
+ * dfftw_execute_ still transforms them, and destroying it releases only the
+ * handle. ESTIMATE planning never touches the arrays, so skipping it has no side
+ * effect. Everything else, and any request the bounded tables cannot hold, goes
+ * to FFTW's planner unchanged. */
 #define _DARWIN_C_SOURCE
 #include "vmb.h"
 #include "vmb_internal.h"
@@ -283,14 +285,14 @@ __attribute__((constructor)) static void plan_cache_init(void)
 }
 
 struct cached {
-    int used, n[3], sign, flags, inplace, align_in, align_out;
+    int used, kind, n[3], sign, flags, inplace, align_in, align_out;
     plan_t real;
     uint64_t live;
 };
 struct handle {
     plan_t real;
     void *in, *out;
-    int entry, next;
+    int entry, exec, next;  /* exec: the new-array execute for the plan's kind */
 };
 
 #define CACHED 64     /* distinct problems kept */
@@ -298,8 +300,11 @@ struct handle {
 static struct cached cache[CACHED];
 static struct handle handles[HANDLES];
 static int free_handle = -1, handles_ready;
-static uint64_t cache_hits, cache_misses, cache_bypassed;
+/* Per plan kind; only K_DFT_3D, K_R2C_3D and K_C2R_3D are ever counted. */
+static uint64_t cache_hits[K_KINDS], cache_misses[K_KINDS], cache_bypassed[K_KINDS];
 static os_unfair_lock cache_lock = OS_UNFAIR_LOCK_INIT;
+static const int cached_kinds[] = {K_DFT_3D, K_R2C_3D, K_C2R_3D};
+#define N_CACHED_KINDS (int)(sizeof cached_kinds / sizeof *cached_kinds)
 
 /* The handle behind a plan value, or NULL for one of FFTW's own plans. */
 static struct handle *as_handle(plan_t p)
@@ -335,16 +340,19 @@ static void handle_free(struct handle *h)
 
 typedef void (*plan_3d_fn)(plan_t *, const int *, const int *, const int *, void *, void *,
                            const int *, const int *);
+typedef void (*plan_real_3d_fn)(plan_t *, const int *, const int *, const int *, void *, void *,
+                                const int *);
 
-/* dfftw_plan_dft_3d_ through the cache. Returns 0 when the request is not
-   cacheable or does not fit, and the caller plans it with FFTW. */
-static int plan_3d_cached(plan_t *p, const int *nx, const int *ny, const int *nz, void *in,
-                          void *out, const int *sign, const int *flags)
+/* A 3D plan through the cache: kind K_DFT_3D (with its sign), K_R2C_3D or
+   K_C2R_3D (sign NULL). Returns 0 when the request is not cacheable or does not
+   fit, and the caller plans it with FFTW. */
+static int plan_3d_cached(int kind, plan_t *p, const int *nx, const int *ny, const int *nz,
+                          void *in, void *out, const int *sign, const int *flags)
 {
     if (!(*flags & F_ESTIMATE) || (*flags & F_SLOW_PLANNERS))
         return 0;
-    struct cached key = {.used = 1, .n = {*nx, *ny, *nz}, .sign = *sign, .flags = *flags,
-                         .inplace = in == out, .align_in = alignment_of(in),
+    struct cached key = {.used = 1, .kind = kind, .n = {*nx, *ny, *nz}, .sign = sign ? *sign : 0,
+                         .flags = *flags, .inplace = in == out, .align_in = alignment_of(in),
                          .align_out = alignment_of(out)};
     os_unfair_lock_lock(&cache_lock);
     struct handle *h = handle_new();
@@ -354,8 +362,8 @@ static int plan_3d_cached(plan_t *p, const int *nx, const int *ny, const int *nz
         if (!c->used) {
             if (empty < 0)
                 empty = i;
-        } else if (memcmp(c->n, key.n, sizeof key.n) == 0 && c->sign == key.sign &&
-                   c->flags == key.flags && c->inplace == key.inplace &&
+        } else if (c->kind == key.kind && memcmp(c->n, key.n, sizeof key.n) == 0 &&
+                   c->sign == key.sign && c->flags == key.flags && c->inplace == key.inplace &&
                    c->align_in == key.align_in && c->align_out == key.align_out) {
             slot = i;
             break;
@@ -364,13 +372,16 @@ static int plan_3d_cached(plan_t *p, const int *nx, const int *ny, const int *nz
     if (!h || (slot < 0 && empty < 0)) {
         if (h)
             handle_free(h);
-        cache_bypassed++;
+        cache_bypassed[kind]++;
         os_unfair_lock_unlock(&cache_lock);
         return 0;
     }
     if (slot < 0) {
         plan_t real = NULL;
-        ((plan_3d_fn)plan_fn[K_DFT_3D])(&real, nx, ny, nz, in, out, sign, flags);
+        if (kind == K_DFT_3D)
+            ((plan_3d_fn)plan_fn[kind])(&real, nx, ny, nz, in, out, sign, flags);
+        else
+            ((plan_real_3d_fn)plan_fn[kind])(&real, nx, ny, nz, in, out, flags);
         if (!real) {  /* FFTW could not plan it: report that as FFTW would */
             handle_free(h);
             os_unfair_lock_unlock(&cache_lock);
@@ -380,36 +391,49 @@ static int plan_3d_cached(plan_t *p, const int *nx, const int *ny, const int *nz
         key.real = real;
         cache[empty] = key;
         slot = empty;
-        cache_misses++;
+        cache_misses[kind]++;
     } else {
-        cache_hits++;
+        cache_hits[kind]++;
     }
     cache[slot].live++;
     h->real = cache[slot].real;
     h->in = in;
     h->out = out;
     h->entry = slot;
+    h->exec = kind == K_R2C_3D ? E_R2C : kind == K_C2R_3D ? E_C2R : E_DFT;
     *p = (plan_t)h;
     os_unfair_lock_unlock(&cache_lock);
     return 1;
 }
 
-/* Report section: whether the cache is on and how it was used. */
+/* Report section: whether the cache is on and how it was used, in total and per
+   plan kind (v0.8, #40). */
 void vmb_fftw_cache_write_json(FILE *out)
 {
     os_unfair_lock_lock(&cache_lock);
-    uint64_t live = 0;
+    uint64_t live = 0, hits = 0, misses = 0, bypassed = 0;
     int entries = 0;
     for (int i = 0; i < CACHED; i++)
         if (cache[i].used) {
             entries++;
             live += cache[i].live;
         }
+    for (int i = 0; i < N_CACHED_KINDS; i++) {
+        hits += cache_hits[cached_kinds[i]];
+        misses += cache_misses[cached_kinds[i]];
+        bypassed += cache_bypassed[cached_kinds[i]];
+    }
     fprintf(out, "{\"enabled\": %s, \"hits\": %llu, \"misses\": %llu, \"bypassed\": %llu, "
-                 "\"entries\": %d, \"live_handles\": %llu}",
-            cache_on ? "true" : "false", (unsigned long long)cache_hits,
-            (unsigned long long)cache_misses, (unsigned long long)cache_bypassed, entries,
-            (unsigned long long)live);
+                 "\"entries\": %d, \"live_handles\": %llu, \"kinds\": {",
+            cache_on ? "true" : "false", (unsigned long long)hits, (unsigned long long)misses,
+            (unsigned long long)bypassed, entries, (unsigned long long)live);
+    for (int i = 0; i < N_CACHED_KINDS; i++) {
+        int k = cached_kinds[i];
+        fprintf(out, "%s\"%s\": {\"hits\": %llu, \"misses\": %llu, \"bypassed\": %llu}",
+                i ? ", " : "", kind_names[k], (unsigned long long)cache_hits[k],
+                (unsigned long long)cache_misses[k], (unsigned long long)cache_bypassed[k]);
+    }
+    fprintf(out, "}}");
     os_unfair_lock_unlock(&cache_lock);
 }
 
@@ -450,7 +474,7 @@ void dfftw_plan_dft_3d_(plan_t *p, const int *nx, const int *ny, const int *nz, 
                         void *out, const int *sign, const int *flags)
 {
     if (!PROFILING) {
-        if (!cache_on || !plan_3d_cached(p, nx, ny, nz, in, out, sign, flags))
+        if (!cache_on || !plan_3d_cached(K_DFT_3D, p, nx, ny, nz, in, out, sign, flags))
             ((plan_3d_fn)plan_fn[K_DFT_3D])(p, nx, ny, nz, in, out, sign, flags);
         return;
     }
@@ -461,7 +485,7 @@ void dfftw_plan_dft_3d_(plan_t *p, const int *nx, const int *ny, const int *nz, 
     s.n[1] = *ny;
     s.n[2] = *nz;
     uint64_t t0 = vmb_ticks();  /* with the cache, a hit's lookup time */
-    if (!cache_on || !plan_3d_cached(p, nx, ny, nz, in, out, sign, flags))
+    if (!cache_on || !plan_3d_cached(K_DFT_3D, p, nx, ny, nz, in, out, sign, flags))
         ((plan_3d_fn)plan_fn[K_DFT_3D])(p, nx, ny, nz, in, out, sign, flags);
     after_plan(&s, *p, vmb_ticks() - t0);
 }
@@ -469,10 +493,9 @@ void dfftw_plan_dft_3d_(plan_t *p, const int *nx, const int *ny, const int *nz, 
 static void plan_real_3d(int kind, plan_t *p, const int *nx, const int *ny, const int *nz,
                          void *in, void *out, const int *flags, const void *site)
 {
-    typedef void (*fn)(plan_t *, const int *, const int *, const int *, void *, void *,
-                       const int *);
     if (!PROFILING) {
-        ((fn)plan_fn[kind])(p, nx, ny, nz, in, out, flags);
+        if (!cache_on || !plan_3d_cached(kind, p, nx, ny, nz, in, out, NULL, flags))
+            ((plan_real_3d_fn)plan_fn[kind])(p, nx, ny, nz, in, out, flags);
         return;
     }
     struct shape s;
@@ -481,8 +504,9 @@ static void plan_real_3d(int kind, plan_t *p, const int *nx, const int *ny, cons
     s.n[0] = *nx;
     s.n[1] = *ny;
     s.n[2] = *nz;
-    uint64_t t0 = vmb_ticks();
-    ((fn)plan_fn[kind])(p, nx, ny, nz, in, out, flags);
+    uint64_t t0 = vmb_ticks();  /* with the cache, a hit's lookup time */
+    if (!cache_on || !plan_3d_cached(kind, p, nx, ny, nz, in, out, NULL, flags))
+        ((plan_real_3d_fn)plan_fn[kind])(p, nx, ny, nz, in, out, flags);
     after_plan(&s, *p, vmb_ticks() - t0);
 }
 
@@ -584,7 +608,7 @@ static void execute(const plan_t *p)
     typedef void (*fn_new)(const plan_t *, void *, void *);
     const struct handle *h = as_handle(*p);
     if (h)
-        ((fn_new)exec_fn[E_DFT])(&h->real, h->in, h->out);
+        ((fn_new)exec_fn[h->exec])(&h->real, h->in, h->out);
     else
         ((fn)exec_fn[E_EXECUTE])(p);
 }

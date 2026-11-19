@@ -161,17 +161,31 @@ def check_profile(report, profile, rank, attempt_id, world_size):
 
 
 CACHE_COUNTS = ('hits', 'misses', 'bypassed', 'live_handles')
+# v0.8 (#40): the plan kinds the cache serves, each with its own counts.
+CACHE_KINDS = ('dft_3d', 'dft_r2c_3d', 'dft_c2r_3d')
+KIND_COUNTS = ('hits', 'misses', 'bypassed')
 
 
 def check_plan_cache(report):
-    """Optional v0.5 FFTW plan cache declaration; absent means the cache was off."""
+    """Optional v0.5 FFTW plan cache declaration; absent means the cache was off.
+    Since v0.8 it may carry per-kind counts ('kinds'), which must add up to the totals."""
     record = report.get('fftw_plan_cache')
     if record is None:
         return False
-    _require(isinstance(record, dict) and set(record) == {'enabled', *CACHE_COUNTS, 'entries'}
+    keys = {'enabled', *CACHE_COUNTS, 'entries'}
+    _require(isinstance(record, dict) and set(record) in (keys, keys | {'kinds'})
              and isinstance(record['enabled'], bool)
              and all(type(record[k]) is int and record[k] >= 0 for k in (*CACHE_COUNTS, 'entries')),
              'malformed fftw_plan_cache declaration')
+    if 'kinds' in record:  # optional, but when present never null
+        kinds = record['kinds']
+        _require(isinstance(kinds, dict) and set(kinds) == set(CACHE_KINDS)
+                 and all(isinstance(c, dict) and set(c) == set(KIND_COUNTS)
+                         and all(type(c[k]) is int and c[k] >= 0 for k in KIND_COUNTS)
+                         for c in kinds.values()),
+                 'malformed fftw_plan_cache declaration')
+        _require(all(sum(c[k] for c in kinds.values()) == record[k] for k in KIND_COUNTS),
+                 'fftw_plan_cache kinds do not add up to the totals')
     if not record['enabled']:
         _require(all(record[k] == 0 for k in (*CACHE_COUNTS, 'entries')),
                  'fftw_plan_cache used while declared off')
@@ -404,6 +418,14 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             'enabled': True, 'ranks': cached,
             **{k: sum(reports[r]['fftw_plan_cache'][k] for r in cached)
                for k in ('hits', 'misses', 'bypassed')}}
+        with_kinds = [r for r in cached if 'kinds' in reports[r]['fftw_plan_cache']]
+        if with_kinds and len(with_kinds) != len(cached):
+            problems.append('ranks disagree on the FFTW plan cache kinds')
+        elif with_kinds:
+            result['fftw_plan_cache']['kinds'] = {
+                kind: {k: sum(reports[r]['fftw_plan_cache']['kinds'][kind][k] for r in cached)
+                       for k in KIND_COUNTS}
+                for kind in CACHE_KINDS}
     rules = {route[r][0] for r in counters if r in route}
     if len(rules) > 1:
         problems.append('ranks disagree on the ZGEMM route')
