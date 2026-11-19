@@ -1,8 +1,9 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026) and v0.8b (§2.2, 19 Nov 2026) complete.
-v0.8c, the FFT library choice (#47), is built and not yet gated. v0.8d, the series, has
-its plan (§1's amendment of 19 Nov 2026) and hasn't started.** The plan and every
+v0.8c, the FFT library choice (#47), is built; its gates are fixed (§1's last amendment)
+and not yet run. v0.8d, the series, has its plan (§1's amendment before that) and hasn't
+started.** The plan and every
 amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in four stages, each with its own PR into `main` (three decided
@@ -420,6 +421,95 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
 
   If #30 doesn't pick `b12`, v0.7's converged figure stays labelled as a projection, as
   fixed.
+
+**Amended 19 Nov 2026, stage v0.8c, before any v0.8c VASP run: the FFT library selection
+(#47), its gates and the census.**
+
+- **Why.** After v0.8b, `vasp_gam` HSE06 is level with A (§2.2). Homebrew's FFTW 3.3.11
+  has no NEON codelets; v0.7's NEON build of the same version has them.
+- **Replays, with no VASP** (`bench/fftw_replay`; 8 processes at once, 64 buffers in
+  turn; candidates picked on the refill-before data and judged on the refill-after
+  data; each criterion fixed in its script before its run). Per-rank FFT time relative
+  to C (ArmPL, cached), with `g331g` HSE06's transform counts:
+
+  | Replay | Candidate | Exchange shapes | Orbital shapes | Its verdict |
+  | --- | --- | --- | --- | --- |
+  | `fftdir08c` | ArmPL for r2c, Homebrew FFTW PATIENT for c2r | 0.76× | 0.73× | worth building |
+  | `fftneon08c` | NEON FFTW PATIENT for both | 0.65× | 0.58× | worth adopting (0.84× and 0.78× of the row above) |
+
+  - **`fftstd08c`, `vasp_std`'s complex 3D transforms** on the eight grids of the
+    series' std systems, both signs: ArmPL is faster on six grids. NEON FFTW PATIENT is
+    faster at 48×48×60 (0.70× of ArmPL; `s221`'s exchange grid) and at 48×48×48 (0.83×;
+    `c14`'s orbital grid). The two signs behave alike. Its verdict: worth building.
+- **The change** (commit `80f199c`): the plan cache takes the listed problems (plan kind
+  and grid) from a second FFTW library's wisdom, with `FFTW_PATIENT | FFTW_WISDOM_ONLY`.
+  - Plans are never measured at run time, so every rank and run uses the same plan.
+  - A listed problem the wisdom lacks falls back to the linked library and is counted.
+  - Everything not listed is unchanged.
+  - The rank report declares it (`fft_select`), and `scripts/vmb_evidence.py` checks it.
+- **This machine's selection** (`fft-select/select-m3max-v1.txt`, sha256 `670a6eea…`):
+  - **Library:** NEON FFTW 3.3.11, v0.7's build for the M3 (sha256 `9e5c7058…`).
+  - **Wisdom:** the PATIENT wisdom the replays above timed (sha256 `0ab7f93f…`).
+  - **Problems:** `dft_r2c_3d` and `dft_c2r_3d` at 90×90×80 and 70×70×60; `dft_3d` at
+    48×48×60 and 48×48×48.
+- **Standalone checks, passed before any VASP run:**
+  - `make test` passes every suite.
+  - `make test-armpl` with the NEON library selected: selected transforms are
+    bit-identical to that library's own wisdom plans, through `dfftw_execute_` and the
+    new-array executes.
+  - The production libvmb with ArmPL linked: the six problems are served with 0
+    fallbacks, 24×24×60 stays on ArmPL, and round trips agree to 1e-14.
+- **Builds:**
+
+  | Build | Configuration | Manifests |
+  | --- | --- | --- |
+  | A | the v0.5 OpenBLAS start | `v06a-off`, `v08g-off` |
+  | C | v0.8b's configuration | `v08b1`, `v08b1g` |
+  | S | C plus the selection | `v08c1`, `v08c1g` |
+  | SP | S with profiling, for the census | `v08c1gp` |
+
+- **Steps and gates** (`tools/night08c.zsh`, one session, in this order; "no slower" =
+  within 3% in every pair):
+
+  | Step | Case | Order | Passes when |
+  | --- | --- | --- | --- |
+  | S0 | `g331g` HSE06 fixed work, then PBE, on SP | one run each, untimed | smoke and census (below) |
+  | H1 | `g331g` HSE06 fixed work (gam) | A C S S C A A C S | S at least 3% faster than C in every block, and no slower than A |
+  | H2 | `v331` HSE06 fixed work (gam) | A C S S C A A C S | as H1 |
+  | P1 | `g331g` PBE (gam) | C S S C C S | S no slower than C |
+  | B12 | `b12` PBE, then HSE06 fixed work (std; none of its grids is listed) | C S S C C S, then C S | S no slower than C |
+  | C14 | `c14` PBE, then HSE06 fixed work (std; its 48×48×48 grid is listed) | C S S C C S each | S no slower than C |
+  | PS | `s221` HSE06 probe on S (`Pc-s221`), against `P-s221` on R | one run | not a gate |
+
+  - **#47 passes on `vasp_gam`** when H1, H2, P1 and B12 pass. S then replaces C for
+    v0.8d, and that amendment's manifests become `v08c1` and `v08c1g`.
+  - **The complex-grid entries stay** when C14 also passes. If it fails, they leave the
+    selection file, which is relinked before v0.8d. The gam gates then stand, because
+    `vasp_gam` plans no complex 3D transform (0 `dft_3d` requests in every gam rank
+    report). B12 stands too, because none of its grids is listed.
+  - **Every pair** must be `CPU A/B consistent`, with gaps, edges and moments within the
+    tolerances fixed above. C and S use different FFT plans, so they aren't expected to
+    be bit-identical.
+  - **Every S run** must declare the selection's digest and 0 fallbacks. The selected
+    library must serve requests on `g331g`, `v331`, `c14` and `s221`, and none on `b12`.
+  - **Stop rules.** The chain ends when an S or SP run breaks the rule above, or when
+    H1's gate fails (`tools/gate08c.py`).
+  - **A shorter run** is a prefix of these steps. Steps left out are recorded as not run.
+  - **B12's HSE06 control is one pair:** `b12`'s plans never reach the selected library.
+    If that pair differs by more than 1%, two more pairs are run before v0.8d.
+- **Census (S0, untimed, profiling build).** Read from the profiles, to decide whether a
+  second change is worth a replay:
+  - **DGEMV:** the sizes of `vasp_gam`'s small unit-stride calls (51.7 million per rank
+    on HSE06, all to Accelerate under the 1 MiB rule, which was calibrated on 12-atom
+    tables of 0.3–0.7 MB).
+  - **DGEMM:** its shapes.
+  - **FFT:** the plan kinds and grids with their counts, for the real exchange-to-orbital
+    weights, and whether any uncached kind matters.
+  - Any route change that follows gets its own replay and gates, recorded here first.
+- **PS** informs v0.8d's `s221` projection: its exchange grid is the 48×48×60 one.
+- **Expectation, not a gate:** at face value the replays imply `vasp_gam` HSE06 14–19%
+  faster, if FFTs are about 45% of C's run. Replay-to-VASP carry-over has been mixed
+  (§2.2), so 8–18% is the working estimate.
 
 ## 2. Results
 
