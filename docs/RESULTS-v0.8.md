@@ -2,24 +2,26 @@
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026) and v0.8b (§2.2, 19 Nov 2026) complete.
 v0.8c, the FFT library choice (#47), is built; its gates are fixed (§1's last amendment)
-and not yet run. v0.8d, the series, has its plan (§1's amendment before that) and hasn't
+and running. v0.8d, the tiny-DGEMV fast path (#48), is planned for the session after
+it. v0.8e, the series, has its plan (§1's first amendment of 19 Nov 2026) and hasn't
 started.** The plan and every
 amendment below were fixed before the runs they govern. Tracking: #31.
 
-**Stages.** v0.8 runs in four stages, each with its own PR into `main` (three decided
-18 Nov 2026; v0.8c added 19 Nov 2026). Stages aren't tagged; the one release is
-**v0.8.0**, at the end of v0.8d.
+**Stages.** v0.8 runs in five stages, each with its own PR into `main` (three decided
+18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026). Stages aren't tagged; the one release
+is **v0.8.0**, at the end of v0.8e.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
 | v0.8a | The frozen v0.7 configuration on the first systems, the diagnosis, and the DGEMV stride route (#39) | #42, PR #34 |
 | v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43 |
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47 |
-| v0.8d | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
+| v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48 |
+| v0.8e | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
-v0.8c and is now v0.8d. Text written before that date (the v0.8b amendment in §1, and
-§2.1 and §2.2) says "v0.8c" for it.
+v0.8c, then as v0.8d, and is now v0.8e. Text written before that date (the v0.8b
+amendment in §1, and §2.1 and §2.2) says "v0.8c" for it.
 
 v0.8 benchmarks the configuration v0.7 froze ([RESULTS-v0.7.md](RESULTS-v0.7.md)
 §6.2), unchanged, against the v0.5 OpenBLAS start. The systems are TiO2 at three
@@ -328,15 +330,15 @@ G4, and v0.8c's probes.**
   v0.8a's configuration, and on std C plans exactly as R does. The probes only time the
   cases, for v0.8c's budget rule, so G4's outcome moves them by a few percent at most.
 
-**Amended 19 Nov 2026, stage v0.8d (recorded as v0.8c, renamed the same day), before
+**Amended 19 Nov 2026, stage v0.8e (recorded as v0.8c, renamed twice the same day), before
 any of its runs: the run list, the budget rule applied, and a fold criterion without the
 Ewald term.** The `s331`, fold-check and chain decisions were taken with the user on
 19 Nov 2026.
 
-- **B is the configuration v0.8c ends with:** C (§2.2), or C with the FFT library choice
-  if that passes its gates. The manifests and the declaration below are C's (std
+- **B is the configuration v0.8d ends with:** C (§2.2), with the FFT library choice and
+  the tiny-DGEMV fast path where each passes its gates. The manifests and the declaration below are C's (std
   `v08b1`, gam `v08b1g`, commit `46ee3ba`); they are replaced here, before the runs, if
-  v0.8c changes the configuration. A is unchanged.
+  v0.8c or v0.8d changes the configuration. A is unchanged.
   - **What every B run must declare:** `accelerate true+kinds libarmpl_lp64.dylib
     n>=24,m>=32,k>=56 stride+small/accelerate`.
   - **On gam,** every B run must also show real-to-complex cache hits.
@@ -346,7 +348,7 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
   - **Restarts:** every HSE06 run restarts from the system's existing precursor. Those
     are `W-b12`, `W-g331s`, `W-g331g` and `W-v331` from v0.8a, and `W-s221` and `W-c14`
     from v0.8b. A and B restart from the same file.
-  - **Labels:** `Sd-<sys>-<pbe|hse>-<i>-<A|B>`.
+  - **Labels:** `Se-<sys>-<pbe|hse>-<i>-<A|B>`.
   - **The chain:** `tools/series08.zsh S-b12 S-g331s S-g331g S-v331 S-c14 S-s221`, one
     detached chain in two parts run back to back. The systems with measured times come
     first, `s221` last.
@@ -368,10 +370,10 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
 - **The budget rule, applied.** With `s331` (PBE 7.8 h; HSE06 211–278 h, projected from
   `s221`'s probe), the series projects to about 280–350 h. That is above the rule's
   190 h, so step 3 (`s331`) is dropped first.
-  - **Dropped for now, not ruled out:** at the end of v0.8d, whether at least one set of
+  - **Dropped for now, not ruled out:** at the end of v0.8e, whether at least one set of
     its runs (one A B B A A B set) fits is decided, and recorded here before it runs.
   - **Without it,** the series is about 60 h, inside the 125 h estimate.
-- **Fold check, a criterion added before any v0.8d run.**
+- **Fold check, a criterion added before any v0.8e run.**
   - **The original criterion is kept and reported:** TOTEN per atom across steps 1–3
     within 1e-5 eV/atom. v0.8b's precursors fail it (§2.2), almost entirely through
     VASP's Ewald term.
@@ -384,7 +386,7 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
     labelled as such.
   - **Not an independent test:** the added criterion was chosen after v0.8b's precursors
     showed the Ewald difference, and those precursors pass it (residuals +1.8e-7 eV/atom).
-    v0.8d's B runs are the first it is applied to.
+    v0.8e's B runs are the first it is applied to.
 - **Agreement otherwise unchanged:**
   - `compare_runs.py` on every A/B pair (`--fixed-work` for HSE06);
   - `compare_observables.py pair` on every A/B pair: gaps and edges within 1 meV, moments
@@ -413,7 +415,7 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
   | `c14` | about 21–43 h |
   | `v331` | about 6–12 h |
   | `s221` and larger | 270 h or more |
-- **The end of v0.8d:**
+- **The end of v0.8e:**
   - the v0.8 summary (speedup against size, functional and code path, with spread) and
     the agreement tables;
   - the README and CHANGELOG, and #10 updated;
@@ -482,9 +484,9 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
   | PS | `s221` HSE06 probe on S (`Pc-s221`), against `P-s221` on R | one run | not a gate |
 
   - **#47 passes on `vasp_gam`** when H1, H2, P1 and B12 pass. S then replaces C for
-    v0.8d, and that amendment's manifests become `v08c1` and `v08c1g`.
+    v0.8d (#48) and, unless v0.8d changes it again, for v0.8e (`v08c1`, `v08c1g`).
   - **The complex-grid entries stay** when C14 also passes. If it fails, they leave the
-    selection file, which is relinked before v0.8d. The gam gates then stand, because
+    selection file, which is relinked before v0.8e. The gam gates then stand, because
     `vasp_gam` plans no complex 3D transform (0 `dft_3d` requests in every gam rank
     report). B12 stands too, because none of its grids is listed.
   - **Every pair** must be `CPU A/B consistent`, with gaps, edges and moments within the
@@ -496,7 +498,7 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
     H1's gate fails (`tools/gate08c.py`).
   - **A shorter run** is a prefix of these steps. Steps left out are recorded as not run.
   - **B12's HSE06 control is one pair:** `b12`'s plans never reach the selected library.
-    If that pair differs by more than 1%, two more pairs are run before v0.8d.
+    If that pair differs by more than 1%, two more pairs are run before v0.8e.
 - **Census (S0, untimed, profiling build).** Read from the profiles, to decide whether a
   second change is worth a replay:
   - **DGEMV:** the sizes of `vasp_gam`'s small unit-stride calls (51.7 million per rank
@@ -506,7 +508,7 @@ Ewald term.** The `s331`, fold-check and chain decisions were taken with the use
   - **FFT:** the plan kinds and grids with their counts, for the real exchange-to-orbital
     weights, and whether any uncached kind matters.
   - Any route change that follows gets its own replay and gates, recorded here first.
-- **PS** informs v0.8d's `s221` projection: its exchange grid is the 48×48×60 one.
+- **PS** informs v0.8e's `s221` projection: its exchange grid is the 48×48×60 one.
 - **Expectation, not a gate:** at face value the replays imply `vasp_gam` HSE06 14–19%
   faster, if FFTs are about 45% of C's run. Replay-to-VASP carry-over has been mixed
   (§2.2), so 8–18% is the working estimate.

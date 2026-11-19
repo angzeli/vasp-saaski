@@ -21,6 +21,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 PROBE = ROOT / 'build/test_blas_fftw'
 SELECT_PROBE = ROOT / 'build/test_fft_select'  # the FFT library selection's probe (v0.8c, #47)
+TINY_PROBE = ROOT / 'build/test_dgemv_tiny'  # the tiny DGEMV fast path's probe (v0.8d, #48)
 KINDS = ('dft_3d', 'dft_r2c_3d', 'dft_c2r_3d')  # the plan cache's kinds (v0.8, #40)
 spec = importlib.util.spec_from_file_location('vmb_evidence', ROOT / 'scripts/vmb_evidence.py')
 evidence = importlib.util.module_from_spec(spec)
@@ -473,7 +474,8 @@ class ProfileRouteTest(unittest.TestCase):
         for p, doc in originals.items():  # as a v08s1 report: no threshold fields
             d = json.loads(json.dumps(doc))
             d['dblas_route'] = {k: v for k, v in d['dblas_route'].items()
-                                if k not in ('small_bytes', 'dgemv_unit_small_calls')}
+                                if k not in ('small_bytes', 'dgemv_unit_small_calls', 'tiny',
+                                             'tiny_elements', 'dgemv_tiny_calls')}
             d['dblas_route']['dgemv'] = 'stride'
             p.write_text(json.dumps(d))
         result = self.aggregate()
@@ -492,6 +494,46 @@ class ProfileRouteTest(unittest.TestCase):
             result = self.aggregate()
             self.assertEqual(result['evidence'], 'INVALID')
             self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dgemv_tiny_is_declared_and_checked(self):
+        # v0.8d (#48). Results are checked bit for bit inside the probe; here, the declaration.
+        procs = [subprocess.Popen([str(TINY_PROBE)], env=env_for(self.dir, r, 2, VMB_DGEMV_TINY='kernel'),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                 for r in range(2)]
+        outs = [p.communicate(timeout=120) + (p.returncode,) for p in procs]
+        for out, err, code in outs:
+            self.assertEqual(code, 0, out + err)
+        served = int(re.search(r'(\d+) served by the fast path', outs[0][0]).group(1))
+        self.assertGreater(served, 0)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_route']['tiny'], 'kernel')
+        self.assertEqual(result['dblas_route']['dgemv_tiny_calls'], 2 * served)
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['dblas_route'].update(tiny='fast'), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv_tiny_calls=-1), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].pop('tiny_elements'), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv_tiny_calls=10**9),
+                 'served more tiny calls than it routed to Accelerate'),
+                (lambda d: d['dblas_route'].update(tiny='off'),
+                 'counted tiny calls while the fast path is off'),
+                (lambda d: d['dblas_route'].update(tiny_elements=0),
+                 'without Accelerate or a size bound'),
+                (lambda d: d['dblas_route'].update(tiny='kernel-strided', dgemv_tiny_calls=1),
+                 'ranks disagree on the DGEMV/DGEMM route')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertEqual(result['evidence'], 'INVALID')
+            self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dgemv_tiny_setting_is_checked(self):
+        env = env_for(self.dir, 0, 1, VMB_DGEMV_TINY='fast')
+        self.assertEqual(subprocess.run([str(TINY_PROBE)], env=env, capture_output=True).returncode,
+                         CONFIG_ERROR)
 
     def test_dblas_route_settings_are_checked(self):
         for name in ('VMB_DGEMV_ROUTE', 'VMB_DGEMM_LIBRARY', 'VMB_DGEMV_SMALL_BYTES'):

@@ -3,8 +3,8 @@
 ## Unreleased (v0.8)
 
 v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
-four stages, v0.8a to v0.8d. The stages aren't tagged; v0.8.0 is released at
-the end of v0.8d. The plan, fixed before any run, is in
+five stages, v0.8a to v0.8e. The stages aren't tagged; v0.8.0 is released at
+the end of v0.8e. The plan, fixed before any run, is in
 [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 **Stage v0.8a (18 Nov 2026).**
@@ -42,8 +42,30 @@ the end of v0.8d. The plan, fixed before any run, is in
 **Stage v0.8c (in progress).** The plan cache can choose the FFT library per plan kind
 and grid (#47). Built and tested; its VASP gates haven't run.
 
+**Stage v0.8d (in progress).** A fast path for the tiny DGEMV calls of HSE06's exchange
+augmentation (#48). Built and tested; its replay and VASP gates haven't run.
+
 ### Added
 
+- **A fast path for tiny DGEMV calls (#48, stage v0.8d)**, off by default
+  (`VMB_DGEMV_TINY=off|destride|kernel-strided|kernel`, build default
+  `DGEMV_TINY_DEFAULT`).
+  - **The calls:** HSE06's exchange augmentation calls DGEMV on 324×9 and 324×25
+    matrices, 331 million times per rank on 12-atom TiO2. `vasp_std` passes
+    `incx = incy = 2`, and `vasp_gam` unit stride.
+  - **What it serves:** a call bound for Accelerate whose matrix has at most 16,384
+    elements, with trans N or T, increments 1 or 2 and a non-zero alpha. Everything
+    else keeps its route.
+  - **`destride`** gathers a strided call into contiguous vectors, runs Accelerate's
+    unit-stride DGEMV, and scatters the result back.
+  - **`kernel-strided`** and **`kernel`** run a NEON kernel, for strided calls only or
+    for unit-stride ones too. It sums in its own order, so results may differ from
+    Accelerate's in the last bits.
+  - **The rank report's `dblas_route`** declares the mode, the size bound and the calls
+    served, and `scripts/vmb_evidence.py` checks them.
+  - **Tests:** `tests/test_dgemv_tiny.c` runs 8,329 cases per mode with inputs whose
+    sums are exact, so every result must match a reference loop bit for bit. It also
+    checks that no element outside the BLAS contract is written.
 - **FFT library selection in the plan cache (#47, stage v0.8c)**, off by default
   (`VMB_FFT_SELECT`, build default `FFT_SELECT_DEFAULT`).
   - **What it does:** a selection file names a second FFTW library, a wisdom file for
@@ -81,7 +103,7 @@ and grid (#47). Built and tested; its VASP gates haven't run.
   - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
 
   With the defaults, it runs as before.
-- **`scripts/compare_observables.py fold --without-ewald`** (for the series, stage v0.8d): compares
+- **`scripts/compare_observables.py fold --without-ewald`** (for the series, stage v0.8e): compares
   TOTEN − TEWEN per atom, VASP's total without its Ewald term, and prints each run's
   signed TEWEN difference per atom beside it. Without the flag, `fold` is unchanged.
   Tested in `tests/test_compare_observables.py`.

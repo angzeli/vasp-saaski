@@ -48,6 +48,9 @@ ZGEMM_ROUTE_DEFAULT ?= 1
 DGEMV_ROUTE_DEFAULT ?= 2
 DGEMV_SMALL_BYTES ?= 1048576
 DGEMM_ACCELERATE_DEFAULT ?= 1
+# v0.8d (#48): build-time default of VMB_DGEMV_TINY, the fast path for tiny DGEMV calls:
+# 0 off, 1 destride, 2 kernel-strided, 3 kernel.
+DGEMV_TINY_DEFAULT ?= 0
 # Build-time default of VMB_FFT_SELECT (v0.8c, #47): the absolute path of a selection
 # file from scripts/make-fft-select.py, or empty for no selection.
 FFT_SELECT_DEFAULT ?=
@@ -66,7 +69,8 @@ LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
-     $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route $(BUILD)/test_fft_select
+     $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route $(BUILD)/test_fft_select \
+     $(BUILD)/test_dgemv_tiny
 
 $(BUILD):
 	mkdir -p $@
@@ -86,7 +90,8 @@ $(BUILD)/vmb_telemetry.o: src/vmb_telemetry.c include/vmb.h src/vmb_internal.h |
 $(BUILD)/vmb_blas.o: src/vmb_blas.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) -DVMB_DBLAS_ACCELERATE_DEFAULT=$(DBLAS_ACCELERATE_DEFAULT) \
 	    -DVMB_DGEMV_ROUTE_DEFAULT=$(DGEMV_ROUTE_DEFAULT) -DVMB_DGEMV_SMALL_BYTES=$(DGEMV_SMALL_BYTES) \
-	    -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) -c $< -o $@
+	    -DVMB_DGEMM_ACCELERATE_DEFAULT=$(DGEMM_ACCELERATE_DEFAULT) \
+	    -DVMB_DGEMV_TINY_DEFAULT=$(DGEMV_TINY_DEFAULT) -c $< -o $@
 
 $(BUILD)/vmb_fftw.o: src/vmb_fftw.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) -DVMB_PLAN_CACHE_DEFAULT=$(PLAN_CACHE_DEFAULT) \
@@ -98,8 +103,8 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(FFT_SELECT_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(FFT_SELECT_DEFAULT)' > $@; \
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT)' > $@; \
 	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
@@ -116,6 +121,10 @@ $(BUILD)/test_zgemm_route: tests/test_zgemm_route.c $(BUILD)/libvmb.a
 
 # DGEMV stride route and DGEMM library choice (v0.8, #39), linked like VASP.
 $(BUILD)/test_dgemv_route: tests/test_dgemv_route.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) -Isrc $< $(LIBS) -o $@
+
+# The tiny DGEMV fast path (v0.8d, #48), linked like VASP.
+$(BUILD)/test_dgemv_tiny: tests/test_dgemv_tiny.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) -Isrc $< $(LIBS) -o $@
 
 $(BUILD)/test_fortran_abi: tests/test_fortran_abi.f90 $(BUILD)/libvmb.a
@@ -216,6 +225,10 @@ test: all
 	VMB_DGEMV_ROUTE=all $(BUILD)/test_dgemv_route
 	VMB_DGEMM_LIBRARY=openblas $(BUILD)/test_dgemv_route
 	VMB_DBLAS_LIBRARY=openblas $(BUILD)/test_dgemv_route
+	VMB_DGEMV_TINY=off $(BUILD)/test_dgemv_tiny
+	VMB_DGEMV_TINY=destride $(BUILD)/test_dgemv_tiny
+	VMB_DGEMV_TINY=kernel-strided $(BUILD)/test_dgemv_tiny
+	VMB_DGEMV_TINY=kernel $(BUILD)/test_dgemv_tiny
 	$(BUILD)/test_fortran_abi
 	$(BUILD)/test_blas_fftw
 	$(call run_fft_select,$(BUILD)/test_fft_select,$(BUILD)/fft-select-test)
