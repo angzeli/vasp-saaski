@@ -54,6 +54,10 @@ the end of v0.8c. The plan, fixed before any run, is in
   - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
 
   With the defaults, it runs as before.
+- **`scripts/compare_observables.py fold --without-ewald`** (stage v0.8c): compares
+  TOTEN − TEWEN per atom, VASP's total without its Ewald term, and prints each run's
+  signed TEWEN difference per atom beside it. Without the flag, `fold` is unchanged.
+  Tested in `tests/test_compare_observables.py`.
 - **`docs/data/`: v0.8b's run and replay data, as TSV files.**
   - Every night08b run: case, manifest, block and position, `LOOP+`, elapsed time, host
     flags, and the `compare_runs.py` result.

@@ -1,8 +1,9 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026) and v0.8b (§2.2, 19 Nov 2026) complete.
-v0.8c runs on configuration C: B‴ plus the gam plan cache, DGEMM on Accelerate.** The
-plan and every amendment below were fixed before the runs they govern. Tracking: #31.
+v0.8c runs on configuration C: B‴ plus the gam plan cache, DGEMM on Accelerate. Its plan
+is §1's last amendment, fixed 19 Nov 2026; its runs haven't started.** The plan and every
+amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages** (decided 18 Nov 2026). v0.8 runs in three stages, each with its own PR into
 `main`. Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8c.
@@ -319,6 +320,97 @@ G4, and v0.8c's probes.**
   `series08.zsh`'s timeouts. They run on R (B‴), not on `v07r` as first planned: R is
   v0.8a's configuration, and on std C plans exactly as R does. The probes only time the
   cases, for v0.8c's budget rule, so G4's outcome moves them by a few percent at most.
+
+**Amended 19 Nov 2026, stage v0.8c, before any v0.8c run: configuration C, the run
+list, the budget rule applied, and a fold criterion without the Ewald term.** The `s331`,
+fold-check and chain decisions were taken with the user on 19 Nov 2026.
+
+- **B is configuration C** (§2.2): std `v08b1`, gam `v08b1g` (commit `46ee3ba`), DGEMM on
+  Accelerate. A is unchanged.
+  - **What every B run must declare:** `accelerate true+kinds libarmpl_lp64.dylib
+    n>=24,m>=32,k>=56 stride+small/accelerate`.
+  - **On gam,** every B run must also show real-to-complex cache hits.
+  - **A run that fails either** stops its system's step.
+- **Run list:** per system, the PBE single point, then HSE06 fixed work (2 SCF steps plus
+  forces). Each is A B B A A B, n = 3 per condition, in one session.
+  - **Restarts:** every HSE06 run restarts from the system's existing precursor. Those
+    are `W-b12`, `W-g331s`, `W-g331g` and `W-v331` from v0.8a, and `W-s221` and `W-c14`
+    from v0.8b. A and B restart from the same file.
+  - **Labels:** `Sc-<sys>-<pbe|hse>-<i>-<A|B>`.
+  - **The chain:** `tools/series08.zsh S-b12 S-g331s S-g331g S-v331 S-c14 S-s221`, one
+    detached chain in two parts run back to back. The systems with measured times come
+    first, `s221` last.
+  - **The runner's preflight** (`--dry-run`) passed for all 24 launches, with manifests,
+    inputs and restart donors checked.
+- **Projected cost,** by §1's rule (A = 2.7× B on HSE06 and 1.4× B on PBE), with
+  measured times where a system has already run:
+
+  | System | PBE, 6 runs | HSE06 fixed work, 6 runs |
+  | --- | --- | --- |
+  | `b12` | 2 min | 6.0 h |
+  | `g331s` | 1.6 h | 2.5 h |
+  | `g331g` | 0.7 h | 1.2 h |
+  | `v331` | 0.8 h | 1.2 h |
+  | `c14` | 3 min | 3.6 h |
+  | `s221` | 0.6 h | 42 h |
+
+  That's about 18 h before `s221` starts, and about 60 h in all.
+- **The budget rule, applied.** With `s331` (PBE 7.8 h; HSE06 211–278 h, projected from
+  `s221`'s probe), the series projects to about 280–350 h. That is above the rule's
+  190 h, so step 3 (`s331`) is dropped first.
+  - **Dropped for now, not ruled out:** at the end of v0.8c, whether at least one set of
+    its runs (one A B B A A B set) fits is decided, and recorded here before it runs.
+  - **Without it,** the series is about 60 h, inside the 125 h estimate.
+- **Fold check, a criterion added before any v0.8c run.**
+  - **The original criterion is kept and reported:** TOTEN per atom across steps 1–3
+    within 1e-5 eV/atom. v0.8b's precursors fail it (§2.2), almost entirely through
+    VASP's Ewald term.
+  - **Added:** TOTEN − TEWEN per atom within 1e-5 eV/atom
+    (`compare_observables.py fold --without-ewald`), with each run's signed difference in
+    TEWEN per atom reported beside it.
+  - **Which runs:** every B PBE run of `s221` against the first B PBE run of `b12`.
+  - **The 108-atom point,** with `s331` dropped, is its precursor `W-s331`. That ran on R,
+    which plans and computes std as C does (F3, F3p and the pair checks in §2.2). It is
+    labelled as such.
+  - **Not an independent test:** the added criterion was chosen after v0.8b's precursors
+    showed the Ewald difference, and those precursors pass it (residuals +1.8e-7 eV/atom).
+    v0.8c's B runs are the first it is applied to.
+- **Agreement otherwise unchanged:**
+  - `compare_runs.py` on every A/B pair (`--fixed-work` for HSE06);
+  - `compare_observables.py pair` on every A/B pair: gaps and edges within 1 meV, moments
+    within 0.001 μB;
+  - the vacancy's states and Co3O4's tetrahedral, octahedral and total moments, as fixed
+    above.
+- **Census items:**
+  - **`s331`'s routed ZGEMM count and share** at 504 bands come from `W-s331`'s rank
+    reports, since R routes ZGEMM as C does. Its ScaLAPACK sample waits for `s331`'s runs.
+  - **Co3O4's routed ZGEMM share** comes from its B runs.
+- **Timeouts** (`tools/timeouts08.txt`, by §1's rule: twice the projected A run, at least
+  600 s):
+  - `s221`: 900 s (PBE) and 73,800 s (HSE06);
+  - `c14`: 600 s and 6,300 s;
+  - the other systems as amended on 17 Nov.
+- **Measures** as fixed: `LOOP+`, with mean ± SD per condition and the three
+  adjacent-pair ratios, and elapsed time beside them. The per-run extract is versioned
+  in `docs/data/`, as for v0.8b.
+- **Converged headliners (#30): the rule is unchanged.** They are chosen from the series'
+  results and recorded here before they run. Rough costs for n = 3 per condition, from
+  the probes and the fixed-work times, with 15–40 SCF steps assumed:
+
+  | Candidate | Rough cost |
+  | --- | --- |
+  | `b12` at 8×8×4 | about 61 h |
+  | `c14` | about 21–43 h |
+  | `v331` | about 6–12 h |
+  | `s221` and larger | 270 h or more |
+- **The end of v0.8c:**
+  - the v0.8 summary (speedup against size, functional and code path, with spread) and
+    the agreement tables;
+  - the README and CHANGELOG, and #10 updated;
+  - the v0.8.0 tag.
+
+  If #30 doesn't pick `b12`, v0.7's converged figure stays labelled as a projection, as
+  fixed.
 
 ## 2. Results
 

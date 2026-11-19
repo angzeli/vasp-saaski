@@ -11,10 +11,12 @@ with the observables the v0.8 material series checks:
       table (LORBIT >= 10). The pair agrees when |d gap| and |d edge| <= gap-tol
       and every |d moment| <= moment-tol.
 
-  compare_observables.py fold RUN [RUN ...] [--energy-tol EV]
+  compare_observables.py fold RUN [RUN ...] [--energy-tol EV] [--without-ewald]
       TOTEN per atom of each run against the first, e.g. a primitive cell and its
       supercells on k-meshes that fold exactly. Agrees when every
-      |d E/atom| <= energy-tol.
+      |d E/atom| <= energy-tol. With --without-ewald (v0.8c), the energy compared is
+      TOTEN - TEWEN, VASP's total without its Ewald (ion-ion) term, and each run's
+      signed difference in TEWEN per atom is printed beside it for the record.
 
 Thresholds default to the values fixed in docs/RESULTS-v0.8.md before the runs.
 Exit status: 0 agree, 1 differ, 2 unreadable run.
@@ -30,6 +32,7 @@ MOMENT_TOL = 1e-3   # Bohr magneton
 ENERGY_TOL = 1e-5   # eV per atom, as compare_runs.py's TOTEN threshold
 
 TOTEN = re.compile(r'free\s+energy\s+TOTEN\s*=\s*(-?\d+\.\d+)')
+TEWEN = re.compile(r'Ewald energy\s+TEWEN\s*=\s*(-?\d+\.\d+)')
 TOTAL_MOMENT = re.compile(r'number of electron\s+\S+\s+magnetization\s+(-?\d+\.\d+)')
 
 
@@ -94,13 +97,20 @@ def compare_pair(a, b, gap_tol=GAP_TOL, moment_tol=MOMENT_TOL):
     return rows
 
 
-def energy_per_atom(directory):
+def energy_per_atom(directory, without_ewald=False):
+    """(TOTEN, or TOTEN - TEWEN with without_ewald, per atom; TEWEN per atom or None)."""
     directory = Path(directory)
-    energies = TOTEN.findall((directory / 'OUTCAR').read_text(errors='replace'))
+    text = (directory / 'OUTCAR').read_text(errors='replace')
+    energies = TOTEN.findall(text)
     if not energies:
         raise ValueError(f'{directory}: no TOTEN')
-    atoms = ET.parse(directory / 'vasprun.xml').getroot().findtext('atominfo/atoms')
-    return float(energies[-1]) / int(atoms)
+    atoms = int(ET.parse(directory / 'vasprun.xml').getroot().findtext('atominfo/atoms'))
+    if not without_ewald:
+        return float(energies[-1]) / atoms, None
+    ewald = TEWEN.findall(text)
+    if not ewald:
+        raise ValueError(f'{directory}: no TEWEN')
+    return (float(energies[-1]) - float(ewald[-1])) / atoms, float(ewald[-1]) / atoms
 
 
 def main(argv=None):
@@ -114,6 +124,7 @@ def main(argv=None):
     fold = sub.add_parser('fold')
     fold.add_argument('runs', nargs='+')
     fold.add_argument('--energy-tol', type=float, default=ENERGY_TOL)
+    fold.add_argument('--without-ewald', action='store_true')
     args = p.parse_args(argv)
     try:
         if args.command == 'pair':
@@ -124,13 +135,16 @@ def main(argv=None):
             print(f'observables {"agree" if agree else "DIFFER"} (gap-tol {args.gap_tol:g} eV, '
                   f'moment-tol {args.moment_tol:g} muB)')
         else:
-            values = [energy_per_atom(run) for run in args.runs]
+            values = [energy_per_atom(run, args.without_ewald) for run in args.runs]
             agree = True
-            for run, value in zip(args.runs, values):
-                d = abs(value - values[0])
+            for run, (value, ewald) in zip(args.runs, values):
+                d = abs(value - values[0][0])
                 agree &= d <= args.energy_tol
-                print(f'{value:18.9f} eV/atom  {d:10.2e}  {run}')
-            print(f'energies per atom {"agree" if agree else "DIFFER"} (tol {args.energy_tol:g} eV/atom)')
+                extra = '' if ewald is None else f'  dTEWEN/atom {ewald - values[0][1]:+10.2e}'
+                print(f'{value:18.9f} eV/atom  {d:10.2e}{extra}  {run}')
+            what = 'without the Ewald term ' if args.without_ewald else ''
+            print(f'energies per atom {what}{"agree" if agree else "DIFFER"} '
+                  f'(tol {args.energy_tol:g} eV/atom)')
     except (OSError, ValueError, ET.ParseError, AttributeError, IndexError) as error:
         print(f'unreadable run: {error}', file=sys.stderr)
         return 2
