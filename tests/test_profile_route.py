@@ -199,6 +199,7 @@ class ProfileRouteTest(unittest.TestCase):
                  'malformed fftw_plan_cache'),
                 (lambda d: d['fftw_plan_cache'].pop('kinds'),
                  'ranks disagree on the FFTW plan cache kinds'),
+                (lambda d: d['fftw_plan_cache'].update(kinds=None), 'malformed fftw_plan_cache'),
                 (lambda d: d.update(fftw_plan_cache={'enabled': False, 'hits': 0, 'misses': 0,
                                                      'bypassed': 0, 'entries': 0,
                                                      'live_handles': 0}),

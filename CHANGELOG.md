@@ -90,7 +90,9 @@ the end of v0.8c. The plan, fixed before any run, is in
     faster per transform than planning every call.
   - **The rank report's `fftw_plan_cache`** now carries per-kind counts (`kinds`:
     `dft_3d`, `dft_r2c_3d`, `dft_c2r_3d`). `scripts/vmb_evidence.py` checks that they
-    add up to the totals, and still accepts reports without them.
+    add up to the totals, and still accepts reports without them. It rejects `kinds`
+    set to null as a malformed declaration; before, the aggregator raised a
+    `TypeError` instead of returning a verdict.
   - **The batched and 1D plans** (`dfftw_plan_many_dft*_`, `dfftw_plan_dft_1d_`) still
     go to the planner. The 1D plans (the parallel charge FFTs) aren't on the hot path.
 - **The project is renamed `vasp-saaski`** (formerly `vasp-metal-backend`). Rank

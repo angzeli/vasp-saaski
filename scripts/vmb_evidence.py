@@ -177,8 +177,8 @@ def check_plan_cache(report):
              and isinstance(record['enabled'], bool)
              and all(type(record[k]) is int and record[k] >= 0 for k in (*CACHE_COUNTS, 'entries')),
              'malformed fftw_plan_cache declaration')
-    kinds = record.get('kinds')
-    if kinds is not None:
+    if 'kinds' in record:  # optional, but when present never null
+        kinds = record['kinds']
         _require(isinstance(kinds, dict) and set(kinds) == set(CACHE_KINDS)
                  and all(isinstance(c, dict) and set(c) == set(KIND_COUNTS)
                          and all(type(c[k]) is int and c[k] >= 0 for k in KIND_COUNTS)
