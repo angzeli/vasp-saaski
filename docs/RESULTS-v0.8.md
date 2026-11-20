@@ -2,7 +2,7 @@
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
 19 Nov 2026) and v0.8d (§2.4, 20 Nov 2026) complete. v0.8e, the series, has its plan
-(§1's first amendment of 19 Nov 2026) and hasn't started. Its configuration is T
+(§1's v0.8e amendments of 19 and 20 Nov 2026) and hasn't started. Its configuration is T
 (§2.4).** The plan and every amendment below were fixed before the runs they govern.
 Tracking: #31.
 
@@ -601,6 +601,63 @@ v0.8c's chain, between about 23:45 and 10:00 UTC, on the conditions below.
     converged `v331` HSE06 pair, A then S (`v331-hse-conv`, timed launch to exit).
 - **Expectation, not a gate:** `b12` HSE06 about 6–10% faster on T than on S, and
   `g331g` HSE06 about 2%.
+
+**Amended 20 Nov 2026, stage v0.8e, before any of its runs: B is T, what a B run must
+declare, a readiness step, the two blocks, and the projected cost on T.** Approved by the
+user on 20 Nov 2026. The v0.8e amendment of 19 Nov stands except where this one replaces
+it.
+
+- **B is T** (§2.4): S plus the tiny-DGEMV fast path in mode `kernel` (commit `2f0136d`;
+  std `v08d1`, gam `v08d1g`). A is unchanged (`v06a-off`, `v08g-off`). This replaces C's
+  manifests and declaration in the 19 Nov amendment.
+  - **What every B run must declare:** `accelerate true+kinds libarmpl_lp64.dylib
+    n>=24,m>=32,k>=56 stride+small/accelerate`, the selection's digest (`670a6eea9354…`)
+    with 0 fallbacks, and the fast path's mode `kernel`.
+  - **The selected library** must serve requests on `g331g`, `v331` and `c14` with either
+    functional and on `s221` HSE06, and none on `b12` and `g331s`.
+  - **Every B HSE06 run** must show calls served by the fast path.
+  - **On gam,** every B run must also show real-to-complex cache hits, as before.
+  - **A B run that fails any of these** stops its system's step. The next system still
+    runs.
+- **Step 0, readiness, before any timed run:**
+  - **The chain script** (`tools/series08.zsh`) gets B's manifests and the checks above.
+    The runner's preflight (`--dry-run`) must pass for every launch of the chain.
+  - **One profiled run of T:** `g331g` HSE06 fixed work, untimed, on a profiling relink
+    of T. It gives a census to set beside v0.8c's on S (§2.3), to see where T's gain
+    beyond the replay figure comes from (§2.4).
+  - **It is not a gate.** If it gives a reason to change the configuration, the change is
+    recorded here, with its gates, before the series starts.
+- **The chain runs in two blocks, back to back,** started by a detached driver, as for
+  v0.8d. No step needs a person.
+  1. `S-b12 S-g331s S-g331g S-v331 S-c14`;
+  2. `S-s221`.
+  - **Block 2 starts only if** no B run of block 1 failed a declaration check.
+  - **Within a system,** the order is as fixed: the PBE single point, then HSE06 fixed
+    work, each A B B A A B in one session.
+- **Projected cost on T,** replacing the 19 Nov table. Measured times are used where a
+  system has run on that build. The rest are projections.
+
+  | System | PBE, 6 runs | HSE06 fixed work, 6 runs | Basis |
+  | --- | --- | --- | --- |
+  | `b12` | 2 min | 5.9 h | A and T measured (§2.1, §2.4) |
+  | `g331s` | 1.6 h | about 2.4 h | PBE measured on A and R. T on HSE06 is projected at about 1,000 s, from `v07r`'s 1,081 s |
+  | `g331g` | 0.7 h | 1.1 h | A and T measured (§2.4) |
+  | `v331` | 0.8 h | 1.1 h | A measured. T is projected from S (622.5 s) and `g331g`'s T over S |
+  | `c14` | 3 min | 2.6–3.5 h | T measured. A hasn't run and is projected at 1.8–2.7× T |
+  | `s221` | 0.6 h | 28–37 h | T is projected at about 3.1 h per run, from `Pc-s221`. A is projected at 2.0–2.8× T |
+
+  That's about 17 h before `s221` starts, and 46–55 h in all.
+  - **The range for A** comes from two measured ratios: `b12`'s A over T is 2.83, and
+    `g331s`'s A over `v07r` was 1.77.
+  - **`s221`'s HSE06 rotation** is one session of 28–37 h.
+- **The budget rule:** the series stays inside the 125 h estimate. `s331` stays dropped
+  for now, and its decision stays at the end of v0.8e, as fixed.
+- **Timeouts are unchanged** (`tools/timeouts08.txt`). Each is still above twice its
+  projected A run.
+- **Unchanged from the 19 Nov amendment:** the inputs, the restarts and labels, both fold
+  criteria, the agreement checks, the census items, the measures, the rule and rough costs
+  for the converged headliners (#30), and the end of v0.8e.
+- **Results** go to §2.5.
 
 ## 2. Results
 
