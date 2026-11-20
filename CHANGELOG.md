@@ -39,11 +39,30 @@ the end of v0.8e. The plan, fixed before any run, is in
   - The 1e-5 eV/atom fold check failed (4.8e-5 and 9.6e-5 eV/atom), almost all of it in
     VASP's Ewald term.
 
-**Stage v0.8c (in progress).** The plan cache can choose the FFT library per plan kind
-and grid (#47). Built and tested; its VASP gates haven't run.
+**Stage v0.8c (19 Nov 2026).**
+- **The plan cache chooses the FFT library per plan kind and grid (#47).** On this
+  machine it takes six listed problems from a NEON build of FFTW 3.3.11 with PATIENT
+  plans, and everything else from ArmPL as before. One M3 Max, eight ranks, three
+  blocks per case:
+  - **`vasp_gam` HSE06** (the two Γ-point TiO2 workloads): 1.160–1.169× as fast as
+    v0.8b's configuration, and 1.168–1.176× as fast as the v0.5 OpenBLAS start.
+  - **`vasp_gam` PBE** (108 atoms): 1.057–1.059× as fast as v0.8b's.
+  - **Co3O4 PBE** (`vasp_std`, 14 atoms): 1.137–1.153× as fast as v0.8b's. Its HSE06
+    fixed work is level (0.996–1.002): the exchange grid isn't among the listed
+    problems.
+  - **The two 12-atom TiO2 controls** are level with v0.8b's: none of their grids is
+    listed.
+- **Agreement:** all 45 comparisons are `CPU A/B consistent`, and gaps, band edges and
+  moments are equal at the printed resolution.
+- **Replays against VASP:** on the three gam cases, the measured gain is within 5% of
+  the replay's figure (8 processes, 64 buffers in turn).
+- **A 48-atom HSE06 probe** on the new configuration took 8,024 s against 9,260 s on
+  v0.8a's: one run each, in different sessions, so not a gate.
+- **Not measured in this stage:** the new configuration against the v0.5 start on PBE,
+  on the 12-atom cell or on Co3O4.
 
 **Stage v0.8d (in progress).** A fast path for the tiny DGEMV calls of HSE06's exchange
-augmentation (#48). Built and tested; its replay and VASP gates haven't run.
+augmentation (#48). Built and tested; its results aren't written up yet.
 
 ### Added
 
