@@ -212,6 +212,8 @@ def check_dblas(report):
 
 DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride', 'stride+small')
 DBLAS_ROUTE_DGEMM = ('off', 'accelerate', 'openblas')
+# v0.8d (#48): the tiny DGEMV fast path, declared with its size bound and call count.
+DBLAS_ROUTE_TINY = ('off', 'destride', 'kernel-strided', 'kernel')
 
 
 def check_dblas_route(report, library):
@@ -219,13 +221,18 @@ def check_dblas_route(report, library):
     where every DGEMV and DGEMM went to the declared library ('all'/'accelerate')."""
     record = report.get('dblas_route')
     if record is None:
-        return ('off', 'off', 0, 0, 0) if library == 'openblas' else ('all', 'accelerate', 0, 0, 0)
+        return (('off', 'off', 0, 0, 0, 'off', 0) if library == 'openblas'
+                else ('all', 'accelerate', 0, 0, 0, 'off', 0))
     # v0.8 builds before the small-matrix threshold have the first four fields only.
+    # Since v0.8d they also declare the tiny DGEMV fast path.
     first = {'dgemv', 'dgemm', 'dgemv_strided_calls', 'dgemv_unit_stride_calls'}
     full = first | {'small_bytes', 'dgemv_unit_small_calls'}
-    numbers = [k for k in record if k not in ('dgemv', 'dgemm')] if isinstance(record, dict) else []
-    _require(isinstance(record, dict) and set(record) in (first, full)
+    tiny = full | {'tiny', 'tiny_elements', 'dgemv_tiny_calls'}
+    numbers = ([k for k in record if k not in ('dgemv', 'dgemm', 'tiny')]
+               if isinstance(record, dict) else [])
+    _require(isinstance(record, dict) and set(record) in (first, full, tiny)
              and record['dgemv'] in DBLAS_ROUTE_DGEMV and record['dgemm'] in DBLAS_ROUTE_DGEMM
+             and record.get('tiny', 'off') in DBLAS_ROUTE_TINY
              and all(type(record[k]) is int and record[k] >= 0 for k in numbers),
              'malformed dblas_route declaration')
     small = record.get('dgemv_unit_small_calls', 0)
@@ -237,8 +244,16 @@ def check_dblas_route(report, library):
              'dblas_route counted calls without the stride route')
     _require(record['dgemv'] == 'stride+small' or (small == 0 and record.get('small_bytes', 0) == 0),
              'dblas_route counted small calls without stride+small')
+    mode, served = record.get('tiny', 'off'), record.get('dgemv_tiny_calls', 0)
+    _require(mode != 'off' or (served == 0 and record.get('tiny_elements', 0) == 0),
+             'dblas_route counted tiny calls while the fast path is off')
+    _require(mode == 'off' or (library == 'accelerate' and record['tiny_elements'] > 0),
+             'dblas_route declares the tiny fast path without Accelerate or a size bound')
+    if record['dgemv'] in ('stride', 'stride+small'):  # "all" keeps no per-class counts
+        bound = record['dgemv_strided_calls'] + (small if mode == 'kernel' else 0)
+        _require(served <= bound, 'dblas_route served more tiny calls than it routed to Accelerate')
     return (record['dgemv'], record['dgemm'], record['dgemv_strided_calls'],
-            record['dgemv_unit_stride_calls'], small)
+            record['dgemv_unit_stride_calls'], small, mode, served)
 
 
 ZGEMM_ROUTE_RULES = ('off', 'n>=24,m>=32,k>=56')
@@ -276,6 +291,35 @@ def check_fft_library(report):
     return (record['image'], record['backend']) if record['image'] else None
 
 
+SELECT_KEYS = {'enabled', 'sha256', 'library', 'problems', 'fallbacks', 'plans'}
+
+
+def check_fft_select(report):
+    """Optional v0.8c FFT library selection declaration (#47): the selection file's
+    digest, the selected library, the problems listed, those its wisdom lacked, and the
+    plan-cache requests it served per kind. Absent in earlier reports. Returns None
+    when off, else (sha256, library, problems, fallbacks, plans)."""
+    record = report.get('fft_select')
+    if record is None or record == {'enabled': False}:
+        return None
+    _require(isinstance(record, dict) and set(record) == SELECT_KEYS and record['enabled'] is True
+             and isinstance(record['sha256'], str) and re.fullmatch('[0-9a-f]{64}', record['sha256'])
+             and isinstance(record['library'], str) and record['library'].startswith('libfftw3')
+             and type(record['problems']) is int and 1 <= record['problems'] <= 64
+             and type(record['fallbacks']) is int and record['fallbacks'] >= 0
+             and isinstance(record['plans'], dict) and set(record['plans']) == set(CACHE_KINDS)
+             and all(type(v) is int and v >= 0 for v in record['plans'].values()),
+             'malformed fft_select declaration')
+    cache = report.get('fftw_plan_cache')
+    _require(isinstance(cache, dict) and cache.get('enabled') is True and 'kinds' in cache,
+             'fft_select without the FFTW plan cache and its kinds')
+    _require(all(record['plans'][k] <= cache['kinds'][k]['hits'] + cache['kinds'][k]['misses']
+                 for k in CACHE_KINDS),
+             'fft_select served more requests than the plan cache')
+    return (record['sha256'], record['library'], record['problems'], record['fallbacks'],
+            record['plans'])
+
+
 def _shared(report):
     process = report['process']
     return {'backend': json.dumps(report['backend'], sort_keys=True), 'mode': report['mode'],
@@ -296,6 +340,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
               'fft_library': None, 'zgemm_route': None, 'dblas_route': None,
+              'fft_select': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -347,6 +392,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
 
     counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
         {}, {}, [], [], {}, {}, {}, {}, {}, {}
+    select = {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -367,6 +413,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             dblas[rank] = check_dblas(report)
             droute[rank] = check_dblas_route(report, dblas[rank])
             fft[rank] = check_fft_library(report)
+            select[rank] = check_fft_select(report)  # after the plan cache it counts against
             route[rank] = check_zgemm_route(report, c['cpu_calls'])
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
@@ -438,20 +485,32 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     elif ffts:
         image, backend = ffts.pop()
         result['fft_library'] = {'image': image, 'backend': backend}
+    selecting = [r for r in counters if select.get(r)]
+    if selecting:
+        if len(selecting) != len(counters) or len({select[r][:3] for r in selecting}) > 1:
+            problems.append('ranks disagree on the FFT library selection')
+        else:
+            sha256, library, listed = select[selecting[0]][:3]
+            result['fft_select'] = {
+                'sha256': sha256, 'library': library, 'problems': listed,
+                'fallbacks': sum(select[r][3] for r in selecting),
+                'plans': {k: sum(select[r][4][k] for r in selecting) for k in CACHE_KINDS}}
     libraries = {dblas[r] for r in counters if r in dblas}
     if len(libraries) > 1:
         problems.append('ranks disagree on the DGEMV/DGEMM library')
     elif libraries:
         result['dblas_library'] = libraries.pop()
-    droutes = {droute[r][:2] for r in counters if r in droute}
+    droutes = {droute[r][:2] + droute[r][5:6] for r in counters if r in droute}
     if len(droutes) > 1:
         problems.append('ranks disagree on the DGEMV/DGEMM route')
     elif droutes:
-        dgemv, dgemm = droutes.pop()
+        dgemv, dgemm, tiny = droutes.pop()
         result['dblas_route'] = {'dgemv': dgemv, 'dgemm': dgemm,
                                  'dgemv_strided_calls': sum(droute[r][2] for r in counters),
                                  'dgemv_unit_stride_calls': sum(droute[r][3] for r in counters),
-                                 'dgemv_unit_small_calls': sum(droute[r][4] for r in counters)}
+                                 'dgemv_unit_small_calls': sum(droute[r][4] for r in counters),
+                                 'tiny': tiny,
+                                 'dgemv_tiny_calls': sum(droute[r][6] for r in counters)}
     timed = [reports[r] for r in counters if reports[r].get('timing') is not None]
     if timed:
         result['timing'] = {'try_s': sum(r['timing']['try_s'] for r in timed),

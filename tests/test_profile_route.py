@@ -7,17 +7,21 @@ profiling on, then checks the profile contents against the calls it made and
 the aggregator's handling of declared, missing and foreign profiles.
 Requires `make all` first.
 """
+import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 PROBE = ROOT / 'build/test_blas_fftw'
+SELECT_PROBE = ROOT / 'build/test_fft_select'  # the FFT library selection's probe (v0.8c, #47)
+TINY_PROBE = ROOT / 'build/test_dgemv_tiny'  # the tiny DGEMV fast path's probe (v0.8d, #48)
 KINDS = ('dft_3d', 'dft_r2c_3d', 'dft_c2r_3d')  # the plan cache's kinds (v0.8, #40)
 spec = importlib.util.spec_from_file_location('vmb_evidence', ROOT / 'scripts/vmb_evidence.py')
 evidence = importlib.util.module_from_spec(spec)
@@ -211,6 +215,103 @@ class ProfileRouteTest(unittest.TestCase):
             self.assertEqual(result['evidence'], 'INVALID')
             self.assertIn(message, ' '.join(result['problems']))
 
+    def select_files(self):
+        """Wisdom and a selection file for the selection probe, in the test directory.
+        The selected library is the libfftw3 the probe itself links."""
+        linked = subprocess.check_output(['/usr/bin/otool', '-L', str(SELECT_PROBE)], text=True)
+        library = re.search(r'^\s+(\S*libfftw3\S*)', linked, re.M).group(1)
+        work = self.dir.parent / 'select'
+        work.mkdir()
+        subprocess.run([str(SELECT_PROBE), 'prepare', str(work), library], check=True,
+                       capture_output=True)
+        subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/make-fft-select.py'),
+                        '--library', library, '--wisdom', str(work / 'wisdom'), '--output',
+                        str(work / 'select')]
+                       + [a for p in ('dft_r2c_3d:12,10,8', 'dft_c2r_3d:12,10,8', 'dft_3d:12,10,8',
+                                      'dft_r2c_3d:8,6,4') for a in ('--problem', p)],
+                       check=True, capture_output=True)
+        return work, library
+
+    def run_select_ranks(self, work, library, world=2, reports=None, **extra):
+        procs = [subprocess.Popen([str(SELECT_PROBE), 'check', str(work), library],
+                                  env=env_for(reports or self.dir, r, world,
+                                              VMB_FFT_SELECT=str(work / 'select'), **extra),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                 for r in range(world)]
+        return [p.communicate(timeout=120) + (p.returncode,) for p in procs]
+
+    def test_fft_select_off(self):
+        self.run_ranks()
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertIsNone(result['fft_select'])
+        self.assertEqual(self.report()['fft_select'], {'enabled': False})
+
+    def test_fft_select(self):
+        # Results are checked bit for bit inside the probe; here, the declaration.
+        work, library = self.select_files()
+        for out, err, code in self.run_select_ranks(work, library):
+            self.assertEqual(code, 0, out + err)
+            self.assertIn('PASS: 0 failures', out)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        digest = hashlib.sha256((work / 'select').read_bytes()).hexdigest()
+        self.assertEqual(result['fft_select'],
+                         {'sha256': digest, 'library': Path(library).name, 'problems': 4,
+                          'fallbacks': 2, 'plans': {'dft_3d': 12, 'dft_r2c_3d': 6, 'dft_c2r_3d': 6}})
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['fft_select']['plans'].update(dft_3d=10**6),
+                 'served more requests than the plan cache'),
+                (lambda d: d['fft_select'].update(fallbacks=-1), 'malformed fft_select'),
+                (lambda d: d['fft_select'].update(extra=1), 'malformed fft_select'),
+                (lambda d: d['fft_select'].update(sha256='0' * 63), 'malformed fft_select'),
+                (lambda d: d['fft_select']['plans'].pop('dft_3d'), 'malformed fft_select'),
+                (lambda d: d['fft_select'].update(sha256='0' * 64),
+                 'ranks disagree on the FFT library selection'),
+                (lambda d: d.update(fft_select={'enabled': False}),
+                 'ranks disagree on the FFT library selection'),
+                (lambda d: d['fftw_plan_cache'].pop('kinds'),
+                 'fft_select without the FFTW plan cache')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertEqual(result['evidence'], 'INVALID')
+            self.assertIn(message, ' '.join(result['problems']))
+
+    def test_fft_select_file_is_checked(self):
+        work, library = self.select_files()
+        good = (work / 'select').read_text()
+        cases = {
+            'a wisdom file changed after the selection was written':
+                lambda: (work / 'wisdom').write_text((work / 'wisdom').read_text() + '\n'),
+            'not a selection file': lambda: (work / 'select').write_text('fft\n' + good),
+            'an unknown kind': lambda: (work / 'select').write_text(good + 'dft_1d 8 8 8\n'),
+            'no problems': lambda: (work / 'select').write_text('\n'.join(good.splitlines()[:3]) + '\n'),
+            'the file is missing': lambda: (work / 'select').unlink(),
+        }
+        def fresh(name):  # a rank claims its report directory once
+            reports = self.dir.parent / name
+            reports.mkdir(mode=0o700)
+            return reports
+
+        for i, (name, spoil) in enumerate(cases.items()):
+            with self.subTest(name):
+                wisdom = (work / 'wisdom').read_text()
+                spoil()
+                (out, err, code), = self.run_select_ranks(work, library, world=1,
+                                                          reports=fresh(f'reports{i}'))
+                self.assertEqual(code, CONFIG_ERROR, out + err)
+                self.assertIn('VMB_FFT_SELECT', err)
+                (work / 'wisdom').write_text(wisdom)
+                (work / 'select').write_text(good)
+        (out, err, code), = self.run_select_ranks(work, library, world=1, reports=fresh('off'),
+                                                  VMB_FFTW_PLAN_CACHE='0')
+        self.assertEqual(code, CONFIG_ERROR, out + err)
+        self.assertIn('needs the FFTW plan cache', err)
+
     def test_plan_cache_setting_is_checked(self):
         env = env_for(self.dir, 0, 1, VMB_FFTW_PLAN_CACHE='yes')
         code = subprocess.run([str(PROBE)], env=env, capture_output=True).returncode
@@ -373,7 +474,8 @@ class ProfileRouteTest(unittest.TestCase):
         for p, doc in originals.items():  # as a v08s1 report: no threshold fields
             d = json.loads(json.dumps(doc))
             d['dblas_route'] = {k: v for k, v in d['dblas_route'].items()
-                                if k not in ('small_bytes', 'dgemv_unit_small_calls')}
+                                if k not in ('small_bytes', 'dgemv_unit_small_calls', 'tiny',
+                                             'tiny_elements', 'dgemv_tiny_calls')}
             d['dblas_route']['dgemv'] = 'stride'
             p.write_text(json.dumps(d))
         result = self.aggregate()
@@ -392,6 +494,46 @@ class ProfileRouteTest(unittest.TestCase):
             result = self.aggregate()
             self.assertEqual(result['evidence'], 'INVALID')
             self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dgemv_tiny_is_declared_and_checked(self):
+        # v0.8d (#48). Results are checked bit for bit inside the probe; here, the declaration.
+        procs = [subprocess.Popen([str(TINY_PROBE)], env=env_for(self.dir, r, 2, VMB_DGEMV_TINY='kernel'),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                 for r in range(2)]
+        outs = [p.communicate(timeout=120) + (p.returncode,) for p in procs]
+        for out, err, code in outs:
+            self.assertEqual(code, 0, out + err)
+        served = int(re.search(r'(\d+) served by the fast path', outs[0][0]).group(1))
+        self.assertGreater(served, 0)
+        result = self.aggregate()
+        self.assertEqual(result['evidence'], 'COMPLETE', result['problems'])
+        self.assertEqual(result['dblas_route']['tiny'], 'kernel')
+        self.assertEqual(result['dblas_route']['dgemv_tiny_calls'], 2 * served)
+        path = self.dir / 'rank-00001.report.json'
+        original = json.loads(path.read_text())
+        for change, message in (
+                (lambda d: d['dblas_route'].update(tiny='fast'), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv_tiny_calls=-1), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].pop('tiny_elements'), 'malformed dblas_route'),
+                (lambda d: d['dblas_route'].update(dgemv_tiny_calls=10**9),
+                 'served more tiny calls than it routed to Accelerate'),
+                (lambda d: d['dblas_route'].update(tiny='off'),
+                 'counted tiny calls while the fast path is off'),
+                (lambda d: d['dblas_route'].update(tiny_elements=0),
+                 'without Accelerate or a size bound'),
+                (lambda d: d['dblas_route'].update(tiny='kernel-strided', dgemv_tiny_calls=1),
+                 'ranks disagree on the DGEMV/DGEMM route')):
+            doc = json.loads(json.dumps(original))
+            change(doc)
+            path.write_text(json.dumps(doc))
+            result = self.aggregate()
+            self.assertEqual(result['evidence'], 'INVALID')
+            self.assertIn(message, ' '.join(result['problems']))
+
+    def test_dgemv_tiny_setting_is_checked(self):
+        env = env_for(self.dir, 0, 1, VMB_DGEMV_TINY='fast')
+        self.assertEqual(subprocess.run([str(TINY_PROBE)], env=env, capture_output=True).returncode,
+                         CONFIG_ERROR)
 
     def test_dblas_route_settings_are_checked(self):
         for name in ('VMB_DGEMV_ROUTE', 'VMB_DGEMM_LIBRARY', 'VMB_DGEMV_SMALL_BYTES'):

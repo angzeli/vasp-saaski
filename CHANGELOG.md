@@ -3,8 +3,8 @@
 ## Unreleased (v0.8)
 
 v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
-three stages, v0.8a, v0.8b and v0.8c. The stages aren't tagged; v0.8.0 is released at
-the end of v0.8c. The plan, fixed before any run, is in
+five stages, v0.8a to v0.8e. The stages aren't tagged; v0.8.0 is released at
+the end of v0.8e. The plan, fixed before any run, is in
 [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 **Stage v0.8a (18 Nov 2026).**
@@ -33,14 +33,82 @@ the end of v0.8c. The plan, fixed before any run, is in
   - This is a plausible contributor to the small gain. VASP's own buffer use wasn't
     measured.
   - In the replay, a fixed buffer per plan didn't help.
-- **v0.8c's probes:** five of the six probe runs completed.
+- **The series' probes:** five of the six probe runs completed.
   - The 48-atom HSE06 fixed work takes about 3.8 h per run (projected from its probe).
   - The 108-atom 2×2×4 case is projected at 19–25 h per run.
   - The 1e-5 eV/atom fold check failed (4.8e-5 and 9.6e-5 eV/atom), almost all of it in
     VASP's Ewald term.
 
+**Stage v0.8c (19 Nov 2026).**
+- **The plan cache chooses the FFT library per plan kind and grid (#47).** On this
+  machine it takes six listed problems from a NEON build of FFTW 3.3.11 with PATIENT
+  plans, and everything else from ArmPL as before. One M3 Max, eight ranks, three
+  blocks per case:
+  - **`vasp_gam` HSE06** (the two Γ-point TiO2 workloads): 1.160–1.169× as fast as
+    v0.8b's configuration, and 1.168–1.176× as fast as the v0.5 OpenBLAS start.
+  - **`vasp_gam` PBE** (108 atoms): 1.057–1.059× as fast as v0.8b's.
+  - **Co3O4 PBE** (`vasp_std`, 14 atoms): 1.137–1.153× as fast as v0.8b's. Its HSE06
+    fixed work is level (0.996–1.002): the exchange grid isn't among the listed
+    problems.
+  - **The two 12-atom TiO2 controls** are level with v0.8b's: none of their grids is
+    listed.
+- **Agreement:** all 45 comparisons are `CPU A/B consistent`, and gaps, band edges and
+  moments are equal at the printed resolution.
+- **Replays against VASP:** on the three gam cases, the measured gain is within 5% of
+  the replay's figure (8 processes, 64 buffers in turn).
+- **A 48-atom HSE06 probe** on the new configuration took 8,024 s against 9,260 s on
+  v0.8a's: one run each, in different sessions, so not a gate.
+- **Not measured in this stage:** the new configuration against the v0.5 start on PBE,
+  on the 12-atom cell or on Co3O4.
+
+**Stage v0.8d (in progress).** A fast path for the tiny DGEMV calls of HSE06's exchange
+augmentation (#48). Built and tested; its results aren't written up yet.
+
 ### Added
 
+- **A fast path for tiny DGEMV calls (#48, stage v0.8d)**, off by default
+  (`VMB_DGEMV_TINY=off|destride|kernel-strided|kernel`, build default
+  `DGEMV_TINY_DEFAULT`).
+  - **The calls:** HSE06's exchange augmentation calls DGEMV on 324×9 and 324×25
+    matrices, 331 million times per rank on 12-atom TiO2. `vasp_std` passes
+    `incx = incy = 2`, and `vasp_gam` unit stride.
+  - **What it serves:** a call bound for Accelerate whose matrix has at most 16,384
+    elements, with trans N or T, increments 1 or 2 and a non-zero alpha. Everything
+    else keeps its route.
+  - **`destride`** gathers a strided call into contiguous vectors, runs Accelerate's
+    unit-stride DGEMV, and scatters the result back.
+  - **`kernel-strided`** and **`kernel`** run a NEON kernel, for strided calls only or
+    for unit-stride ones too. It sums in its own order, so results may differ from
+    Accelerate's in the last bits.
+  - **The rank report's `dblas_route`** declares the mode, the size bound and the calls
+    served, and `scripts/vmb_evidence.py` checks them.
+  - **Tests:** `tests/test_dgemv_tiny.c` runs 8,329 cases per mode with inputs whose
+    sums are exact, so every result must match a reference loop bit for bit. It also
+    checks that no element outside the BLAS contract is written.
+- **FFT library selection in the plan cache (#47, stage v0.8c)**, off by default
+  (`VMB_FFT_SELECT`, build default `FFT_SELECT_DEFAULT`).
+  - **What it does:** a selection file names a second FFTW library, a wisdom file for
+    it, and the cached problems it serves (plan kind and grid). On a cache miss for a
+    listed problem, the kept plan comes from that library's wisdom
+    (`FFTW_PATIENT | FFTW_WISDOM_ONLY`). So it's never measured at run time, and it's
+    the same plan in every rank and run. Everything not listed is unchanged.
+  - **Fallback:** a listed problem the wisdom lacks is planned by the linked library
+    and counted.
+  - **Checks:** the library is loaded privately. Both files are checked against the
+    SHA-256 the selection file records, and a wrong file stops the program at start.
+  - **`scripts/make-fft-select.py`** writes the selection file, and
+    `scripts/relink-vasp.sh --fft-select` records it in `relink.txt`.
+  - **The rank report's new `fft_select` section** declares the selection file's
+    digest, the library, the problems listed, the fallbacks and the requests served
+    per kind. `scripts/vmb_evidence.py` checks it against the plan cache's counts and
+    across ranks.
+  - **Tests:** `tests/test_fft_select.c` checks the results bit for bit against the
+    selected library's own wisdom plans, with FFTW linked (`make test`) and with ArmPL
+    linked and a NEON FFTW selected (`make test-armpl FFT_ALT=...`).
+  - **Why:** in replays with 8 processes and 64 buffers in turn, a NEON build of FFTW
+    3.3.11 with PATIENT plans took 0.58–0.65× the FFT time of ArmPL on `vasp_gam`'s
+    real-to-complex transforms. On `vasp_std`'s complex ones it won on two of eight
+    grids (48×48×60 and 48×48×48). Homebrew's FFTW has no NEON codelets.
 - **`scripts/compare_observables.py`:** band edges and gap per spin channel, and the
   total and site magnetic moments of two runs (`pair`), or the energy per atom across
   cells that fold exactly (`fold`), against thresholds fixed before the runs. Tested
@@ -54,6 +122,10 @@ the end of v0.8c. The plan, fixed before any run, is in
   - `--fixed` (with `--flags`) runs the plan on its own array, copying in and out.
 
   With the defaults, it runs as before.
+- **`scripts/compare_observables.py fold --without-ewald`** (for the series, stage v0.8e): compares
+  TOTEN − TEWEN per atom, VASP's total without its Ewald term, and prints each run's
+  signed TEWEN difference per atom beside it. Without the flag, `fold` is unchanged.
+  Tested in `tests/test_compare_observables.py`.
 - **`docs/data/`: v0.8b's run and replay data, as TSV files.**
   - Every night08b run: case, manifest, block and position, `LOOP+`, elapsed time, host
     flags, and the `compare_runs.py` result.

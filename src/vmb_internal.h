@@ -97,6 +97,9 @@ uint64_t vmb_fftw_write_json(FILE *out);
    PLAN_CACHE_DEFAULT): its report section, written whether it is on or off. */
 void vmb_fftw_cache_write_json(FILE *out);
 void vmb_fftw_library_write_json(FILE *out);
+/* FFT library selection (v0.8c; VMB_FFT_SELECT, build default FFT_SELECT_DEFAULT): its
+   report section, {"enabled": false} when off. */
+void vmb_fft_select_write_json(FILE *out);
 /* DGEMV/DGEMM library (v0.5; Accelerate by default since v0.6; VMB_DBLAS_LIBRARY,
    build default DBLAS_ACCELERATE_DEFAULT): its report section, written whichever is used. */
 void vmb_dblas_write_json(FILE *out);

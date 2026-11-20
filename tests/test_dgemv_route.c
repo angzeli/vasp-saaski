@@ -133,7 +133,8 @@ int main(void)
     char want[512];
     snprintf(want, sizeof want, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"small_bytes\": %llu, "
              "\"dgemv_strided_calls\": %llu, \"dgemv_unit_small_calls\": %llu, "
-             "\"dgemv_unit_stride_calls\": %llu}",
+             "\"dgemv_unit_stride_calls\": %llu, \"tiny\": \"off\", \"tiny_elements\": 0, "
+             "\"dgemv_tiny_calls\": 0}",  /* the tiny fast path (v0.8d) is off in this test */
              !accelerate ? "off" : small ? "stride+small" : stride ? "stride" : "all",
              !accelerate ? "off" : dgemm_acc ? "accelerate" : "openblas",
              small ? small_bytes : 0ull, strided, unit_small, unit);

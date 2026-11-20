@@ -19,11 +19,27 @@
  * dfftw_execute_ still transforms them, and destroying it releases only the
  * handle. ESTIMATE planning never touches the arrays, so skipping it has no side
  * effect. Everything else, and any request the bounded tables cannot hold, goes
- * to FFTW's planner unchanged. */
+ * to FFTW's planner unchanged.
+ *
+ * Library selection (v0.8c, #47; VMB_FFT_SELECT, build default FFT_SELECT_DEFAULT; off
+ * when empty). A selection file made once per machine names a second FFTW library, a
+ * wisdom file for it, and the cached problems (kind and Fortran-order sizes) it serves:
+ *     vmb.fft_select.v1
+ *     library SHA256 /absolute/path/libfftw3.3.dylib
+ *     wisdom SHA256 /absolute/path/patient.wis
+ *     dft_r2c_3d 90 90 80
+ * On a cache miss for a listed problem, the kept plan comes from that library with
+ * FFTW_PATIENT | FFTW_WISDOM_ONLY: from the wisdom, so never measured, the same in
+ * every rank and run, and planned without touching the arrays. A problem the wisdom
+ * lacks falls back to the linked library and is counted. Everything not listed is
+ * unchanged. The library is loaded privately (RTLD_LOCAL); both files are checked
+ * against their digests before use, and the rank report declares the selection
+ * file's own digest. */
 #define _DARWIN_C_SOURCE
 #include "vmb.h"
 #include "vmb_internal.h"
 
+#include <CommonCrypto/CommonDigest.h>
 #include <dlfcn.h>
 #include <os/lock.h>
 #include <pthread.h>
@@ -51,6 +67,10 @@ static const char *const exec_names[E_ENTRIES] = {
 
 static void *plan_fn[K_KINDS], *exec_fn[E_ENTRIES];
 static int (*alignment_of)(double *);
+/* The selected library (v0.8c): index 1 of the per-library tables below. */
+static void *sel_plan_fn[K_KINDS], *sel_exec_fn[E_ENTRIES];
+static int (*sel_alignment_of)(double *);
+static void select_load(void);
 static char fftw_library[1024];
 /* The FFT library behind a v0.7 libfftw3 shim (scripts/armpl-fftw-shim.c), which
    names it through vmb_fftw_backend(); empty for a real FFTW. */
@@ -110,6 +130,7 @@ static void resolve(void)
                                          : NULL;
     if (backend)
         snprintf(fftw_backend, sizeof fftw_backend, "%s", backend());
+    select_load();  /* after the linked library is resolved, so it is never mistaken for it */
 }
 
 /* ---- shape table and plan map --------------------------------------------- */
@@ -267,9 +288,136 @@ static void after_exec(plan_t p, int new_array, uint64_t ticks)
 #define CONFIG_ERROR 78
 /* FFTW planner flags (fftw3.h), kept here so this file needs no FFTW headers. */
 #define F_ESTIMATE (1U << 6)
-#define F_SLOW_PLANNERS ((1U << 3) | (1U << 5) | (1U << 21))  /* EXHAUSTIVE, PATIENT, WISDOM_ONLY */
+#define F_PATIENT (1U << 5)
+#define F_WISDOM_ONLY (1U << 21)
+#define F_SLOW_PLANNERS ((1U << 3) | F_PATIENT | F_WISDOM_ONLY)  /* EXHAUSTIVE, PATIENT, WISDOM_ONLY */
+#ifndef VMB_FFT_SELECT_DEFAULT
+#define VMB_FFT_SELECT_DEFAULT ""  /* build-time default for VMB_FFT_SELECT: a path, or off */
+#endif
 
 static int cache_on;
+static const int cached_kinds[] = {K_DFT_3D, K_R2C_3D, K_C2R_3D};
+#define N_CACHED_KINDS (int)(sizeof cached_kinds / sizeof *cached_kinds)
+
+/* ---- library selection (v0.8c) ---- */
+#define SELECTED 64
+#define SHA_HEX (2 * CC_SHA256_DIGEST_LENGTH + 1)
+static struct {
+    int kind, n[3];
+} selected[SELECTED];
+static int select_on, n_selected;
+static char select_library[1024], select_wisdom[1024], select_sha[SHA_HEX];
+/* Requests served by the selected library, per plan kind, and problems its wisdom lacked. */
+static uint64_t select_plans[K_KINDS], select_fallbacks;
+
+__attribute__((noreturn)) static void select_die(const char *what, const char *path)
+{
+    fprintf(stderr, "vmb: VMB_FFT_SELECT: %s: %s\n", what, path);
+    exit(CONFIG_ERROR);
+}
+
+/* SHA-256 of a file as lower-case hex; the bytes are returned when CONTENT is given. */
+static void file_sha256(const char *path, char hex[SHA_HEX], char **content)
+{
+    FILE *f = fopen(path, "rb");
+    long size = -1;
+    if (f && fseek(f, 0, SEEK_END) == 0)
+        size = ftell(f);
+    if (size < 0 || size > (64L << 20))
+        select_die("cannot read", path);
+    rewind(f);
+    char *bytes = malloc((size_t)size + 1);
+    if (!bytes || fread(bytes, 1, (size_t)size, f) != (size_t)size)
+        select_die("cannot read", path);
+    fclose(f);
+    bytes[size] = 0;
+    unsigned char md[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(bytes, (CC_LONG)size, md);
+    for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; i++)
+        snprintf(hex + 2 * i, 3, "%02x", md[i]);
+    if (content)
+        *content = bytes;
+    else
+        free(bytes);
+}
+
+/* Read and check the selection file. Called from the constructor, so a wrong file
+   stops the program before any work; the library itself is loaded on the first FFTW
+   call (select_load). */
+static void select_init(void)
+{
+    const char *path = getenv("VMB_FFT_SELECT");
+    if (!path)
+        path = VMB_FFT_SELECT_DEFAULT;
+    if (!path[0] || strcmp(path, "off") == 0)
+        return;
+    if (!cache_on)
+        select_die("needs the FFTW plan cache", path);
+    char *text;
+    file_sha256(path, select_sha, &text);
+    char *save = NULL, *line = strtok_r(text, "\n", &save);
+    if (!line || strcmp(line, "vmb.fft_select.v1") != 0)
+        select_die("not a vmb.fft_select.v1 file", path);
+    while ((line = strtok_r(NULL, "\n", &save))) {
+        char word[16], sha[SHA_HEX], file[1024], actual[SHA_HEX], extra;
+        int n[3];
+        if (!line[0] || line[0] == '#')
+            continue;
+        if (sscanf(line, "%15s %64[0-9a-f] %1023[^\n]", word, sha, file) == 3 &&
+            (strcmp(word, "library") == 0 || strcmp(word, "wisdom") == 0)) {
+            char *into = word[0] == 'l' ? select_library : select_wisdom;
+            if (into[0] || file[0] != '/')
+                select_die("repeated or relative library/wisdom line", path);
+            file_sha256(file, actual, NULL);
+            if (strcmp(actual, sha) != 0)
+                select_die("digest differs from the selection file's", file);
+            snprintf(into, 1024, "%s", file);
+            continue;
+        }
+        int kind = -1;
+        if (sscanf(line, "%15s %d %d %d %c", word, &n[0], &n[1], &n[2], &extra) == 4)
+            for (int i = 0; i < N_CACHED_KINDS; i++)
+                if (strcmp(word, kind_names[cached_kinds[i]]) == 0)
+                    kind = cached_kinds[i];
+        if (kind < 0 || n[0] < 1 || n[1] < 1 || n[2] < 1 || n_selected == SELECTED)
+            select_die("malformed line or too many problems", path);
+        selected[n_selected].kind = kind;
+        memcpy(selected[n_selected++].n, n, sizeof n);
+    }
+    free(text);
+    if (!select_library[0] || !select_wisdom[0] || !n_selected)
+        select_die("needs a library line, a wisdom line and at least one problem", path);
+    select_on = 1;
+}
+
+/* Load the selected library privately and import its wisdom. */
+static void select_load(void)
+{
+    if (!select_on)
+        return;
+    void *h = dlopen(select_library, RTLD_NOW | RTLD_LOCAL);
+    if (!h)
+        select_die("cannot load the library", select_library);
+    int ok = 1;
+    for (int i = 0; i < N_CACHED_KINDS; i++)
+        ok &= (sel_plan_fn[cached_kinds[i]] = dlsym(h, entry_names[cached_kinds[i]])) != NULL;
+    for (int i = 0; i < E_ENTRIES; i++)
+        ok &= (sel_exec_fn[i] = dlsym(h, exec_names[i])) != NULL;
+    ok &= (*(void **)&sel_alignment_of = dlsym(h, "fftw_alignment_of")) != NULL;
+    int (*import)(const char *) = (int (*)(const char *))dlsym(h, "fftw_import_wisdom_from_filename");
+    if (!ok || !import)
+        select_die("the library lacks FFTW's Fortran entry points or wisdom import", select_library);
+    if (!import(select_wisdom))
+        select_die("cannot import the wisdom", select_wisdom);
+}
+
+static int is_selected(int kind, const int *n)
+{
+    for (int i = 0; i < n_selected; i++)
+        if (selected[i].kind == kind && memcmp(selected[i].n, n, sizeof selected[i].n) == 0)
+            return 1;
+    return 0;
+}
 
 __attribute__((constructor)) static void plan_cache_init(void)
 {
@@ -282,17 +430,21 @@ __attribute__((constructor)) static void plan_cache_init(void)
         fprintf(stderr, "vmb: VMB_FFTW_PLAN_CACHE must be 0 or 1\n");
         exit(CONFIG_ERROR);
     }
+    select_init();
 }
 
 struct cached {
-    int used, kind, n[3], sign, flags, inplace, align_in, align_out;
+    /* sel_align_*: the selected library's alignment of both arrays, for a listed
+       problem (0 otherwise); lib: 1 when the selected library made the plan. */
+    int used, kind, n[3], sign, flags, inplace, align_in, align_out, sel_align_in, sel_align_out;
+    int lib;
     plan_t real;
     uint64_t live;
 };
 struct handle {
     plan_t real;
     void *in, *out;
-    int entry, exec, next;  /* exec: the new-array execute for the plan's kind */
+    int entry, exec, lib, next;  /* exec: the new-array execute for the plan's kind */
 };
 
 #define CACHED 64     /* distinct problems kept */
@@ -303,8 +455,6 @@ static int free_handle = -1, handles_ready;
 /* Per plan kind; only K_DFT_3D, K_R2C_3D and K_C2R_3D are ever counted. */
 static uint64_t cache_hits[K_KINDS], cache_misses[K_KINDS], cache_bypassed[K_KINDS];
 static os_unfair_lock cache_lock = OS_UNFAIR_LOCK_INIT;
-static const int cached_kinds[] = {K_DFT_3D, K_R2C_3D, K_C2R_3D};
-#define N_CACHED_KINDS (int)(sizeof cached_kinds / sizeof *cached_kinds)
 
 /* The handle behind a plan value, or NULL for one of FFTW's own plans. */
 static struct handle *as_handle(plan_t p)
@@ -354,6 +504,11 @@ static int plan_3d_cached(int kind, plan_t *p, const int *nx, const int *ny, con
     struct cached key = {.used = 1, .kind = kind, .n = {*nx, *ny, *nz}, .sign = sign ? *sign : 0,
                          .flags = *flags, .inplace = in == out, .align_in = alignment_of(in),
                          .align_out = alignment_of(out)};
+    const int listed = select_on && is_selected(kind, key.n);
+    if (listed) {
+        key.sel_align_in = sel_alignment_of(in);
+        key.sel_align_out = sel_alignment_of(out);
+    }
     os_unfair_lock_lock(&cache_lock);
     struct handle *h = handle_new();
     int slot = -1, empty = -1;
@@ -364,7 +519,8 @@ static int plan_3d_cached(int kind, plan_t *p, const int *nx, const int *ny, con
                 empty = i;
         } else if (c->kind == key.kind && memcmp(c->n, key.n, sizeof key.n) == 0 &&
                    c->sign == key.sign && c->flags == key.flags && c->inplace == key.inplace &&
-                   c->align_in == key.align_in && c->align_out == key.align_out) {
+                   c->align_in == key.align_in && c->align_out == key.align_out &&
+                   c->sel_align_in == key.sel_align_in && c->sel_align_out == key.sel_align_out) {
             slot = i;
             break;
         }
@@ -378,9 +534,20 @@ static int plan_3d_cached(int kind, plan_t *p, const int *nx, const int *ny, con
     }
     if (slot < 0) {
         plan_t real = NULL;
-        if (kind == K_DFT_3D)
+        if (listed) {  /* from the selected library's wisdom, or not at all */
+            const int wise = (int)((unsigned)*flags & ~F_ESTIMATE) | (int)(F_PATIENT | F_WISDOM_ONLY);
+            if (kind == K_DFT_3D)
+                ((plan_3d_fn)sel_plan_fn[kind])(&real, nx, ny, nz, in, out, sign, &wise);
+            else
+                ((plan_real_3d_fn)sel_plan_fn[kind])(&real, nx, ny, nz, in, out, &wise);
+            if (real)
+                key.lib = 1;
+            else
+                select_fallbacks++;
+        }
+        if (!real && kind == K_DFT_3D)
             ((plan_3d_fn)plan_fn[kind])(&real, nx, ny, nz, in, out, sign, flags);
-        else
+        else if (!real)
             ((plan_real_3d_fn)plan_fn[kind])(&real, nx, ny, nz, in, out, flags);
         if (!real) {  /* FFTW could not plan it: report that as FFTW would */
             handle_free(h);
@@ -396,10 +563,12 @@ static int plan_3d_cached(int kind, plan_t *p, const int *nx, const int *ny, con
         cache_hits[kind]++;
     }
     cache[slot].live++;
+    select_plans[kind] += (uint64_t)cache[slot].lib;
     h->real = cache[slot].real;
     h->in = in;
     h->out = out;
     h->entry = slot;
+    h->lib = cache[slot].lib;
     h->exec = kind == K_R2C_3D ? E_R2C : kind == K_C2R_3D ? E_C2R : E_DFT;
     *p = (plan_t)h;
     os_unfair_lock_unlock(&cache_lock);
@@ -433,6 +602,26 @@ void vmb_fftw_cache_write_json(FILE *out)
                 i ? ", " : "", kind_names[k], (unsigned long long)cache_hits[k],
                 (unsigned long long)cache_misses[k], (unsigned long long)cache_bypassed[k]);
     }
+    fprintf(out, "}}");
+    os_unfair_lock_unlock(&cache_lock);
+}
+
+/* Report section (v0.8c): the library selection, or {"enabled": false}. */
+void vmb_fft_select_write_json(FILE *out)
+{
+    if (!select_on) {
+        fprintf(out, "{\"enabled\": false}");
+        return;
+    }
+    const char *base = strrchr(select_library, '/');
+    os_unfair_lock_lock(&cache_lock);
+    fprintf(out, "{\"enabled\": true, \"sha256\": \"%s\", \"library\": ", select_sha);
+    vmb_json_string(out, base ? base + 1 : select_library);
+    fprintf(out, ", \"problems\": %d, \"fallbacks\": %llu, \"plans\": {", n_selected,
+            (unsigned long long)select_fallbacks);
+    for (int i = 0; i < N_CACHED_KINDS; i++)
+        fprintf(out, "%s\"%s\": %llu", i ? ", " : "", kind_names[cached_kinds[i]],
+                (unsigned long long)select_plans[cached_kinds[i]]);
     fprintf(out, "}}");
     os_unfair_lock_unlock(&cache_lock);
 }
@@ -608,7 +797,7 @@ static void execute(const plan_t *p)
     typedef void (*fn_new)(const plan_t *, void *, void *);
     const struct handle *h = as_handle(*p);
     if (h)
-        ((fn_new)exec_fn[h->exec])(&h->real, h->in, h->out);
+        ((fn_new)(h->lib ? sel_exec_fn : exec_fn)[h->exec])(&h->real, h->in, h->out);
     else
         ((fn)exec_fn[E_EXECUTE])(p);
 }
@@ -629,12 +818,13 @@ static void exec_new(int entry, const plan_t *p, void *in, void *out)
     typedef void (*fn)(const plan_t *, void *, void *);
     const struct handle *h = as_handle(*p);
     const plan_t *real = h ? &h->real : p;
+    const fn run = (fn)(h && h->lib ? sel_exec_fn : exec_fn)[entry];
     if (!PROFILING) {
-        ((fn)exec_fn[entry])(real, in, out);
+        run(real, in, out);
         return;
     }
     uint64_t t0 = vmb_ticks();
-    ((fn)exec_fn[entry])(real, in, out);
+    run(real, in, out);
     after_exec(*p, 1, vmb_ticks() - t0);
 }
 

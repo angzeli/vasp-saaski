@@ -5,7 +5,7 @@
 # read. The executable is written to a new directory, which must not exist.
 #
 # usage: scripts/relink-vasp.sh [--port-root PORT_ROOT] [--direct-accelerate] [--fftw-prefix PREFIX]
-#                               OBJECT_DIR NEW_OUTPUT_DIR
+#                               [--fft-select FILE] OBJECT_DIR NEW_OUTPUT_DIR
 #   --direct-accelerate  baseline for #9: no libvmb.a and no OpenBLAS on the VASP
 #                   link line; BLAS/LAPACK from Accelerate, plus
 #                   scripts/accelerate-shim.c for the complex dot functions.
@@ -16,6 +16,10 @@
 #                   A prefix from `make armpl-fftw` (v0.7) is a shim over Arm
 #                   Performance Libraries; its fftw-backend.txt (ArmPL's path and
 #                   digest, and the shim's source digest) is copied in too.
+#   --fft-select    the FFT library selection file (v0.8c, scripts/make-fft-select.py)
+#                   build/libvmb.a was built with (make FFT_SELECT_DEFAULT=FILE). The
+#                   link is unchanged; relink.txt records the file, the library and
+#                   the wisdom it names, and their digests.
 #   PORT_ROOT       VASP port checkout whose toolchain to use: its
 #                   config/toolchain-defaults.txt plus host-local
 #                   private/toolchain.env, read by its scripts/toolchain.py.
@@ -26,7 +30,7 @@ set -euo pipefail
 
 port_root=
 if [[ ${1:-} == --port-root ]]; then
-    [[ $# -ge 2 ]] || { sed -n '2,21p' "$0" >&2; exit 2; }
+    [[ $# -ge 2 ]] || { sed -n '2,25p' "$0" >&2; exit 2; }
     port_root=$2
     shift 2
 fi
@@ -41,8 +45,14 @@ if [[ ${1:-} == --fftw-prefix ]]; then
     fftw_prefix=$(cd -- "$2" && pwd -P)
     shift 2
 fi
+fft_select=
+if [[ ${1:-} == --fft-select ]]; then
+    [[ $# -ge 2 && -f $2 && $2 == /* ]] || { echo "--fft-select needs the absolute path of a selection file" >&2; exit 2; }
+    fft_select=$2
+    shift 2
+fi
 if [[ $# -ne 2 ]]; then
-    sed -n '2,21p' "$0" >&2
+    sed -n '2,25p' "$0" >&2
     exit 2
 fi
 objdir=$1
@@ -75,6 +85,10 @@ for f in "$root/build/libvmb.a" "$root/scripts/accelerate-shim.c" "$objdir/main.
          "$mpi/bin/mpifort" "$OMPI_FC"; do
     [[ -f $f ]] || { echo "missing: $f" >&2; exit 2; }
 done
+if [[ -n $fft_select ]] && ! grep -aqF "$fft_select" "$root/build/libvmb.a"; then
+    echo "build/libvmb.a was not built with FFT_SELECT_DEFAULT=$fft_select" >&2
+    exit 2
+fi
 mkdir "$out"  # fails if it already exists
 
 objects=("$objdir"/*.o)
@@ -113,6 +127,13 @@ fi
     backend_record=$(dirname "$fftw_lib")/fftw-backend.txt
     if [[ -f $backend_record ]]; then
         sed 's/^/fftw_/' "$backend_record"
+    fi
+    if [[ -n $fft_select ]]; then
+        echo "fft_select=$fft_select"
+        echo "fft_select_sha256=$(shasum -a 256 "$fft_select" | cut -d' ' -f1)"
+        awk '$1 == "library" || $1 == "wisdom" {
+                 path = $0; sub(/^[a-z]+ [0-9a-f]+ /, "", path)
+                 printf "fft_select_%s=%s\nfft_select_%s_sha256=%s\n", $1, path, $1, $2 }' "$fft_select"
     fi
     echo "library_sha256=$(shasum -a 256 "$library" | cut -d' ' -f1)"
     if [[ $direct == 1 ]]; then

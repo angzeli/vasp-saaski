@@ -1,0 +1,50 @@
+# v0.8c observables: scripts/compare_observables.py pair, ref against run, same pairs
+# as compare_runs in v0.8c-runs.tsv. Largest absolute differences over the band edges
+# (eV), gaps (eV), site moments (muB, n_sites compared) and the total moment (muB).
+# Resolution: eigenvalues 1e-4 eV (vasprun.xml), moments 1e-3 muB (OUTCAR).
+step	ref	run	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
+H1	H1-g331g-hse-2-C	H1-g331g-hse-1-A	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-1-A	H1-g331g-hse-2-C	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-3-S	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-4-S	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-5-C	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-6-A	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-7-A	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-8-C	108	0.0	0.0	0.0	0.0	agree
+H1	H1-g331g-hse-2-C	H1-g331g-hse-9-S	108	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-1-A	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-1-A	H2-v331-hse-2-C	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-3-S	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-4-S	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-5-C	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-6-A	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-7-A	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-8-C	107	0.0	0.0	0.0	0.0	agree
+H2	H2-v331-hse-2-C	H2-v331-hse-9-S	107	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-2-S	P1-g331g-pbe-1-C	108	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-1-C	P1-g331g-pbe-2-S	108	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-1-C	P1-g331g-pbe-3-S	108	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-1-C	P1-g331g-pbe-4-C	108	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-1-C	P1-g331g-pbe-5-C	108	0.0	0.0	0.0	0.0	agree
+P1	P1-g331g-pbe-1-C	P1-g331g-pbe-6-S	108	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-2-S	B12-b12-pbe-1-C	0	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-1-C	B12-b12-pbe-2-S	0	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-1-C	B12-b12-pbe-3-S	0	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-1-C	B12-b12-pbe-4-C	0	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-1-C	B12-b12-pbe-5-C	0	0.0	0.0	0.0	0.0	agree
+B12p	B12-b12-pbe-1-C	B12-b12-pbe-6-S	0	0.0	0.0	0.0	0.0	agree
+B12h	B12-b12-hse-2-S	B12-b12-hse-1-C	0	0.0	0.0	0.0	0.0	agree
+B12h	B12-b12-hse-1-C	B12-b12-hse-2-S	0	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-2-S	C14-c14-pbe-1-C	14	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-1-C	C14-c14-pbe-2-S	14	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-1-C	C14-c14-pbe-3-S	14	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-1-C	C14-c14-pbe-4-C	14	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-1-C	C14-c14-pbe-5-C	14	0.0	0.0	0.0	0.0	agree
+C14p	C14-c14-pbe-1-C	C14-c14-pbe-6-S	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-2-S	C14-c14-hse-1-C	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-1-C	C14-c14-hse-2-S	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-1-C	C14-c14-hse-3-S	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-1-C	C14-c14-hse-4-C	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-1-C	C14-c14-hse-5-C	14	0.0	0.0	0.0	0.0	agree
+C14h	C14-c14-hse-1-C	C14-c14-hse-6-S	14	0.0	0.0	0.0	0.0	agree
+PS	P-s221	Pc-s221	0	0.0	0.0	0.0	0.0	agree

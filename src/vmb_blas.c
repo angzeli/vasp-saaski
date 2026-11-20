@@ -13,6 +13,7 @@
 #include "vmb.h"
 #include "vmb_internal.h"
 
+#include <arm_neon.h>
 #include <dlfcn.h>
 #include <os/lock.h>
 #include <pthread.h>
@@ -87,6 +88,29 @@ static size_t small_bytes;  /* "stride+small": unit-stride matrices up to this s
 /* stride route: [0] unit stride to OpenBLAS, [1] strided, [2] unit stride, small, to Accelerate */
 static uint64_t dgemv_calls[3];
 
+/* Tiny DGEMV fast path (v0.8d, #48), with Accelerate selected: VMB_DGEMV_TINY=
+   off|destride|kernel-strided|kernel, build default DGEMV_TINY_DEFAULT (0-3). HSE06's
+   exchange augmentation calls DGEMV hundreds of millions of times per rank on 324 x 9
+   and 324 x 25 matrices, with incx = incy = 2 in vasp_std and 1 in vasp_gam. In the
+   v0.8a replay with 8 processes, Accelerate's strided path took about three times as
+   long as its unit-stride path on the non-transposed calls. The path serves a call
+   that would go to Accelerate when the matrix has at most TINY_ELEMENTS doubles, trans
+   is N or T, both increments are 1 or 2, and alpha is not zero:
+   - "destride": a strided call is gathered into contiguous vectors, run through
+     Accelerate's unit-stride DGEMV, and scattered back. Unit-stride calls are as before.
+   - "kernel-strided": a strided call runs in the NEON kernel below.
+   - "kernel": strided and unit-stride calls run in the kernel.
+   The kernel sums in its own order, so results may differ from Accelerate's in the
+   last bits. Only the elements DGEMV may write are written. */
+#ifndef VMB_DGEMV_TINY_DEFAULT
+#define VMB_DGEMV_TINY_DEFAULT 0
+#endif
+#define TINY_ELEMENTS 16384  /* m x n at most 128 KiB; no vector is longer than this */
+enum { TINY_OFF, TINY_DESTRIDE, TINY_KERNEL_STRIDED, TINY_KERNEL };
+static const char *const tiny_names[] = {"off", "destride", "kernel-strided", "kernel"};
+static int dgemv_tiny;
+static uint64_t dgemv_tiny_calls;
+
 static int setting(const char *name, const char *a, const char *b, int dflt)
 {
     const char *v = getenv(name);
@@ -131,6 +155,17 @@ __attribute__((constructor)) static void dblas_init(void)
     }
     dgemm_accelerate = use_accelerate && setting("VMB_DGEMM_LIBRARY", "accelerate", "openblas",
                                                  VMB_DGEMM_ACCELERATE_DEFAULT);
+    const char *tiny = getenv("VMB_DGEMV_TINY");
+    int mode = VMB_DGEMV_TINY_DEFAULT;
+    if (tiny) {
+        for (mode = 0; mode < 4 && strcmp(tiny, tiny_names[mode]) != 0; mode++)
+            ;
+        if (mode == 4) {
+            fprintf(stderr, "vmb: VMB_DGEMV_TINY must be off, destride, kernel-strided or kernel\n");
+            exit(CONFIG_ERROR);
+        }
+    }
+    dgemv_tiny = use_accelerate ? mode : TINY_OFF;
 }
 
 static void resolve(void)
@@ -170,12 +205,174 @@ void vmb_dblas_route_write_json(FILE *out)
 {
     fprintf(out, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"small_bytes\": %llu, "
                  "\"dgemv_strided_calls\": %llu, \"dgemv_unit_small_calls\": %llu, "
-                 "\"dgemv_unit_stride_calls\": %llu}",
+                 "\"dgemv_unit_stride_calls\": %llu, \"tiny\": \"%s\", \"tiny_elements\": %d, "
+                 "\"dgemv_tiny_calls\": %llu}",
             !use_accelerate ? "off" : dgemv_small ? "stride+small" : dgemv_stride ? "stride" : "all",
             !use_accelerate ? "off" : dgemm_accelerate ? "accelerate" : "openblas",
             (unsigned long long)(dgemv_small ? small_bytes : 0),
             (unsigned long long)dgemv_calls[1], (unsigned long long)dgemv_calls[2],
-            (unsigned long long)dgemv_calls[0]);
+            (unsigned long long)dgemv_calls[0], tiny_names[dgemv_tiny],
+            dgemv_tiny ? TINY_ELEMENTS : 0, (unsigned long long)dgemv_tiny_calls);
+}
+
+/* ---- tiny DGEMV fast path (v0.8d) ----------------------------------------- */
+
+static __thread double tiny_buf[2][TINY_ELEMENTS];
+
+#define TINY_BLOCK 9  /* columns per pass: VASP's 9 in one pass, its 25 in three */
+
+/* t[0..m) += A[:, 0..nc) xs[0..nc), nc <= TINY_BLOCK a constant at each call. The rows
+   are independent, so the multiply-adds of a row need not wait for each other. */
+static inline __attribute__((always_inline)) void tiny_axpys(const double *restrict a, size_t lda,
+                                                             const double *xs, int m, int nc,
+                                                             double *restrict t)
+{
+    float64x2_t xv[TINY_BLOCK];
+    for (int c = 0; c < nc; c++)
+        xv[c] = vdupq_n_f64(xs[c]);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        float64x2_t t0 = vld1q_f64(t + i), t1 = vld1q_f64(t + i + 2);
+        for (int c = 0; c < nc; c++) {
+            t0 = vfmaq_f64(t0, vld1q_f64(a + c * lda + i), xv[c]);
+            t1 = vfmaq_f64(t1, vld1q_f64(a + c * lda + i + 2), xv[c]);
+        }
+        vst1q_f64(t + i, t0);
+        vst1q_f64(t + i + 2, t1);
+    }
+    for (; i < m; i++) {
+        double v = t[i];
+        for (int c = 0; c < nc; c++)
+            v += a[c * lda + i] * xs[c];
+        t[i] = v;
+    }
+}
+
+/* d[c] = A[:, c] . x for c < nc, nc <= TINY_BLOCK a constant at each call: two
+   accumulators per column, so up to eighteen independent chains. A pass takes about as
+   long for one column as for nine, which is why columns are split evenly below. */
+static inline __attribute__((always_inline)) void tiny_dots(const double *restrict a, size_t lda,
+                                                            const double *x, int m, int nc,
+                                                            double *restrict d)
+{
+    float64x2_t acc0[TINY_BLOCK], acc1[TINY_BLOCK];
+    for (int c = 0; c < nc; c++)
+        acc0[c] = acc1[c] = vdupq_n_f64(0.0);
+    int i = 0;
+    for (; i + 4 <= m; i += 4) {
+        const float64x2_t x0 = vld1q_f64(x + i), x1 = vld1q_f64(x + i + 2);
+        for (int c = 0; c < nc; c++) {
+            acc0[c] = vfmaq_f64(acc0[c], vld1q_f64(a + c * lda + i), x0);
+            acc1[c] = vfmaq_f64(acc1[c], vld1q_f64(a + c * lda + i + 2), x1);
+        }
+    }
+    for (int c = 0; c < nc; c++) {
+        double v = vaddvq_f64(vaddq_f64(acc0[c], acc1[c]));
+        for (int k = i; k < m; k++)
+            v += a[c * lda + k] * x[k];
+        d[c] = v;
+    }
+}
+
+/* The two loops above with nc a literal, so each block size gets its own unrolled code. */
+static void tiny_block(int transposed, const double *a, size_t lda, const double *x, int m, int nc,
+                       double *out)
+{
+#define TINY_CASE(k) \
+    case k: \
+        if (transposed) \
+            tiny_dots(a, lda, x, m, k, out); \
+        else \
+            tiny_axpys(a, lda, x, m, k, out); \
+        break;
+    switch (nc) {
+        TINY_CASE(1) TINY_CASE(2) TINY_CASE(3) TINY_CASE(4) TINY_CASE(5)
+        TINY_CASE(6) TINY_CASE(7) TINY_CASE(8) TINY_CASE(9)
+    }
+#undef TINY_CASE
+}
+
+/* y[k * inc] = beta * y[k * inc] + alpha * v[k]; y is not read when beta is zero. */
+static inline void tiny_update(double *y, int inc, int len, double alpha, double beta, const double *v)
+{
+    if (beta == 0.0)
+        for (int k = 0; k < len; k++)
+            y[(size_t)k * inc] = alpha * v[k];
+    else if (beta == 1.0)
+        for (int k = 0; k < len; k++)
+            y[(size_t)k * inc] += alpha * v[k];
+    else
+        for (int k = 0; k < len; k++)
+            y[(size_t)k * inc] = beta * y[(size_t)k * inc] + alpha * v[k];
+}
+
+/* The NEON kernel: y = alpha op(A) x + beta y for a small matrix, increments 1 or 2. */
+static void tiny_kernel(int transposed, int m, int n, double alpha, const double *a, size_t lda,
+                        const double *x, int incx, double beta, double *y, int incy)
+{
+    double *v = tiny_buf[0], *w = tiny_buf[1];
+    const int lenx = transposed ? m : n;
+    const double *xs = x;
+    if (incx != 1) {  /* a contiguous copy of x */
+        for (int k = 0; k < lenx; k++)
+            w[k] = x[(size_t)k * incx];
+        xs = w;
+    }
+    if (!transposed)  /* v = A x accumulates over the passes */
+        memset(v, 0, (size_t)m * sizeof(double));
+    /* The fewest passes of at most TINY_BLOCK columns, of nearly equal width. */
+    const int passes = (n + TINY_BLOCK - 1) / TINY_BLOCK;
+    for (int j = 0, left = passes; left > 0; left--) {
+        const int nc = (n - j + left - 1) / left;
+        if (transposed)  /* v[j..j+nc) = A[:, j..j+nc)' x */
+            tiny_block(1, a + j * lda, lda, xs, m, nc, v + j);
+        else
+            tiny_block(0, a + j * lda, lda, xs + j, m, nc, v);
+        j += nc;
+    }
+    tiny_update(y, incy, transposed ? n : m, alpha, beta, v);
+}
+
+/* 1 when the fast path served the call (which pick_dgemv has already sent to Accelerate). */
+static inline int tiny_dgemv(const char *trans, const int *mp, const int *np, const double *alpha,
+                             const double *a, const int *ldap, const double *x, const int *incxp,
+                             const double *beta, double *y, const int *incyp)
+{
+    const int m = *mp, n = *np, incx = *incxp, incy = *incyp;
+    const char t = (char)(*trans & ~0x20);  /* upper case */
+    if (m < 1 || n < 1 || (size_t)m * (size_t)n > TINY_ELEMENTS || *ldap < m ||
+        (incx != 1 && incx != 2) || (incy != 1 && incy != 2) || (t != 'N' && t != 'T') ||
+        *alpha == 0.0)
+        return 0;
+    const int strided = incx != 1 || incy != 1;
+    if (!strided && dgemv_tiny != TINY_KERNEL)
+        return 0;
+    dgemv_tiny_calls++;
+    if (dgemv_tiny != TINY_DESTRIDE) {
+        tiny_kernel(t == 'T', m, n, *alpha, a, (size_t)*ldap, x, incx, *beta, y, incy);
+        return 1;
+    }
+    /* Gather, Accelerate's unit-stride DGEMV, scatter. */
+    const int lenx = t == 'N' ? n : m, leny = t == 'N' ? m : n, one = 1;
+    double *const bx = tiny_buf[0], *const by = tiny_buf[1];
+    const double *xs = x;
+    double *ys = y;
+    if (incx != 1) {
+        for (int k = 0; k < lenx; k++)
+            bx[k] = x[(size_t)k * incx];
+        xs = bx;
+    }
+    if (incy != 1) {
+        if (*beta != 0.0)  /* DGEMV does not read y when beta is zero */
+            for (int k = 0; k < leny; k++)
+                by[k] = y[(size_t)k * incy];
+        ys = by;
+    }
+    cpu_dgemv(trans, mp, np, alpha, a, ldap, xs, &one, beta, ys, &one, 1);
+    if (incy != 1)
+        for (int k = 0; k < leny; k++)
+            y[(size_t)k * incy] = ys[k];
+    return 1;
 }
 
 /* The DGEMV a call goes to: under the stride route, unit stride to OpenBLAS, except
@@ -381,8 +578,11 @@ void dgemv_(const char *trans, const int *m, const int *n, const double *alpha,
     pthread_once(&resolve_once, resolve);
     int level = vmb_profile_level();
     dgemv_fn f = pick_dgemv(m, n, incx, incy);
+    /* The fast path takes only calls bound for Accelerate (v0.8d). */
+    const int tiny = dgemv_tiny && f == cpu_dgemv;
     if (level == VMB_PROFILE_OFF) {
-        f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
+        if (!tiny || !tiny_dgemv(trans, m, n, alpha, a, lda, x, incx, beta, y, incy))
+            f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
         return;
     }
     const void *site = __builtin_return_address(0);
@@ -392,7 +592,8 @@ void dgemv_(const char *trans, const int *m, const int *n, const double *alpha,
                     .ldb = *incx, .ldc = *incy, .ta = *trans, .tb = ' ',
                     .alpha_class = scalar_class(*alpha), .beta_class = scalar_class(*beta)};
     uint64_t t0 = vmb_ticks();
-    f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
+    if (!tiny || !tiny_dgemv(trans, m, n, alpha, a, lda, x, incx, beta, y, incy))
+        f(trans, m, n, alpha, a, lda, x, incx, beta, y, incy, len_trans);
     record(&k, vmb_ticks() - t0);
 }
 

@@ -26,7 +26,7 @@ manifest = load('make_binary_manifest', 'scripts/make-binary-manifest.py')
 
 
 def write_run(path, *, spins=((( -1.0, 1.0), (2.0, 0.0)),), toten=-12.0, atoms=2,
-              total=None, sites=()):
+              total=None, sites=(), tewen=None):
     """spins: per channel, a list of (energy, occupation) rows at one k-point."""
     path.mkdir()
     channels = ''.join(
@@ -36,7 +36,8 @@ def write_run(path, *, spins=((( -1.0, 1.0), (2.0, 0.0)),), toten=-12.0, atoms=2
     (path / 'vasprun.xml').write_text(
         f'<modeling><atominfo><atoms> {atoms} </atoms></atominfo><calculation>'
         f'<eigenvalues><array><set>{channels}</set></array></eigenvalues></calculation></modeling>')
-    text = f'  free  energy   TOTEN  =       {toten:.8f} eV\n'
+    text = '' if tewen is None else f'  Ewald energy   TEWEN  =     {tewen:.8f}\n'
+    text += f'  free  energy   TOTEN  =       {toten:.8f} eV\n'
     if total is not None:
         text += f' number of electron      10.0000000 magnetization      {total:.7f}\n'
         text += ' magnetization (x)\n\n# of ion       s       p       d       tot\n' + '-' * 40 + '\n'
@@ -99,6 +100,23 @@ class Observables(unittest.TestCase):
 
     def test_missing_run_is_unreadable(self):
         self.assertEqual(run('fold', str(self.d / 'absent')), 2)
+
+    def test_fold_without_ewald(self):
+        # The supercell's TOTEN/atom is off by 5e-5 eV, all of it in the Ewald term.
+        write_run(self.d / 'cell', toten=-12.0, atoms=2, tewen=-100.0)
+        write_run(self.d / 'super', toten=-48.0004, atoms=8, tewen=-400.0004)
+        write_run(self.d / 'rest', toten=-48.0004, atoms=8, tewen=-400.0)
+        cell, sup = str(self.d / 'cell'), str(self.d / 'super')
+        self.assertEqual(run('fold', cell, sup), 1)
+        self.assertEqual(run('fold', cell, sup, '--without-ewald'), 0)
+        self.assertEqual(run('fold', cell, str(self.d / 'rest'), '--without-ewald'), 1)
+        energy, ewald = obs.energy_per_atom(self.d / 'super', True)
+        self.assertAlmostEqual(energy, 44.0, places=9)
+        self.assertAlmostEqual(ewald, -50.00005, places=9)
+
+    def test_fold_without_ewald_needs_tewen(self):
+        write_run(self.d / 'cell', toten=-12.0, atoms=2)
+        self.assertEqual(run('fold', str(self.d / 'cell'), '--without-ewald'), 2)
 
 
 class ManifestVariant(unittest.TestCase):

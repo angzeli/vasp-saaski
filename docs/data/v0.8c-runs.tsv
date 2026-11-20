@@ -1,0 +1,63 @@
+# v0.8c runs (tools/night08c.zsh, 19 Nov 2026, 13:54-23:47 UTC), from ~/vasp-runs/v0.8
+# by the workspace tool tools/extract08c.py. Builds: A v0.5 start (v06a-off, v08g-off);
+# C v0.8b (v08b1, v08b1g); S = C + the FFT selection (v08c1, v08c1g); SP = S with
+# profiling (v08c1gp). loop_plus_s: VASP LOOP+ (the timed measure); elapsed_s: runner
+# launch to exit. busy_*: non-VASP processes at >= 30% CPU in the host snapshot
+# before/after the run. select_sha12: the selection file's digest the run declares
+# (off: libvmb without a selection; empty: no rank reports read). select_rank0_*:
+# plan requests rank 0 took from the selected library, per kind; cache_rank0_*: all
+# plan requests of that kind in rank 0's plan cache (hits + misses);
+# select_plans_all_ranks, select_fallbacks_all_ranks: summed over the 8 ranks.
+# compare_runs: scripts/compare_runs.py (--fixed-work for *-fw and *-probe) against
+# compared_with: each gate run against its rotation's first C run, that run against
+# the rotation's first other run; Pc-s221 against P-s221 (v0.8b's probe on R, v08s3).
+# For single points it thresholds |dTOTEN|/N at 1e-5 eV/atom and reports the force
+# and stress differences. S0 (census, untimed): compare_runs holds the evidence status.
+step	label	case	binary	build	manifest	block	position	loop_plus_s	elapsed_s	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_rank0_dft_3d	select_rank0_dft_r2c_3d	select_rank0_dft_c2r_3d	cache_rank0_dft_3d	cache_rank0_dft_r2c_3d	cache_rank0_dft_c2r_3d	select_plans_all_ranks	select_fallbacks_all_ranks	compared_with	compare_runs	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
+S0	N-g331g-hse	g331-hse-fw	gam	SP	v08c1gp			638.4282	644.051322	2	-1190.99371621	2.06	7.56			670a6eea9354	0	141448	144148	0	141448	144148	2262088	0		COMPLETE			
+S0	N-g331g-pbe	g331-pbe-sp	gam	SP	v08c1gp			405.7594	410.597568	20	-966.00198171	7.56	8.34	mds_stores 95.9%		670a6eea9354	0	8490	10090	0	8490	10090	148512	0		COMPLETE			
+H1	H1-g331g-hse-1-A	g331-hse-fw	gam	A	v08g-off	1	1	740.5722	745.344569	2	-1190.99371621	8.34	9.60	mds_stores 96.6%		off									H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-2-C	g331-hse-fw	gam	C	v08b1g	1	2	735.1570	740.680825	2	-1190.99371621	9.60	8.55	mds_stores 97.4%		off				0	141448	144148			H1-g331g-hse-1-A	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-3-S	g331-hse-fw	gam	S	v08c1g	1	3	633.7921	639.422366	2	-1190.99371621	8.55	9.53	mds_stores 107.5%		670a6eea9354	0	141448	144148	0	141448	144148	2262088	0	H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-4-S	g331-hse-fw	gam	S	v08c1g	2	4	631.9019	637.271829	2	-1190.99371621	9.53	8.38	mds_stores 101.6%		670a6eea9354	0	141448	144148	0	141448	144148	2262088	0	H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-5-C	g331-hse-fw	gam	C	v08b1g	2	5	732.7302	738.253136	2	-1190.99371621	7.79	8.36	mds_stores 97.7%		off				0	141448	144148			H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-6-A	g331-hse-fw	gam	A	v08g-off	2	6	740.7358	745.517352	2	-1190.99371621	8.36	8.42	mds_stores 114.2%		off									H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-7-A	g331-hse-fw	gam	A	v08g-off	3	7	740.9499	745.832192	2	-1190.99371621	7.91	8.98	mds_stores 97.0%		off									H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-8-C	g331-hse-fw	gam	C	v08b1g	3	8	736.0539	741.590587	2	-1190.99371621	8.98	8.76	mds_stores 101.7%	mediaanalysisd 97.3%	off				0	141448	144148			H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H1	H1-g331g-hse-9-S	g331-hse-fw	gam	S	v08c1g	3	9	629.8511	635.175398	2	-1190.99371621	8.30	8.09	mediaanalysisd 113.2%; mds_stores 96.9%		670a6eea9354	0	141448	144148	0	141448	144148	2262088	0	H1-g331g-hse-2-C	CPU A/B consistent	0.000e+00	1.000e-06	nan
+H2	H2-v331-hse-1-A	v331-hse-fw	gam	A	v08g-off	1	1	729.9059	734.669057	2	-1179.02856515	8.09	8.35	mds_stores 97.0%		off									H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-2-C	v331-hse-fw	gam	C	v08b1g	1	2	723.6796	729.1467	2	-1179.02856515	8.35	8.35	mds_stores 95.7%		off				0	139834	142508			H2-v331-hse-1-A	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-3-S	v331-hse-fw	gam	S	v08c1g	1	3	621.5622	626.828357	2	-1179.02856515	8.35	8.23	mds_stores 97.6%		670a6eea9354	0	139834	142508	0	139834	142508	2243782	0	H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-4-S	v331-hse-fw	gam	S	v08c1g	2	4	623.6788	629.004689	2	-1179.02856515	7.81	8.82	mds_stores 100.7%	AddressBookSourceSync 42.9%	670a6eea9354	0	139834	142508	0	139834	142508	2243782	0	H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-5-C	v331-hse-fw	gam	C	v08b1g	2	5	724.6815	730.157165	2	-1179.02856515	8.28	7.67	AddressBookSourceSync 110.3%; contactsd 74.8%; mds_stores 57.8%		off				0	139834	142508			H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-6-A	v331-hse-fw	gam	A	v08g-off	2	6	732.7057	737.487532	2	-1179.02856515	7.67	8.80	mds_stores 104.3%		off									H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-7-A	v331-hse-fw	gam	A	v08g-off	3	7	729.8681	734.644631	2	-1179.02856515	9.86	8.74	mds_stores 95.2%	corespotlightd 147.2%	off									H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-8-C	v331-hse-fw	gam	C	v08b1g	3	8	723.6002	729.05006	2	-1179.02856515	8.36	8.36	mds_stores 130.6%; corespotlightd 47.4%		off				0	139834	142508			H2-v331-hse-2-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+H2	H2-v331-hse-9-S	v331-hse-fw	gam	S	v08c1g	3	9	622.3156	627.563104	2	-1179.02856516	8.01	10.96	mds_stores 106.6%	AddressBookSourceSync 37.4%	670a6eea9354	0	139834	142508	0	139834	142508	2243782	0	H2-v331-hse-2-C	CPU A/B consistent	9.346e-11	0.000e+00	nan
+P1	P1-g331g-pbe-1-C	g331-pbe-sp	gam	C	v08b1g	1	1	428.8605	433.702302	20	-966.00198170	10.96	8.85	mds_stores 101.9%		off				0	8490	10090			P1-g331g-pbe-2-S	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+P1	P1-g331g-pbe-2-S	g331-pbe-sp	gam	S	v08c1g	1	2	405.6550	410.424731	20	-966.00198170	8.85	10.39	mds_stores 101.8%		670a6eea9354	0	8490	10090	0	8490	10090	148512	0	P1-g331g-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	1.000e-05
+P1	P1-g331g-pbe-3-S	g331-pbe-sp	gam	S	v08c1g	2	3	405.7319	410.562869	20	-966.00198170	11.16	8.72	mds_stores 99.8%		670a6eea9354	0	8490	10090	0	8490	10090	148512	0	P1-g331g-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+P1	P1-g331g-pbe-4-C	g331-pbe-sp	gam	C	v08b1g	2	4	429.3983	434.171382	20	-966.00198170	8.72	8.48	mds_stores 96.3%		off				0	8490	10090			P1-g331g-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+P1	P1-g331g-pbe-5-C	g331-pbe-sp	gam	C	v08b1g	3	5	429.0141	433.822265	20	-966.00198170	8.48	7.52	mds_stores 95.6%		off				0	8490	10090			P1-g331g-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+P1	P1-g331g-pbe-6-S	g331-pbe-sp	gam	S	v08c1g	3	6	404.9988	409.757178	20	-966.00198170	7.52	8.58	mds_stores 95.8%		670a6eea9354	0	8490	10090	0	8490	10090	148512	0	P1-g331g-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-1-C	b12-k664-pbe-sp	std	C	v08b1	1	1	18.5533	19.56363	16	-107.30667679	8.58	8.48	mds_stores 96.8%		off				24780	0	0			B12-b12-pbe-2-S	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-2-S	b12-k664-pbe-sp	std	S	v08c1	1	2	18.7113	20.064116	16	-107.30667679	8.48	8.34	Python 33.0%		670a6eea9354	0	0	0	24780	0	0	0	0	B12-b12-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-3-S	b12-k664-pbe-sp	std	S	v08c1	2	3	18.6424	19.617219	16	-107.30667679	8.34	7.94			670a6eea9354	0	0	0	24780	0	0	0	0	B12-b12-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-4-C	b12-k664-pbe-sp	std	C	v08b1	2	4	18.4600	19.369444	16	-107.30667679	7.94	7.96			off				24780	0	0			B12-b12-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-5-C	b12-k664-pbe-sp	std	C	v08b1	3	5	18.4635	19.406669	16	-107.30667679	7.96	8.04			off				24780	0	0			B12-b12-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12p	B12-b12-pbe-6-S	b12-k664-pbe-sp	std	S	v08c1	3	6	18.4581	19.462411	16	-107.30667679	8.04	7.66			670a6eea9354	0	0	0	24780	0	0	0	0	B12-b12-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+B12h	B12-b12-hse-1-C	b12-k664-hse-fw	std	C	v08b1	1	1	1946.0277	1948.047114	2	-132.25896794	7.12	8.24			off				8170964	0	0			B12-b12-hse-2-S	CPU A/B consistent	8.333e-10	0.000e+00	nan
+B12h	B12-b12-hse-2-S	b12-k664-hse-fw	std	S	v08c1	1	2	1945.5137	1947.527093	2	-132.25896795	8.24	8.35			670a6eea9354	0	0	0	8170964	0	0	0	0	B12-b12-hse-1-C	CPU A/B consistent	8.333e-10	0.000e+00	nan
+C14p	C14-c14-pbe-1-C	c14-k444-pbe-sp	std	C	v08b1	1	1	25.4845	26.48568	19	-96.48467364	8.35	8.83		photolibraryd 94.2%	off				19262	0	0			C14-c14-pbe-2-S	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14p	C14-c14-pbe-2-S	c14-k444-pbe-sp	std	S	v08c1	1	2	22.4214	23.360753	19	-96.48467364	8.83	9.09	photoanalysisd 98.2%; photolibraryd 84.7%		670a6eea9354	19262	0	0	19262	0	0	153096	0	C14-c14-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14p	C14-c14-pbe-3-S	c14-k444-pbe-sp	std	S	v08c1	2	3	22.2100	23.151832	19	-96.48467364	9.09	9.07		deleted_helper 35.7%	670a6eea9354	19262	0	0	19262	0	0	153096	0	C14-c14-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14p	C14-c14-pbe-4-C	c14-k444-pbe-sp	std	C	v08b1	2	4	25.3885	26.328572	19	-96.48467364	9.07	9.38	deleted_helper 42.6%	mobileassetd 95.3%; mds 55.7%; deleted_helper 37.3%	off				19262	0	0			C14-c14-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14p	C14-c14-pbe-5-C	c14-k444-pbe-sp	std	C	v08b1	3	5	25.5797	26.540011	19	-96.48467364	9.38	9.27	mds 58.8%; deleted_helper 38.8%; mobileassetd 30.7%	deleted_helper 37.0%	off				19262	0	0			C14-c14-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14p	C14-c14-pbe-6-S	c14-k444-pbe-sp	std	S	v08c1	3	6	22.1790	23.121918	19	-96.48467364	9.27	8.55	deleted_helper 42.2%		670a6eea9354	19262	0	0	19262	0	0	153096	0	C14-c14-pbe-1-C	CPU A/B consistent	0.000e+00	0.000e+00	0.000e+00
+C14h	C14-c14-hse-1-C	c14-k444-hse-fw	std	C	v08b1	1	1	1160.8822	1163.291176	2	-132.66823839	8.55	8.31			off				2592972	0	0			C14-c14-hse-2-S	CPU A/B consistent	0.000e+00	0.000e+00	nan
+C14h	C14-c14-hse-2-S	c14-k444-hse-fw	std	S	v08c1	1	2	1160.9048	1163.062812	2	-132.66823839	8.31	8.58	mds_stores 38.4%		670a6eea9354	4700	0	0	2592972	0	0	35698	0	C14-c14-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+C14h	C14-c14-hse-3-S	c14-k444-hse-fw	std	S	v08c1	2	3	1161.0542	1163.218569	2	-132.66823839	8.58	8.41			670a6eea9354	4700	0	0	2592972	0	0	35698	0	C14-c14-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+C14h	C14-c14-hse-4-C	c14-k444-hse-fw	std	C	v08b1	2	4	1163.7580	1166.091769	2	-132.66823839	8.41	9.14	mds_stores 34.2%		off				2592972	0	0			C14-c14-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+C14h	C14-c14-hse-5-C	c14-k444-hse-fw	std	C	v08b1	3	5	1160.3868	1162.720001	2	-132.66823839	9.14	8.40	mds_stores 39.3%		off				2592972	0	0			C14-c14-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+C14h	C14-c14-hse-6-S	c14-k444-hse-fw	std	S	v08c1	3	6	1164.5202	1166.674924	2	-132.66823839	8.40	9.54			670a6eea9354	4700	0	0	2592972	0	0	35698	0	C14-c14-hse-1-C	CPU A/B consistent	0.000e+00	0.000e+00	nan
+PS	Pc-s221	s221-k334-hse-probe	std	S	v08c1			8023.7170	8028.671054	1	-531.23926097	9.54	8.26	mds_stores 33.6%		670a6eea9354	5752998	0	0	5756150	0	0	46023984	0	P-s221	CPU A/B consistent	0.000e+00	0.000e+00	nan
