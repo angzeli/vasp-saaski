@@ -1,0 +1,56 @@
+# v0.8d runs (tools/night08d.zsh, 19 Nov 23:53 - 20 Nov 2026 08:27 UTC), from
+# ~/vasp-runs/v0.8 by the workspace tool tools/extract08d.py: the 30 gate runs and the 8
+# runs of check E. The chain's four check-L runs are not listed (RESULTS-v0.8 §2.4).
+# Builds: A v0.5 start (v08g-off); S v0.8c (v08c1, v08c1g); T = S + the tiny DGEMV fast
+# path, mode kernel (v08d1, v08d1g); K stock VASP, the port's own vasp_gam (manifest
+# none: no libvmb, so no rank reports and no declarations).
+# loop_plus_s: VASP LOOP+ (the timed measure); elapsed_s: runner launch to exit. busy_*:
+# non-VASP processes at >= 30% CPU in the host snapshot before/after the run.
+# select_*: the FFT selection the run declares (digest; plans taken from the selected
+# library and fallbacks, summed over the 8 ranks). tiny_mode: VMB_DGEMV_TINY as declared;
+# route_rank0_*: rank 0's DGEMV route counters (strided calls; unit-stride calls under
+# 1 MiB); tiny_calls_*: calls the fast path served, in rank 0 and over the ranks.
+# compare_runs: scripts/compare_runs.py (--fixed-work for *-fw) against compared_with:
+# each run against its rotation's first run, that run against the rotation's second.
+# For single points it thresholds |dTOTEN|/N at 1e-5 eV/atom and reports the force and
+# stress differences. With a stock run in the pair it prints FAILED for the missing
+# backend report alone (compare_runs_problems); the differences are still reported.
+step	label	case	binary	build	manifest	pair	position	loop_plus_s	elapsed_s	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	route_rank0_strided_calls	route_rank0_small_unit_calls	tiny_calls_rank0	tiny_calls_all_ranks	compared_with	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
+D1	D1-b12-hse-1-S	b12-k664-hse-fw	std	S	v08c1	1	1	1946.6951	1948.760035	2	-132.25896794	10.98	9.47			670a6eea9354	0	0		330946560	66288		0	D1-b12-hse-2-T	CPU A/B consistent		8.333e-10	0.000e+00	nan
+D1	D1-b12-hse-2-T	b12-k664-hse-fw	std	T	v08d1	1	2	1856.2658	1858.673771	2	-132.25896793	8.87	8.77			670a6eea9354	0	0	kernel	330946560	66288	330946560	2426941440	D1-b12-hse-1-S	CPU A/B consistent		8.333e-10	0.000e+00	nan
+D1	D1-b12-hse-3-T	b12-k664-hse-fw	std	T	v08d1	2	3	1853.6136	1855.644299	2	-132.25896794	8.77	8.41			670a6eea9354	0	0	kernel	330946560	66288	330946560	2426941440	D1-b12-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D1	D1-b12-hse-4-S	b12-k664-hse-fw	std	S	v08c1	2	4	1945.8577	1947.924156	2	-132.25896795	8.41	9.24			670a6eea9354	0	0		330946560	66288		0	D1-b12-hse-1-S	CPU A/B consistent		8.333e-10	0.000e+00	nan
+D1	D1-b12-hse-5-S	b12-k664-hse-fw	std	S	v08c1	3	5	1946.5122	1948.568378	2	-132.25896792	9.24	8.27			670a6eea9354	0	0		330946560	66288		0	D1-b12-hse-1-S	CPU A/B consistent		1.667e-09	0.000e+00	nan
+D1	D1-b12-hse-6-T	b12-k664-hse-fw	std	T	v08d1	3	6	1856.7917	1858.806372	2	-132.25896794	8.27	8.13			670a6eea9354	0	0	kernel	330946560	66288	330946560	2426941440	D1-b12-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D2	D2-g331g-hse-1-S	g331-hse-fw	gam	S	v08c1g	1	1	636.1488	641.557771	2	-1190.99371621	8.13	9.30	AddressBookSourceSync 106.1%	spotlightknowledged 99.2%	670a6eea9354	2262088	0		0	51710400		0	D2-g331g-hse-2-T	CPU A/B consistent		0.000e+00	1.000e-06	nan
+D2	D2-g331g-hse-2-T	g331-hse-fw	gam	T	v08d1g	1	2	605.5644	611.095406	2	-1190.99371621	8.63	10.19	mds_stores 95.1%; spotlightknowledged 89.2%	spotlightknowledged 99.0%	670a6eea9354	2262088	0	kernel	0	51710400	51710400	409546368	D2-g331g-hse-1-S	CPU A/B consistent		0.000e+00	1.000e-06	nan
+D2	D2-g331g-hse-3-T	g331-hse-fw	gam	T	v08d1g	2	3	606.5528	611.871103	2	-1190.99371621	10.19	9.63	mds_stores 95.1%; spotlightknowledged 89.8%	spotlightknowledged 99.4%	670a6eea9354	2262088	0	kernel	0	51710400	51710400	409546368	D2-g331g-hse-1-S	CPU A/B consistent		0.000e+00	1.000e-06	nan
+D2	D2-g331g-hse-4-S	g331-hse-fw	gam	S	v08c1g	2	4	633.8682	639.288188	2	-1190.99371621	9.63	9.44	mds_stores 109.3%; spotlightknowledged 89.7%	spotlightknowledged 99.9%	670a6eea9354	2262088	0		0	51710400		0	D2-g331g-hse-1-S	CPU A/B consistent		0.000e+00	1.000e-06	nan
+D2	D2-g331g-hse-5-S	g331-hse-fw	gam	S	v08c1g	3	5	634.4872	639.807109	2	-1190.99371621	9.44	9.38	mds_stores 123.6%; spotlightknowledged 87.1%	spotlightknowledged 99.7%	670a6eea9354	2262088	0		0	51710400		0	D2-g331g-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D2	D2-g331g-hse-6-T	g331-hse-fw	gam	T	v08d1g	3	6	607.9446	613.285306	2	-1190.99371621	9.38	9.27	mds_stores 124.3%; spotlightknowledged 86.6%	spotlightknowledged 99.5%	670a6eea9354	2262088	0	kernel	0	51710400	51710400	409546368	D2-g331g-hse-1-S	CPU A/B consistent		0.000e+00	1.000e-06	nan
+D4	D4-b12-pbe-1-S	b12-k664-pbe-sp	std	S	v08c1	1	1	18.5723	19.49686	16	-107.30667679	9.27	9.44	mds_stores 94.1%; spotlightknowledged 90.4%	spotlightknowledged 99.7%	670a6eea9354	0	0		0	512640		0	D4-b12-pbe-2-T	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-b12-pbe-2-T	b12-k664-pbe-sp	std	T	v08d1	1	2	18.6173	19.554548	16	-107.30667679	9.44	8.96	spotlightknowledged 90.7%	spotlightknowledged 98.1%	670a6eea9354	0	0	kernel	0	512640	0	0	D4-b12-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-b12-pbe-3-T	b12-k664-pbe-sp	std	T	v08d1	2	3	18.4832	19.391913	16	-107.30667679	8.96	10.54	spotlightknowledged 94.5%	spotlightknowledged 98.4%	670a6eea9354	0	0	kernel	0	512640	0	0	D4-b12-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-b12-pbe-4-S	b12-k664-pbe-sp	std	S	v08c1	2	4	18.4945	19.429542	16	-107.30667679	10.54	10.17	spotlightknowledged 89.6%	spotlightknowledged 96.4%; launchd 44.0%	670a6eea9354	0	0		0	512640		0	D4-b12-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-b12-pbe-5-S	b12-k664-pbe-sp	std	S	v08c1	3	5	18.4846	19.45946	16	-107.30667679	10.17	9.91	spotlightknowledged 89.1%	spotlightknowledged 99.4%	670a6eea9354	0	0		0	512640		0	D4-b12-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-b12-pbe-6-T	b12-k664-pbe-sp	std	T	v08d1	3	6	18.4998	19.431558	16	-107.30667679	9.91	9.21	spotlightknowledged 94.8%	spotlightknowledged 100.0%	670a6eea9354	0	0	kernel	0	512640	0	0	D4-b12-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-g331g-pbe-1-S	g331-pbe-sp	gam	S	v08c1g	1	1	405.3953	410.168316	20	-966.00198170	9.21	9.33	spotlightknowledged 89.3%		670a6eea9354	148512	0		0	0		0	D4-g331g-pbe-2-T	CPU A/B consistent		9.259e-11	0.000e+00	0.000e+00
+D4	D4-g331g-pbe-2-T	g331-pbe-sp	gam	T	v08d1g	1	2	405.4507	410.220634	20	-966.00198171	9.33	8.87	mds_stores 96.6%		670a6eea9354	148512	0	kernel	0	0	0	0	D4-g331g-pbe-1-S	CPU A/B consistent		9.259e-11	0.000e+00	0.000e+00
+D4	D4-g331g-pbe-3-T	g331-pbe-sp	gam	T	v08d1g	2	3	400.6482	405.596091	20	-966.00198170	8.87	10.41	mds_stores 99.0%	spotlightknowledged 62.4%; deleted 41.5%; mds 35.0%; deleted_helper 31.0%; triald_system 30.4%	670a6eea9354	148512	0	kernel	0	0	0	0	D4-g331g-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-g331g-pbe-4-S	g331-pbe-sp	gam	S	v08c1g	2	4	405.0303	409.868321	20	-966.00198170	10.41	9.39	mds_stores 57.0%; spotlightknowledged 51.0%; mds 42.4%; deleted_helper 41.4%	spotlightknowledged 99.7%	670a6eea9354	148512	0		0	0		0	D4-g331g-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+D4	D4-g331g-pbe-5-S	g331-pbe-sp	gam	S	v08c1g	3	5	403.1621	407.965418	20	-966.00198171	9.36	9.63	mds_stores 98.7%; spotlightknowledged 91.9%	spotlightknowledged 99.4%	670a6eea9354	148512	0		0	0		0	D4-g331g-pbe-1-S	CPU A/B consistent		9.259e-11	0.000e+00	1.000e-05
+D4	D4-g331g-pbe-6-T	g331-pbe-sp	gam	T	v08d1g	3	6	402.7564	407.618814	20	-966.00198170	9.63	9.96	mds_stores 99.5%; spotlightknowledged 92.6%	spotlightknowledged 98.9%	670a6eea9354	148512	0	kernel	0	0	0	0	D4-g331g-pbe-1-S	CPU A/B consistent		0.000e+00	0.000e+00	1.000e-05
+D3	D3-c14-hse-1-S	c14-k444-hse-fw	std	S	v08c1	1	1	1166.2108	1168.384333	2	-132.66823839	9.96	9.81	mds_stores 98.8%; spotlightknowledged 88.8%	spotlightknowledged 99.2%	670a6eea9354	35698	0		123031552	59920		0	D3-c14-hse-2-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D3	D3-c14-hse-2-T	c14-k444-hse-fw	std	T	v08d1	1	2	1130.6640	1132.880212	2	-132.66823839	9.81	9.77	spotlightknowledged 86.8%; mds_stores 32.3%	spotlightknowledged 97.3%	670a6eea9354	35698	0	kernel	123031552	59920	123031552	896544768	D3-c14-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D3	D3-c14-hse-3-T	c14-k444-hse-fw	std	T	v08d1	2	3	1131.1464	1133.289863	2	-132.66823839	9.77	9.25	spotlightknowledged 86.3%; mds_stores 32.7%	mediaanalysisd 100.4%	670a6eea9354	35698	0	kernel	123031552	59920	123031552	896544768	D3-c14-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D3	D3-c14-hse-4-S	c14-k444-hse-fw	std	S	v08c1	2	4	1160.3643	1162.576535	2	-132.66823839	8.98	8.26	mediaanalysisd 61.0%; mds_stores 39.8%		670a6eea9354	35698	0		123031552	59920		0	D3-c14-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D3	D3-c14-hse-5-S	c14-k444-hse-fw	std	S	v08c1	3	5	1159.7583	1161.946655	2	-132.66823839	8.26	8.62	mds_stores 31.5%		670a6eea9354	35698	0		123031552	59920		0	D3-c14-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+D3	D3-c14-hse-6-T	c14-k444-hse-fw	std	T	v08d1	3	6	1130.9137	1133.088562	2	-132.66823839	8.62	10.33	mds_stores 35.6%	assistant_service 96.4%; mobileassetd 76.8%; deleted 43.7%; mds 36.3%	670a6eea9354	35698	0	kernel	123031552	59920	123031552	896544768	D3-c14-hse-1-S	CPU A/B consistent		0.000e+00	0.000e+00	nan
+E	E-g331g-hse-1-A	g331-hse-fw	gam	A	v08g-off	1	1	746.0494	750.808619	2	-1190.99371621	10.33	7.46	assistant_service 96.2%; mobileassetd 53.1%; mds 46.9%; deleted_helper 30.1%		off							0	E-g331g-hse-2-K	FAILED	backend report missing	0.000e+00	1.000e-06	nan
+E	E-g331g-hse-2-K	g331-hse-fw	gam	K	none	1	2	742.1896	747.109463	2	-1190.99371621	7.46	8.76	mds_stores 116.8%	FPCKService 76.1%									E-g331g-hse-1-A	FAILED	backend report missing	0.000e+00	1.000e-06	nan
+E	E-g331g-hse-3-K	g331-hse-fw	gam	K	none	2	3	742.6188	747.476163	2	-1190.99371621	8.76	9.54	FPCKService 86.0%; mds_stores 43.0%	FPCKService 99.1%									E-g331g-hse-1-A	FAILED	backend report missing	0.000e+00	1.000e-06	nan
+E	E-g331g-hse-4-A	g331-hse-fw	gam	A	v08g-off	2	4	740.3256	745.131376	2	-1190.99371621	8.93	8.50	FPCKService 98.1%; mds_stores 57.7%		off							0	E-g331g-hse-1-A	CPU A/B consistent		0.000e+00	1.000e-06	nan
+E	E-g331g-pbe-1-A	g331-pbe-sp	gam	A	v08g-off	1	1	431.9786	436.382021	20	-966.00198171	8.50	8.21	mds_stores 96.0%; launchd 49.4%		off							0	E-g331g-pbe-2-K	FAILED	backend report missing	9.259e-11	0.000e+00	1.000e-05
+E	E-g331g-pbe-2-K	g331-pbe-sp	gam	K	none	1	2	432.3801	436.774672	20	-966.00198170	8.21	8.46	mds_stores 108.0%										E-g331g-pbe-1-A	FAILED	backend report missing	9.259e-11	0.000e+00	1.000e-05
+E	E-g331g-pbe-3-K	g331-pbe-sp	gam	K	none	2	3	431.5955	435.978796	20	-966.00198170	8.46	8.34	mds_stores 51.1%										E-g331g-pbe-1-A	FAILED	backend report missing	9.259e-11	0.000e+00	0.000e+00
+E	E-g331g-pbe-4-A	g331-pbe-sp	gam	A	v08g-off	2	4	431.7361	436.187789	20	-966.00198170	8.34	7.98	mds_stores 47.2%		off							0	E-g331g-pbe-1-A	CPU A/B consistent		9.259e-11	0.000e+00	1.000e-05
