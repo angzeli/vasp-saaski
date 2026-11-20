@@ -1,0 +1,128 @@
+# v0.8d replays (no VASP, 19 Nov 2026 23:49-23:53 UTC, on a quiet host, before any
+# v0.8d VASP run), run by the hand-over driver tools/auto08d.zsh. per_call_us: median,
+# min and max over n replica-runs (8 processes at once x 2 rounds, mirrored order).
+# tinyreplay08d (tools/tinyreplay08d.zsh): build/blas_replay_vmb --lib interposer, so
+#   through libvmb's own dgemv_ at commit 2f0136d; --reps 9 --calls 20000 per shape;
+#   each replica-run's value is its median over the reps. Shapes: DGEMV 324x9 and
+#   324x25, N and T, alpha = beta = 1; s2-* incx = incy = 2 (vasp_std), s1-* unit
+#   stride (vasp_gam). treatment: warm (the matrix stays in cache) or cold (--cold-mb
+#   16: matrices rotate through a 16 MB pool). config: O VMB_DGEMV_TINY=off
+#   (Accelerate), D destride, K kernel. Weights (VASP's call mix): N324x9 0.471,
+#   N324x25 0.236, T324x9 0.195, T324x25 0.098; W = the weighted per-call time.
+#   Criterion, fixed before the run: strided, the candidate is D or K, whichever has
+#   the lower W warm, and passes when W/W(O) <= 0.70 warm and <= 1.00 cold; unit, K
+#   passes when W(K)/W(O) <= 0.85 warm and <= 1.00 cold; every row exact.
+# armplflags08d (tools/armplflags08d.zsh): bench/fftw_replay on ArmPL 26.07, complex
+#   dft_3d in place, *_b sign +1 and *_f sign -1, on b12's grids (24x24x60 exchange,
+#   30x30x80 orbitals) and g331s's (70x70x60, 90x90x80); --reps 11 --calls 100;
+#   planned once. treatment: W64 (64 buffers in turn, refill before execution) or C64
+#   (refill after). config: E FFTW_ESTIMATE, M FFTW_MEASURE, P FFTW_PATIENT. Reading,
+#   fixed before the run (not a gate): worth a follow-up if M or P is at least 5%
+#   faster than E on an exchange grid in C64, signs averaged.
+# Results, recomputed from the rows below by tools/extract08d.py:
+#   tinyreplay08d: exact results in every row: True
+#   tinyreplay08d warm s2: W(O) 0.637, W(D) 0.851, W(K) 0.412 us; D/O 1.337, K/O 0.647
+#   tinyreplay08d warm s1: W(O) 0.462, W(D) 0.471, W(K) 0.305 us; D/O 1.019, K/O 0.660
+#   tinyreplay08d cold s2: W(O) 2.509, W(D) 2.749, W(K) 2.383 us; D/O 1.095, K/O 0.950
+#   tinyreplay08d cold s1: W(O) 2.480, W(D) 2.494, W(K) 2.251 us; D/O 1.006, K/O 0.908
+#   tinyreplay08d: strided candidate K: warm 0.647, cold 0.950 (passes); unit K: warm 0.660, cold 0.908 (passes); MODE=kernel
+#   armplflags08d W64: b12_fock M/E 1.015 P/E 1.019, b12_orb M/E 1.029 P/E 1.022, g331s_fock M/E 1.061 P/E 1.054, g331s_orb M/E 1.014 P/E 1.012
+#   armplflags08d C64: b12_fock M/E 1.058 P/E 1.018, b12_orb M/E 1.024 P/E 1.009, g331s_fock M/E 1.038 P/E 1.021, g331s_orb M/E 1.014 P/E 1.010
+#   armplflags08d: neither MEASURE nor PATIENT is at least 5% faster on an exchange grid in C64: ArmPL's plan flags do not matter
+replay	treatment	config	shape	per_call_us_median	per_call_us_min	per_call_us_max	n
+tinyreplay08d	cold	D	s1-N324x25	3.594	2.638	5.861	16
+tinyreplay08d	cold	D	s1-N324x9	2.141	1.848	3.997	16
+tinyreplay08d	cold	D	s1-T324x25	3.935	1.445	4.640	16
+tinyreplay08d	cold	D	s1-T324x9	1.291	1.028	1.622	16
+tinyreplay08d	cold	D	s2-N324x25	4.280	4.010	6.815	16
+tinyreplay08d	cold	D	s2-N324x9	2.197	1.546	2.304	16
+tinyreplay08d	cold	D	s2-T324x25	4.163	3.892	4.339	16
+tinyreplay08d	cold	D	s2-T324x9	1.517	1.183	1.624	16
+tinyreplay08d	cold	K	s1-N324x25	3.963	2.911	4.426	16
+tinyreplay08d	cold	K	s1-N324x9	1.472	1.163	1.501	16
+tinyreplay08d	cold	K	s1-T324x25	3.450	1.588	4.171	16
+tinyreplay08d	cold	K	s1-T324x9	1.461	0.575	1.535	16
+tinyreplay08d	cold	K	s2-N324x25	4.135	3.499	4.302	16
+tinyreplay08d	cold	K	s2-N324x9	1.539	1.312	1.583	16
+tinyreplay08d	cold	K	s2-T324x25	4.043	3.678	4.372	16
+tinyreplay08d	cold	K	s2-T324x9	1.467	0.635	1.570	16
+tinyreplay08d	cold	O	s1-N324x25	3.604	2.834	4.856	16
+tinyreplay08d	cold	O	s1-N324x9	2.039	1.783	3.162	16
+tinyreplay08d	cold	O	s1-T324x25	4.040	1.813	4.457	16
+tinyreplay08d	cold	O	s1-T324x9	1.401	0.896	1.672	16
+tinyreplay08d	cold	O	s2-N324x25	4.097	3.878	7.044	16
+tinyreplay08d	cold	O	s2-N324x9	1.855	1.677	1.869	16
+tinyreplay08d	cold	O	s2-T324x25	4.133	3.896	4.212	16
+tinyreplay08d	cold	O	s2-T324x9	1.353	1.011	1.440	16
+tinyreplay08d	warm	D	s1-N324x25	0.397	0.385	1.058	16
+tinyreplay08d	warm	D	s1-N324x9	0.443	0.412	0.837	16
+tinyreplay08d	warm	D	s1-T324x25	0.809	0.783	0.819	16
+tinyreplay08d	warm	D	s1-T324x9	0.457	0.441	0.457	16
+tinyreplay08d	warm	D	s2-N324x25	1.048	1.040	1.724	16
+tinyreplay08d	warm	D	s2-N324x9	0.855	0.696	0.864	16
+tinyreplay08d	warm	D	s2-T324x25	0.939	0.926	0.955	16
+tinyreplay08d	warm	D	s2-T324x9	0.560	0.559	0.570	16
+tinyreplay08d	warm	K	s1-N324x25	0.517	0.501	0.539	16
+tinyreplay08d	warm	K	s1-N324x9	0.221	0.218	0.241	16
+tinyreplay08d	warm	K	s1-T324x25	0.461	0.455	0.485	16
+tinyreplay08d	warm	K	s1-T324x9	0.171	0.169	0.191	16
+tinyreplay08d	warm	K	s2-N324x25	0.581	0.568	0.606	16
+tinyreplay08d	warm	K	s2-N324x9	0.350	0.329	0.376	16
+tinyreplay08d	warm	K	s2-T324x25	0.569	0.562	0.589	16
+tinyreplay08d	warm	K	s2-T324x9	0.278	0.274	0.295	16
+tinyreplay08d	warm	O	s1-N324x25	0.394	0.383	1.046	16
+tinyreplay08d	warm	O	s1-N324x9	0.426	0.410	0.835	16
+tinyreplay08d	warm	O	s1-T324x25	0.812	0.790	0.817	16
+tinyreplay08d	warm	O	s1-T324x9	0.454	0.439	0.455	16
+tinyreplay08d	warm	O	s2-N324x25	0.844	0.780	1.681	16
+tinyreplay08d	warm	O	s2-N324x9	0.573	0.548	0.589	16
+tinyreplay08d	warm	O	s2-T324x25	0.816	0.805	0.829	16
+tinyreplay08d	warm	O	s2-T324x9	0.448	0.448	0.454	16
+armplflags08d	C64	E	b12_fock_b	77.8	72.2	79.2	16
+armplflags08d	C64	E	b12_fock_f	77.8	72.0	79.2	16
+armplflags08d	C64	E	b12_orb_b	220.0	196.6	234.4	16
+armplflags08d	C64	E	b12_orb_f	206.3	193.1	232.7	16
+armplflags08d	C64	E	g331s_fock_b	1160.6	1100.1	1176.5	16
+armplflags08d	C64	E	g331s_fock_f	1157.2	1103.3	1182.4	16
+armplflags08d	C64	E	g331s_orb_b	3212.9	3099.0	3250.6	16
+armplflags08d	C64	E	g331s_orb_f	3207.2	3094.5	3262.9	16
+armplflags08d	C64	M	b12_fock_b	78.9	72.2	89.2	16
+armplflags08d	C64	M	b12_fock_f	85.7	75.6	88.3	16
+armplflags08d	C64	M	b12_orb_b	219.9	196.4	233.4	16
+armplflags08d	C64	M	b12_orb_f	216.8	191.4	267.3	16
+armplflags08d	C64	M	g331s_fock_b	1209.2	1143.7	1271.6	16
+armplflags08d	C64	M	g331s_fock_f	1196.1	1146.1	1241.4	16
+armplflags08d	C64	M	g331s_orb_b	3246.6	3215.9	3528.5	16
+armplflags08d	C64	M	g331s_orb_f	3266.4	3128.8	3566.0	16
+armplflags08d	C64	P	b12_fock_b	78.1	72.4	89.2	16
+armplflags08d	C64	P	b12_fock_f	80.2	72.5	89.2	16
+armplflags08d	C64	P	b12_orb_b	224.2	194.7	265.4	16
+armplflags08d	C64	P	b12_orb_f	206.0	187.1	243.1	16
+armplflags08d	C64	P	g331s_fock_b	1188.8	1145.5	1440.9	16
+armplflags08d	C64	P	g331s_fock_f	1177.1	1149.1	1237.2	16
+armplflags08d	C64	P	g331s_orb_b	3250.4	3202.8	3576.6	16
+armplflags08d	C64	P	g331s_orb_f	3235.8	3110.1	3559.1	16
+armplflags08d	W64	E	b12_fock_b	82.6	72.6	84.6	16
+armplflags08d	W64	E	b12_fock_f	75.1	71.5	78.9	16
+armplflags08d	W64	E	b12_orb_b	204.9	191.1	215.4	16
+armplflags08d	W64	E	b12_orb_f	204.6	199.9	209.9	16
+armplflags08d	W64	E	g331s_fock_b	1153.7	1126.5	1177.6	16
+armplflags08d	W64	E	g331s_fock_f	1160.7	1138.2	1181.1	16
+armplflags08d	W64	E	g331s_orb_b	3252.6	3201.4	3300.7	16
+armplflags08d	W64	E	g331s_orb_f	3265.7	3210.9	3308.1	16
+armplflags08d	W64	M	b12_fock_b	80.1	72.2	95.0	16
+armplflags08d	W64	M	b12_fock_f	79.9	72.0	90.9	16
+armplflags08d	W64	M	b12_orb_b	213.6	193.9	242.7	16
+armplflags08d	W64	M	b12_orb_f	207.7	202.0	215.2	16
+armplflags08d	W64	M	g331s_fock_b	1240.0	1174.9	1498.0	16
+armplflags08d	W64	M	g331s_fock_f	1216.5	1163.8	1529.7	16
+armplflags08d	W64	M	g331s_orb_b	3314.1	3249.4	3608.0	16
+armplflags08d	W64	M	g331s_orb_f	3298.0	3231.3	3609.5	16
+armplflags08d	W64	P	b12_fock_b	80.2	72.8	92.6	16
+armplflags08d	W64	P	b12_fock_f	80.4	73.5	89.4	16
+armplflags08d	W64	P	b12_orb_b	214.6	204.2	254.4	16
+armplflags08d	W64	P	b12_orb_f	204.0	198.4	234.1	16
+armplflags08d	W64	P	g331s_fock_b	1206.6	1173.9	1473.8	16
+armplflags08d	W64	P	g331s_fock_f	1232.2	1181.8	1307.9	16
+armplflags08d	W64	P	g331s_orb_b	3289.6	3258.2	3630.6	16
+armplflags08d	W64	P	g331s_orb_f	3304.5	3227.1	3605.5	16

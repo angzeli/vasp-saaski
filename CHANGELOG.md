@@ -61,8 +61,27 @@ the end of v0.8e. The plan, fixed before any run, is in
 - **Not measured in this stage:** the new configuration against the v0.5 start on PBE,
   on the 12-atom cell or on Co3O4.
 
-**Stage v0.8d (in progress).** A fast path for the tiny DGEMV calls of HSE06's exchange
-augmentation (#48). Built and tested; its results aren't written up yet.
+**Stage v0.8d (20 Nov 2026).**
+- **A fast path for the tiny DGEMV calls of HSE06's exchange augmentation (#48),** in
+  its `kernel` mode, which a replay chose beforehand. One M3 Max, eight ranks, three
+  pairs per case, against v0.8c's configuration:
+  - **12-atom TiO2 HSE06** (`vasp_std`): 1.048–1.050× as fast.
+  - **108-atom TiO2 HSE06 at Γ** (`vasp_gam`): 1.044–1.051× as fast.
+  - **Co3O4 HSE06** (`vasp_std`): 1.026–1.031× as fast.
+  - **PBE** (12-atom `vasp_std`, 108-atom `vasp_gam`): level (0.998–1.011). The path
+    serves no call there.
+- **Agreement:** all 30 gate comparisons are `CPU A/B consistent`, and gaps, band edges
+  and moments are equal at the printed resolution.
+- **VASP gained more than the replay implied:** 1.13–1.22× its warm figure on
+  `vasp_std`, and 3.5× on `vasp_gam`. This isn't explained yet.
+- **Stock `vasp_gam` equals the v0.5 start** within 0.5% on HSE06 and 0.1% on PBE, so
+  the v0.5 start stays the baseline for `vasp_gam`.
+- **ArmPL's plan flags don't matter:** MEASURE and PATIENT plans were 1–6% slower than
+  ESTIMATE ones in a replay.
+- **Against the v0.5 start,** across two steps of one session and not in one rotation:
+  108-atom `vasp_gam` HSE06 about 1.22×, PBE about 1.07×.
+- **The session ran unattended:** a detached driver applied v0.8c's gates, ran the
+  tests and replays, built the new configuration and started the chain.
 
 ### Added
 

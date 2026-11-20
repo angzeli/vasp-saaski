@@ -1,0 +1,43 @@
+# v0.8d observables: scripts/compare_observables.py pair, ref against run, same pairs
+# as compare_runs in v0.8d-runs.tsv. Largest absolute differences over the band edges
+# (eV), gaps (eV), site moments (muB, n_sites compared) and the total moment (muB).
+# Resolution: eigenvalues 1e-4 eV (vasprun.xml), moments 1e-3 muB (OUTCAR).
+step	ref	run	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
+D1	D1-b12-hse-2-T	D1-b12-hse-1-S	0	0.0	0.0	0.0	0.0	agree
+D1	D1-b12-hse-1-S	D1-b12-hse-2-T	0	0.0	0.0	0.0	0.0	agree
+D1	D1-b12-hse-1-S	D1-b12-hse-3-T	0	0.0	0.0	0.0	0.0	agree
+D1	D1-b12-hse-1-S	D1-b12-hse-4-S	0	0.0	0.0	0.0	0.0	agree
+D1	D1-b12-hse-1-S	D1-b12-hse-5-S	0	0.0	0.0	0.0	0.0	agree
+D1	D1-b12-hse-1-S	D1-b12-hse-6-T	0	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-2-T	D2-g331g-hse-1-S	108	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-1-S	D2-g331g-hse-2-T	108	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-1-S	D2-g331g-hse-3-T	108	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-1-S	D2-g331g-hse-4-S	108	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-1-S	D2-g331g-hse-5-S	108	0.0	0.0	0.0	0.0	agree
+D2	D2-g331g-hse-1-S	D2-g331g-hse-6-T	108	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-2-T	D4-b12-pbe-1-S	0	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-1-S	D4-b12-pbe-2-T	0	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-1-S	D4-b12-pbe-3-T	0	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-1-S	D4-b12-pbe-4-S	0	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-1-S	D4-b12-pbe-5-S	0	0.0	0.0	0.0	0.0	agree
+D4	D4-b12-pbe-1-S	D4-b12-pbe-6-T	0	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-2-T	D4-g331g-pbe-1-S	108	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-1-S	D4-g331g-pbe-2-T	108	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-1-S	D4-g331g-pbe-3-T	108	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-1-S	D4-g331g-pbe-4-S	108	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-1-S	D4-g331g-pbe-5-S	108	0.0	0.0	0.0	0.0	agree
+D4	D4-g331g-pbe-1-S	D4-g331g-pbe-6-T	108	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-2-T	D3-c14-hse-1-S	14	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-1-S	D3-c14-hse-2-T	14	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-1-S	D3-c14-hse-3-T	14	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-1-S	D3-c14-hse-4-S	14	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-1-S	D3-c14-hse-5-S	14	0.0	0.0	0.0	0.0	agree
+D3	D3-c14-hse-1-S	D3-c14-hse-6-T	14	0.0	0.0	0.0	0.0	agree
+E	E-g331g-hse-2-K	E-g331g-hse-1-A	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-hse-1-A	E-g331g-hse-2-K	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-hse-1-A	E-g331g-hse-3-K	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-hse-1-A	E-g331g-hse-4-A	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-pbe-2-K	E-g331g-pbe-1-A	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-pbe-1-A	E-g331g-pbe-2-K	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-pbe-1-A	E-g331g-pbe-3-K	108	0.0	0.0	0.0	0.0	agree
+E	E-g331g-pbe-1-A	E-g331g-pbe-4-A	108	0.0	0.0	0.0	0.0	agree
