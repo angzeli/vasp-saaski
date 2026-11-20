@@ -15,7 +15,7 @@ is **v0.8.0**, at the end of v0.8e.
 | v0.8a | The frozen v0.7 configuration on the first systems, the diagnosis, and the DGEMV stride route (#39) | #42, PR #34 |
 | v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43, PR #46 |
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47, PR #49 |
-| v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48 |
+| v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
 | v0.8e | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
