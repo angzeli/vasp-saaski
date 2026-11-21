@@ -12,7 +12,8 @@ Files are named `<version>-<kind>.tsv`.
 | `runs` | one VASP run | v0.4–v0.7, v0.8a–v0.8d |
 | `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8d |
 | `census` | one operation and shape in a profiled run | v0.8c |
-| `fft-replays`, `replays` | one treatment of a replay without VASP | v0.8b–v0.8d |
+| `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
+| `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
 
 ## The `runs` extracts for v0.4–v0.8a
 
@@ -40,8 +41,38 @@ is listed too.
 | `load1_before`, `load1_after` | the 1-min load average in the host snapshot before and after the run |
 | `busy_before`, `busy_after` | processes other than VASP at 30% of a core or more in that snapshot |
 
+## The `replays` extracts for v0.5–v0.8a
+
+Also added afterwards (#52), from the output files of `bench/blas_replay` and
+`bench/fftw_replay`. A replay runs BLAS calls or FFTs of the shapes VASP makes, without
+VASP. One file is one process's run of one configuration over a list of shapes; a row
+here groups the files of one replay, mode, configuration, shape and measure.
+
+| Column | Meaning |
+| --- | --- |
+| `version` | the version or stage the replay belongs to |
+| `replay` | the folder the replay wrote to, as the `RESULTS` document's replays are named |
+| `bench` | `blas_replay` or `fftw_replay` |
+| `mode` | `warm`, `cold`, `batch` or `exec`, where the file name has one |
+| `config` | the library or variant label in the file name |
+| `shape` | the shape's id in the replay's shape list |
+| `op`, `dims`, `detail` | what the shape is: the operation, its dimensions, and its transposes, increments or sign |
+| `calls`, `reps` | calls per repetition and repetitions inside one file |
+| `measure` | `call` (a BLAS call), `exec` and `plan` (an FFT's execute and plan time), `gemv_per_vector` and `gemm_per_vector` (batch mode) |
+| `per_call_us_median`, `_min`, `_max` | microseconds, over the `n` files of the group; each file's figure is its own median |
+| `n`, `rounds`, `replicas` | files in the group, rounds, and processes run at once |
+| `max_rel_err` | the largest error the files report against their reference |
+
+- **Everything on disk is included,** also v0.7's replay that was stopped before a
+  recalibration (`aborted/…`) and the timing files of its bitwise check.
+- **`v0.7-bitwise.tsv`** is the byte-for-byte comparison itself: 33 results, all
+  identical.
+
+## Notes
+
 - **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors,
   the first series and the DGEMV gates of `RESULTS-v0.8.md` §2.1.
-- **The `runs` files of v0.8b–v0.8d** were made with their stages and carry more columns
-  (pairs, comparisons, what each run declares). Their headers define them.
+- **The files of v0.8b–v0.8d** were made with their stages. Their `runs` files carry more
+  columns (pairs, comparisons, what each run declares), and their replay files have their
+  own layouts. Their headers define them.
 - **v0.1–v0.3** used an earlier harness with a different record and aren't covered.
