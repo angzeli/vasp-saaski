@@ -1,0 +1,34 @@
+# v0.4: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.4	launch-ledger.txt	2026-11-10T16:16:36Z	A1-tio2-r4-nc1	tio2-pbe	v04-off	4	1	1	std	completed	COMPLETE	353.16916	26.3653	11	83	-107.29576162	4.32	7.33	WindowServer 49.3%	fileproviderd 59.8%; WindowServer 41.2%; mds_stores 40.7%; python 30.4%
+v0.4	launch-ledger.txt	2026-11-10T16:22:31Z	A2-tio2-r8-nc1	tio2-pbe	v04-off	8	1	1	std	completed	COMPLETE	227.04955	15.8506	11	85	-107.29573806	7.33	10.71	mds_stores 86.8%; WindowServer 46.1%; Claude 31.3%	fileproviderd 38.9%; WindowServer 33.5%
+v0.4	launch-ledger.txt	2026-11-10T16:26:20Z	A3-tio2-r8-nc4	tio2-pbe	v04-off	8	4	1	std	completed	COMPLETE	198.202271	14.1853	11	83	-107.29576162	10.71	10.88	mds_stores 86.2%; WindowServer 46.8%; python 33.5%; cloudd 32.1%	
+v0.4	launch-ledger.txt	2026-11-10T16:29:41Z	P1-tio2-r8-off-profile	tio2-pbe	v04-off	8	1	1	std	completed	COMPLETE	213.634396	15.3864	11	85	-107.29573807	10.88	8.69	fileproviderd 72.3%; mds_stores 31.6%; python 30.5%	
+v0.4	launch-ledger.txt	2026-11-10T16:33:17Z	A6-tio2-r8-nc1-force-check	tio2-pbe	v04-force-check	8	1	1	std	completed	COMPLETE	828.938032	55.6601	11	85	-107.29573807	8.69	8.25	mds_stores 90.9%; python 37.2%	
+v0.4	launch-ledger.txt	2026-11-10T16:47:08Z	T1-off-tio2-r8	tio2-pbe	v04-off	8	1	1	std	completed	COMPLETE	215.805958	15.2900	11	85	-107.29573807	8.25	10.06	mds_stores 50.5%; cloudd 32.7%	
+v0.4	launch-ledger.txt	2026-11-10T16:50:46Z	T1-force-tio2-r8	tio2-pbe	v04-force	8	1	1	std	completed	COMPLETE	561.005548	38.8635	11	85	-107.29573806	10.06	7.20	fileproviderd 61.0%; bird 36.8%; cloudd 36.3%; python 31.7%	fileproviderd 44.6%; python 33.1%
+v0.4	launch-ledger.txt	2026-11-10T17:00:09Z	T2-force-tio2-r8	tio2-pbe	v04-force	8	1	1	std	completed	COMPLETE	549.575333	39.1941	11	85	-107.29573807	7.20	5.59	mds_stores 101.8%; cloudd 37.6%; python 31.8%	WindowServer 42.1%; fileproviderd 33.8%; python 32.3%
+v0.4	launch-ledger.txt	2026-11-10T17:09:21Z	T2-off-tio2-r8	tio2-pbe	v04-off	8	1	1	std	completed	COMPLETE	212.820648	15.3146	11	85	-107.29573807	5.59	9.12	mds_stores 74.5%; WindowServer 47.1%; cloudd 39.1%; Claude Helper (Renderer) 36.3%	
+v0.4	launch-ledger.txt	2026-11-10T17:12:56Z	T3-off-tio2-r8	tio2-pbe	v04-off	8	1	1	std	completed	COMPLETE	213.705102	15.2407	11	85	-107.29573806	9.12	10.19	mds_stores 80.4%; fileproviderd 62.8%; cloudd 30.9%	fileproviderd 41.7%
+v0.4	launch-ledger.txt	2026-11-10T17:16:32Z	T3-force-tio2-r8	tio2-pbe	v04-force	8	1	1	std	completed	COMPLETE	561.453105	40.8794	11	85	-107.29573807	10.19	8.26	mds_stores 99.9%	fileproviderd 43.6%; python 36.2%
+v0.4	sp-ledger.txt	2026-11-11T09:55:28Z	S1a-sp-r8-nc1	tio2-pbe-sp	v04-off	8	1	1	std	completed	COMPLETE	42.832675	41.2246	1	16	-107.30644851	4.87	7.78	WindowServer 47.7%; NotificationCenter 32.4%	fileproviderd 47.6%; cloudd 45.9%; WindowServer 42.0%
+v0.4	sp-ledger.txt	2026-11-11T09:56:13Z	S1b-sp-r8-nc1	tio2-pbe-sp	v04-off	8	1	1	std	completed	COMPLETE	42.571346	41.2620	1	16	-107.30644851	7.78	11.32	WindowServer 48.0%; nsurlsessiond 46.2%; cloudd 40.6%	fileproviderd 68.7%; WindowServer 42.7%
+v0.4	sp-ledger.txt	2026-11-11T09:56:58Z	S1c-sp-r8-nc1	tio2-pbe-sp	v04-off	8	1	1	std	completed	COMPLETE	42.339057	40.8941	1	16	-107.30644851	11.32	10.94	mds_stores 54.1%; WindowServer 48.3%; cloudd 42.9%	fileproviderd 69.9%; WindowServer 47.5%; python 37.5%; Finder 37.4%
+v0.4	sp-ledger.txt	2026-11-11T09:57:42Z	S2-sp-r8-off-profile	tio2-pbe-sp	v04-off	8	1	1	std	completed	COMPLETE	45.244651	43.8694	1	16	-107.30644851	10.94	11.23	mds_stores 60.8%; cloudd 42.9%	fileproviderd 52.6%; WindowServer 43.1%
+v0.4	sp-ledger.txt	2026-11-11T09:58:30Z	S3-sp-r8-nc1-force-check	tio2-pbe-sp	v04-force-check	8	1	1	std	completed	COMPLETE	169.000017	166.9157	1	16	-107.30644851	11.23	7.62	mds_stores 103.5%	fileproviderd 97.8%; WindowServer 50.1%
+v0.4	sp-ledger.txt	2026-11-11T10:01:21Z	S4-off-sp-r8	tio2-pbe-sp	v04-off	8	1	1	std	completed	COMPLETE	44.415002	43.1209	1	16	-107.30644851	7.62	10.46	coreaudiod 197.5%; WindowServer 34.9%; cloudd 30.9%	fileproviderd 37.9%; python 31.3%
+v0.4	sp-ledger.txt	2026-11-11T10:02:08Z	S4-force-sp-r8	tio2-pbe-sp	v04-force	8	1	1	std	completed	COMPLETE	112.587708	110.9597	1	16	-107.30644851	10.46	9.15	mds_stores 54.8%; WindowServer 47.6%; cloudd 35.1%; fileproviderd 33.4%	WindowServer 45.8%; Finder 31.9%
+v0.4	hse-ledger.txt	2026-11-11T10:16:17Z	H1-hse-r8-nc1	tio2-hse06-sp	v04-off	8	1	1	std	completed	COMPLETE	14466.691508	14463.5172	1	2	-132.25959553	4.70	9.51	WindowServer 41.1%	fileproviderd 85.0%; mds_stores 43.3%
+v0.4	hse-ledger.txt	2026-11-11T14:17:51Z	H1b-hse-r8-nc1	tio2-hse06-sp	v04-off	8	1	1	std	completed	COMPLETE	48648.254064	48645.3108	1	11	-132.28535645	8.06	10.06		spotlightknowledged 39.3%; photolibraryd 36.7%

@@ -1,0 +1,47 @@
+# docs/data
+
+Extracts behind the tables in the `RESULTS` documents, as tab-separated files. Each file
+starts with `#` comment lines that say what it holds, how it was made and what its
+columns mean. They are extracts of what the runs and replays wrote: nothing in them is
+recomputed.
+
+Files are named `<version>-<kind>.tsv`.
+
+| Kind | What a row is | Versions |
+| --- | --- | --- |
+| `runs` | one VASP run | v0.4–v0.7, v0.8a–v0.8d |
+| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8d |
+| `census` | one operation and shape in a profiled run | v0.8c |
+| `fft-replays`, `replays` | one treatment of a replay without VASP | v0.8b–v0.8d |
+
+## The `runs` extracts for v0.4–v0.8a
+
+These were added afterwards (#52), from the run records that were still on disk, and
+share one set of columns. A row is one launch, in launch order, so a run that was stopped
+is listed too.
+
+| Column | Meaning |
+| --- | --- |
+| `version` | the version or stage the run belongs to |
+| `ledger` | the launch ledger the launch is recorded in |
+| `launched_utc` | when the launcher recorded it |
+| `label` | the run's label, as used in the `RESULTS` document |
+| `case` | the input case |
+| `manifest` | the binary manifest: which build ran |
+| `ranks`, `ncore`, `kpar` | the run settings the launcher recorded |
+| `binary` | the VASP variant (`std` or `gam`) |
+| `outcome` | the runner's reason for the run's end: `completed` for a normal exit, a signal name for a stopped run, `no record` when the launch left no run directory or the label was launched again |
+| `evidence` | the backend evidence status |
+| `elapsed_s` | whole job, runner launch to exit |
+| `loop_plus_s` | VASP's last `LOOP+` (real time); for a relaxation, the last ionic step's |
+| `ionic_steps` | `LOOP+` lines printed |
+| `scf_steps` | electronic steps printed, over all ionic steps |
+| `toten_eV` | the last TOTEN printed |
+| `load1_before`, `load1_after` | the 1-min load average in the host snapshot before and after the run |
+| `busy_before`, `busy_after` | processes other than VASP at 30% of a core or more in that snapshot |
+
+- **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors,
+  the first series and the DGEMV gates of `RESULTS-v0.8.md` §2.1.
+- **The `runs` files of v0.8b–v0.8d** were made with their stages and carry more columns
+  (pairs, comparisons, what each run declares). Their headers define them.
+- **v0.1–v0.3** used an earlier harness with a different record and aren't covered.

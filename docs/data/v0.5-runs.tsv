@@ -1,0 +1,39 @@
+# v0.5: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.5	phase-a-ledger.txt	2026-11-12T10:55:09Z	Si-off	si2	v05-off	1	1	1	std	completed	COMPLETE	0.627351	0.1498	1	12	-8.28298469	6.35	6.00	WindowServer 42.5%	WindowServer 55.7%; fileproviderd 50.5%; Finder 31.4%
+v0.5	phase-a-ledger.txt	2026-11-12T10:55:12Z	Si-profile	si2	v05-profile	1	1	1	std	completed	COMPLETE	0.626911	0.1505	1	12	-8.28298469	6.00	6.00	fileproviderd 83.6%; WindowServer 52.2%	fileproviderd 87.5%; WindowServer 49.7%
+v0.5	phase-a-ledger.txt	2026-11-12T10:55:15Z	A1-sp-profile	tio2-pbe-sp	v05-profile	8	1	1	std	completed	INVALID	45.323355	43.9072	1	16	-107.30644851	6.00	9.54	WindowServer 45.6%	WindowServer 60.0%; spindump 49.0%; fileproviderd 36.7%; Finder 30.8%
+v0.5	phase-a-ledger.txt	2026-11-12T10:56:02Z	A4-sp-off	tio2-pbe-sp	v05-off	8	1	1	std	completed	COMPLETE	47.54949	46.1991	1	16	-107.30644851	9.54	13.82	mds_stores 58.9%; WindowServer 42.3%; Finder 37.3%; spindump 35.5%	WindowServer 71.5%; Finder 31.2%
+v0.5	phase-a-ledger.txt	2026-11-12T10:56:52Z	A2-sp-profile	tio2-pbe-sp	v05-profile	8	1	1	std	completed	INVALID	45.385564	44.0598	1	16	-107.30644851	13.82	14.98	WindowServer 65.0%; mds_stores 59.7%; Finder 36.2%	WindowServer 57.7%; Finder 32.6%
+v0.5	phase-a-ledger.txt	2026-11-12T10:58:44Z	A5-sp-off	tio2-pbe-sp	v05b-off	8	1	1	std	completed	COMPLETE	44.833077	43.4354	1	16	-107.30644851	8.41	10.49	WindowServer 45.2%	WindowServer 56.5%; fileproviderd 48.6%; Finder 37.7%
+v0.5	phase-a-ledger.txt	2026-11-12T10:59:31Z	A3-sp-profile	tio2-pbe-sp	v05b-profile	8	1	1	std	completed	COMPLETE	45.518495	44.1719	1	16	-107.30644851	10.49	11.43	WindowServer 65.5%; mds_stores 53.2%; Finder 36.4%; python 33.2%; fileproviderd 33.2%	WindowServer 57.4%
+v0.5	phase-a-ledger.txt	2026-11-12T11:00:19Z	A6-sp-off	tio2-pbe-sp	v05b-off	8	1	1	std	completed	COMPLETE	46.134511	44.7610	1	16	-107.30644851	11.43	14.01	WindowServer 64.8%; mds_stores 56.9%; fileproviderd 40.2%; Finder 39.6%	WindowServer 64.3%; python 37.5%; Finder 35.6%
+v0.5	phase-a-ledger.txt	2026-11-12T11:01:08Z	A7-sp-reuse	tio2-pbe-sp	v05b-reuse	8	1	1	std	completed	COMPLETE	92.301975	90.2429	1	16	-107.30644851	14.01	12.71	mds_stores 59.6%; WindowServer 54.9%; Finder 37.7%; Claude Helper (Renderer) 34.1%; python 30.4%	WindowServer 42.6%
+v0.5	phase-a-ledger.txt	2026-11-12T11:02:42Z	A8-relax-profile	tio2-pbe	v05b-profile	8	1	1	std	completed	COMPLETE	226.94142	18.6511	11	85	-107.29573807	12.71	12.20	WindowServer 48.8%; python 42.3%; Finder 39.2%	WindowServer 47.3%; Finder 42.1%
+v0.5	phase-a-ledger.txt	2026-11-12T11:06:32Z	A9-sp-profile-sampled	tio2-pbe-sp	v05b-profile	8	1	1	std	completed	COMPLETE	53.931128	52.4860	1	16	-107.30644851	12.20	13.45	WindowServer 50.6%; fileproviderd 48.6%; Finder 39.8%; cloudd 33.6%	WindowServer 83.1%; fileproviderd 31.4%; Finder 31.1%
+v0.5	phase-a-ledger.txt	2026-11-12T11:07:28Z	H1-hse-fw-profile	tio2-hse06-fw	v05b-profile	8	1	1	std	completed	COMPLETE	14416.33441	14412.7109	1	2	-132.28535681	13.45	9.32	WindowServer 70.5%; Finder 46.9%	fileproviderd 109.0%
+v0.5	phase-a-ledger.txt	2026-11-12T15:07:47Z	H2-hse-fw-off	tio2-hse06-fw	v05b-off	8	1	1	std	completed	COMPLETE	14288.242513	14285.1143	1	2	-132.28535682	9.32	9.28	fileproviderd 60.6%; cloudd 55.3%	fileproviderd 94.4%; cloudd 49.7%; photolibraryd 45.3%
+v0.5	phase-f-ledger.txt	2026-11-12T23:33:34Z	S1-si-v05f-off	si2	v05f-off	1	1	1	std	completed	COMPLETE	0.646687	0.1334	1	12	-8.28298469	3.11	3.11		
+v0.5	phase-f-ledger.txt	2026-11-12T23:33:37Z	S2-si-v05f-accel	si2	v05f-accel	1	1	1	std	completed	COMPLETE	0.547632	0.1436	1	12	-8.28298469	3.11	3.18		
+v0.5	phase-f-ledger.txt	2026-11-12T23:33:40Z	H7-hse-fw-v05f-off	tio2-hse06-fw	v05f-off	8	1	1	std	completed	COMPLETE	14114.974365	14111.8187	1	2	-132.28535687	3.18	9.79		fileproviderd 77.6%; mds_stores 46.4%
+v0.5	phase-f-ledger.txt	2026-11-13T03:28:57Z	H8-hse-fw-v05f-accel	tio2-hse06-fw	v05f-accel	8	1	1	std	completed	COMPLETE	8024.201255	8021.0697	1	2	-132.28535678	9.79	9.98	mds_stores 65.6%; cloudd 64.4%; fileproviderd 49.5%	fileproviderd 51.4%
+v0.5	phase-g-ledger.txt	2026-11-13T10:07:58Z	H9-hse-fw-v05f-accel	tio2-hse06-fw	v05f-accel	8	1	1	std	completed	COMPLETE	8242.82262	8239.5004	1	2	-132.28535673	2.96	10.05		fileproviderd 85.9%; WindowServer 30.9%
+v0.5	phase-g-ledger.txt	2026-11-13T12:25:23Z	H10-hse-fw-v05f-off	tio2-hse06-fw	v05f-off	8	1	1	std	completed	COMPLETE	14517.339579	14514.2046	1	2	-132.28535679	10.05	16.61	fileproviderd 69.9%; cloudd 46.3%; WindowServer 31.7%	fileproviderd 81.7%; PerfPowerServicesSignpostReader 52.3%
+v0.5	phase-h-ledger.txt	2026-11-13T16:29:48Z	P1-sp-v05f-off	tio2-pbe-sp	v05f-off	8	1	1	std	completed	COMPLETE	40.30543	39.0149	1	16	-107.30644851	3.93	7.49		mediaanalysisd 88.5%; cloudd 67.5%
+v0.5	phase-h-ledger.txt	2026-11-13T16:30:30Z	P2-sp-v05f-accel	tio2-pbe-sp	v05f-accel	8	1	1	std	completed	COMPLETE	38.742477	37.4316	1	16	-107.30644851	7.49	9.05	mediaanalysisd 64.1%; mds_stores 43.2%; fileproviderd 40.0%; cloudd 37.9%; nsurlsessiond 36.2%	spindump 85.4%
+v0.5	phase-h-ledger.txt	2026-11-13T16:31:11Z	P3-sp-v05f-accel	tio2-pbe-sp	v05f-accel	8	1	1	std	completed	COMPLETE	38.782394	37.4722	1	16	-107.30644851	9.05	9.02	mds_stores 125.3%	mds_stores 44.4%
+v0.5	phase-h-ledger.txt	2026-11-13T16:31:52Z	P4-sp-v05f-off	tio2-pbe-sp	v05f-off	8	1	1	std	completed	COMPLETE	40.53376	39.2261	1	16	-107.30644851	9.02	9.59	mds_stores 98.9%; fileproviderd 43.7%	corespotlightd 92.3%; mds_stores 46.9%
+v0.5	phase-h-ledger.txt	2026-11-13T16:32:35Z	P5-sp-v05f-off	tio2-pbe-sp	v05f-off	8	1	1	std	completed	COMPLETE	40.212238	38.9093	1	16	-107.30644851	9.59	11.08	corespotlightd 104.4%; mds_stores 64.8%; fileproviderd 33.7%	cloudd 58.7%; fileproviderd 36.3%
+v0.5	phase-h-ledger.txt	2026-11-13T16:33:17Z	P6-sp-v05f-accel	tio2-pbe-sp	v05f-accel	8	1	1	std	completed	COMPLETE	38.746081	37.4572	1	16	-107.30644851	11.08	10.73	mds_stores 93.9%; cloudd 42.3%; nsurlsessiond 33.4%	mds_stores 30.4%

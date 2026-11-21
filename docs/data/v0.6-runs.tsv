@@ -1,0 +1,70 @@
+# v0.6: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.6	phase-a-ledger.txt	2026-11-13T17:30:22Z	S1-si2-off	si2	v06a-off	1	1	1	std	completed	COMPLETE	0.628979	0.1447	1	12	-8.28298469	3.16	3.16	WindowServer 43.0%	WindowServer 46.0%
+v0.6	phase-a-ledger.txt	2026-11-13T17:30:25Z	S2-si2-accel	si2	v06a-accel	1	1	1	std	completed	COMPLETE	0.521642	0.1501	1	12	-8.28298469	3.16	5.31	cloudd 51.6%; WindowServer 49.0%; fileproviderd 48.1%; launchd 35.8%; bird 31.1%	fileproviderd 61.7%
+v0.6	phase-a-ledger.txt	2026-11-13T17:30:27Z	S3-si2-accel-cache	si2	v06a-accel-cache	1	1	1	std	completed	COMPLETE	0.730912	0.1211	1	12	-8.28298469	5.31	5.29	Claude 49.9%; SkyComputerUseService 49.3%; com.apple.weather.menu 48.6%; WindowServer 38.0%; fileproviderd 31.5%	WindowServer 44.9%
+v0.6	phase-a-ledger.txt	2026-11-13T17:30:30Z	C1-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	44.019081	42.7559	1	16	-107.30644851	5.29	9.41	WindowServer 48.4%	cloudd 44.9%
+v0.6	phase-a-ledger.txt	2026-11-13T17:31:17Z	C2-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	42.717153	41.3971	1	16	-107.30644851	9.41	12.67	Codex (Aperitif Renderer) 113.7%; mds_stores 103.3%; WindowServer 61.2%; cloudd 30.6%	WindowServer 43.3%; Codex (Aperitif Renderer) 38.8%
+v0.6	phase-a-ledger.txt	2026-11-13T17:32:02Z	C3-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	44.1233	42.8060	1	16	-107.30644851	12.67	11.65	mds_stores 115.3%; Codex (Aperitif Renderer) 68.9%; WindowServer 63.6%	Claude Helper (Renderer) 42.1%; WindowServer 40.1%
+v0.6	phase-a-ledger.txt	2026-11-13T17:32:48Z	C4-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	42.864194	41.5253	1	16	-107.30644851	11.65	12.44	mds_stores 104.1%	fileproviderd 63.2%; duetexpertd 45.0%
+v0.6	phase-a-ledger.txt	2026-11-13T17:33:33Z	C5-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	39.47159	38.2581	1	16	-107.30644851	12.44	17.51	mds_stores 72.0%; ChatGPT 53.1%; duetexpertd 48.3%	mediaanalysisd 77.9%; fileproviderd 31.5%
+v0.6	phase-a-ledger.txt	2026-11-13T17:34:15Z	C6-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	36.900077	35.6497	1	16	-107.30644851	17.51	15.92	mds_stores 119.1%; mediaanalysisd 101.8%	corespotlightd 91.0%; fileproviderd 37.5%
+v0.6	phase-d0-ledger.txt	2026-11-13T19:36:50Z	D0-si2-direct	si2	v06d-direct	1	1	1	std	completed	INCOMPLETE	0.544971	0.1339	1	12	-8.28298469	4.92	4.68		
+v0.6	phase-d0-ledger.txt	2026-11-13T19:36:52Z	D0-sp-direct	tio2-pbe-sp	v06d-direct	8	1	1	std	completed	INCOMPLETE	40.395964	39.1228	1	16	-107.30644851	4.68	6.36	cloudd 70.2%; bird 50.9%; fileproviderd 50.2%	
+v0.6	phase-d1-ledger.txt	2026-11-13T19:38:32Z	D1-si2-direct	si2	v06d-direct2	1	1	1	std	completed	INCOMPLETE	0.655762	0.1470	1	12	-8.28298469	4.44	4.44		fileproviderd 49.2%; Finder 30.9%
+v0.6	phase-d1-ledger.txt	2026-11-13T19:38:35Z	D1-sp-direct	tio2-pbe-sp	v06d-direct2	8	1	1	std	completed	INCOMPLETE	41.973722	40.6613	1	16	-107.30644851	4.44	6.81		
+v0.6	phase-n0-ledger.txt	2026-11-13T19:46:00Z	N0-si2-neon	si2	v06n-accel-neon	1	1	1	std	completed	COMPLETE	0.638023	0.1310	1	12	-8.28298469	2.16	2.16	mediaanalysisd 116.0%	fileproviderd 82.8%; mediaanalysisd 49.3%; bird 33.9%
+v0.6	phase-n0-ledger.txt	2026-11-13T19:46:03Z	N0-sp-neon	tio2-pbe-sp	v06n-accel-neon	8	1	1	std	completed	COMPLETE	33.805071	32.5030	1	16	-107.30644851	2.16	7.35	mediaanalysisd 58.3%; cloudd 46.4%; fileproviderd 41.3%; bird 31.4%	mediaanalysisd 93.5%
+v0.6	phase-n0-ledger.txt	2026-11-13T19:46:58Z	N0-sp-brew	tio2-pbe-sp	v06n-accel-brew	8	1	1	std	completed	COMPLETE	38.862435	37.2803	1	16	-107.30644851	7.33	8.18	mediaanalysisd 107.1%	mediaanalysisd 106.5%
+v0.6	phase-b-ledger.txt	2026-11-13T19:49:30Z	T1-hse-conv-off	tio2-hse06-sp	v06a-off	8	1	1	std	completed	COMPLETE	52058.475268	52055.5746	1	12	-132.28535600	3.95	8.93		fileproviderd 83.3%; cloudd 59.3%
+v0.6	phase-b-ledger.txt	2026-11-14T10:17:11Z	T2-hse-conv-accel	tio2-hse06-sp	v06a-accel	8	1	1	std	completed	COMPLETE	34436.18836	34433.2153	1	12	-132.28535598	8.93	9.32	fileproviderd 77.8%; mds_stores 77.4%; cloudd 51.9%; nsurlsessiond 41.0%	cloudd 45.9%; fileproviderd 41.3%
+v0.6	phase-b-ledger.txt	2026-11-14T19:51:10Z	K1-hse-fw-accel	tio2-hse06-fw	v06a-accel	8	1	1	std	completed	COMPLETE	8097.831963	8094.7749	1	2	-132.28535678	9.32	8.33	mds_stores 66.6%; fileproviderd 56.7%; cloudd 31.8%; deleted_helper 31.3%	
+v0.6	phase-b-ledger.txt	2026-11-14T22:06:10Z	K2-hse-fw-cache	tio2-hse06-fw	v06a-accel-cache	8	1	1	std	completed	COMPLETE	7266.826431	7263.7563	1	2	-132.28535679	8.33	8.71	mds_stores 75.6%; fileproviderd 32.4%; cloudd 31.4%	fileproviderd 74.9%
+v0.6	phase-b-ledger.txt	2026-11-15T00:07:19Z	K3-hse-fw-cache	tio2-hse06-fw	v06a-accel-cache	8	1	1	std	completed	COMPLETE	7205.461238	7202.4379	1	2	-132.28535697	8.71	8.54	mds_stores 97.0%; fileproviderd 89.3%	fileproviderd 63.9%; launchd 44.0%
+v0.6	phase-b-ledger.txt	2026-11-15T02:07:27Z	K4-hse-fw-accel	tio2-hse06-fw	v06a-accel	8	1	1	std	completed	COMPLETE	8139.461541	8136.3128	1	2	-132.28535701	8.54	9.45	fileproviderd 85.4%; mds_stores 76.2%	fileproviderd 101.5%; cloudd 44.9%
+v0.6	phase-c-ledger.txt	2026-11-15T06:31:51Z	P1-sp-direct	tio2-pbe-sp	v06d-direct2	8	1	1	std	completed	INCOMPLETE	42.203989	40.9207	1	16	-107.30644851	3.88	6.33		
+v0.6	phase-c-ledger.txt	2026-11-15T06:32:35Z	P2-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.388718	37.1773	1	16	-107.30644851	6.33	8.03	mds_stores 104.6%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:33:16Z	P3-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.349236	37.0586	1	16	-107.30644851	8.03	8.04	mds_stores 82.1%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:33:56Z	P4-sp-direct	tio2-pbe-sp	v06d-direct2	8	1	1	std	completed	INCOMPLETE	42.164066	40.8865	1	16	-107.30644851	8.04	8.99	mds_stores 61.7%; cloudd 44.2%; fileproviderd 33.2%; bird 30.5%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:34:41Z	P5-sp-direct	tio2-pbe-sp	v06d-direct2	8	1	1	std	completed	INCOMPLETE	42.304323	41.0103	1	16	-107.30644851	8.99	9.72	mds_stores 106.6%	fileproviderd 95.9%; mediaanalysisd 84.4%; Finder 38.5%
+v0.6	phase-c-ledger.txt	2026-11-15T06:35:25Z	P6-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.667973	37.3694	1	16	-107.30644851	9.72	10.85	fileproviderd 98.4%; mediaanalysisd 91.7%; mds_stores 68.5%	mediaanalysisd 107.5%
+v0.6	phase-c-ledger.txt	2026-11-15T06:36:06Z	Q1-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.675377	37.3707	1	16	-107.30644851	10.85	10.58	mediaanalysisd 95.2%; mds_stores 86.8%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:36:47Z	Q2-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	36.607417	35.4125	1	16	-107.30644851	10.58	9.59	mds_stores 72.7%; fileproviderd 56.1%; cloudd 32.4%	fileproviderd 96.8%
+v0.6	phase-c-ledger.txt	2026-11-15T06:37:25Z	Q3-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	36.895199	35.6091	1	16	-107.30644851	9.59	9.79	fileproviderd 76.9%; cloudd 62.3%; bird 60.0%; launchd 46.5%; mds_stores 36.2%	mds_stores 42.1%
+v0.6	phase-c-ledger.txt	2026-11-15T06:38:05Z	Q4-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.237281	37.0332	1	16	-107.30644851	9.79	9.50	fileproviderd 61.6%; mds_stores 48.2%; bird 31.5%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:38:45Z	Q5-sp-accel	tio2-pbe-sp	v06a-accel	8	1	1	std	completed	COMPLETE	38.459745	37.2077	1	16	-107.30644851	9.50	10.11	mds_stores 77.5%	fileproviderd 103.6%
+v0.6	phase-c-ledger.txt	2026-11-15T06:39:26Z	Q6-sp-cache	tio2-pbe-sp	v06a-accel-cache	8	1	1	std	completed	COMPLETE	36.916276	35.6395	1	16	-107.30644851	10.11	9.90	mds_stores 84.8%; fileproviderd 83.7%; launchd 44.6%	
+v0.6	phase-c-ledger.txt	2026-11-15T06:40:05Z	M1-hse-fw-direct	tio2-hse06-fw	v06d-direct2	8	1	1	std	completed	INCOMPLETE	8067.569372	8064.3832	1	2	-132.28535682	9.90	9.11	mds_stores 80.2%; fileproviderd 56.1%; cloudd 37.5%; bird 35.8%	fileproviderd 84.2%; FPCKService 68.3%; cloudd 61.6%; deleted_helper 30.8%
+v0.6	phase-c-ledger.txt	2026-11-15T08:54:34Z	M2-hse-fw-accel	tio2-hse06-fw	v06a-accel	8	1	1	std	completed	COMPLETE	8396.360683	8393.2658	1	2	-132.28535661	9.11	9.90	fileproviderd 81.8%; mds_stores 77.0%; FPCKService 75.4%; deleted_helper 37.9%	fileproviderd 95.2%; mds_stores 81.4%; Python 70.9%
+v0.6	phase-c-ledger.txt	2026-11-15T11:14:33Z	M3-hse-fw-accel	tio2-hse06-fw	v06a-accel	8	1	1	std	completed	COMPLETE	8120.846788	8117.7908	1	2	-132.28535702	9.90	9.65	mds_stores 147.3%; Python 79.6%	
+v0.6	phase-c-ledger.txt	2026-11-15T13:29:57Z	M4-hse-fw-direct	tio2-hse06-fw	v06d-direct2	8	1	1	std	completed	INCOMPLETE	8101.807241	8098.6950	1	2	-132.28535674	9.65	17.48	cloudd 52.0%; bird 40.1%; fileproviderd 36.5%	cloudd 64.1%
+v0.6	phase-d-ledger.txt	2026-11-15T15:45:12Z	F1-sp-neon	tio2-pbe-sp	v06n-accel-neon	8	1	1	std	completed	COMPLETE	33.911741	32.5666	1	16	-107.30644851	15.65	12.32		fileproviderd 99.5%
+v0.6	phase-d-ledger.txt	2026-11-15T15:45:49Z	F2-sp-brew	tio2-pbe-sp	v06n-accel-brew	8	1	1	std	completed	COMPLETE	38.79352	37.5151	1	16	-107.30644851	12.32	10.87	mds_stores 89.8%; cloudd 43.1%	fileproviderd 90.7%; bird 75.8%
+v0.6	phase-d-ledger.txt	2026-11-15T15:46:30Z	F3-sp-brew	tio2-pbe-sp	v06n-accel-brew	8	1	1	std	completed	COMPLETE	38.577891	37.3601	1	16	-107.30644851	10.87	10.33	fileproviderd 114.3%; cloudd 67.5%; bird 62.0%	
+v0.6	phase-d-ledger.txt	2026-11-15T15:47:10Z	F4-sp-neon	tio2-pbe-sp	v06n-accel-neon	8	1	1	std	completed	COMPLETE	33.722794	32.4627	1	16	-107.30644851	10.33	9.88	mds_stores 127.1%	
+v0.6	phase-d-ledger.txt	2026-11-15T15:47:46Z	F5-sp-neon	tio2-pbe-sp	v06n-accel-neon	8	1	1	std	completed	COMPLETE	33.905018	32.5839	1	16	-107.30644851	9.88	9.94	fileproviderd 91.4%; cloudd 57.2%; bird 49.6%; mds_stores 49.4%	corespotlightd 106.0%
+v0.6	phase-d-ledger.txt	2026-11-15T15:48:22Z	F6-sp-brew	tio2-pbe-sp	v06n-accel-brew	8	1	1	std	completed	COMPLETE	38.423129	37.1205	1	16	-107.30644851	9.94	10.68	corespotlightd 129.2%; mds_stores 69.5%; Codex (Aperitif Renderer) 47.6%	fileproviderd 30.6%
+v0.6	phase-d-ledger.txt	2026-11-15T15:49:03Z	G1-hse-fw-neon	tio2-hse06-fw	v06n-accel-neon	8	1	1	std	completed	COMPLETE	7171.929624	7168.9771	1	2	-132.28535678	10.68	9.01	mds_stores 117.3%	fileproviderd 48.3%
+v0.6	phase-d-ledger.txt	2026-11-15T17:48:37Z	G2-hse-fw-brew	tio2-hse06-fw	v06n-accel-brew	8	1	1	std	completed	COMPLETE	8086.560416	8083.3938	1	2	-132.28535669	9.01	8.49	mds_stores 114.7%	fileproviderd 94.7%; cloudd 51.0%
+v0.6	phase-d-ledger.txt	2026-11-15T20:03:26Z	G3-hse-fw-brew	tio2-hse06-fw	v06n-accel-brew	8	1	1	std	completed	COMPLETE	8046.975745	8043.8640	1	2	-132.28535664	8.49	8.34	fileproviderd 89.5%; mds_stores 77.8%; cloudd 68.1%	fileproviderd 57.8%
+v0.6	phase-d-ledger.txt	2026-11-15T22:17:36Z	G4-hse-fw-neon	tio2-hse06-fw	v06n-accel-neon	8	1	1	std	completed	COMPLETE	7410.184575	7407.3038	1	2	-132.28535688	8.34	8.33	fileproviderd 83.1%; mds_stores 60.9%; cloudd 54.6%	fileproviderd 75.5%; cloudd 66.7%
+v0.6	phase-f-ledger.txt	2026-11-16T00:50:08Z	R0a-si2-rc-brew	si2	v06r-brew	1	1	1	std	completed	COMPLETE	0.545679	0.1180	1	12	-8.28298469	2.21	4.68	contactsd 95.7%	ScreenTimeAgent 82.1%; fileproviderd 69.3%; Finder 34.3%
+v0.6	phase-f-ledger.txt	2026-11-16T00:50:10Z	R0b-si2-rc-neon	si2	v06r-neon	1	1	1	std	completed	COMPLETE	0.547685	0.1039	1	12	-8.28298469	4.68	4.68	ScreenTimeAgent 108.5%	ScreenTimeAgent 51.0%; fileproviderd 42.0%; Finder 31.0%; bird 30.1%
+v0.6	phase-f-ledger.txt	2026-11-16T00:50:13Z	R0c-sp-rc-brew	tio2-pbe-sp	v06r-brew	8	1	1	std	completed	COMPLETE	36.866705	35.5892	1	16	-107.30644851	4.46	6.81	bird 46.4%; cloudd 44.8%	fileproviderd 37.2%; mds_stores 32.4%
+v0.6	phase-f-ledger.txt	2026-11-16T00:50:52Z	R0d-sp-rc-neon	tio2-pbe-sp	v06r-neon	8	1	1	std	completed	COMPLETE	31.969471	30.6527	1	16	-107.30644851	6.81	7.89	mds_stores 152.3%	fileproviderd 64.3%
+v0.6	phase-f-ledger.txt	2026-11-16T00:51:26Z	R1-hse-fw-rc-brew	tio2-hse06-fw	v06r-brew	8	1	1	std	completed	COMPLETE	7157.832102	7154.7701	1	2	-132.28535670	7.89	8.28	mds_stores 74.2%; launchd 47.0%; fileproviderd 38.8%	cloudd 64.6%; fileproviderd 56.1%
+v0.6	phase-f-ledger.txt	2026-11-16T02:50:46Z	R2-hse-fw-rc-neon	tio2-hse06-fw	v06r-neon	8	1	1	std	completed	COMPLETE	6382.54295	6379.6247	1	2	-132.28535672	8.28	10.37	mds_stores 93.4%; cloudd 83.3%; fileproviderd 56.3%	fileproviderd 73.1%; spotlightknowledged 44.8%; cloudd 30.2%
+v0.6	phase-f-ledger.txt	2026-11-16T04:37:11Z	R3-hse-fw-rc-neon	tio2-hse06-fw	v06r-neon	8	1	1	std	completed	COMPLETE	6489.624809	6486.6595	1	2	-132.28535659	10.37	8.45	mds_stores 92.5%; spotlightknowledged 70.0%; cloudd 66.7%; fileproviderd 49.5%	fileproviderd 94.0%; cloudd 54.7%; Finder 39.6%
+v0.6	phase-f-ledger.txt	2026-11-16T06:25:23Z	R4-hse-fw-rc-brew	tio2-hse06-fw	v06r-brew	8	1	1	std	completed	COMPLETE	7172.946266	7169.8320	1	2	-132.28535680	8.45	8.51	mds_stores 141.4%; fileproviderd 96.2%	fileproviderd 86.2%
