@@ -1,0 +1,38 @@
+# v0.7 bitwise check (#22): bench/blas_replay --dump ran one extra call per shape on inexact
+# inputs through each entry, and the output bytes were compared with those of Accelerate's
+# legacy Fortran entry (acc-fortran). variant: acc-cblas (the CBLAS entry), acc-newlapack (the
+# $NEWLAPACK entry), vmb-acc (through the interposer). result: as the comparison wrote it.
+version	shape	variant	result
+v0.7	s00-dgemvN324x25	acc-cblas	identical
+v0.7	s00-dgemvN324x25	acc-newlapack	identical
+v0.7	s00-dgemvN324x25	vmb-acc	identical
+v0.7	s01-dgemvN324x9	acc-cblas	identical
+v0.7	s01-dgemvN324x9	acc-newlapack	identical
+v0.7	s01-dgemvN324x9	vmb-acc	identical
+v0.7	s02-dgemvT324x25	acc-cblas	identical
+v0.7	s02-dgemvT324x25	acc-newlapack	identical
+v0.7	s02-dgemvT324x25	vmb-acc	identical
+v0.7	s03-dgemmT25x88	acc-cblas	identical
+v0.7	s03-dgemmT25x88	acc-newlapack	identical
+v0.7	s03-dgemmT25x88	vmb-acc	identical
+v0.7	s04-dgemvT324x9	acc-cblas	identical
+v0.7	s04-dgemvT324x9	acc-newlapack	identical
+v0.7	s04-dgemvT324x9	vmb-acc	identical
+v0.7	s05-dgemmT25x112	acc-cblas	identical
+v0.7	s05-dgemmT25x112	acc-newlapack	identical
+v0.7	s05-dgemmT25x112	vmb-acc	identical
+v0.7	s06-dgemmN2269x112	acc-cblas	identical
+v0.7	s06-dgemmN2269x112	acc-newlapack	identical
+v0.7	s06-dgemmN2269x112	vmb-acc	identical
+v0.7	s07-dgemmT9x88	acc-cblas	identical
+v0.7	s07-dgemmT9x88	acc-newlapack	identical
+v0.7	s07-dgemmT9x88	vmb-acc	identical
+v0.7	s08-dgemmT9x112	acc-cblas	identical
+v0.7	s08-dgemmT9x112	acc-newlapack	identical
+v0.7	s08-dgemmT9x112	vmb-acc	identical
+v0.7	s09-dgemmN775x112	acc-cblas	identical
+v0.7	s09-dgemmN775x112	acc-newlapack	identical
+v0.7	s09-dgemmN775x112	vmb-acc	identical
+v0.7	s10-dgemmN2269x88	acc-cblas	identical
+v0.7	s10-dgemmN2269x88	acc-newlapack	identical
+v0.7	s10-dgemmN2269x88	vmb-acc	identical

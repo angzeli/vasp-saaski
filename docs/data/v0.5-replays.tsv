@@ -1,0 +1,213 @@
+# v0.5 replays (no VASP), from the output files of bench/blas_replay and bench/fftw_replay
+# by the workspace tool tools/extract_replays.py (#52). replay: the folder the replay wrote
+# to. mode and config: from the file names (mode: warm, cold, batch or exec where the
+# name has one; config: the library or variant label). shape: the shape's id in the
+# replay's shape list (with the batch size b in batch mode); op, dims and detail describe it (BLAS: m x n [x k], transposes,
+# increments or leading dimensions, beta; FFT: n0 x n1 x n2, howmany, sign).
+# calls, reps: calls per repetition and repetitions inside one file. measure: call (a
+# BLAS call's median), exec and plan (an FFT's execute and plan time), gemv_per_vector
+# and gemm_per_vector (the batch mode's two figures). per_call_us_*: median, min and
+# max, in microseconds, over the n files of the group (rounds x replicas; replicas is
+# the number of processes run at once). max_rel_err: the largest error figure the files
+# report against their reference (empty where they report none).
+version	replay	bench	mode	config	shape	op	dims	detail	calls	reps	measure	per_call_us_median	per_call_us_min	per_call_us_max	n	rounds	replicas	max_rel_err
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	12.3069	12.1795	12.4342	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	4.3515	4.3487	4.3543	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	8.0637	8.0501	8.0773	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	298.1310	297.7552	298.5069	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	2.8936	2.8912	2.8960	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	376.8653	375.6791	378.0515	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	271.5655	271.5433	271.5877	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	44.6955	44.6903	44.7008	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	56.5438	56.4829	56.6048	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	56.5853	56.5438	56.6268	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	openblas	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	214.5781	214.5624	214.5938	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	0.7661	0.7621	0.7702	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	0.5500	0.5473	0.5527	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	0.7226	0.7225	0.7226	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	56.5356	56.4338	56.6373	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	0.3977	0.3976	0.3977	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	66.1421	66.0078	66.2763	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	84.9618	84.9125	85.0111	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	13.1749	13.1522	13.1976	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	15.6152	15.5511	15.6794	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	23.9134	23.9073	23.9195	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	warm	accelerate	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	64.9732	64.2537	65.6927	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	12.1217	12.0917	12.1518	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	4.3573	4.3515	4.3630	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	8.1267	8.0448	8.2086	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	304.6101	301.0877	308.1325	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	2.8987	2.8958	2.9016	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	383.2020	382.2016	384.2025	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	287.4970	276.6728	298.3212	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	45.1816	45.1671	45.1960	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	57.1772	56.9155	57.4389	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	57.1195	56.9820	57.2570	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	openblas	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	251.4186	219.6343	283.2030	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	1.3487	1.3365	1.3609	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	0.5546	0.5528	0.5564	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	1.3262	1.2917	1.3606	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	62.2705	61.9085	62.6325	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	0.4773	0.4703	0.4842	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	71.7078	71.6537	71.7618	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	97.2968	97.2758	97.3177	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	13.6893	13.5168	13.8617	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	16.0242	15.9578	16.0907	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	23.9438	23.9299	23.9578	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	cold	accelerate	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	79.6072	79.5641	79.6503	2	2	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=1	dgemv	324x25	trans N, inc 2,2, beta one, b 1			gemv_per_vector	13.5419	13.5419	13.5419	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=1	dgemv	324x25	trans N, inc 2,2, beta one, b 1			gemm_per_vector	1.1669	1.1669	1.1669	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=2	dgemv	324x25	trans N, inc 2,2, beta one, b 2			gemv_per_vector	12.4164	12.4164	12.4164	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=2	dgemv	324x25	trans N, inc 2,2, beta one, b 2			gemm_per_vector	0.9795	0.9795	0.9795	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=4	dgemv	324x25	trans N, inc 2,2, beta one, b 4			gemv_per_vector	12.3855	12.3855	12.3855	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=4	dgemv	324x25	trans N, inc 2,2, beta one, b 4			gemm_per_vector	0.7083	0.7083	0.7083	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=8	dgemv	324x25	trans N, inc 2,2, beta one, b 8			gemv_per_vector	12.3854	12.3854	12.3854	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=8	dgemv	324x25	trans N, inc 2,2, beta one, b 8			gemm_per_vector	0.5937	0.5937	0.5937	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=16	dgemv	324x25	trans N, inc 2,2, beta one, b 16			gemv_per_vector	12.3828	12.3828	12.3828	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=16	dgemv	324x25	trans N, inc 2,2, beta one, b 16			gemm_per_vector	0.5261	0.5261	0.5261	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=32	dgemv	324x25	trans N, inc 2,2, beta one, b 32			gemv_per_vector	12.4740	12.4740	12.4740	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=32	dgemv	324x25	trans N, inc 2,2, beta one, b 32			gemm_per_vector	0.5000	0.5000	0.5000	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=64	dgemv	324x25	trans N, inc 2,2, beta one, b 64			gemv_per_vector	12.4277	12.4277	12.4277	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s00-dgemvN324x25 b=64	dgemv	324x25	trans N, inc 2,2, beta one, b 64			gemm_per_vector	0.4961	0.4961	0.4961	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=1	dgemv	324x9	trans N, inc 2,2, beta one, b 1			gemv_per_vector	4.5002	4.5002	4.5002	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=1	dgemv	324x9	trans N, inc 2,2, beta one, b 1			gemm_per_vector	0.5001	0.5001	0.5001	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=2	dgemv	324x9	trans N, inc 2,2, beta one, b 2			gemv_per_vector	4.4790	4.4790	4.4790	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=2	dgemv	324x9	trans N, inc 2,2, beta one, b 2			gemm_per_vector	0.4375	0.4375	0.4375	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=4	dgemv	324x9	trans N, inc 2,2, beta one, b 4			gemv_per_vector	4.4687	4.4687	4.4687	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=4	dgemv	324x9	trans N, inc 2,2, beta one, b 4			gemm_per_vector	0.3543	0.3543	0.3543	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=8	dgemv	324x9	trans N, inc 2,2, beta one, b 8			gemv_per_vector	4.4687	4.4687	4.4687	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=8	dgemv	324x9	trans N, inc 2,2, beta one, b 8			gemm_per_vector	0.3281	0.3281	0.3281	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=16	dgemv	324x9	trans N, inc 2,2, beta one, b 16			gemv_per_vector	4.4609	4.4609	4.4609	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=16	dgemv	324x9	trans N, inc 2,2, beta one, b 16			gemm_per_vector	0.3047	0.3047	0.3047	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=32	dgemv	324x9	trans N, inc 2,2, beta one, b 32			gemv_per_vector	4.4609	4.4609	4.4609	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=32	dgemv	324x9	trans N, inc 2,2, beta one, b 32			gemm_per_vector	0.2995	0.2995	0.2995	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=64	dgemv	324x9	trans N, inc 2,2, beta one, b 64			gemv_per_vector	4.4583	4.4583	4.4583	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s01-dgemvN324x9 b=64	dgemv	324x9	trans N, inc 2,2, beta one, b 64			gemm_per_vector	0.2904	0.2904	0.2904	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=1	dgemv	324x25	trans T, inc 2,2, beta one, b 1			gemv_per_vector	8.2091	8.2091	8.2091	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=1	dgemv	324x25	trans T, inc 2,2, beta one, b 1			gemm_per_vector	1.0002	1.0002	1.0002	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=2	dgemv	324x25	trans T, inc 2,2, beta one, b 2			gemv_per_vector	8.0420	8.0420	8.0420	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=2	dgemv	324x25	trans T, inc 2,2, beta one, b 2			gemm_per_vector	1.1045	1.1045	1.1045	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=4	dgemv	324x25	trans T, inc 2,2, beta one, b 4			gemv_per_vector	8.0313	8.0313	8.0313	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=4	dgemv	324x25	trans T, inc 2,2, beta one, b 4			gemm_per_vector	0.6460	0.6460	0.6460	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=8	dgemv	324x25	trans T, inc 2,2, beta one, b 8			gemv_per_vector	8.0313	8.0313	8.0313	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=8	dgemv	324x25	trans T, inc 2,2, beta one, b 8			gemm_per_vector	0.5729	0.5729	0.5729	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=16	dgemv	324x25	trans T, inc 2,2, beta one, b 16			gemv_per_vector	8.0313	8.0313	8.0313	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=16	dgemv	324x25	trans T, inc 2,2, beta one, b 16			gemm_per_vector	0.5443	0.5443	0.5443	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=32	dgemv	324x25	trans T, inc 2,2, beta one, b 32			gemv_per_vector	8.0300	8.0300	8.0300	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=32	dgemv	324x25	trans T, inc 2,2, beta one, b 32			gemm_per_vector	0.5026	0.5026	0.5026	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=64	dgemv	324x25	trans T, inc 2,2, beta one, b 64			gemv_per_vector	8.0742	8.0742	8.0742	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s02-dgemvT324x25 b=64	dgemv	324x25	trans T, inc 2,2, beta one, b 64			gemm_per_vector	0.4824	0.4824	0.4824	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=1	dgemv	324x9	trans T, inc 2,2, beta one, b 1			gemv_per_vector	2.9160	2.9160	2.9160	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=1	dgemv	324x9	trans T, inc 2,2, beta one, b 1			gemm_per_vector	0.4577	0.4577	0.4577	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=2	dgemv	324x9	trans T, inc 2,2, beta one, b 2			gemv_per_vector	2.8959	2.8959	2.8959	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=2	dgemv	324x9	trans T, inc 2,2, beta one, b 2			gemm_per_vector	0.5625	0.5625	0.5625	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=4	dgemv	324x9	trans T, inc 2,2, beta one, b 4			gemv_per_vector	2.8957	2.8957	2.8957	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=4	dgemv	324x9	trans T, inc 2,2, beta one, b 4			gemm_per_vector	0.3333	0.3333	0.3333	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=8	dgemv	324x9	trans T, inc 2,2, beta one, b 8			gemv_per_vector	2.8907	2.8907	2.8907	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=8	dgemv	324x9	trans T, inc 2,2, beta one, b 8			gemm_per_vector	0.3073	0.3073	0.3073	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=16	dgemv	324x9	trans T, inc 2,2, beta one, b 16			gemv_per_vector	2.8932	2.8932	2.8932	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=16	dgemv	324x9	trans T, inc 2,2, beta one, b 16			gemm_per_vector	0.3099	0.3099	0.3099	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=32	dgemv	324x9	trans T, inc 2,2, beta one, b 32			gemv_per_vector	2.9609	2.9609	2.9609	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=32	dgemv	324x9	trans T, inc 2,2, beta one, b 32			gemm_per_vector	0.3060	0.3060	0.3060	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=64	dgemv	324x9	trans T, inc 2,2, beta one, b 64			gemv_per_vector	2.9609	2.9609	2.9609	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	openblas	s04-dgemvT324x9 b=64	dgemv	324x9	trans T, inc 2,2, beta one, b 64			gemm_per_vector	0.2982	0.2982	0.2982	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=1	dgemv	324x25	trans N, inc 2,2, beta one, b 1			gemv_per_vector	1.2084	1.2084	1.2084	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=1	dgemv	324x25	trans N, inc 2,2, beta one, b 1			gemm_per_vector	1.3332	1.3332	1.3332	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=2	dgemv	324x25	trans N, inc 2,2, beta one, b 2			gemv_per_vector	1.1665	1.1665	1.1665	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=2	dgemv	324x25	trans N, inc 2,2, beta one, b 2			gemm_per_vector	0.8752	0.8752	0.8752	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=4	dgemv	324x25	trans N, inc 2,2, beta one, b 4			gemv_per_vector	1.1456	1.1456	1.1456	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=4	dgemv	324x25	trans N, inc 2,2, beta one, b 4			gemm_per_vector	0.5937	0.5937	0.5937	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=8	dgemv	324x25	trans N, inc 2,2, beta one, b 8			gemv_per_vector	1.1354	1.1354	1.1354	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=8	dgemv	324x25	trans N, inc 2,2, beta one, b 8			gemm_per_vector	0.5051	0.5051	0.5051	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=16	dgemv	324x25	trans N, inc 2,2, beta one, b 16			gemv_per_vector	1.0547	1.0547	1.0547	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=16	dgemv	324x25	trans N, inc 2,2, beta one, b 16			gemm_per_vector	0.4531	0.4531	0.4531	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=32	dgemv	324x25	trans N, inc 2,2, beta one, b 32			gemv_per_vector	0.9362	0.9362	0.9362	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=32	dgemv	324x25	trans N, inc 2,2, beta one, b 32			gemm_per_vector	0.4180	0.4180	0.4180	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=64	dgemv	324x25	trans N, inc 2,2, beta one, b 64			gemv_per_vector	0.8939	0.8939	0.8939	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s00-dgemvN324x25 b=64	dgemv	324x25	trans N, inc 2,2, beta one, b 64			gemm_per_vector	0.3887	0.3887	0.3887	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=1	dgemv	324x9	trans N, inc 2,2, beta one, b 1			gemv_per_vector	0.8750	0.8750	0.8750	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=1	dgemv	324x9	trans N, inc 2,2, beta one, b 1			gemm_per_vector	0.6249	0.6249	0.6249	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=2	dgemv	324x9	trans N, inc 2,2, beta one, b 2			gemv_per_vector	0.8335	0.8335	0.8335	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=2	dgemv	324x9	trans N, inc 2,2, beta one, b 2			gemm_per_vector	0.8126	0.8126	0.8126	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=4	dgemv	324x9	trans N, inc 2,2, beta one, b 4			gemv_per_vector	0.7915	0.7915	0.7915	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=4	dgemv	324x9	trans N, inc 2,2, beta one, b 4			gemm_per_vector	0.5000	0.5000	0.5000	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=8	dgemv	324x9	trans N, inc 2,2, beta one, b 8			gemv_per_vector	0.7657	0.7657	0.7657	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=8	dgemv	324x9	trans N, inc 2,2, beta one, b 8			gemm_per_vector	0.4218	0.4218	0.4218	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=16	dgemv	324x9	trans N, inc 2,2, beta one, b 16			gemv_per_vector	0.7474	0.7474	0.7474	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=16	dgemv	324x9	trans N, inc 2,2, beta one, b 16			gemm_per_vector	0.3802	0.3802	0.3802	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=32	dgemv	324x9	trans N, inc 2,2, beta one, b 32			gemv_per_vector	0.6745	0.6745	0.6745	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=32	dgemv	324x9	trans N, inc 2,2, beta one, b 32			gemm_per_vector	0.3490	0.3490	0.3490	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=64	dgemv	324x9	trans N, inc 2,2, beta one, b 64			gemv_per_vector	0.6354	0.6354	0.6354	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s01-dgemvN324x9 b=64	dgemv	324x9	trans N, inc 2,2, beta one, b 64			gemm_per_vector	0.3568	0.3568	0.3568	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=1	dgemv	324x25	trans T, inc 2,2, beta one, b 1			gemv_per_vector	0.9579	0.9579	0.9579	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=1	dgemv	324x25	trans T, inc 2,2, beta one, b 1			gemm_per_vector	1.0831	1.0831	1.0831	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=2	dgemv	324x25	trans T, inc 2,2, beta one, b 2			gemv_per_vector	1.1665	1.1665	1.1665	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=2	dgemv	324x25	trans T, inc 2,2, beta one, b 2			gemm_per_vector	1.1453	1.1453	1.1453	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=4	dgemv	324x25	trans T, inc 2,2, beta one, b 4			gemv_per_vector	1.1562	1.1562	1.1562	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=4	dgemv	324x25	trans T, inc 2,2, beta one, b 4			gemm_per_vector	0.6665	0.6665	0.6665	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=8	dgemv	324x25	trans T, inc 2,2, beta one, b 8			gemv_per_vector	1.1094	1.1094	1.1094	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=8	dgemv	324x25	trans T, inc 2,2, beta one, b 8			gemm_per_vector	0.4270	0.4270	0.4270	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=16	dgemv	324x25	trans T, inc 2,2, beta one, b 16			gemv_per_vector	1.1641	1.1641	1.1641	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=16	dgemv	324x25	trans T, inc 2,2, beta one, b 16			gemm_per_vector	0.3229	0.3229	0.3229	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=32	dgemv	324x25	trans T, inc 2,2, beta one, b 32			gemv_per_vector	0.9948	0.9948	0.9948	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=32	dgemv	324x25	trans T, inc 2,2, beta one, b 32			gemm_per_vector	0.2877	0.2877	0.2877	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=64	dgemv	324x25	trans T, inc 2,2, beta one, b 64			gemv_per_vector	0.9342	0.9342	0.9342	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s02-dgemvT324x25 b=64	dgemv	324x25	trans T, inc 2,2, beta one, b 64			gemm_per_vector	0.2422	0.2422	0.2422	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=1	dgemv	324x9	trans T, inc 2,2, beta one, b 1			gemv_per_vector	0.5001	0.5001	0.5001	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=1	dgemv	324x9	trans T, inc 2,2, beta one, b 1			gemm_per_vector	0.6249	0.6249	0.6249	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=2	dgemv	324x9	trans T, inc 2,2, beta one, b 2			gemv_per_vector	0.5001	0.5001	0.5001	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=2	dgemv	324x9	trans T, inc 2,2, beta one, b 2			gemm_per_vector	0.5001	0.5001	0.5001	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=4	dgemv	324x9	trans T, inc 2,2, beta one, b 4			gemv_per_vector	0.6147	0.6147	0.6147	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=4	dgemv	324x9	trans T, inc 2,2, beta one, b 4			gemm_per_vector	0.3855	0.3855	0.3855	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=8	dgemv	324x9	trans T, inc 2,2, beta one, b 8			gemv_per_vector	0.6197	0.6197	0.6197	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=8	dgemv	324x9	trans T, inc 2,2, beta one, b 8			gemm_per_vector	0.2657	0.2657	0.2657	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=16	dgemv	324x9	trans T, inc 2,2, beta one, b 16			gemv_per_vector	0.6198	0.6198	0.6198	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=16	dgemv	324x9	trans T, inc 2,2, beta one, b 16			gemm_per_vector	0.2240	0.2240	0.2240	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=32	dgemv	324x9	trans T, inc 2,2, beta one, b 32			gemv_per_vector	0.6172	0.6172	0.6172	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=32	dgemv	324x9	trans T, inc 2,2, beta one, b 32			gemm_per_vector	0.1940	0.1940	0.1940	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=64	dgemv	324x9	trans T, inc 2,2, beta one, b 64			gemv_per_vector	0.5482	0.5482	0.5482	1	1	1	0.000e+00
+v0.5	blas-quiet/r1	blas_replay	batch	accelerate	s04-dgemvT324x9 b=64	dgemv	324x9	trans T, inc 2,2, beta one, b 64			gemm_per_vector	0.1895	0.1895	0.1895	1	1	1	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	13.7143	13.5388	13.7434	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	4.9365	4.8688	4.9469	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	9.0873	8.9913	9.1129	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	341.8917	339.2988	343.8157	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	3.2473	3.2346	3.2808	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	431.6308	429.1720	435.4581	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	310.0967	309.2623	310.8664	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	51.6582	51.1948	51.7440	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	64.9898	64.5693	65.0936	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	63.3563	62.8745	63.6143	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	openblas	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	246.4822	245.3900	246.8253	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	4.3976	3.8822	6.9293	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	1.5801	1.2424	3.4711	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	3.8147	2.7857	3.8719	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	135.9344	130.3056	432.6258	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	0.5842	0.5501	1.5872	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	165.1716	119.9462	170.2785	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	214.4157	167.1033	275.8546	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	25.1898	16.5447	73.5471	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	31.0314	19.9099	98.9378	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	49.1582	28.0959	60.0062	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	cold	accelerate	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	135.9260	80.6699	225.8184	16	2	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	13.7422	13.5638	13.7643	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	4.9285	4.8782	4.9357	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	9.1045	8.9992	9.1220	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	334.7117	333.7815	336.2492	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	3.2775	3.2342	3.2777	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	424.8842	423.1912	426.7010	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	304.2382	303.8086	305.0397	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	50.2377	50.0417	50.2823	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	63.6531	63.5892	63.8818	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	61.8361	61.3265	62.0361	8	1	8	0.000e+00
+v0.5	blas-quiet/r2-p8	blas_replay	warm	openblas	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	241.0177	240.3358	241.3331	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	500	21	call	13.7067	13.5767	13.7434	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	500	21	call	4.9349	4.8708	4.9394	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	500	21	call	9.1089	8.9902	9.1179	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	340.9897	338.4455	344.5503	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	500	21	call	3.2782	3.2346	3.2832	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	500	21	call	431.8396	427.6634	434.7147	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	309.9263	308.1293	310.3274	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	51.5947	51.1062	51.6847	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	500	21	call	65.0063	64.5226	65.2635	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	500	21	call	63.4181	62.9173	63.5470	8	1	8	0.000e+00
+v0.5	blas-quiet/r3-p8	blas_replay	cold	openblas	s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	500	21	call	246.3721	245.7233	246.6150	8	1	8	0.000e+00

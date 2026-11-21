@@ -1,0 +1,709 @@
+# v0.8a replays (no VASP), from the output files of bench/blas_replay and bench/fftw_replay
+# by the workspace tool tools/extract_replays.py (#52). replay: the folder the replay wrote
+# to. mode and config: from the file names (mode: warm, cold, batch or exec where the
+# name has one; config: the library or variant label). shape: the shape's id in the
+# replay's shape list (with the batch size b in batch mode); op, dims and detail describe it (BLAS: m x n [x k], transposes,
+# increments or leading dimensions, beta; FFT: n0 x n1 x n2, howmany, sign).
+# calls, reps: calls per repetition and repetitions inside one file. measure: call (a
+# BLAS call's median), exec and plan (an FFT's execute and plan time), gemv_per_vector
+# and gemm_per_vector (the batch mode's two figures). per_call_us_*: median, min and
+# max, in microseconds, over the n files of the group (rounds x replicas; replicas is
+# the number of processes run at once). max_rel_err: the largest error figure the files
+# report against their reference (empty where they report none).
+version	replay	bench	mode	config	shape	op	dims	detail	calls	reps	measure	per_call_us_median	per_call_us_min	per_call_us_max	n	rounds	replicas	max_rel_err
+v0.8a	dgemv-p1	blas_replay	warm	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	10.7833	10.4062	11.1604	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	12.2229	11.9375	12.5083	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	4.9365	4.6417	5.2313	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	6.0896	5.9417	6.2375	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	55.3032	53.8021	56.8042	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	73.2479	72.3458	74.1500	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	24.1136	23.6667	24.5604	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	34.7823	34.7479	34.8166	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	109.6240	109.4750	109.7730	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	150.7428	146.7355	154.7500	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	51.4969	48.3146	54.6792	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	73.7500	69.8646	77.6354	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	9.7927	9.7167	9.8687	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	4.2302	4.1563	4.3042	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	4.2229	4.1104	4.3354	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	2.0448	2.0291	2.0604	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	19.0209	19.0084	19.0333	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	16.0958	16.0938	16.0979	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	17.7676	17.7145	17.8208	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	7.4864	7.4166	7.5563	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	79.0480	79.0292	79.0667	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	32.3937	32.3750	32.4125	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	35.5979	35.5459	35.6500	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	warm	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	14.7562	14.7416	14.7708	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	10.8573	10.8563	10.8583	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	12.4645	12.4020	12.5270	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	4.6708	4.6646	4.6771	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	6.1021	6.0958	6.1083	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	54.5844	54.5292	54.6396	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	73.6323	73.6167	73.6479	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	24.1646	24.1250	24.2042	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	35.6260	35.5771	35.6750	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	110.4115	109.8833	110.9396	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	148.4187	148.2896	148.5479	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	49.1105	48.9646	49.2563	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	71.8854	71.7854	71.9854	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	9.9458	9.9458	9.9458	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	4.3230	4.3209	4.3250	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	4.2948	4.2563	4.3333	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	2.0176	2.0145	2.0208	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	32.8344	32.8188	32.8500	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	32.0260	31.3500	32.7021	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	19.0437	19.0125	19.0750	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	12.0208	11.9458	12.0959	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	91.4219	91.1020	91.7417	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	68.5448	68.4125	68.6771	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	39.9323	39.7042	40.1604	2	2	1	0.000e+00
+v0.8a	dgemv-p1	blas_replay	cold	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	25.3552	25.3292	25.3813	2	2	1	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	17.4823	17.4041	18.0708	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	19.2094	18.4583	20.0188	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	7.4813	7.1938	7.7708	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	9.2239	9.1813	9.9312	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	107.5677	76.9625	111.2604	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	93.9844	90.1896	103.8167	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	29.0177	28.0125	29.6354	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	41.2063	38.2730	41.7583	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	261.6365	238.4354	281.2021	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	261.4792	237.6375	295.7688	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	59.4625	54.4312	67.4354	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	79.1042	77.8979	79.8562	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	20.7875	15.4729	21.2771	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	9.7843	6.9437	14.9355	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	8.1792	6.9354	10.6334	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	2.8469	2.4458	8.6834	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	41.4354	30.9834	58.6458	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	34.6594	21.3125	50.8375	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	24.1469	22.0729	37.2521	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	10.0489	8.4062	19.8833	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	332.8146	248.2417	593.8063	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	130.2344	31.5125	174.4167	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	35.5261	34.8645	35.7000	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	warm	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	14.6739	14.2479	18.2396	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	19.6927	12.7625	39.9667	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	17.5667	14.2729	30.7166	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	5.3459	5.1979	6.6646	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	7.0136	6.8500	7.8000	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	162.3011	118.8916	193.3271	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	168.0052	105.6000	186.4042	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	43.9510	27.2020	50.4541	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	46.9136	39.3208	53.1479	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	329.9177	181.6375	364.4083	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	297.1812	166.4854	319.6396	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	92.1739	55.0041	155.4188	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	86.4521	80.5229	171.5729	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	20	7	call	28.8198	11.4688	34.4292	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	20	7	call	21.5823	4.0667	28.4062	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	20	7	call	5.1302	4.6542	6.3334	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	20	7	call	1.9646	1.6666	5.0041	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	20	7	call	141.8687	40.8979	194.0500	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	20	7	call	116.8948	58.7292	203.5104	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	20	7	call	38.1980	26.6333	120.7791	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	20	7	call	24.5427	17.7209	97.3291	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	20	7	call	219.3740	173.6625	469.5521	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	20	7	call	200.0333	105.2083	452.7312	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	20	7	call	65.3041	40.2125	113.3105	16	2	8	0.000e+00
+v0.8a	dgemv-p8	blas_replay	cold	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	20	7	call	48.3864	25.6584	95.7604	16	2	8	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	13.2035	12.2596	14.1475	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	4.6713	4.4054	4.9371	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	8.4735	8.0579	8.8892	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	301.4244	299.9675	302.8812	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	2.8971	2.8900	2.9042	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	381.2002	379.5083	382.8921	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	274.0958	272.7954	275.3962	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	45.0783	45.0033	45.1533	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	57.1250	56.9812	57.2688	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	57.0052	56.7942	57.2162	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	218.9567	217.1588	220.7546	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	10.5502	10.4554	10.6450	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	12.6625	12.3917	12.9333	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	4.7439	4.6675	4.8204	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	6.0777	6.0571	6.0983	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	54.5085	54.3142	54.7029	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	73.9092	73.3167	74.5017	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	23.9958	23.9283	24.0633	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	36.1346	35.5417	36.7275	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	111.6486	111.3921	111.9050	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	151.2108	151.1196	151.3021	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	50.0059	49.3021	50.7096	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	72.7889	71.8321	73.7458	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4308	0.4271	0.4346	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.3379	0.3379	0.3379	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.9892	0.9888	0.9896	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.9129	0.9117	0.9142	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.8231	0.8229	0.8233	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.6531	0.6525	0.6537	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	2.0488	1.9967	2.1008	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	1.7986	1.7979	1.7992	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.6625	1.6133	1.7117	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.3710	1.3392	1.4029	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	4.4849	4.4412	4.5287	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	3.7563	3.7408	3.7717	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	3.5556	3.4742	3.6371	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	2.7721	2.7721	2.7721	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	8.8846	8.6783	9.0908	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	openblas	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	7.7354	7.6825	7.7883	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	0.8719	0.8717	0.8721	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	0.5877	0.5854	0.5900	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	0.7225	0.7225	0.7225	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	56.9475	56.8975	56.9975	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	0.3983	0.3975	0.3992	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	66.4522	66.4062	66.4983	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	85.2490	85.2188	85.2792	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	13.2891	13.2633	13.3150	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	15.6931	15.6217	15.7646	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	24.0635	24.0538	24.0733	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	65.5868	64.3304	66.8433	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	9.4465	9.4229	9.4700	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	3.7629	3.7621	3.7637	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	4.1237	4.1175	4.1300	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	1.7716	1.7708	1.7725	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	18.5329	18.5038	18.5621	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	15.6387	15.5783	15.6992	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	17.3083	17.2504	17.3663	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	7.0339	7.0333	7.0346	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	79.3754	79.0904	79.6604	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	32.0600	31.9642	32.1558	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	35.2700	35.1629	35.3771	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	14.3131	14.2462	14.3800	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4992	0.4867	0.5117	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.3983	0.3975	0.3992	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4467	0.4346	0.4588	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.7165	0.7162	0.7167	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.3300	0.3296	0.3304	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.8281	0.8117	0.8446	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.8075	0.8071	0.8079	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	1.5327	1.4883	1.5771	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	0.5681	0.5504	0.5858	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.6300	1.6196	1.6404	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.4340	1.4333	1.4346	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	3.5362	3.5312	3.5413	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	0.6952	0.6950	0.6954	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.4508	3.4250	3.4767	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	1.4365	1.4338	1.4392	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	warm	accelerate	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	7.1046	7.0521	7.1571	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	12.2865	12.2538	12.3192	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	4.3873	4.3863	4.3883	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	8.0835	8.0583	8.1088	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	308.5873	307.5517	309.6229	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	2.9204	2.9200	2.9208	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	390.9341	388.2654	393.6029	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	281.4833	278.8746	284.0921	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	45.3584	45.2104	45.5063	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	56.9348	56.8129	57.0567	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	56.9492	56.7108	57.1875	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	223.1629	221.8304	224.4954	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	11.2046	10.8175	11.5917	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	12.8627	12.6196	13.1058	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	5.0077	4.8038	5.2117	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	6.3021	6.2700	6.3342	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	58.3034	55.0525	61.5542	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	75.6733	74.3304	77.0162	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	24.7084	24.5496	24.8671	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	36.6437	36.2908	36.9967	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	113.1373	112.5096	113.7650	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	152.6291	150.2437	155.0146	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	50.7066	49.7100	51.7033	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	74.6737	72.2950	77.0525	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4637	0.4629	0.4646	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.3517	0.3513	0.3521	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	1.1663	1.1479	1.1846	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	1.0377	1.0046	1.0708	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.9686	0.9600	0.9771	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.6773	0.6750	0.6796	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	2.3046	2.2846	2.3246	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	2.0118	2.0104	2.0133	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.8687	1.8629	1.8746	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.4775	1.4312	1.5237	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	4.4798	4.4563	4.5033	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	4.0042	3.9758	4.0325	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	3.6978	3.6938	3.7017	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.1040	3.1025	3.1054	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	9.1559	9.0271	9.2846	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	openblas	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	8.5477	8.2733	8.8221	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	0.8900	0.8871	0.8929	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	0.6527	0.6513	0.6542	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	0.9294	0.9254	0.9333	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	62.6105	62.0596	63.1613	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	0.4741	0.4679	0.4804	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	73.9577	73.1504	74.7650	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	97.6608	97.3758	97.9458	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	13.3038	13.2867	13.3208	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	15.6590	15.6529	15.6650	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	24.0312	24.0200	24.0425	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	78.9416	78.3637	79.5196	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	11.1841	11.0654	11.3029	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	8.0040	7.7892	8.2188	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	4.9116	4.8779	4.9454	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	3.1425	3.0521	3.2329	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	29.0185	28.9450	29.0921	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	32.0571	31.8721	32.2421	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	20.2142	19.9963	20.4321	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	12.7950	12.7454	12.8446	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	92.7917	92.7500	92.8333	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	69.0148	68.2358	69.7938	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	42.3033	42.1458	42.4608	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	26.7644	26.6779	26.8508	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.3546	0.1925	0.5167	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.4692	0.4688	0.4696	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4615	0.4613	0.4617	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	1.0107	0.9300	1.0913	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.3287	0.3283	0.3292	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.9146	0.9146	0.9146	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.8094	0.8088	0.8100	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	1.9729	1.8650	2.0808	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	0.6121	0.6117	0.6125	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.8142	1.7979	1.8304	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	2.5556	2.5421	2.5692	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	4.8688	4.7854	4.9521	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	1.8485	1.8337	1.8633	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.7854	3.7592	3.8117	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	4.7210	4.6854	4.7567	2	2	1	0.000e+00
+v0.8a	boundary-p1	blas_replay	cold	accelerate	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	10.8702	10.7488	10.9917	2	2	1	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	22.6254	22.5067	24.0408	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	6.7704	6.7483	7.2929	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	11.6515	11.5942	12.4692	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	341.3591	335.9842	350.5108	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	3.2771	3.2342	3.2783	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	429.5525	425.4021	434.2938	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	306.7475	305.6867	308.2796	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	50.3449	49.7808	50.7883	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	63.6500	63.2521	63.8363	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	62.0065	61.5921	62.2858	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	241.8046	241.1708	243.5021	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	11.7829	11.6367	11.8283	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	13.4794	13.3567	13.5417	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	5.2604	5.1917	5.2887	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	6.7065	6.6242	6.7654	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	62.5965	60.2479	67.8229	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	82.0410	80.8038	83.8187	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	26.6546	26.5225	27.0542	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	39.0629	38.3537	39.9863	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	271.8996	202.2637	348.4513	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	337.8425	322.6742	393.2217	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	55.3573	54.8050	62.6688	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	80.1212	79.1888	80.9392	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4756	0.4742	0.4821	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.3787	0.3783	0.3838	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	1.1067	1.1054	1.1342	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	1.0196	1.0183	1.0358	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.9210	0.9200	0.9646	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.7306	0.7296	0.8558	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	2.1931	2.1887	2.3208	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	2.0131	2.0104	2.3500	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.8067	1.8033	1.8425	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.4958	1.4938	1.5371	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	4.6998	4.6871	4.7496	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	4.1469	4.1433	4.2458	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	3.7911	3.7783	4.1279	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.1036	3.0342	3.1567	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	9.5254	9.1533	9.6192	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	openblas	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	8.5666	8.2458	8.6629	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	1.1547	0.8942	1.8542	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	0.7333	0.5642	0.9250	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	1.1033	0.8567	1.3492	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	117.8312	106.8375	393.8833	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	0.4508	0.4446	0.9442	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	137.0915	131.4496	494.1850	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	206.6744	87.5371	225.7496	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	22.6187	13.5396	23.8912	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	28.5658	16.1071	29.4308	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	69.3806	23.9817	123.5900	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	145.8531	65.7475	161.9950	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	9.3723	9.2150	18.6079	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	4.5908	3.6313	12.3025	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	4.6536	4.5650	11.3821	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	2.1654	1.6375	4.7788	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	21.0779	18.4842	137.6821	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	20.3196	15.4333	96.3442	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	17.3021	17.1271	32.0146	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	7.7065	6.9746	23.0658	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	82.0846	78.4867	234.9404	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	32.0850	31.6342	115.4646	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	35.3121	34.8708	35.8129	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	14.3091	14.0983	20.3133	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.2145	0.1571	0.6229	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.4458	0.3979	0.5283	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4346	0.3738	0.4746	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.7951	0.7162	0.8137	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.3010	0.2692	0.3346	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.8873	0.8104	0.9204	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.7579	0.6742	0.8075	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	1.6414	1.5425	1.7450	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	0.5731	0.4979	0.6083	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.7742	1.6171	1.8400	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.3940	1.2992	1.5467	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	3.7965	3.6971	3.9500	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	0.6706	0.5658	0.8108	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.7341	3.4729	3.9400	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	1.4331	1.3746	1.9900	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	warm	accelerate	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	7.6968	7.5346	8.2717	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	14.4790	14.3367	14.9154	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	4.9373	4.8717	4.9671	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	9.1048	8.9842	9.1063	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	341.0627	335.5146	346.9438	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	3.2775	3.2342	3.2779	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	431.1846	419.9558	437.5379	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	310.5806	305.5050	402.4783	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	50.9265	50.3275	51.5617	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	64.4931	63.4854	64.9079	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	63.0798	61.7212	63.5300	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	246.6659	243.0133	324.9537	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	17.1981	13.1588	27.9475	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	17.8265	15.1146	37.6696	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	6.1517	5.5550	16.5596	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	8.3290	7.0879	13.3513	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	149.4592	112.5317	178.2808	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	158.2964	124.8629	183.9892	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	56.8482	29.9867	75.5454	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	54.8600	42.0392	90.9496	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	332.9283	177.2588	373.2204	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	366.5002	292.1367	388.0846	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	130.5165	79.1413	163.3954	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	126.4205	80.7558	174.6433	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.6063	0.5167	1.0150	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.4415	0.3913	0.8879	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	1.2754	1.2592	2.9075	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	1.1414	1.1221	2.3142	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	1.0494	1.0079	1.5279	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	0.8617	0.7550	2.0771	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	2.7609	2.4987	5.2967	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	2.3775	2.1083	4.1700	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	2.0640	1.8558	4.0592	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	1.6079	1.4571	2.3112	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	5.2960	4.7204	7.4896	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	4.8786	4.2517	6.9183	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	4.2652	3.7342	6.9025	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	3.4175	2.9733	6.9013	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	12.0644	9.5863	14.5721	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	openblas	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	10.5895	8.6817	13.8392	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s00-dgemvN324x25	dgemv	324x25	trans N, lda 324, inc 2,2, beta one	100	9	call	3.0292	0.8500	3.7412	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s01-dgemvN324x9	dgemv	324x9	trans N, lda 324, inc 2,2, beta one	100	9	call	0.5737	0.5488	0.6096	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s02-dgemvT324x25	dgemv	324x25	trans T, lda 324, inc 2,2, beta one	100	9	call	1.4933	1.0596	2.5471	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s03-dgemmT25x88	dgemm	25x88x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	134.3939	126.2488	429.1733	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s04-dgemvT324x9	dgemv	324x9	trans T, lda 324, inc 2,2, beta one	100	9	call	0.5252	0.5225	1.1863	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s05-dgemmT25x112	dgemm	25x112x2269	trans T,N, ld 2269,2495,101, beta zero	100	9	call	170.1106	164.7842	548.6096	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s06-dgemmN2269x112	dgemm	2269x112x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	214.8966	213.0592	706.2383	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s07-dgemmT9x88	dgemm	9x88x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	25.8569	13.3675	58.9808	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s08-dgemmT9x112	dgemm	9x112x775	trans T,N, ld 775,2495,101, beta zero	100	9	call	27.7090	15.7971	62.0579	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s09-dgemmN775x112	dgemm	775x112x9	trans N,N, ld 775,101,2495, beta zero	100	9	call	69.1077	24.4162	181.3725	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	hse-s10-dgemmN2269x88	dgemm	2269x88x25	trans N,N, ld 2269,101,2495, beta zero	100	9	call	166.2708	165.7492	499.9975	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	b12-Ti-proj1-T4727x18	dgemv	4727x18	trans T, lda 4727, inc 1,1, beta zero	100	9	call	26.4404	13.8217	51.0883	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	b12-Ti-vnlac0-N4727x18	dgemv	4727x18	trans N, lda 4727, inc 1,1, beta zero	100	9	call	21.1779	13.9025	41.5321	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	b12-O-proj1-T4727x8	dgemv	4727x8	trans T, lda 4727, inc 1,1, beta zero	100	9	call	8.5441	5.5479	17.8279	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	b12-O-vnlac0-N4727x8	dgemv	4727x8	trans N, lda 4727, inc 1,1, beta zero	100	9	call	8.2691	4.1867	18.6104	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331gam-Ti-proj1-T21108x18	dgemv	21108x18	trans T, lda 21108, inc 1,1, beta zero	100	9	call	127.0827	56.7213	244.5558	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331gam-Ti-vnlac0-N21108x18	dgemv	21108x18	trans N, lda 21108, inc 1,1, beta zero	100	9	call	131.0173	41.9613	200.8996	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331gam-O-proj1-T21108x8	dgemv	21108x8	trans T, lda 21108, inc 1,1, beta zero	100	9	call	53.8717	26.8567	101.9521	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331gam-O-vnlac0-N21108x8	dgemv	21108x8	trans N, lda 21108, inc 1,1, beta zero	100	9	call	37.7679	15.0888	106.7663	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331std-Ti-proj1-T42215x18	dgemv	42215x18	trans T, lda 42215, inc 1,1, beta zero	100	9	call	286.3885	112.9846	510.1746	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331std-Ti-vnlac0-N42215x18	dgemv	42215x18	trans N, lda 42215, inc 1,1, beta zero	100	9	call	285.5773	93.4033	335.9717	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331std-O-proj1-T42215x8	dgemv	42215x8	trans T, lda 42215, inc 1,1, beta zero	100	9	call	128.7638	47.4342	196.8113	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	g331std-O-vnlac0-N42215x8	dgemv	42215x8	trans N, lda 42215, inc 1,1, beta zero	100	9	call	53.8831	26.0846	130.4142	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N324x9	dgemv	324x9	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.5181	0.1913	2.0396	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T324x9	dgemv	324x9	trans T, lda 324, inc 1,1, beta zero	100	9	call	0.5256	0.4687	1.0463	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N324x25	dgemv	324x25	trans N, lda 324, inc 1,1, beta zero	100	9	call	0.4655	0.4604	2.7867	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T324x25	dgemv	324x25	trans T, lda 324, inc 1,1, beta zero	100	9	call	1.4048	0.9196	4.3137	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N648x9	dgemv	648x9	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.3368	0.3292	2.1983	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T648x9	dgemv	648x9	trans T, lda 648, inc 1,1, beta zero	100	9	call	1.2344	0.9087	2.9338	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N648x25	dgemv	648x25	trans N, lda 648, inc 1,1, beta zero	100	9	call	0.8339	0.7575	5.2433	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T648x25	dgemv	648x25	trans T, lda 648, inc 1,1, beta zero	100	9	call	6.1140	1.8279	10.9925	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N1296x9	dgemv	1296x9	trans N, lda 1296, inc 1,1, beta zero	100	9	call	1.0827	0.5758	4.0125	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T1296x9	dgemv	1296x9	trans T, lda 1296, inc 1,1, beta zero	100	9	call	2.9287	1.7992	7.6025	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N1296x25	dgemv	1296x25	trans N, lda 1296, inc 1,1, beta zero	100	9	call	5.2880	2.5088	13.8029	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T1296x25	dgemv	1296x25	trans T, lda 1296, inc 1,1, beta zero	100	9	call	8.2215	4.6138	18.5133	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N2592x9	dgemv	2592x9	trans N, lda 2592, inc 1,1, beta zero	100	9	call	3.4363	1.8317	6.8971	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T2592x9	dgemv	2592x9	trans T, lda 2592, inc 1,1, beta zero	100	9	call	5.8060	3.7663	11.0654	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-N2592x25	dgemv	2592x25	trans N, lda 2592, inc 1,1, beta zero	100	9	call	9.2231	4.5779	23.9833	16	2	8	0.000e+00
+v0.8a	boundary-p8	blas_replay	cold	accelerate	ladder-T2592x25	dgemv	2592x25	trans T, lda 2592, inc 1,1, beta zero	100	9	call	15.2975	9.8458	32.7867	16	2	8	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	56.9354	52.3250	61.5458	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	60.6812	55.7041	65.6584	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	16.1854	15.0292	17.3416	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	17.7771	16.4334	19.1208	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	31.4541	29.4375	33.4708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	32.6146	30.7584	34.4708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	100.5875	96.0417	105.1334	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	106.3542	102.9542	109.7542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	56.5166	55.0958	57.9375	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	58.4000	57.5625	59.2375	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	120.7396	119.6166	121.8625	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	119.2896	119.2375	119.3417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	847.6937	845.7458	849.6416	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	838.6229	838.5667	838.6792	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	60.3813	60.3667	60.3958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	63.4999	63.3708	63.6291	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	119.0750	118.7250	119.4250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	120.5354	120.3667	120.7042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1527.0291	1526.5625	1527.4958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1516.8520	1516.5208	1517.1833	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	220.7604	220.5500	220.9709	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	223.0333	222.4667	223.6000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	440.0521	439.8375	440.2667	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	441.8521	441.6292	442.0750	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	4609.2751	4599.0334	4619.5167	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	4388.4042	4383.7458	4393.0625	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	135.8479	135.5416	136.1542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	141.4438	140.6750	142.2125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	265.0208	264.2000	265.8417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	268.2730	268.1959	268.3500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	7994.3521	7881.5667	8107.1375	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	7828.2500	7821.1792	7835.3208	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	492.5437	492.4166	492.6708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	497.0437	496.2084	497.8791	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	984.3333	983.4791	985.1875	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	openblas	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	990.1750	985.3875	994.9625	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	91.2250	89.7583	92.6917	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	73.4333	70.4166	76.4500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	31.3730	30.3167	32.4292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	24.3250	24.2167	24.4333	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	53.1895	50.3083	56.0708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	43.8083	43.0250	44.5916	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	100.5896	100.5250	100.6542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	81.8126	78.7542	84.8709	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	69.6021	67.6000	71.6042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	51.4875	48.8500	54.1250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	108.0958	107.8459	108.3458	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	89.9521	89.1750	90.7292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1153.7229	1153.7167	1153.7292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	916.8375	915.6625	918.0125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	119.6542	118.2542	121.0542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	100.5062	100.0000	101.0125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	201.6958	201.3333	202.0583	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	157.1895	157.0833	157.2958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1203.8791	1202.4083	1205.3500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1030.4792	1029.5541	1031.4042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	236.1855	235.8750	236.4959	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	201.9437	201.6583	202.2292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	395.0250	394.8375	395.2125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	338.2083	338.0958	338.3209	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	6170.6979	6170.3292	6171.0666	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	6211.0291	6208.9166	6213.1416	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	260.0291	257.6375	262.4208	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	195.1250	189.3000	200.9500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	436.9937	436.4917	437.4958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	338.6812	337.5000	339.8625	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	6158.9000	6149.8500	6167.9500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	6268.3208	6253.5458	6283.0958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	509.1542	506.2541	512.0542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	432.5333	431.8667	433.2000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	858.3104	855.2958	861.3250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	warm	accelerate	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	728.1229	725.1583	731.0875	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	51.7917	51.7875	51.7958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	55.8791	55.5625	56.1958	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	15.1104	15.1042	15.1166	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	16.5251	16.5209	16.5292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	29.4583	29.4333	29.4833	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	30.8875	30.8250	30.9500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	96.4708	96.3416	96.6000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	103.2292	102.7875	103.6708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	54.9437	54.8958	54.9916	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	57.7000	57.4292	57.9708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	119.6417	119.4417	119.8417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	119.2959	119.1209	119.4708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	917.5896	916.4250	918.7542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	903.3937	903.3292	903.4583	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	60.7083	60.4250	60.9917	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	63.9333	63.8959	63.9708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	119.7563	119.4542	120.0584	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	122.5021	120.9667	124.0375	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1597.2500	1596.6500	1597.8500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1581.9376	1581.3334	1582.5417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	221.8062	220.7625	222.8500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	225.2271	225.1125	225.3417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	451.7667	449.8084	453.7250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	444.2521	444.0709	444.4333	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	4748.7979	4745.0125	4752.5833	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	4589.5980	4589.1917	4590.0042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	137.4271	136.9416	137.9125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	144.4021	144.1208	144.6833	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	273.2541	273.2333	273.2750	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	277.8980	276.0667	279.7292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	8178.1792	8173.6000	8182.7584	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	7987.0229	7984.0208	7990.0250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	505.2105	501.9459	508.4750	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	506.9271	504.6875	509.1667	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	1022.0479	1020.5667	1023.5292	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	openblas	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	1014.4792	1013.6875	1015.2708	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	92.6167	92.5292	92.7042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	76.2750	76.1750	76.3750	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	29.5042	29.2541	29.7542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	24.3750	24.2500	24.5000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	54.2167	53.8083	54.6250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	42.8771	42.7750	42.9792	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	100.7000	100.6166	100.7833	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	84.9084	84.8584	84.9584	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	69.4437	67.5208	71.3667	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	48.6250	48.5625	48.6875	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	108.6146	108.5000	108.7291	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	90.2959	90.2834	90.3083	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1141.3521	1132.5917	1150.1125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	905.3000	904.3625	906.2375	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	122.1480	121.9834	122.3125	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	99.9437	98.7916	101.0959	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	201.9854	201.7708	202.2000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	159.0417	157.9958	160.0875	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1192.9437	1189.9625	1195.9250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1016.7624	1013.9791	1019.5458	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	234.6730	234.3459	235.0000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	200.2083	199.5625	200.8542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	391.0562	388.5583	393.5541	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	333.6187	333.5792	333.6583	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	6069.6209	6044.9875	6094.2542	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	6132.0625	6125.0250	6139.1000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	258.8625	258.7250	259.0000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	193.7708	189.7334	197.8083	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	433.9334	433.2167	434.6500	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	336.1271	334.6500	337.6042	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	6253.0188	6198.7167	6307.3208	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	6278.2937	6260.2458	6296.3417	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	512.0063	509.7292	514.2834	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	434.1083	432.6167	435.6000	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	867.3250	866.3250	868.3250	2	2	1	0.000e+00
+v0.8a	zgemm-p1	blas_replay	cold	accelerate	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	733.2667	732.0458	734.4875	2	2	1	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	119.9354	80.8042	142.3334	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	89.9896	85.5958	98.7792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	24.3875	23.2250	28.0041	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	27.4020	25.4333	29.3709	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	47.9646	45.5333	49.2292	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	47.9416	47.5500	51.8542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	138.3438	137.9708	139.5792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	138.0667	131.5750	139.2583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	67.6562	67.5083	70.7416	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	70.2167	67.7041	71.2041	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	137.5958	136.8916	140.3500	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	134.4188	132.3750	135.5125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1180.3958	1099.0750	1190.4583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1248.6771	1087.3708	1272.9875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	68.6395	67.4000	70.4792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	71.7500	70.7458	72.4625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	133.7604	132.0917	134.3208	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	136.0521	133.9500	136.9791	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1951.1229	1811.8041	1974.0375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1912.9125	1826.0000	1961.4708	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	249.8791	246.5875	252.4917	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	251.7333	248.7625	254.3333	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	498.0145	492.2709	501.3166	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	500.0562	493.5250	501.6958	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	8329.1771	8264.9959	8500.1166	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	5340.0917	5321.5834	5360.7667	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	151.6854	150.8917	152.8583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	158.2167	157.2750	160.3209	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	295.9604	295.4000	297.1417	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	300.4604	298.7459	301.8250	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	11035.6375	10926.0541	11114.8125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	9031.9104	9022.6125	9046.6375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	552.4062	551.4791	553.6541	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	557.1437	555.6375	559.0667	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	1145.2708	1125.1000	1158.7875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	openblas	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	1139.0062	1130.0209	1153.6291	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	114.8751	95.0250	191.9209	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	86.7459	74.8959	98.5792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	40.0771	34.2667	43.9792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	28.9791	24.9875	34.1208	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	65.3792	56.1291	75.2875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	48.8083	45.3500	56.1334	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	130.8479	104.9667	140.9083	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	93.2355	87.1542	99.0084	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	73.5312	69.6875	85.1041	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	53.6416	50.6708	59.0416	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	129.0396	114.6583	137.6666	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	98.9604	90.1583	101.4958	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	2987.2730	2283.5666	3318.7083	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1781.3729	1556.1167	1923.0291	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	137.7521	129.2959	165.5542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	104.6021	98.0750	114.6291	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	235.4563	227.9125	265.4167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	180.7688	169.4208	196.5084	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	2175.0584	1877.9875	4927.7000	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1741.6083	1145.3750	1983.9375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	323.3750	244.7709	454.3333	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	259.9709	207.8500	344.9542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	564.8229	425.7459	671.6958	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	430.0833	347.1667	877.7750	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	10306.5500	9469.9333	19382.7334	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	10639.2313	9211.0166	12885.9167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	320.8542	284.3333	380.6500	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	257.4625	216.3666	408.5208	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	586.9250	524.2125	672.9500	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	445.7625	381.0584	498.8416	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	10528.4250	8986.9125	25726.6083	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	9469.3771	6561.3584	9832.2166	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	626.8042	503.2833	698.0125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	516.3021	432.5667	548.8000	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	1008.2916	851.6500	1178.6208	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	warm	accelerate	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	770.0729	721.8500	986.5958	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	67.1917	64.7125	69.2167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	65.7208	62.6042	66.2917	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	17.1230	16.8708	17.4750	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	18.7312	18.3875	18.8958	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	33.4917	32.9333	34.0792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	35.0230	34.4166	35.5792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	112.1375	107.9084	114.3042	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	119.7917	114.6958	121.8000	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	62.3499	61.3375	64.6334	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	65.2854	63.8292	72.3542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	139.3770	135.5459	141.9875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	138.5938	133.9750	142.1125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1305.6896	1126.7167	1345.5583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1061.1666	1048.7625	1099.4709	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	70.3876	67.7250	72.7916	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	73.7542	71.4167	75.5458	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	148.8250	142.6875	152.0916	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	149.3312	145.2042	152.3125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1995.3041	1859.9834	2017.6167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1816.7042	1780.0666	1831.3250	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	264.3250	258.0500	267.6041	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	263.9896	260.9375	267.1417	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	527.8917	521.0958	543.1625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	530.7021	515.9250	577.8750	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	8359.2417	8253.6875	8533.5333	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	5363.4625	5340.5750	5393.4208	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	169.9209	165.4833	173.4250	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	172.2958	170.8208	174.6417	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	339.1167	335.6584	345.9375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	335.3021	329.9000	344.7792	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	10897.6771	10879.0000	10944.3042	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	9041.0812	9026.0167	9056.8084	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	591.4208	589.0375	593.8042	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	585.6229	582.1167	587.9375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	1187.8021	1184.8083	1194.2583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	openblas	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	1160.4479	1158.2792	1170.0542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-orth-CN56x8x592	zgemm	56x8x592	trans C,N, ld 592,592,56, beta one	10	7	call	95.5563	90.6875	99.7125	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-eddav-NN592x8x56	zgemm	592x8x56	trans N,N, ld 592,56,592, beta one	10	7	call	78.7771	70.5000	80.7916	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-subcn-CN16x8x592	zgemm	16x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	34.2896	32.2334	36.4625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-subnn-NN592x8x16	zgemm	592x8x16	trans N,N, ld 592,40,592, beta zero	10	7	call	24.7792	24.0542	26.0459	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-subcn-CN32x8x592	zgemm	32x8x592	trans C,N, ld 592,592,40, beta one	10	7	call	55.9626	53.7167	59.2209	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n8-subnn-NN592x8x32	zgemm	592x8x32	trans N,N, ld 592,40,592, beta zero	10	7	call	45.3687	43.9375	47.1916	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-orth-CN56x16x592	zgemm	56x16x592	trans C,N, ld 592,592,56, beta one	10	7	call	106.0897	96.3875	124.2250	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-eddav-NN592x16x56	zgemm	592x16x56	trans N,N, ld 592,56,592, beta one	10	7	call	89.2791	82.1542	93.9333	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-subcn-CN32x16x592	zgemm	32x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	69.1083	64.5792	76.4167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-subnn-NN592x16x32	zgemm	592x16x32	trans N,N, ld 592,80,592, beta zero	10	7	call	52.0272	49.6500	55.8875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-subcn-CN64x16x592	zgemm	64x16x592	trans C,N, ld 592,592,80, beta one	10	7	call	118.0375	104.1542	129.8625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	b12-n16-subnn-NN592x16x64	zgemm	592x16x64	trans N,N, ld 592,80,592, beta zero	10	7	call	94.1521	87.6125	96.5417	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-orth-CN224x8x2363	zgemm	224x8x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	2727.2875	2275.6625	3299.5209	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-eddav-NN2363x8x224	zgemm	2363x8x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1684.5812	1362.3167	1961.0583	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-subcn-CN16x8x2363	zgemm	16x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	124.8563	116.0625	130.4083	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-subnn-NN2363x8x16	zgemm	2363x8x16	trans N,N, ld 2363,40,2363, beta zero	10	7	call	94.8771	86.3167	100.8000	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-subcn-CN32x8x2363	zgemm	32x8x2363	trans C,N, ld 2363,2363,40, beta one	10	7	call	218.4333	209.9208	222.6625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n8-subnn-NN2363x8x32	zgemm	2363x8x32	trans N,N, ld 2363,40,2363, beta zero	10	7	call	168.8875	164.8750	174.6875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-orth-CN224x16x2363	zgemm	224x16x2363	trans C,N, ld 2363,2363,224, beta one	10	7	call	1940.4000	1740.6500	4973.6333	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-eddav-NN2363x16x224	zgemm	2363x16x224	trans N,N, ld 2363,224,2363, beta one	10	7	call	1614.1562	1147.1416	2015.7708	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-subcn-CN32x16x2363	zgemm	32x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	266.5958	251.2458	312.6708	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-subnn-NN2363x16x32	zgemm	2363x16x32	trans N,N, ld 2363,80,2363, beta zero	10	7	call	230.7396	215.4708	251.0375	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-subcn-CN64x16x2363	zgemm	64x16x2363	trans C,N, ld 2363,2363,80, beta one	10	7	call	472.8813	433.4666	559.2417	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	s221-n16-subnn-NN2363x16x64	zgemm	2363x16x64	trans N,N, ld 2363,80,2363, beta zero	10	7	call	399.2958	338.0667	1085.7250	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-orth-CN504x8x5277	zgemm	504x8x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	10371.3937	9712.0875	16211.5791	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-eddav-NN5277x8x504	zgemm	5277x8x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	10449.8501	9055.7458	11141.1667	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-subcn-CN16x8x5277	zgemm	16x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	293.4792	263.4541	406.0875	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-subnn-NN5277x8x16	zgemm	5277x8x16	trans N,N, ld 5277,40,5277, beta zero	10	7	call	224.6688	195.8792	291.7625	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-subcn-CN32x8x5277	zgemm	32x8x5277	trans C,N, ld 5277,5277,40, beta one	10	7	call	552.6458	436.1709	704.0750	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n8-subnn-NN5277x8x32	zgemm	5277x8x32	trans N,N, ld 5277,40,5277, beta zero	10	7	call	415.8333	366.3917	495.4167	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-orth-CN504x16x5277	zgemm	504x16x5277	trans C,N, ld 5277,5277,504, beta one	10	7	call	10388.6042	8953.9791	25017.6833	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-eddav-NN5277x16x504	zgemm	5277x16x504	trans N,N, ld 5277,504,5277, beta one	10	7	call	9342.9938	6602.2500	9813.0542	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-subcn-CN32x16x5277	zgemm	32x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	590.3396	505.8334	672.1791	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-subnn-NN5277x16x32	zgemm	5277x16x32	trans N,N, ld 5277,80,5277, beta zero	10	7	call	480.5958	423.6917	572.1833	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-subcn-CN64x16x5277	zgemm	64x16x5277	trans C,N, ld 5277,5277,80, beta one	10	7	call	975.5708	850.9542	1202.7083	16	2	8	0.000e+00
+v0.8a	zgemm-p8	blas_replay	cold	accelerate	g331-n16-subnn-NN5277x16x64	zgemm	5277x16x64	trans N,N, ld 5277,80,5277, beta zero	10	7	call	782.2500	724.1709	990.4916	16	2	8	0.000e+00

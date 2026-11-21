@@ -1,0 +1,50 @@
+# v0.7: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.7	launch-ledger.txt	2026-11-16T14:38:01Z	S1-sp-armpl	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.505214	27.4478	1	16	-107.30644851	3.42	5.21		fileproviderd 41.0%; Finder 32.5%
+v0.7	launch-ledger.txt	2026-11-16T14:38:33Z	S2-sp-armpl-zroute	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.40754	27.4710	1	16	-107.30644851	6.48	7.62	mds_stores 152.2%	fileproviderd 52.0%
+v0.7	launch-ledger.txt	2026-11-16T14:44:46Z	D1-1-ref	tio2-pbe-sp	v06r-neon	8	1	1	std	completed	COMPLETE	31.979707	30.7231	1	16	-107.30644851	3.70	9.42	contactsd 142.0%; AddressBookSourceSync 96.1%; fileproviderd 85.2%; cloudd 51.4%	fileproviderd 32.6%
+v0.7	launch-ledger.txt	2026-11-16T14:45:20Z	D1-2-armpl	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.239013	27.6274	1	16	-107.30644851	9.42	11.53	fileproviderd 58.1%; mds_stores 54.1%; bird 35.8%; cloudd 32.3%	fileproviderd 31.8%
+v0.7	launch-ledger.txt	2026-11-16T14:45:51Z	D1-3-armpl	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.14814	27.5990	1	16	-107.30644851	11.53	10.24	mds_stores 98.2%; fileproviderd 34.7%	fileproviderd 38.9%
+v0.7	launch-ledger.txt	2026-11-16T14:46:23Z	D1-4-ref	tio2-pbe-sp	v06r-neon	8	1	1	std	completed	COMPLETE	31.803111	30.5344	1	16	-107.30644851	10.24	10.88	mds_stores 91.5%; fileproviderd 43.7%	corespotlightd 119.6%
+v0.7	launch-ledger.txt	2026-11-16T14:46:57Z	D1-5-ref	tio2-pbe-sp	v06r-neon	8	1	1	std	completed	COMPLETE	31.945823	30.6983	1	16	-107.30644851	10.88	10.27	corespotlightd 90.2%; mds_stores 66.7%	mds_stores 53.1%; corespotlightd 39.8%
+v0.7	launch-ledger.txt	2026-11-16T14:47:31Z	D1-6-armpl	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.207809	27.6258	1	16	-107.30644851	10.27	10.52	mds_stores 76.5%; fileproviderd 45.4%; cloudd 30.6%	mds_stores 67.6%
+v0.7	launch-ledger.txt	2026-11-16T14:48:02Z	D3-1-off	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.151489	27.6007	1	16	-107.30644851	11.76	12.16	mds_stores 90.3%; fileproviderd 43.1%; cloudd 31.9%	
+v0.7	launch-ledger.txt	2026-11-16T14:48:34Z	D3-2-route	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.06701	27.5212	1	16	-107.30644851	12.16	11.94	mds_stores 115.7%; cloudd 31.4%	cloudd 39.7%; fileproviderd 33.6%
+v0.7	launch-ledger.txt	2026-11-16T14:49:05Z	D3-3-route	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.051993	27.4700	1	16	-107.30644851	11.94	12.31	mds_stores 80.9%	Finder 34.2%
+v0.7	launch-ledger.txt	2026-11-16T14:49:36Z	D3-4-off	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.217039	27.6706	1	16	-107.30644851	12.31	11.11	mds_stores 86.2%	
+v0.7	launch-ledger.txt	2026-11-16T14:50:08Z	D3-5-off	tio2-pbe-sp	v07-armpl	8	1	1	std	completed	COMPLETE	29.08792	27.5205	1	16	-107.30644851	11.27	10.77	mds_stores 81.1%	
+v0.7	launch-ledger.txt	2026-11-16T14:50:39Z	D3-6-route	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.072467	27.5377	1	16	-107.30644851	10.77	10.76	mds_stores 79.7%	fileproviderd 52.4%
+v0.7	launch-ledger.txt	2026-11-16T14:51:40Z	D2-1-cand	tio2-hse06-fw	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	5194.018842	5191.0076	1	2	-132.28535682	7.66	9.57	mds_stores 60.4%	fileproviderd 62.6%; cloudd 38.6%
+v0.7	launch-ledger.txt	2026-11-16T16:18:48Z	D2-2-ref	tio2-hse06-fw	v06r-neon	8	1	1	std	completed	COMPLETE	6501.895157	6498.9811	1	2	-132.28535675	7.16	10.35		fileproviderd 62.6%; cloudd 48.1%; spindump 46.3%
+v0.7	launch-ledger.txt	2026-11-16T18:07:13Z	D2-3-ref	tio2-hse06-fw	v06r-neon	8	1	1	std	completed	COMPLETE	6495.043881	6492.1902	1	2	-132.28535702	10.35	9.74	mds_stores 66.7%; cloudd 64.9%; spindump 60.8%; fileproviderd 58.2%	fileproviderd 71.6%; cloudd 51.3%; Finder 35.5%
+v0.7	launch-ledger.txt	2026-11-16T19:55:30Z	D2-4-cand	tio2-hse06-fw	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	5260.941032	5257.8292	1	2	-132.28535681	9.74	10.97	fileproviderd 69.6%; WindowServer 31.5%; mds_stores 30.8%	fileproviderd 90.6%; cloudd 53.5%
+v0.7	launch-ledger.txt	2026-11-16T21:24:08Z	D2-5-cand	tio2-hse06-fw	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	5276.18371	5273.1796	1	2	-132.28535678	7.63	9.69	WindowServer 32.7%	cloudd 63.9%; fileproviderd 56.9%
+v0.7	launch-ledger.txt	2026-11-16T22:52:06Z	D2-6-ref	tio2-hse06-fw	v06r-neon	8	1	1	std	completed	COMPLETE	6513.700504	6510.8069	1	2	-132.28535686	9.69	9.48	cloudd 60.4%; fileproviderd 31.7%; WindowServer 31.4%	fileproviderd 82.7%; cloudd 30.2%
+v0.7	launch-ledger.txt	2026-11-17T00:41:14Z	E1-hse-conv	tio2-hse06-sp	v07-armpl-zroute	8	1	1	std	SIGTERM	INCOMPLETE	14504.891057		0	7		7.36		WindowServer 35.5%	
+v0.7	launch-ledger.txt	2026-11-17T08:24:05Z	E2-1-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.397791	39.0292	1	16	-107.30644851	2.73	6.48	fileproviderd 90.0%	
+v0.7	launch-ledger.txt	2026-11-17T08:24:48Z	E2-2-final	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.445789	27.7525	1	16	-107.30644851	6.48	8.01	fileproviderd 69.5%; bird 58.8%; cloudd 47.5%; WindowServer 31.6%	fileproviderd 64.2%
+v0.7	launch-ledger.txt	2026-11-17T08:25:19Z	E2-3-final	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.173969	27.6162	1	16	-107.30644851	8.01	9.47	mds_stores 137.8%; WindowServer 30.0%	fileproviderd 42.6%
+v0.7	launch-ledger.txt	2026-11-17T08:25:51Z	E2-4-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.243173	38.9822	1	16	-107.30644851	9.47	10.17	mds_stores 66.7%; cloudd 41.8%; fileproviderd 32.0%	fileproviderd 35.3%
+v0.7	launch-ledger.txt	2026-11-17T08:26:33Z	E2-5-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.058446	38.8167	1	16	-107.30644851	10.17	9.95	mds_stores 68.7%; WindowServer 31.1%; cloudd 30.7%	fileproviderd 34.7%
+v0.7	launch-ledger.txt	2026-11-17T08:27:16Z	E2-6-final	tio2-pbe-sp	v07-armpl-zroute	8	1	1	std	completed	COMPLETE	29.302464	27.6416	1	16	-107.30644851	9.95	11.82	mds_stores 56.1%; fileproviderd 41.8%	
+v0.7	launch-ledger.txt	2026-11-17T08:27:47Z	E3-1-stock	tio2-pbe-sp	none	8	1	1		no record										
+v0.7	launch-ledger.txt	2026-11-17T08:29:56Z	E3-1-stock	tio2-pbe-sp	none	8	1	1	std	completed		40.09562	38.7157	1	16	-107.30644851	3.26	6.26		
+v0.7	launch-ledger.txt	2026-11-17T08:30:39Z	E3-2-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.191492	38.8960	1	16	-107.30644851	6.26	8.25	mds_stores 87.2%; WindowServer 30.4%	WindowServer 32.3%
+v0.7	launch-ledger.txt	2026-11-17T08:31:21Z	E3-3-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.376082	38.9474	1	16	-107.30644851	8.25	9.77	mds_stores 75.9%; fileproviderd 32.2%	Finder 36.0%; mds_stores 33.7%; WindowServer 30.0%
+v0.7	launch-ledger.txt	2026-11-17T08:32:04Z	E3-4-stock	tio2-pbe-sp	none	8	1	1	std	completed		40.021522	38.7902	1	16	-107.30644851	9.77	10.38	fileproviderd 55.6%; mds_stores 50.6%; cloudd 43.5%; spotlightknowledged.updater 41.3%; bird 37.0%	corespotlightd 129.2%
+v0.7	launch-ledger.txt	2026-11-17T08:32:46Z	E3-5-stock	tio2-pbe-sp	none	8	1	1	std	completed		40.047571	38.7852	1	16	-107.30644851	10.38	10.79	fileproviderd 86.9%; corespotlightd 73.9%; bird 30.2%	mds_stores 37.0%
+v0.7	launch-ledger.txt	2026-11-17T08:33:28Z	E3-6-base	tio2-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	40.050708	38.8017	1	16	-107.30644851	10.79	11.13	mds_stores 117.0%	mds_stores 39.3%
+v0.7	launch-ledger.txt	2026-11-17T09:09:34Z	F0-si2	si2	v07r	1	1	1	std	completed	COMPLETE	0.937965	0.1153	1	12	-8.28298469	7.02	6.78	WindowServer 44.3%	fileproviderd 69.8%; WindowServer 49.3%
+v0.7	launch-ledger.txt	2026-11-17T09:09:38Z	F0-pbe	tio2-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	32.628681	30.9698	1	16	-107.30644851	6.78	9.72	WindowServer 40.4%	Mail 87.7%; WindowServer 44.7%; codex 40.7%

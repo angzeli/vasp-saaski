@@ -1,0 +1,19 @@
+# v0.4-shared-host: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.4-shared-host	(no ledger)	2026-11-10T10:34:10Z	A1-tio2-r4-nc1	tio2-pbe	vmb-v040-off	4	1	1	std	completed	COMPLETE	397.213978	27.3328	11	83	-107.29576162	9.83	10.50	esp-benchmark-engine 398.7%; WindowServer 51.7%; Claude Helper (Renderer) 33.5%	esp-benchmark-engine 394.9%; WindowServer 58.8%; fileproviderd 50.3%; cloudd 36.4%
+v0.4-shared-host	(no ledger)	2026-11-10T10:40:48Z	A2-tio2-r8-nc1	tio2-pbe	vmb-v040-off	8	1	1	std	completed	COMPLETE	470.788773	33.4195	11	85	-107.29573807	10.50	21.54	esp-benchmark-engine 392.9%; WindowServer 61.0%; fileproviderd 38.6%	esp-benchmark-engine 391.5%; fileproviderd 57.3%; WindowServer 52.0%; python 31.0%
+v0.4-shared-host	(no ledger)	2026-11-10T10:48:40Z	A3-tio2-r8-nc4	tio2-pbe	vmb-v040-off	8	4	1	std	completed	COMPLETE	468.132907	32.9472	11	83	-107.29576162	21.54	16.52	esp-benchmark-engine 397.1%; fileproviderd 82.6%; tailspind 62.6%; WindowServer 55.0%	esp-benchmark-engine 387.4%; fileproviderd 53.5%
+v0.4-shared-host	(no ledger)	2026-11-10T10:57:06Z	A5-co3o4-r8-nc1	co3o4-pbe	vmb-v040-off	8	1	1	std	completed	COMPLETE	4734.800068	577.0343	5	59	-385.99963713	12.99	28.01	esp-benchmark-engine 398.8%; WindowServer 46.8%; python 37.1%	esp-benchmark-engine 395.5%; mds_stores 42.2%; WindowServer 38.3%; spindump 32.4%
+v0.4-shared-host	(no ledger)	2026-11-10T12:16:41Z	A6-tio2-r8-nc1-force-check	tio2-pbe	vmb-v040-force-check	8	1	1	std	SIGTERM	INCOMPLETE	1256.618194	116.9651	9	74	-107.29483055	21.27	13.28	esp-benchmark-engine 395.8%; Claude Helper (Renderer) 39.4%; WindowServer 38.4%; Claude Helper 32.8%; deleted_helper 32.6%	esp-benchmark-engine 388.0%; WindowServer 44.0%

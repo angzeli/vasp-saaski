@@ -1,0 +1,24 @@
+# v0.5 replay host log: one row per step of a replay (one configuration in one mode), from
+# the replay's host-state.tsv, by the workspace tool tools/extract_extras.py (#52).
+# replay, mode, config: as in the replays extract. class: what the replay's driver called
+# the host at that step (quiet, or exploratory when it was not). waited_s: how long the
+# driver waited for a quiet host before the step. wall_s: the step's wall time. exit: its
+# exit status. *_before, *_after: the host's memory pressure level, free memory, 1-min
+# load average and count of busy processes around the step, as the driver recorded them.
+version	replay	n	mode	config	class	waited_s	wall_s	exit	pressure_level_before	free_percent_before	load1_before	busy_processes_before	pressure_level_after	free_percent_after	load1_after	busy_processes_after
+v0.5	blas-quiet/r1	1	warm	openblas	quiet	1340	14.2	0	1	69	1.84	0	1	69	1.71	0
+v0.5	blas-quiet/r1	2	warm	accelerate	quiet	0	3.5	0	1	69	1.71	0	1	69	1.89	0
+v0.5	blas-quiet/r1	3	warm	accelerate	quiet	0	3.5	0	1	69	1.89	0	1	69	1.98	0
+v0.5	blas-quiet/r1	4	warm	openblas	quiet	0	14.3	0	1	69	1.98	0	1	69	2.08	0
+v0.5	blas-quiet/r1	5	cold	openblas	quiet	45	15.8	0	1	69	1.82	0	1	69	1.64	0
+v0.5	blas-quiet/r1	6	cold	accelerate	quiet	0	4.2	0	1	69	1.64	0	1	69	1.59	0
+v0.5	blas-quiet/r1	7	cold	accelerate	quiet	0	4.2	0	1	69	1.59	0	1	69	1.62	0
+v0.5	blas-quiet/r1	8	cold	openblas	exploratory	0	14.8	0	1	69	1.62	0	1	68	1.52	1
+v0.5	blas-quiet/r1	9	batch	openblas	quiet	0	0.1	0	1	68	1.64	0	1	68	1.64	0
+v0.5	blas-quiet/r1	10	batch	accelerate	quiet	15	0.0	0	1	68	1.65	0	1	68	1.65	0
+v0.5	blas-quiet/r2-p8	1	cold	openblas	quiet	512	20.1	0	1	69	2.0	0	1	66	4.19	0
+v0.5	blas-quiet/r2-p8	2	cold	accelerate	exploratory	271	13.5	0	1	67	1.99	0	1	67	3.55	3
+v0.5	blas-quiet/r2-p8	3	cold	accelerate	exploratory	1807	13.6	0	1	68	2.49	0	1	67	3.5	3
+v0.5	blas-quiet/r2-p8	4	cold	openblas	exploratory	858	19.6	0	1	67	1.99	0	1	67	4.28	2
+v0.5	blas-quiet/r2-p8	5	warm	openblas	exploratory	1807	18.9	0	1	68	2.43	1	1	68	4.44	1
+v0.5	blas-quiet/r3-p8	1	cold	openblas	quiet	979	19.8	0	1	80	1.98	0	1	79	4.32	0

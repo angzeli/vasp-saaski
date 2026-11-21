@@ -1,0 +1,100 @@
+# v0.8a: one row per launch, in launch order, from the runner's records by the workspace
+# tool tools/extract_runs.py (#52). ledger: the launch ledger the line is in.
+# case, manifest: the input case and the binary manifest the launcher was given.
+# ranks, ncore, kpar: the run settings the launcher recorded. binary: the VASP variant.
+# outcome: the runner's reason for the run's end ("completed" for a normal exit;
+# "no record" when the launch left no run directory, or the label was launched again and
+# the directory holds that later run). evidence: the backend evidence status.
+# elapsed_s: runner launch to exit. loop_plus_s: VASP's last LOOP+ (real time), empty when
+# the run printed none; for a relaxation it is the last ionic step's. ionic_steps: LOOP+
+# lines printed. scf_steps: electronic steps printed, over all ionic steps. toten_eV: the
+# last TOTEN.
+# load1_*: the 1-min load average in the host snapshot before/after the run; busy_*:
+# processes other than VASP at >= 30% of a core in it. Empty where no snapshot was taken.
+version	ledger	launched_utc	label	case	manifest	ranks	ncore	kpar	binary	outcome	evidence	elapsed_s	loop_plus_s	ionic_steps	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after
+v0.8a	launch-ledger.txt	2026-11-17T15:08:14Z	W-b12	b12-k664-pbe-wave	v07r	8	1	1	std	completed	COMPLETE	20.599371	19.1164	1	16	-107.30667679	11.84	17.93	fileproviderd 69.1%; WindowServer 45.9%	
+v0.8a	launch-ledger.txt	2026-11-17T15:08:36Z	W-g331s	g331-pbe-wave	v07r	8	1	1	std	completed	COMPLETE	1346.246128	1337.4810	1	19	-966.00198135	16.97	10.80	fileproviderd 34.8%	fileproviderd 90.9%; FPCKService 63.7%; cloudd 48.2%
+v0.8a	launch-ledger.txt	2026-11-17T15:31:05Z	W-g331g	g331-pbe-wave	v08g-v07r	8	1	1	gam	completed	COMPLETE	461.351598	456.7943	1	20	-966.00198170	10.80	10.12	fileproviderd 57.5%; FPCKService 57.0%	FPCKService 90.6%; fileproviderd 42.7%; cloudd 33.9%
+v0.8a	launch-ledger.txt	2026-11-17T15:38:48Z	R-v331	v331-relax	v08g-v07r	8	1	1		no record										
+v0.8a	launch-ledger.txt	2026-11-17T15:58:10Z	R-v331	v331-relax	v08g-v07r	8	1	1	gam	completed	COMPLETE	5182.094348	119.8661	30	220	-845.45786099	6.43	8.71		TextThumbnailExtension 61.4%; cloudd 59.5%
+v0.8a	launch-ledger.txt	2026-11-17T17:24:35Z	W-v331	v331-pbeu-wave	v08g-v07r	8	1	1	gam	completed	COMPLETE	449.16642	444.7964	1	20	-845.45785918	8.71	8.41	fileproviderd 60.6%; bird 48.6%; claude 41.8%; cloudd 35.3%; nsurlsessiond 33.1%; mds_stores 30.7%	fileproviderd 110.4%
+v0.8a	launch-ledger.txt	2026-11-17T17:37:05Z	P-g331g	g331-hse-probe	v08g-v07r	8	1	1	gam	completed	COMPLETE	570.537084	565.4291	1	1	-1196.01576816	2.41	12.55	fileproviderd 98.8%; cloudd 30.3%	fileproviderd 71.6%; WindowServer 35.2%
+v0.8a	launch-ledger.txt	2026-11-17T18:33:34Z	S-g331s-pbe-1-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	982.250474	973.6584	1	19	-966.00198135	4.40	8.34		
+v0.8a	launch-ledger.txt	2026-11-17T18:49:58Z	S-g331s-pbe-2-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1289.991465	1281.1553	1	19	-966.00198135	8.34	9.47	mds_stores 88.6%	mediaanalysisd 107.9%; peopled 81.4%; contactsd 59.4%
+v0.8a	launch-ledger.txt	2026-11-17T19:11:30Z	S-g331s-pbe-3-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1305.153551	1296.7334	1	19	-966.00198135	9.47	11.61	peopled 133.1%; mds_stores 87.9%	
+v0.8a	launch-ledger.txt	2026-11-17T19:33:18Z	S-g331s-pbe-4-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	978.27517	969.6078	1	19	-966.00198135	11.61	8.20	mediaanalysisd 112.9%; mds_stores 98.4%	
+v0.8a	launch-ledger.txt	2026-11-17T19:49:38Z	S-g331s-pbe-5-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	979.996612	971.5124	1	19	-966.00198135	8.20	8.63	mds_stores 94.8%	
+v0.8a	launch-ledger.txt	2026-11-17T20:06:00Z	S-g331s-pbe-6-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1285.011839	1276.5297	1	19	-966.00198135	8.63	9.03	mds_stores 92.7%	
+v0.8a	launch-ledger.txt	2026-11-17T20:27:27Z	S-g331s-hse-1-A	g331-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	1927.64228	1919.0303	1	2	-1190.99357865	9.03	8.72	mds_stores 88.4%	
+v0.8a	launch-ledger.txt	2026-11-17T20:59:39Z	S-g331s-hse-2-B	g331-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1089.249398	1080.2237	1	2	-1190.99357865	8.02	8.32	mds_stores 93.5%	
+v0.8a	launch-ledger.txt	2026-11-17T21:17:53Z	S-g331s-hse-3-B	g331-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1092.844423	1083.8625	1	2	-1190.99357865	7.73	10.32	mds_stores 93.5%	assistant_service 72.4%
+v0.8a	launch-ledger.txt	2026-11-17T21:36:10Z	S-g331s-hse-4-A	g331-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	1921.596611	1912.8432	1	2	-1190.99357865	9.74	8.65	mds_stores 108.1%; assistant_service 84.1%	
+v0.8a	launch-ledger.txt	2026-11-17T22:08:17Z	S-g331s-hse-5-A	g331-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	1919.248638	1910.5320	1	2	-1190.99357865	8.11	9.27	mds_stores 98.2%	airportd 35.0%
+v0.8a	launch-ledger.txt	2026-11-17T22:40:20Z	S-g331s-hse-6-B	g331-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1088.938089	1080.0552	1	2	-1190.99357865	9.27	8.17	mds_stores 133.2%	
+v0.8a	launch-ledger.txt	2026-11-17T22:58:34Z	S-b12-pbe-1-A	b12-k664-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	26.453873	25.8079	1	16	-107.30667679	8.17	8.21	mds_stores 91.1%	
+v0.8a	launch-ledger.txt	2026-11-17T22:59:02Z	S-b12-pbe-2-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.710782	18.7068	1	16	-107.30667679	8.21	8.86		
+v0.8a	launch-ledger.txt	2026-11-17T22:59:24Z	S-b12-pbe-3-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.463287	18.5056	1	16	-107.30667679	8.86	8.22		
+v0.8a	launch-ledger.txt	2026-11-17T22:59:45Z	S-b12-pbe-4-A	b12-k664-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	26.573138	25.9769	1	16	-107.30667679	8.22	9.25		
+v0.8a	launch-ledger.txt	2026-11-17T23:00:13Z	S-b12-pbe-5-A	b12-k664-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	26.39951	25.7224	1	16	-107.30667679	9.25	8.65		
+v0.8a	launch-ledger.txt	2026-11-17T23:00:42Z	S-b12-pbe-6-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.469607	18.5108	1	16	-107.30667679	8.65	8.78		
+v0.8a	launch-ledger.txt	2026-11-17T23:01:03Z	S-b12-hse-1-A	b12-k664-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	5246.949834	5245.0454	1	2	-132.25896793	8.78	8.40		
+v0.8a	launch-ledger.txt	2026-11-18T00:28:32Z	S-b12-hse-2-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1952.516346	1950.4808	1	2	-132.25896794	8.40	8.69		
+v0.8a	launch-ledger.txt	2026-11-18T01:01:07Z	S-b12-hse-3-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1950.670879	1948.5764	1	2	-132.25896795	8.69	9.34		
+v0.8a	launch-ledger.txt	2026-11-18T01:33:40Z	S-b12-hse-4-A	b12-k664-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	5259.581547	5257.6652	1	2	-132.25896793	9.34	8.26		
+v0.8a	launch-ledger.txt	2026-11-18T03:01:22Z	S-b12-hse-5-A	b12-k664-hse-fw	v06a-off	8	1	1	std	completed	COMPLETE	5273.232971	5271.2695	1	2	-132.25896793	8.26	10.59		spotlightknowledged.updater 95.4%; duetexpertd 91.9%
+v0.8a	launch-ledger.txt	2026-11-18T04:29:17Z	S-b12-hse-6-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1955.558074	1953.4381	1	2	-132.25896794	10.59	9.50	spotlightknowledged.updater 94.0%; duetexpertd 84.6%	spotlightknowledged 98.9%
+v0.8a	launch-ledger.txt	2026-11-18T05:01:55Z	S-g331g-pbe-1-A	g331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	435.531802	430.8340	1	20	-966.00198170	9.50	10.64	spotlightknowledged 89.1%	spotlightknowledged 99.1%
+v0.8a	launch-ledger.txt	2026-11-18T05:09:13Z	S-g331g-pbe-2-B	g331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	446.484841	442.1528	1	20	-966.00198170	10.64	9.42	mds_stores 93.9%; spotlightknowledged 89.7%	spotlightknowledged 98.8%
+v0.8a	launch-ledger.txt	2026-11-18T05:16:42Z	S-g331g-pbe-3-B	g331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	445.171308	440.7831	1	20	-966.00198170	9.42	15.33	mds_stores 95.8%; spotlightknowledged 88.4%	spotlightknowledged 99.3%
+v0.8a	launch-ledger.txt	2026-11-18T05:24:09Z	S-g331g-pbe-4-A	g331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	435.173651	430.7502	1	20	-966.00198170	15.33	9.64	mds_stores 125.1%; spotlightknowledged 76.3%	spotlightknowledged 99.1%
+v0.8a	launch-ledger.txt	2026-11-18T05:31:26Z	S-g331g-pbe-5-A	g331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	436.424784	431.9887	1	20	-966.00198170	9.64	8.17	mds_stores 104.0%; spotlightknowledged 86.4%	
+v0.8a	launch-ledger.txt	2026-11-18T05:38:45Z	S-g331g-pbe-6-B	g331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	425.734199	421.5435	1	20	-966.00198171	8.17	8.88	mds_stores 96.7%; claude 37.6%	mediaanalysisd 111.6%
+v0.8a	launch-ledger.txt	2026-11-18T05:45:53Z	S-g331g-hse-1-A	g331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	748.524065	743.7019	1	2	-1190.99371621	8.88	8.52	mediaanalysisd 141.4%; mds_stores 86.3%	
+v0.8a	launch-ledger.txt	2026-11-18T05:58:24Z	S-g331g-hse-2-B	g331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	804.433324	799.3309	1	2	-1190.99371621	9.28	9.08	mds_stores 101.7%	
+v0.8a	launch-ledger.txt	2026-11-18T06:11:52Z	S-g331g-hse-3-B	g331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	809.229915	804.2394	1	2	-1190.99371621	9.08	8.95	mds_stores 95.4%	
+v0.8a	launch-ledger.txt	2026-11-18T06:25:25Z	S-g331g-hse-4-A	g331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	747.02114	742.2642	1	2	-1190.99371621	8.95	8.30	mds_stores 98.1%	
+v0.8a	launch-ledger.txt	2026-11-18T06:37:55Z	S-g331g-hse-5-A	g331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	747.543219	742.7214	1	2	-1190.99371621	8.30	8.37	mds_stores 116.2%	
+v0.8a	launch-ledger.txt	2026-11-18T06:50:26Z	S-g331g-hse-6-B	g331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	805.787684	800.7634	1	2	-1190.99371621	7.78	7.94	mds_stores 125.6%	
+v0.8a	launch-ledger.txt	2026-11-18T07:03:55Z	S-v331-pbe-1-A	v331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	478.931893	474.6203	1	22	-956.67560083	7.94	8.55	mds_stores 68.4%	
+v0.8a	launch-ledger.txt	2026-11-18T07:11:56Z	S-v331-pbe-2-B	v331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	466.727157	462.4993	1	22	-956.67560083	8.55	8.49	mds_stores 97.5%	
+v0.8a	launch-ledger.txt	2026-11-18T07:19:45Z	S-v331-pbe-3-B	v331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	465.068681	460.8504	1	22	-956.67560083	8.49	8.61	mds_stores 102.8%	
+v0.8a	launch-ledger.txt	2026-11-18T07:27:32Z	S-v331-pbe-4-A	v331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	478.378305	473.9663	1	22	-956.67560083	8.61	8.71	mds_stores 100.0%	
+v0.8a	launch-ledger.txt	2026-11-18T07:35:32Z	S-v331-pbe-5-A	v331-pbe-sp	v08g-off	8	1	1	gam	completed	COMPLETE	479.291812	474.8591	1	22	-956.67560083	8.71	8.33	mds_stores 119.6%	
+v0.8a	launch-ledger.txt	2026-11-18T07:43:34Z	S-v331-pbe-6-B	v331-pbe-sp	v08g-v07r	8	1	1	gam	completed	COMPLETE	472.841333	468.5911	1	22	-956.67560083	8.33	7.93	mds_stores 99.2%; claude 71.4%	
+v0.8a	launch-ledger.txt	2026-11-18T07:51:29Z	S-v331-hse-1-A	v331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	736.974826	732.2613	1	2	-1179.02856515	7.93	8.58	mds_stores 101.5%	
+v0.8a	launch-ledger.txt	2026-11-18T08:03:49Z	S-v331-hse-2-B	v331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	792.066966	787.1592	1	2	-1179.02856515	8.58	8.61	mds_stores 99.0%	duetexpertd 96.3%
+v0.8a	launch-ledger.txt	2026-11-18T08:17:04Z	S-v331-hse-3-B	v331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	792.752255	787.7949	1	2	-1179.02856515	8.08	8.15	mds_stores 92.7%; duetexpertd 84.9%	
+v0.8a	launch-ledger.txt	2026-11-18T08:30:20Z	S-v331-hse-4-A	v331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	734.043189	729.1911	1	2	-1179.02856515	8.15	8.50	mds_stores 105.6%	
+v0.8a	launch-ledger.txt	2026-11-18T08:42:38Z	S-v331-hse-5-A	v331-hse-fw	v08g-off	8	1	1	gam	completed	COMPLETE	736.731709	731.9561	1	2	-1179.02856515	8.50	8.71	mds_stores 102.1%	
+v0.8a	launch-ledger.txt	2026-11-18T08:54:58Z	S-v331-hse-6-B	v331-hse-fw	v08g-v07r	8	1	1	gam	completed	COMPLETE	795.340259	790.3397	1	2	-1179.02856515	8.71	8.61	mds_stores 114.6%	
+v0.8a	launch-ledger.txt	2026-11-18T09:50:40Z	smoke-v08s1-b12-pbe	b12-k664-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	20.502534	19.1608	1	16	-107.30667679	2.29	4.11		
+v0.8a	launch-ledger.txt	2026-11-18T09:51:03Z	smoke-v08s2-b12-pbe	b12-k664-pbe-sp	v08s2	8	1	1	std	completed	COMPLETE	20.400944	19.1184	1	16	-107.30667679	4.11	5.10		
+v0.8a	launch-ledger.txt	2026-11-18T09:59:23Z	G1-g331s-pbe-1-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	1005.060474	996.3510	1	19	-966.00198135	1.99	10.17		Python 99.5%
+v0.8a	launch-ledger.txt	2026-11-18T10:16:10Z	G1-g331s-pbe-2-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1349.210813	1340.0427	1	19	-966.00198135	10.17	9.66	Python 100.0%; mds_stores 94.3%	FPCKService 71.5%
+v0.8a	launch-ledger.txt	2026-11-18T10:38:41Z	G1-g331s-pbe-3-P	g331-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	962.206472	953.2818	1	19	-966.00198135	10.25	8.39	mds_stores 150.3%; FPCKService 80.7%	
+v0.8a	launch-ledger.txt	2026-11-18T10:54:46Z	G1-g331s-pbe-4-P	g331-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	958.200684	949.1504	1	19	-966.00198135	8.39	8.58	mds_stores 93.8%; launchd 32.6%	
+v0.8a	launch-ledger.txt	2026-11-18T11:10:46Z	G1-g331s-pbe-5-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1284.534562	1275.9621	1	19	-966.00198135	8.58	8.54	mds_stores 93.7%	
+v0.8a	launch-ledger.txt	2026-11-18T11:32:13Z	G1-g331s-pbe-6-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	979.450276	970.9607	1	19	-966.00198135	8.54	8.68	mds_stores 92.3%	contactsd 122.9%; AddressBookSourceSync 76.9%
+v0.8a	launch-ledger.txt	2026-11-18T11:48:34Z	G1-g331s-pbe-7-A	g331-pbe-sp	v06a-off	8	1	1	std	completed	COMPLETE	980.838156	972.1308	1	19	-966.00198135	8.68	8.73	AddressBookSourceSync 173.3%; ReportMemoryException 37.5%	
+v0.8a	launch-ledger.txt	2026-11-18T12:04:57Z	G1-g331s-pbe-8-B	g331-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	1294.810356	1286.0230	1	19	-966.00198135	8.73	13.88	mds_stores 94.2%	deleted_helper 34.2%
+v0.8a	launch-ledger.txt	2026-11-18T12:26:34Z	G1-g331s-pbe-9-P	g331-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	961.589785	952.4987	1	19	-966.00198135	13.88	8.53	mds_stores 95.2%; deleted_helper 37.8%	
+v0.8a	launch-ledger.txt	2026-11-18T12:42:38Z	G2-b12-pbe-1-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.486954	18.5186	1	16	-107.30667679	8.53	8.63	mds_stores 91.5%	AddressBookSourceSync 91.9%; contactsdonationagent 69.8%
+v0.8a	launch-ledger.txt	2026-11-18T12:42:59Z	G2-b12-pbe-2-P	b12-k664-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	20.178511	19.2121	1	16	-107.30667679	8.63	8.19	AddressBookSourceSync 112.9%	
+v0.8a	launch-ledger.txt	2026-11-18T12:43:21Z	G2-b12-pbe-3-P	b12-k664-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	20.224617	19.2738	1	16	-107.30667679	8.19	8.43		
+v0.8a	launch-ledger.txt	2026-11-18T12:43:43Z	G2-b12-pbe-4-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.52644	18.5220	1	16	-107.30667679	8.43	8.30		
+v0.8a	launch-ledger.txt	2026-11-18T12:44:05Z	G2-b12-pbe-5-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.522269	18.5853	1	16	-107.30667679	8.30	8.09		
+v0.8a	launch-ledger.txt	2026-11-18T12:44:26Z	G2-b12-pbe-6-P	b12-k664-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	20.214086	19.1924	1	16	-107.30667679	8.09	8.14		
+v0.8a	launch-ledger.txt	2026-11-18T12:52:53Z	G2b-b12-pbe-1-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.516206	18.5701	1	16	-107.30667679	3.36	4.91	fileproviderd 98.8%	
+v0.8a	launch-ledger.txt	2026-11-18T12:53:14Z	G2b-b12-pbe-2-R	b12-k664-pbe-sp	v08s3	8	1	1	std	completed	COMPLETE	20.106057	18.7756	1	16	-107.30667679	4.91	5.78		
+v0.8a	launch-ledger.txt	2026-11-18T12:53:36Z	G2b-b12-pbe-3-R	b12-k664-pbe-sp	v08s3	8	1	1	std	completed	COMPLETE	19.522483	18.5705	1	16	-107.30667679	5.78	6.51		
+v0.8a	launch-ledger.txt	2026-11-18T12:53:57Z	G2b-b12-pbe-4-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.498206	18.5819	1	16	-107.30667679	6.51	6.93		
+v0.8a	launch-ledger.txt	2026-11-18T12:54:19Z	G2b-b12-pbe-5-B	b12-k664-pbe-sp	v07r	8	1	1	std	completed	COMPLETE	19.684014	18.6997	1	16	-107.30667679	6.93	7.52		
+v0.8a	launch-ledger.txt	2026-11-18T12:54:40Z	G2b-b12-pbe-6-R	b12-k664-pbe-sp	v08s3	8	1	1	std	completed	COMPLETE	19.543372	18.5729	1	16	-107.30667679	7.52	7.06		
+v0.8a	launch-ledger.txt	2026-11-18T12:55:02Z	G1s-g331s-pbe-1-P	g331-pbe-sp	v08s1	8	1	1	std	completed	COMPLETE	960.403552	951.4399	1	19	-966.00198135	7.06	8.31		
+v0.8a	launch-ledger.txt	2026-11-18T13:11:04Z	G1s-g331s-pbe-2-R	g331-pbe-sp	v08s3	8	1	1	std	completed	COMPLETE	960.136441	951.0101	1	19	-966.00198135	8.31	8.68	mds_stores 92.3%	deleted_helper 31.6%
+v0.8a	launch-ledger.txt	2026-11-18T13:44:10Z	G3-b12-hse-1-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1948.810679	1946.6925	1	2	-132.25896793	2.64	8.50	mediaanalysisd 150.5%; fileproviderd 83.3%	
+v0.8a	launch-ledger.txt	2026-11-18T14:16:41Z	G3-b12-hse-2-R	b12-k664-hse-fw	v08s3	8	1	1	std	completed	COMPLETE	1951.570535	1949.5334	1	2	-132.25896793	8.50	8.14		
+v0.8a	launch-ledger.txt	2026-11-18T14:49:15Z	G3-b12-hse-3-R	b12-k664-hse-fw	v08s3	8	1	1	std	completed	COMPLETE	1954.786762	1952.7176	1	2	-132.25896795	7.81	10.52		
+v0.8a	launch-ledger.txt	2026-11-18T15:21:52Z	G3-b12-hse-4-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1956.850488	1954.8401	1	2	-132.25896794	10.52	9.01		contactsd 32.7%
+v0.8a	launch-ledger.txt	2026-11-18T15:54:31Z	G3-b12-hse-5-B	b12-k664-hse-fw	v07r	8	1	1	std	completed	COMPLETE	1952.682108	1950.4766	1	2	-132.25896794	8.69	9.18		
+v0.8a	launch-ledger.txt	2026-11-18T16:27:06Z	G3-b12-hse-6-R	b12-k664-hse-fw	v08s3	8	1	1	std	completed	COMPLETE	1951.336198	1949.3261	1	2	-132.25896794	9.18	8.42		
