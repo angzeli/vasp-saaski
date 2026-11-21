@@ -1,0 +1,56 @@
+# v0.8a replay host log: one row per step of a replay (one configuration in one mode), from
+# the replay's host-state.tsv, by the workspace tool tools/extract_extras.py (#52).
+# replay, mode, config: as in the replays extract. class: what the replay's driver called
+# the host at that step (quiet, or exploratory when it was not). waited_s: how long the
+# driver waited for a quiet host before the step. wall_s: the step's wall time. exit: its
+# exit status. *_before, *_after: the host's memory pressure level, free memory, 1-min
+# load average and count of busy processes around the step, as the driver recorded them.
+version	replay	n	mode	config	class	waited_s	wall_s	exit	pressure_level_before	load1_before	busy_processes_before	exempt_cpu_percent_before	pressure_level_after	load1_after	busy_processes_after	exempt_cpu_percent_after
+v0.8a	dgemv-p1	1	warm	openblas	quiet	0	0.1	0	1	2.16	0	13.9	1	2.16	0	8.9
+v0.8a	dgemv-p1	2	warm	accelerate	quiet	0	0.1	0	1	2.16	0	18.1	1	2.16	0	32.3
+v0.8a	dgemv-p1	3	warm	accelerate	quiet	0	0.0	0	1	2.16	0	35.4	1	2.16	0	35.4
+v0.8a	dgemv-p1	4	warm	openblas	quiet	0	0.1	0	1	2.16	0	35.4	1	2.16	0	23.8
+v0.8a	dgemv-p1	5	cold	openblas	quiet	0	0.4	0	1	2.16	0	15.7	1	2.16	0	3.7
+v0.8a	dgemv-p1	6	cold	accelerate	quiet	0	0.4	0	1	2.16	0	2.3	1	2.16	0	1.3
+v0.8a	dgemv-p1	7	cold	accelerate	quiet	0	0.4	0	1	2.16	0	1.3	1	2.16	0	0.3
+v0.8a	dgemv-p1	8	cold	openblas	quiet	0	0.4	0	1	2.16	0	0.3	1	2.16	0	3.1
+v0.8a	dgemv-p8	1	warm	openblas	quiet	0	3.1	0	1	2.16	0	3.1	1	2.47	0	95.0
+v0.8a	dgemv-p8	2	warm	accelerate	quiet	0	3.1	0	1	2.47	0	60.5	1	2.59	0	13.0
+v0.8a	dgemv-p8	3	warm	accelerate	quiet	0	3.1	0	1	2.59	0	13.0	1	2.59	0	14.2
+v0.8a	dgemv-p8	4	warm	openblas	quiet	0	3.2	0	1	2.59	0	14.2	1	2.46	0	7.5
+v0.8a	dgemv-p8	5	cold	openblas	quiet	0	3.6	0	1	2.46	0	7.5	1	2.83	0	1.8
+v0.8a	dgemv-p8	6	cold	accelerate	quiet	0	3.6	0	1	2.83	0	1.8	1	2.83	0	12.4
+v0.8a	dgemv-p8	7	cold	accelerate	quiet	0	3.6	0	1	2.83	0	7.5	1	2.76	0	31.7
+v0.8a	dgemv-p8	8	cold	openblas	quiet	0	3.6	0	1	2.76	0	31.7	1	2.7	0	1.5
+v0.8a	boundary-p1	1	warm	openblas	quiet	45	1.9	0	1	3.38	0	16.3	1	3.38	0	13.9
+v0.8a	boundary-p1	2	warm	accelerate	quiet	0	0.6	0	1	3.38	0	13.9	1	3.38	0	6.9
+v0.8a	boundary-p1	3	warm	accelerate	quiet	0	0.6	0	1	3.38	0	6.5	1	3.27	0	7.8
+v0.8a	boundary-p1	4	warm	openblas	quiet	0	1.9	0	1	3.27	0	5.0	1	3.27	0	11.4
+v0.8a	boundary-p1	5	cold	openblas	quiet	0	2.8	0	1	3.27	0	11.4	1	3.27	0	9.0
+v0.8a	boundary-p1	6	cold	accelerate	quiet	0	1.7	0	1	3.27	0	9.0	1	3.25	0	5.4
+v0.8a	boundary-p1	7	cold	accelerate	quiet	0	1.7	0	1	3.25	0	5.4	1	3.25	0	5.3
+v0.8a	boundary-p1	8	cold	openblas	exploratory	0	2.9	0	1	3.25	0	5.3	1	3.07	2	31.7
+v0.8a	boundary-p8	1	warm	openblas	quiet	45	5.4	0	1	3.48	0	18.1	1	4.0	0	16.5
+v0.8a	boundary-p8	2	warm	accelerate	quiet	15	4.4	0	1	3.48	0	31.1	1	3.28	0	5.5
+v0.8a	boundary-p8	3	warm	accelerate	exploratory	0	4.3	0	1	3.28	0	5.5	1	3.98	1	22.5
+v0.8a	boundary-p8	4	warm	openblas	exploratory	30	5.4	0	1	3.11	0	26.1	1	3.58	1	14.6
+v0.8a	boundary-p8	5	cold	openblas	quiet	106	7.3	0	1	3.29	0	7.0	1	3.67	0	1.5
+v0.8a	boundary-p8	6	cold	accelerate	quiet	15	6.9	0	1	3.3	0	3.8	1	2.94	0	0.1
+v0.8a	boundary-p8	7	cold	accelerate	quiet	0	6.9	0	1	2.94	0	0.1	1	3.35	0	0.9
+v0.8a	boundary-p8	8	cold	openblas	quiet	0	7.0	0	1	3.35	0	0.9	1	3.64	0	4.1
+v0.8a	zgemm-p1	1	warm	openblas	quiet	30	2.8	0	1	2.16	0	11.3	1	2.16	0	6.1
+v0.8a	zgemm-p1	2	warm	accelerate	quiet	15	2.8	0	1	3.17	0	13.2	1	3.16	0	1.1
+v0.8a	zgemm-p1	3	warm	accelerate	quiet	0	2.8	0	1	3.16	0	1.1	1	3.16	0	0.4
+v0.8a	zgemm-p1	4	warm	openblas	quiet	0	2.8	0	1	3.16	0	0.4	1	2.99	0	0.5
+v0.8a	zgemm-p1	5	cold	openblas	quiet	0	3.8	0	1	2.99	0	4.1	1	2.99	0	0.1
+v0.8a	zgemm-p1	6	cold	accelerate	quiet	0	3.7	0	1	2.99	0	0.1	1	2.99	0	0.1
+v0.8a	zgemm-p1	7	cold	accelerate	quiet	0	3.7	0	1	2.99	0	0.1	1	2.99	0	0.1
+v0.8a	zgemm-p1	8	cold	openblas	quiet	0	3.8	0	1	2.99	0	0.1	1	2.91	0	1.4
+v0.8a	zgemm-p8	1	warm	openblas	quiet	0	6.7	0	1	2.91	0	0.9	1	3.4	0	9.0
+v0.8a	zgemm-p8	2	warm	accelerate	quiet	0	8.3	0	1	3.4	0	5.7	1	3.66	0	6.0
+v0.8a	zgemm-p8	3	warm	accelerate	quiet	15	8.3	0	1	3.35	0	6.8	1	3.59	0	0.6
+v0.8a	zgemm-p8	4	warm	openblas	quiet	15	6.6	0	1	3.5	0	3.0	1	3.83	0	3.8
+v0.8a	zgemm-p8	5	cold	openblas	quiet	15	7.8	0	1	3.49	0	2.4	1	3.93	0	0.1
+v0.8a	zgemm-p8	6	cold	accelerate	quiet	30	9.4	0	1	3.3	0	2.0	1	3.58	0	11.5
+v0.8a	zgemm-p8	7	cold	accelerate	quiet	15	9.3	0	1	3.16	0	7.1	1	3.54	0	0.6
+v0.8a	zgemm-p8	8	cold	openblas	quiet	15	7.7	0	1	3.13	0	3.3	1	3.04	0	0.3

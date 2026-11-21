@@ -15,6 +15,9 @@ Files are named `<version>-<kind>.tsv`.
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
+| `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a |
+| `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a |
+| `samples` | one symbol in a sampler dump of a running rank | v0.4, v0.5 |
 
 ## The `runs` extracts for v0.4–v0.8a
 
@@ -82,6 +85,25 @@ Also added afterwards (#52), from the census files of the profiled baseline runs
 - **Seconds are summed over the 8 ranks,** as the census files give them. v0.8c's census
   is rank 0's.
 - Each file's header defines its columns.
+
+## The other extracts for v0.4–v0.8a
+
+Added afterwards as well (#52). Each file's header defines its columns.
+
+- **`rank-reports`:** every field of the backend's report for each rank of each run:
+  the calls it saw, its timers, and the routes and caches the build had. The process
+  block (process ids, host name, executable) is left out, and a library given as a path
+  is written as its file name.
+- **`replay-hosts`:** for each step of a replay, whether its driver classed the host as
+  quiet or exploratory, how long it waited for a quiet host, and the load before and
+  after. Read a replay figure together with its step's class.
+- **`samples`:** the "top of stack" table of macOS `sample` dumps taken of two ranks
+  during profiled runs: which function the samples ended in. The dumps' headers and
+  binary-image lists aren't read out.
+- **`v0.4-shared-host-*`:** v0.4's first session, run on a host shared with another
+  workload: five runs (one of them the 56-atom Co3O4 cell, one stopped), with their
+  ZGEMM census and sampler dumps. `RESULTS-v0.4.md` says these runs are superseded and
+  not used; they are here for completeness, apart from the runs it reports.
 
 ## Notes
 
