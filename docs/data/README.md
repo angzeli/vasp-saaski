@@ -2,8 +2,9 @@
 
 Extracts behind the tables in the `RESULTS` documents, as tab-separated files. Each file
 starts with `#` comment lines that say what it holds, how it was made and what its
-columns mean. They are extracts of what the runs and replays wrote: nothing in them is
-recomputed.
+columns mean. The run files hold what each run wrote, unchanged. The replay files
+summarise each group of output files by its median, minimum and maximum. Nothing else
+is recomputed.
 
 Files are named `<version>-<kind>.tsv`.
 
