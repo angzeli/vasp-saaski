@@ -3,8 +3,8 @@
 ## Unreleased (v0.8)
 
 v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
-five stages, v0.8a to v0.8e. The stages aren't tagged; v0.8.0 is released at
-the end of v0.8e. The plan, fixed before any run, is in
+six stages, v0.8a to v0.8f (v0.8f added 21 Nov 2026, #61). The stages aren't tagged;
+v0.8.0 is released at the end of v0.8f. The plan, fixed before any run, is in
 [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 **Stage v0.8a (18 Nov 2026).**
