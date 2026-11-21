@@ -28,13 +28,9 @@ without an oxygen vacancy, and Co3O4) and fixes the losses the series showed. St
 v0.8a to v0.8d are complete. v0.8e, the full series on the final configuration, is in progress. The stages
 aren't tagged: v0.8.0 is released at the end of v0.8e.
 
-| Release or stage | Focus | Main result | Results |
+| Release | Focus | Main result | Results |
 | --- | --- | --- | --- |
-| v0.8e (in progress) | The full series on the final configuration; converged headline runs | In progress ([#44](https://github.com/angzeli/vasp-saaski/issues/44)) | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
-| v0.8d | A fast path for the tiny DGEMV calls of HSE06's exchange | HSE06 fixed work 1.03–1.05× vs v0.8c | [v0.8 §2.4](docs/RESULTS-v0.8.md) |
-| v0.8c | FFT library chosen per transform kind and grid | `vasp_gam` HSE06 1.16–1.17× vs v0.8b; Co3O4 PBE 1.14–1.15× | [v0.8 §2.3](docs/RESULTS-v0.8.md) |
-| v0.8b | `vasp_gam`'s real-to-complex FFT plans cached | `vasp_gam` HSE06 1.09× vs v0.8a, level with the OpenBLAS start | [v0.8 §2.2](docs/RESULTS-v0.8.md) |
-| v0.8a | v0.7's configuration on four systems; DGEMV routed by stride and size | 12-atom TiO2 HSE06 2.70×, PBE 1.39× vs OpenBLAS; 108-atom PBE 0.76×, then 1.02× with the new route | [v0.8 §2.1](docs/RESULTS-v0.8.md) |
+| v0.8 (in development) | v0.7's configuration on a series of materials, in five stages | v0.8a to v0.8d complete, v0.8e in progress: by stage below | [v0.8](docs/RESULTS-v0.8.md) |
 | **v0.7.0** | ArmPL FFT; ZGEMM routed by shape | HSE06 fixed work **≈2.7×** vs OpenBLAS; PBE 1.40× | [v0.7](docs/RESULTS-v0.7.md) |
 | v0.6.0 | CPU routes on by default; NEON FFTW | HSE06 fixed work ≈2.2×; PBE ≈1.3× | [v0.6](docs/RESULTS-v0.6.md) |
 | v0.5.0 | Call profiles; opt-in CPU routes | DGEMV/DGEMM on Accelerate: 1.76× on HSE06 fixed work | [v0.5](docs/RESULTS-v0.5.md) |
@@ -42,6 +38,19 @@ aren't tagged: v0.8.0 is released at the end of v0.8e.
 | v0.3.0 | Managed 16-rank evidence | Per-rank reports; pinned binary manifests | [v0.3](docs/RESULTS-v0.3.md) |
 | v0.2 | Safety fix (`afb272e`) | v0.1's silent wrong-result defect fixed | [v0.2](docs/RESULTS-v0.2.md) |
 | v0.1 | Metal ZGEMM (`d3be811`) | Si2: GPU results consumed, same TOTEN; slower than the CPU | [v0.1](docs/RESULTS-v0.1.md) |
+
+<details>
+<summary>v0.8 by stage (v0.8a to v0.8e)</summary>
+
+| Stage | Focus | Main result | Results |
+| --- | --- | --- | --- |
+| v0.8e (in progress) | The full series on the final configuration; converged headline runs | In progress ([#44](https://github.com/angzeli/vasp-saaski/issues/44)) | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
+| v0.8d | A fast path for the tiny DGEMV calls of HSE06's exchange | HSE06 fixed work 1.03–1.05× vs v0.8c | [v0.8 §2.4](docs/RESULTS-v0.8.md) |
+| v0.8c | FFT library chosen per transform kind and grid | `vasp_gam` HSE06 1.16–1.17× vs v0.8b; Co3O4 PBE 1.14–1.15× | [v0.8 §2.3](docs/RESULTS-v0.8.md) |
+| v0.8b | `vasp_gam`'s real-to-complex FFT plans cached | `vasp_gam` HSE06 1.09× vs v0.8a, level with the OpenBLAS start | [v0.8 §2.2](docs/RESULTS-v0.8.md) |
+| v0.8a | v0.7's configuration on four systems; DGEMV routed by stride and size | 12-atom TiO2 HSE06 2.70×, PBE 1.39× vs OpenBLAS; 108-atom PBE 0.76×, then 1.02× with the new route | [v0.8 §2.1](docs/RESULTS-v0.8.md) |
+
+</details>
 
 <details>
 <summary>Full status by release</summary>
