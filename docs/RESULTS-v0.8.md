@@ -2,8 +2,9 @@
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
 19 Nov 2026) and v0.8d (§2.4, 20 Nov 2026) complete. v0.8e, the series, has its plan
-(§1's v0.8e amendments of 19 and 20 Nov 2026). Its step 0 is done (§2.5), and its timed
-runs haven't started. Its configuration is T (§2.4).** The plan and every amendment below
+(§1's v0.8e amendments of 19 and 20 Nov 2026). Its step 0 and block 1 of its series are
+done (§2.5; 60 runs, 21 Nov 2026), and block 2 (`s221`) is running. Its configuration is
+T (§2.4).** The plan and every amendment below
 were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in five stages, each with its own PR into `main` (three decided
@@ -682,6 +683,10 @@ over mean B, with the per-pair range in brackets.
 - **The vacancy** (`NUPDOWN = 2`, PBE+U relaxed geometry) ends with the moment spread
   over the three Ti next to the vacancy (0.26, 0.25 and 0.20 μB), not two localised
   Ti³⁺. A and B agree on it.
+  - **Corrected 21 Nov 2026:** those three values are the PBE+U precursor's (`W-v331`:
+    0.256, 0.253 and 0.202 μB). The timed PBE runs give 0.233, 0.231 and 0.161 μB on the
+    same three Ti, here and in v0.8e, and v0.8e's HSE06 runs give 0.244, 0.241 and
+    0.184 μB (§2.5). The description stands.
 - **Disturbance:** a background Spotlight/ML job (`spotlightknowledged`) ran during
   `g331g` PBE runs 2–5. The A runs didn't move, but B's did (422–442 s). That would fit
   the job using the matrix units, though it's an inference. The pairs stay inside the
@@ -1329,7 +1334,8 @@ It passes every v0.8d gate and replaces S for v0.8e.
 
 ### 2.5 v0.8e (from 20 Nov 2026)
 
-Step 0 is done. The timed series hasn't started.
+Step 0 and block 1 of the series are done. Block 2 (`s221`) started on 21 Nov 2026 and
+is running.
 
 #### Step 0: readiness (20 Nov 2026)
 
@@ -1415,3 +1421,115 @@ which is the exchange forces and the rest of the force step.
 - **Projection, not a measurement:** at 20 SCF steps plus forces, with each step costing
   what the fixed-work steps cost, T over S would be 1.033 (`b12`), 1.021 (`g331g`) and
   1.023 (`c14`). The converged runs (#30) measure time to solution.
+
+#### The series, block 1 (20–21 Nov 2026)
+
+Interim: the 60 runs of block 1. Block 2 (`s221`) is running, and its results follow
+here when it ends.
+
+A B B A A B, n = 3 each, PBE then HSE06 fixed work per system, in one chain (20 Nov
+18:18 – 21 Nov 11:07 UTC, 16.8 h against the projected 17 h). A is the v0.5 OpenBLAS
+start and B is T. Times are `LOOP+` in seconds, mean ± SD. The speedup is mean A over
+mean B, with the three pair ratios (runs 1/2, 4/3, 5/6) and the same ratio on whole-job
+elapsed time beside it. Data: `docs/data/v0.8e-summary.tsv`, `v0.8e-runs.tsv` and
+`v0.8e-observables.tsv`.
+
+| System | Functional | A (s) | B (s) | Speedup | Per pair | Whole job |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` (12 atoms, std, 6×6×4) | PBE | 28.38 ± 0.28 | 20.00 ± 0.65 | 1.42× (disturbed, below) | 1.378, 1.412, 1.471 | 1.38× |
+| `b12` | HSE06 | 5,247.5 ± 19.3 | 1,859.5 ± 6.8 | **2.82×** | 2.838, 2.824, 2.805 | 2.82× |
+| `g331s` (108 atoms, Γ, std) | PBE | 973.2 ± 0.3 | 954.1 ± 0.5 | **1.02×** | 1.020, 1.020, 1.020 | 1.02× |
+| `g331s` | HSE06 | 1,915.4 ± 2.9 | 1,031.0 ± 2.7 | **1.86×** | 1.863, 1.855, 1.856 | 1.85× |
+| `g331g` (108 atoms, Γ, gam) | PBE | 429.4 ± 2.7 | 405.5 ± 0.2 | **1.06×** | 1.054, 1.066, 1.057 | 1.06× |
+| `g331g` | HSE06 | 741.8 ± 1.9 | 604.5 ± 0.6 | **1.23×** | 1.224, 1.226, 1.232 | 1.22× |
+| `v331` (O vacancy, 107 atoms, Γ, gam) | PBE | 474.7 ± 1.3 | 446.5 ± 1.1 | **1.06×** | 1.069, 1.060, 1.061 | 1.06× |
+| `v331` | HSE06 | 730.6 ± 3.1 | 597.9 ± 1.8 | **1.22×** | 1.223, 1.220, 1.222 | 1.22× |
+| `c14` (Co3O4, 14 atoms, std, 4×4×4) | PBE | 28.13 ± 0.26 | 22.23 ± 0.08 | **1.27×** | 1.274, 1.254, 1.267 | 1.24× |
+| `c14` | HSE06 | 2,390.7 ± 11.3 | 1,132.6 ± 1.6 | **2.11×** | 2.099, 2.109, 2.124 | 2.11× |
+
+- **All 60 runs completed** and no system's step stopped.
+- **Every pair is `CPU A/B consistent`.** The largest |ΔTOTEN|/N is 1.7e-9 eV/atom
+  (`b12` HSE06). The observables agree within 1 meV and 0.001 μB in every pair.
+- **Every B run declared what §1 fixes:** T's configuration, the selection's digest with
+  0 fallbacks, and the mode `kernel`. The gam runs show real-to-complex cache hits.
+- **A agrees with §2.1's A** on the four systems run there (`g331s` 970–974 and
+  1,911–1,919 s, `g331g` HSE06 742–744 s, `v331` 474–475 and 729–732 s, `b12` HSE06
+  5,245–5,271 s). **T agrees with §2.4's gates** on `b12` HSE06 (1,855.6 s), `g331g`
+  (403.0 and 606.7 s) and `c14` HSE06 (1,130.9 s).
+- **Against the projections in §1:** T on `g331s` HSE06 is 1,031 s (projected about
+  1,000 s), and A on `c14` HSE06 is 2.11× T (projected 1.8–2.7×).
+
+**The serving rules held.** Sums over the 8 ranks of each B run; the three B runs of a
+set give the same counts.
+
+| System | Selected library, PBE | Selected library, HSE06 | Fast path, HSE06 |
+| --- | --- | --- | --- |
+| `b12` | 0 | 0 | 2,426,941,440 |
+| `g331s` | 0 | 0 | 819,092,736 |
+| `g331g` | 148,512 | 2,262,088 | 409,546,368 |
+| `v331` | 164,601 | 2,243,782 | 401,718,660 |
+| `c14` | 153,096 | 35,698 | 896,544,768 |
+
+The fast path served no call on any PBE run.
+
+**Observables.** A and B give the same values at the resolution read (1e-4 eV, 1e-3 μB).
+
+| System | Functional | Highest occupied (eV) | Gap (eV) | Total moment (μB) | Largest site moments (site: μB) |
+| --- | --- | --- | --- | --- | --- |
+| `b12` | PBE | 1.8495 | 2.1108 | — | — |
+| `b12` | HSE06 | 0.8848 | 3.7439 | — | — |
+| `g331s` | PBE | 1.8142 | 2.1434 | 0.000 | — |
+| `g331s` | HSE06 | 0.8503 | 3.7848 | 0.000 | — |
+| `g331g` | PBE | 1.8142 | 2.1435 | 0.000 | — |
+| `g331g` | HSE06 | 0.8503 | 3.7847 | 0.000 | — |
+| `v331` | PBE | 3.9456 | 0.0800 | 2.000 | 15: +0.233, 14: +0.231, 32: +0.161 |
+| `v331` | HSE06 | 4.2378 | 0.3515 | 2.000 | 15: +0.244, 14: +0.241, 32: +0.184 |
+| `c14` | PBE | 6.9717 | 0.3554 | 0.000 | 5: +2.280, 6: −2.280, 7: −0.048 |
+| `c14` | HSE06 | 5.0275 | 2.9415 | 0.000 | 5: +2.630, 6: −2.630, 7: −0.037 |
+
+HSE06 values are after 2 SCF steps, not converged.
+
+- **The vacancy** keeps its moment spread over the three Ti next to it, with either
+  functional. A and B agree on it.
+- **Co3O4** keeps the antiferromagnetic order on the two tetrahedral Co, with a total
+  moment of zero.
+
+**Co3O4's ZGEMM route** (§1's census item; first B run, all ranks): the shape route sent
+7,286 of 502,460 calls to Accelerate on PBE (1.5%) and 1,508 of 74,472 on HSE06 (2.0%).
+
+**Host.** 47 of the 60 runs have a process other than VASP at 30% of a core or more in
+a boundary snapshot, and are flagged in `v0.8e-runs.tsv`. None is dropped.
+
+| System | PBE, flagged | HSE06, flagged |
+| --- | --- | --- |
+| `b12` | 5 of 6 | 3 of 6 |
+| `g331s` | 5 of 6 | 6 of 6 |
+| `g331g` | 6 of 6 | 6 of 6 |
+| `v331` | 6 of 6 | 6 of 6 |
+| `c14` | 2 of 6 | 2 of 6 |
+
+- **Most flags are Spotlight's indexer** (`mds_stores`) at about one core in the opening
+  snapshot, which is taken after the previous run's copy to the external disk. It is
+  absent from most closing snapshots.
+- **A second Spotlight process** (`spotlightknowledged`) held about one core from 03:33
+  to about 05:40 UTC, with a break around 04:25: from the end of `g331s` HSE06 run 4 to
+  `g331g` HSE06 run 4.
+- **Visible in the times in two places only:** `g331g` PBE run 4 (A, 432.5 s against
+  427.3 and 428.3 s), which started with three processes at 76–96% of a core each,
+  and `c14` HSE06's A runs, which rose by 0.9% over the set while B stayed within 0.3%.
+  Every other set's repeats agree within 1%.
+- **`b12` PBE is a disturbed set.** Its six runs were the first of the chain, about 3 min
+  in all, while the host was still settling (load average 5 rising to 10; `WindowServer`,
+  `fileproviderd`, `mdsync` and `peopled` at 35–80% of a core in the snapshots). Both
+  conditions ran slow against their quiet-host times: A 28.4 s against 25.7–26.0 s
+  (§2.1), and T 20.0 s against 18.53 ± 0.07 s (§2.4, D4). It is reported as measured.
+  The user approved a rerun of this set after the series (20 Nov 2026). Its rule is
+  recorded in §1 before it runs.
+
+**How the chain ran.** Block 1 was started on its own (`tools/series08.zsh`, detached),
+not by the driver, so that block 2 waited for the user's word. That came on 21 Nov 2026,
+during block 1. A hand-over driver (`tools/handover-auto08e.zsh`) then waited for block
+1's chain to exit and applied the driver's two conditions: the chain ended normally, and
+no B run failed a declaration check. Both held, and it started block 2 at 11:07:15 UTC,
+5 s after block 1 ended. Its dry runs behaved as intended on four outcomes: block 1
+unfinished, ended cleanly, a failed declaration check, and an existing block 2 log.
