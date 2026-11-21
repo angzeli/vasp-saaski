@@ -11,7 +11,7 @@ docs/data/outputs/<patch>/<label>/OUTCAR    VASP's main output of the run with t
 docs/data/outputs/<patch>/<label>/OSZICAR   VASP's per-step summary of the same run
 ```
 
-A patch is a version (`v0.4` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8e`). A label
+A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8e`). A label
 is the run's name in the `RESULTS` documents and in the `label` column of the patch's
 extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one
 group sit together.
@@ -29,6 +29,8 @@ group sit together.
 
 | Patch | Runs | What it measured | Results |
 | --- | --- | --- | --- |
+| [`v0.1`](v0.1/README.md) | 2 | whether VASP gives the same result with ZGEMM on the GPU | `docs/RESULTS-v0.1.md` |
+| [`v0.2`](v0.2/README.md) | 2 | the same after the safety fix, with the call shapes recorded | `docs/RESULTS-v0.2.md` |
 | [`v0.4`](v0.4/README.md) | 20 | where ZGEMM calls land on a real workload, and the cost of forcing them onto the GPU | `docs/RESULTS-v0.4.md` |
 | [`v0.4-shared-host`](v0.4-shared-host/README.md) | 5 | v0.4's first session, on a shared host; superseded | not used in the results |
 | [`v0.5`](v0.5/README.md) | 25 | where the time goes, and DGEMV/DGEMM on Accelerate | `docs/RESULTS-v0.5.md` |
@@ -48,7 +50,7 @@ A case is a set of inputs. Its name is in the `case` column of the extract.
 
 | Case | What it is |
 | --- | --- |
-| `si2` | a small silicon cell on one rank: a smoke test that a new binary runs and declares its libraries |
+| `si2` | 2-atom silicon, static PBE. In v0.1 to v0.3 it is the case the GPU results were verified on; from v0.5 on it is a one-rank smoke test that a new binary runs and declares its libraries |
 | `tio2-pbe` | anatase TiO2, 12 atoms (Ti4O8), 8×8×4 k-points: a PBE variable-cell relaxation (11 ionic steps) |
 | `tio2-pbe-sp` | the same cell, relaxed: a PBE single point |
 | `tio2-hse06-sp` | the same cell: an HSE06 single point, run to convergence |
@@ -99,6 +101,8 @@ are. Two recur as baselines:
 - **The runner's records and the backend's reports:** they carry process ids, the host
   name and paths. What they record is in the extracts (`-runs.tsv`, `-rank-reports.tsv`).
 - **Launches that left no run directory.** They are listed in the extracts as `no record`.
+- **v0.3:** its two runs were made on the Mac mini, and only their evidence was archived, not
+  their output files. Their figures are in `docs/data/v0.3-runs.tsv`.
 
 `.gitignore` excludes VASP outputs everywhere in the repository. The two file kinds
 here are let through by an exception scoped to `docs/data/outputs/`.
