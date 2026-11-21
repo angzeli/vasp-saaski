@@ -1,0 +1,13 @@
+# v0.3 runs: one row per VASP launch, from the run's own files by the workspace tool
+# tools/extract_early.py. case: si2 is the 2-atom silicon static PBE case.
+# backend_mode: off (ZGEMM stays on the CPU), or on/force (every ZGEMM call goes to the GPU).
+# shadow_check: 1 when each GPU result was checked against a CPU shadow. manifest: the
+# binary manifest, where the launch used one. wall_s: the launcher's wall time (v0.3: the
+# queue's elapsed time for the attempt). vasp_elapsed_s: VASP's own "Elapsed time".
+# loop_plus_s: VASP's LOOP+. zgemm_calls ... check_failed: the backend's counters, summed
+# over the ranks. max_check_ratio: the largest error over tolerance in the shadow check.
+# evidence, ranks_with_consumed: v0.3's per-rank evidence status, and the ranks that
+# consumed a GPU result. Empty where a version's records have no such figure.
+version	launched_utc	label	case	backend_mode	shadow_check	manifest	ranks	outcome	wall_s	vasp_elapsed_s	loop_plus_s	scf_steps	toten_eV	zgemm_calls	gpu_submitted	gpu_completed	gpu_consumed	cpu_calls	checked	check_failed	max_check_ratio	evidence	ranks_with_consumed
+v0.3	2026-11-02T20:30:14Z	J3-si2-r16-off	si2	off	0	vmb-v030-off	16	completed	0.965			12	-8.28298469	10120	0	0	0	10120	0	0		COMPLETE	0
+v0.3	2026-11-02T20:30:20Z	J4-si2-r16-force-check	si2	force	1	vmb-v030-force-check	16	completed	1.594			12	-8.28298469	10120	10120	10120	10120	0	10120	0	1.103655e-01	COMPLETE	16
