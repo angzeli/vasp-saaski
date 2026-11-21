@@ -12,7 +12,7 @@ Files are named `<version>-<kind>.tsv`.
 | --- | --- | --- |
 | `runs` | one VASP run | v0.4–v0.7, v0.8a–v0.8d |
 | `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8d |
-| `census` | one operation and shape in a profiled run | v0.8c |
+| `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
 
@@ -68,6 +68,20 @@ here groups the files of one replay, mode, configuration, shape and measure.
   recalibration (`aborted/…`) and the timing files of its bitwise check.
 - **`v0.7-bitwise.tsv`** is the byte-for-byte comparison itself: 33 results, all
   identical.
+
+## The `census` extracts for v0.4 and v0.5
+
+Also added afterwards (#52), from the census files of the profiled baseline runs on the
+12-atom TiO2 cell. They are where the shares quoted in `RESULTS-v0.4.md` and
+`RESULTS-v0.5.md` come from: which BLAS calls and FFTs the time goes to before any route.
+
+- **`v0.4-census.tsv`:** ZGEMM only, for eight runs: each run's total and its 40 largest
+  shapes.
+- **`v0.5-census.tsv`:** one HSE06 fixed-work run: every BLAS operation, its largest
+  shapes and call sites, and the FFT executes and plans.
+- **Seconds are summed over the 8 ranks,** as the census files give them. v0.8c's census
+  is rank 0's.
+- Each file's header defines its columns.
 
 ## Notes
 

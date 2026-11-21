@@ -1,0 +1,56 @@
+# v0.5 census, from the runs' census files by the workspace tool
+# tools/extract_census_early.py (#52). run: the profiled run's label (docs/data/v0.5-runs.tsv).
+# section: zgemm_total and zgemm_shape (v0.4: ZGEMM calls only); blas_op, blas_shape and
+# blas_site (v0.5: every BLAS operation, its largest shapes and its call sites); fft_total
+# and fft_shape (v0.5: executes; the plan rows are the planning calls). shape: m x n [x k]
+# for BLAS, n0 x n1 x n2 for an FFT. detail: transposes, increments or leading
+# dimensions, alpha and beta; the call site; or an FFT's kind and flags.
+# rank_seconds: seconds inside the calls, summed over the ranks. share_of_rank_time: that
+# over the ranks' summed wall time, as the census file gives it (empty where it gives
+# none). mean_us: the file's mean per call. ranks: ranks that made the call.
+# Profiling adds per-call overhead, so the seconds of very frequent calls are upper bounds.
+version	run	section	op	shape	detail	calls	rank_seconds	share_of_rank_time	mean_us	ranks
+v0.5	H1-hse-fw-profile	blas_op	dgemm			54743040	8697.13	0.0754104		8
+v0.5	H1-hse-fw-profile	blas_op	dgemv			6472477632	46498.1	0.403172		8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x25	trans N, incx 2, incy 2, lda 324, alpha one, beta one, site dllmm_kernel_+124	762347520	10588.3	0.091808	13.889	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x25	trans N, incx 2, incy 2, lda 324, alpha one, beta one, site dllmm_kernel_+176	762347520	10579.2	0.0917297	13.8772	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x9	trans N, incx 2, incy 2, lda 324, alpha one, beta one, site dllmm_kernel_+124	1524695040	7637.14	0.0662195	5.00896	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x9	trans N, incx 2, incy 2, lda 324, alpha one, beta one, site dllmm_kernel_+176	1524695040	7628.3	0.0661429	5.00317	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x25	trans T, incx 2, incy 2, lda 324, alpha one, beta one, site rholm_kernel_+200	316293120	2921.98	0.0253357	9.2382	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x25	trans T, incx 2, incy 2, lda 324, alpha one, beta one, site rholm_kernel_+256	316293120	2918.09	0.025302	9.22592	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	25x88x2269	transa T, transb N, lda 2269, ldb 2495, ldc 101, alpha one, beta zero, site __nonlr_MOD_rpromu_hf+1104	8110080	2773.58	0.0240489	341.991	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x9	trans T, incx 2, incy 2, lda 324, alpha one, beta one, site rholm_kernel_+200	632586240	2112.33	0.0183154	3.33919	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemv	324x9	trans T, incx 2, incy 2, lda 324, alpha one, beta one, site rholm_kernel_+256	632586240	2106.21	0.0182624	3.32953	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	25x112x2269	transa T, transb N, lda 2269, ldb 2495, ldc 101, alpha one, beta zero, site __nonlr_MOD_rpromu_hf+1104	4055040	1835.65	0.0159164	452.685	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	2269x112x25	transa N, transb N, lda 2269, ldb 101, ldc 2495, alpha one, beta zero, site racc0mu_hf__+916	4055040	1361.7	0.0118069	335.805	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	9x88x775	transa T, transb N, lda 775, ldb 2495, ldc 101, alpha one, beta zero, site __nonlr_MOD_rpromu_hf+1104	16220160	878.375	0.00761615	54.1533	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	9x112x775	transa T, transb N, lda 775, ldb 2495, ldc 101, alpha one, beta zero, site __nonlr_MOD_rpromu_hf+1104	8110080	558.226	0.00484022	68.8311	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	775x112x9	transa N, transb N, lda 775, ldb 101, ldc 2495, alpha one, beta zero, site racc0mu_hf__+916	8110080	546.662	0.00473995	67.4052	8
+v0.5	H1-hse-fw-profile	blas_shape	dgemm	2269x88x25	transa N, transb N, lda 2269, ldb 101, ldc 2495, alpha one, beta zero, site racc0mu_hf__+916	2027520	530.384	0.00459881	261.593	8
+v0.5	H1-hse-fw-profile	blas_site	dgemv	2 distinct shapes	dllmm_kernel_+124	2287042560	18225.4	0.158028		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	2 distinct shapes	dllmm_kernel_+176	2287042560	18207.6	0.157873		
+v0.5	H1-hse-fw-profile	blas_site	dgemm	4 distinct shapes	__nonlr_MOD_rpromu_hf+1104	36495360	6045.83	0.0524217		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	2 distinct shapes	rholm_kernel_+200	948879360	5034.31	0.0436511		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	2 distinct shapes	rholm_kernel_+256	948879360	5024.31	0.0435644		
+v0.5	H1-hse-fw-profile	blas_site	dgemm	4 distinct shapes	racc0mu_hf__+916	18247680	2651.3	0.0229887		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	60 distinct shapes	vnlac0__+688	203808	2.51354	2.17942e-05		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	60 distinct shapes	vnlac0__+784	203808	2.03382	1.76347e-05		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	60 distinct shapes	__nonl_MOD_proj1_+980	113088	1.09045	9.45502e-06		
+v0.5	H1-hse-fw-profile	blas_site	dgemv	60 distinct shapes	__nonl_MOD_proj1_+1080	113088	0.88737	7.69413e-06		
+v0.5	H1-hse-fw-profile	fft_total	execute			159738499	28712.6	0.248959		
+v0.5	H1-hse-fw-profile	fft_total	plan			159739019	6980.39	0.060525		
+v0.5	H1-hse-fw-profile	fft_shape	execute	24x24x60	dft_3d, sign 1, howmany 1, flags 64, in place	80600940	14534.1	0.126021	180.321	
+v0.5	H1-hse-fw-profile	fft_shape	execute	24x24x60	dft_3d, sign -1, howmany 1, flags 64, in place	79078320	14154.6	0.122731	178.995	
+v0.5	H1-hse-fw-profile	fft_shape	execute	30x30x80	dft_3d, sign 1, howmany 1, flags 64, in place	45736	18.9107	0.000163969	413.475	
+v0.5	H1-hse-fw-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 64, in place	11944	4.81927	4.17865e-05	403.488	
+v0.5	H1-hse-fw-profile	fft_shape	execute	30x30x80	dft_3d, sign 1, howmany 1, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	24x24x60	dft_3d, sign -1, howmany 1, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	24x24x60	dft_3d, sign 1, howmany 1, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 480, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 480, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 420, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 420, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 648, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 567, flags 0, in place	0	0	0		
+v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 648, flags 0, in place	0	0	0		
