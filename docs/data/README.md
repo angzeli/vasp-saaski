@@ -10,7 +10,7 @@ Files are named `<version>-<kind>.tsv`.
 
 | Kind | What a row is | Versions |
 | --- | --- | --- |
-| `runs` | one VASP run | v0.4–v0.7, v0.8a–v0.8d |
+| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8d |
 | `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8d |
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
@@ -18,6 +18,8 @@ Files are named `<version>-<kind>.tsv`.
 | `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a |
 | `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a |
 | `samples` | one symbol in a sampler dump of a running rank | v0.4, v0.5 |
+| `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
+| `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
 
 ## The `runs` extracts for v0.4–v0.8a
 
@@ -105,6 +107,28 @@ Added afterwards as well (#52). Each file's header defines its columns.
   ZGEMM census and sampler dumps. `RESULTS-v0.4.md` says these runs are superseded and
   not used; they are here for completeness, apart from the runs it reports.
 
+## The extracts for v0.1–v0.3
+
+v0.1 to v0.3 are the Metal ZGEMM versions: complex matrix products sent to the GPU. Their
+records have their own form, so their files have their own columns (#58).
+
+- **`v0.1-runs.tsv`, `v0.2-runs.tsv`, `v0.3-runs.tsv`:** two runs each of the 2-atom
+  silicon case, one with the backend off and one with every ZGEMM call forced onto the
+  GPU and checked against a CPU shadow. A row has the times, the energy, and the
+  backend's counters: calls seen, sent to the GPU, consumed, checked, and failed.
+  v0.1 and v0.2 ran on one rank on the MacBook; v0.3 ran on 16 ranks on the Mac mini.
+- **`v0.2-bench-summary.tsv`, `v0.2-bench-raw.tsv`:** the shape-replay benchmark behind
+  `RESULTS-v0.2.md` §3: OpenBLAS on the CPU against the Metal ZGEMM on 17 synthetic
+  shapes, 7 repetitions each, in two sessions (`baseline`, and `hostconv` after that
+  version's one optimisation). The summary has medians and quartiles per shape; the raw
+  file has every repetition with the GPU path's stages.
+- **`v0.2-zgemm-shapes.tsv`:** the 39 distinct ZGEMM shapes VASP issued in the forced
+  run, with their counts and times. Dimensions only, no values.
+- **Times in these runs aren't a speed comparison.** The forced runs include the shadow
+  check, and the documents say so.
+- **v0.3's whole-job time** here is the queue's elapsed time for the attempt. The
+  runner's own figure, which `RESULTS-v0.3.md` quotes, isn't in the archived records.
+
 ## Notes
 
 - **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors,
@@ -112,4 +136,3 @@ Added afterwards as well (#52). Each file's header defines its columns.
 - **The files of v0.8b–v0.8d** were made with their stages. Their `runs` files carry more
   columns (pairs, comparisons, what each run declares), and their replay files have their
   own layouts. Their headers define them.
-- **v0.1–v0.3** used an earlier harness with a different record and aren't covered.
