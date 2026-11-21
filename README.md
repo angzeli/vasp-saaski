@@ -30,7 +30,7 @@ aren't tagged: v0.8.0 is released at the end of v0.8e.
 
 | Release or stage | Focus | Main result | Results |
 | --- | --- | --- | --- |
-| v0.8e (in progress) | The full series on the final configuration; converged headline runs | In progress (#44) | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
+| v0.8e (in progress) | The full series on the final configuration; converged headline runs | In progress ([#44](https://github.com/angzeli/vasp-saaski/issues/44)) | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
 | v0.8d | A fast path for the tiny DGEMV calls of HSE06's exchange | HSE06 fixed work 1.03–1.05× vs v0.8c | [v0.8 §2.4](docs/RESULTS-v0.8.md) |
 | v0.8c | FFT library chosen per transform kind and grid | `vasp_gam` HSE06 1.16–1.17× vs v0.8b; Co3O4 PBE 1.14–1.15× | [v0.8 §2.3](docs/RESULTS-v0.8.md) |
 | v0.8b | `vasp_gam`'s real-to-complex FFT plans cached | `vasp_gam` HSE06 1.09× vs v0.8a, level with the OpenBLAS start | [v0.8 §2.2](docs/RESULTS-v0.8.md) |
