@@ -714,6 +714,125 @@ It's the one exception to "never retried", for a set the host disturbed (§2.5).
   - **The first rerun is reported as measured** beside the others whatever the second
     shows.
 
+**Amended 22 Nov 2026, stage v0.8f, before any of its runs: its plan, its code, build G,
+step 0 and the chain.** Agreed with the user on 21 Nov 2026 (Parts 1 and 2) and 22 Nov 2026
+(Parts 3 and 4). Tracking: #61; PR #64. None of its four parts can change T, and nothing in
+v0.8e changes.
+
+- **Code** (commit `666f1ed`): a build option gives `auto` mode a GPU region, m·n ≥
+  `AUTO_MIN_MN` and m·n·k ≥ `AUTO_MIN_MNK`. It's empty by default, so `auto` still serves
+  every call on the CPU and T's defaults don't change.
+  - **The rank report declares it** (`auto_region`, null when empty), and
+    `scripts/vmb_evidence.py` checks it: well formed, the same on every rank, and an `auto`
+    run without a region sends no call towards the GPU.
+  - **Tests:** calls inside and outside v0.4's region in both orientations, the region off,
+    an invalid override, and the empty default; the declaration and the evidence on rank
+    reports. `make test` passes.
+- **Build G** (`relink-v08f1-std`): T's build defaults plus v0.4's region (m·n ≥ 16,384
+  and m·n·k ≥ 1.5e7), `vasp_std` only. One executable, four manifests: `v08f1-off` (O),
+  `v08f1-force` (F), `v08f1-auto` (R) and `v08f1-check` (forced, with the shadow check).
+  They pin the aggregator copy `tools/vmb_evidence-v08i.py`.
+- **Step 0, from T's PBE runs in v0.8e** (rank 0–7 shape telemetry of `Se-<sys>-pbe-2-B`):
+  - **`s221`:** 0 of 828,639 ZGEMM calls are inside the region. So `s221` has no R runs.
+  - **`g331s`:** 53,560 of 469,368 calls are inside it (6,695 per rank), with 293 s of the
+    8 ranks' 822 s of ZGEMM time: about 3.8% of a rank's 954 s. That's the most R could
+    save if the GPU took no time at all.
+- **One detached chain** (`tools/chain08f.zsh`, log `series-F.log`), CPU-only parts first,
+  the GPU last, so no GPU run comes before a CPU timing. Every launch passed the runner's
+  preflight on 22 Nov 2026 (61 launches).
+  1. **Part 3's probes:** `Pm-<sys>`, one B r2SCAN run per system, untimed.
+  2. **Part 2:** the layout at NCORE 4.
+  3. **Part 3:** r2SCAN.
+  4. **Part 4:** the attribution ladder.
+  5. **Part 1:** the GPU.
+- **Unchanged rules:** one launch at a time through the runner, the memory gate, no
+  retries, `LOOP+` as the measure with elapsed time beside it, host snapshots before and
+  after every run, runs copied to Scratch. A run that isn't complete, or doesn't declare what
+  it should, stops its own step; the next step still runs.
+
+*Part 1, the GPU* (build G, `vasp_std` PBE single point, NCORE 1).
+
+| Step | Case | Order | Runs | Timeout per run |
+| --- | --- | --- | --- | --- |
+| C1 | `s221`, forced with the shadow check, untimed | one run | 1 | 5,400 s |
+| U1 | `s221` | O F F O O F | 6 | O 900 s, F 2,400 s |
+| C2 | `g331s`, forced with the shadow check, untimed | one run | 1 | 10,800 s |
+| U2 | `g331s` | O F R R F O O F R | 9 | O 7,200 s, F and R 5,400 s |
+
+- **Every run declares T's configuration** (as v0.8e's B runs), and the region.
+- **Its evidence must show:** O submits nothing to the GPU; F and R submit as many calls as
+  they consume; R submits exactly the census's 53,560 calls; C1 and C2 pass the shadow
+  check with no failure and a worst err/tol of at most 1. A run that fails this stops its
+  system's step.
+- **Stop rule:** a shadow failure, or a C run that doesn't complete, cancels that system's
+  timed runs.
+- **Passes when** F or R is at least 3% faster than O in every block (U1's three O/F
+  pairs; U2's three O, F, R triples). If nothing passes, "no gain from the GPU" extends to
+  48 and 108 atoms. If R passes on `g331s`, it is a finding: the region stays unshipped in
+  v0.8.0, and the GPU track (#13, #17) takes it up.
+- **Agreement:** every O/F and O/R pair `VASP-verified` by `scripts/compare_runs.py`, with
+  gaps and band edges within 1 meV.
+
+*Part 2, the layout* (8 ranks, NCORE 4, KPAR 1; A against T).
+
+| Step | Case | Order | Runs | Timeout per run |
+| --- | --- | --- | --- | --- |
+| L1 | `b12` PBE | A B B A A B | 6 | 600 s |
+| L2 | `b12` HSE06 fixed work | A B | 2 | 14,400 s |
+| L3 | `g331g` HSE06 fixed work | A B | 2 | 14,400 s |
+
+- **NCORE changes the band groups and the FFT layout,** and so what the routes and the FFT
+  selection see. Here the serving counts are recorded from the rank reports, not required.
+- **Not a gate.** Reported: T over A at NCORE 4 beside NCORE 1's figure, and each build's
+  NCORE 4 time over its NCORE 1 time.
+- **Wording rule:** if T over A at NCORE 4 is within 10% of NCORE 1's, the manuscript says
+  the gain held at both settings on the cases tested. Otherwise it gives both figures and
+  names the layout as a limitation.
+- **Every pair** `CPU A/B consistent`, with gaps and moments within §1's tolerances.
+
+*Part 3, r2SCAN* (NCORE 1; A against T). The cases are each system's PBE single point
+with `METAGGA = R2SCAN` in place of `GGA = PE`; `LASPH = .TRUE.` is already on, and the
+POTCARs (Ti_pv, O, Co) carry the kinetic-energy density.
+
+| Step | Case | Order | Runs | Timeout per run |
+| --- | --- | --- | --- | --- |
+| — | `Pm-<sys>`: one B run per system, untimed | — | 4 | as below |
+| M1 | `b12` | A B B A A B | 6 | 600 s |
+| M2 | `c14` | A B B A A B | 6 | 600 s |
+| M3 | `g331g` (`vasp_gam`) | A B B A A B | 6 | 3,600 s |
+| M4 | `s221` | A B B A A B | 6 | 3,600 s |
+
+- **The probes set the serving rule:** a system's B runs must serve requests from the
+  selected library if its probe did, and none if it didn't.
+- **Budget rule:** M4 is dropped if the probes put the stage above 12 h. The stage is
+  counted as the other parts at their centre estimates (9.65 h: Part 1 4.7, Part 2 2.5,
+  Part 4 2.45), plus the probes' time, plus each six projected as 3 × the probe's `LOOP+` ×
+  (1 + the system's PBE A over T in v0.8e).
+- **Every pair** `CPU A/B consistent`, with gaps and moments within §1's tolerances.
+  Reported: T over A per system, beside its PBE and HSE06 figures.
+
+*Part 4, the attribution ladder* (`c14` HSE06 fixed work, NCORE 1, restarted from `W-c14`).
+One run per rung, in one session, each declaring its own configuration.
+
+| Rung | Manifest | Adds |
+| --- | --- | --- |
+| 1 | `v06a-off` | A, the v0.5 OpenBLAS start |
+| 2 | `v06a-accel-cache` | v0.6: Accelerate BLAS and the FFTW plan cache |
+| 3 | `v07r` | v0.7: the ArmPL FFT and the ZGEMM shape route |
+| 4 | `v08s3` | v0.8a: the DGEMV stride route |
+| 5 | `v08c1` | v0.8c: the FFT library chosen per kind and grid |
+| 6 | `v08d1` | v0.8d: the tiny-DGEMV fast path (T) |
+
+- **v0.8b's change** acts on `vasp_gam` only, so it has no rung here.
+- **Not a gate.** Reported: each rung's `LOOP+` and its step over the rung before. With
+  one run per rung, a step under 1% isn't resolved (v0.8e's repeats spread 0.3–0.9%).
+- **A check on the session:** rungs 1 and 6 against v0.8e's `c14` HSE06 means (2,390.7
+  and 1,132.6 s).
+- **Agreement:** every rung against rung 1, `compare_runs.py --fixed-work`,
+  `CPU A/B consistent`.
+
+*Cost:* 10.3–14.8 h, about 12 h at the centre (#61). Results go to §2.6.
+
 ## 2. Results
 
 ### 2.1 v0.8a (17–18 Nov 2026)
