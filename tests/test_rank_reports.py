@@ -206,6 +206,50 @@ class RankReportTest(unittest.TestCase):
                 self.assertEqual(res['evidence'], 'INVALID', res)
                 self.assertFalse(res['gpu_qualified'])
 
+    def test_auto_region_declared_and_served(self):
+        # v0.8f (#61): the region is declared; a 32x32x32 call inside it goes to the GPU.
+        self.launch(4, calls='0', mode='auto', VMB_AUTO_REGION='1000,30000')
+        res = self.agg(world=4)
+        self.assertEqual(res['evidence'], 'COMPLETE', res)
+        self.assertEqual(res['auto_region'], {'min_mn': 1000.0, 'min_mnk': 30000.0})
+        self.assertEqual(res['totals']['consumed'], 1)
+        self.assertTrue(res['gpu_qualified'])
+
+    def test_auto_region_outside_and_empty(self):
+        # v0.4's region: the 32x32x32 call is outside it and stays on the CPU.
+        self.launch(4, calls='0', mode='auto', VMB_AUTO_REGION='16384,1.5e7')
+        res = self.agg(world=4)
+        self.assertEqual(res['evidence'], 'COMPLETE', res)
+        self.assertEqual(res['auto_region'], {'min_mn': 16384.0, 'min_mnk': 1.5e7})
+        self.assertEqual(res['totals']['gpu_submitted'], 0)
+        self.assertEqual(res['statuses']['auto_cpu'], res['totals']['calls'])
+        self.tearDown()
+        self.setUp()
+        self.launch(4, calls='0', mode='auto')  # the default build: no region
+        res = self.agg(world=4)
+        self.assertEqual(res['evidence'], 'COMPLETE', res)
+        self.assertIsNone(res['auto_region'])
+
+    def test_auto_region_malformed_or_missing(self):
+        for edit in (lambda d: d.__setitem__('auto_region', {'min_mn': -1, 'min_mnk': 5}),
+                     lambda d: d.__setitem__('auto_region', {'min_mn': 0, 'min_mnk': 0}),
+                     lambda d: d.__setitem__('auto_region', {'min_mn': 1}),
+                     lambda d: d.__setitem__('auto_region', '16384')):
+            with self.subTest(edit=edit):
+                self.tearDown()
+                self.setUp()
+                self.assertEqual(self.tampered(edit)['evidence'], 'INVALID')
+        # auto mode that sent a call to the GPU must declare the region it used
+        self.tearDown()
+        self.setUp()
+        self.launch(4, calls='0', mode='auto', VMB_AUTO_REGION='1000,30000')
+        path = self.dir / 'rank-00000.report.json'
+        data = json.loads(path.read_text())
+        data['auto_region'] = None
+        path.chmod(0o600)
+        path.write_text(json.dumps(data))
+        self.assertEqual(self.agg(world=4)['evidence'], 'INVALID')
+
     def test_shadow_failure_and_nonfinite_ratio(self):
         res = self.tampered(lambda d: d.__setitem__('max_check_ratio', 2.5))
         self.assertEqual((res['evidence'], res['shadow_check']), ('COMPLETE', 'FAILED'))

@@ -65,6 +65,7 @@ struct vmb_snapshot {
 };
 void vmb_snapshot_get(struct vmb_snapshot *out);
 void vmb_zgemm_route_write_json(FILE *out);
+void vmb_auto_region_write_json(FILE *out);
 const char *vmb_mode_name(int mode);
 const char *vmb_status_name(int status);
 

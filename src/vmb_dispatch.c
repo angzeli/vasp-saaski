@@ -36,18 +36,22 @@ enum { FAULT_NONE, FAULT_GPU_ERROR, FAULT_GPU_NONFINITE, FAULT_GPU_PERTURB };
 #define ENV_SO_MAX 1000
 #define ENV_LOWER_MIN 0x1p-900
 
-/* Shape regions where forced Metal showed a reproducible end-to-end win over
-   single-thread OpenBLAS. None has been established (docs/RESULTS-v0.2.md), so
-   auto mode currently serves every call on the CPU. */
-struct region {
-    int min_m, min_n, min_k;
-};
-static const struct region auto_regions[1] = {{0, 0, 0}};
-static const int n_auto_regions = 0;
+/* auto mode's GPU region (v0.8f, #61): a call goes to the GPU when m*n >= min_mn and
+   m*n*k >= min_mnk. No region has shown a reproducible end-to-end win
+   (docs/RESULTS-v0.2.md, v0.4.md), so it is empty by default and auto serves every call
+   on the CPU. A build sets it with AUTO_MIN_MN and AUTO_MIN_MNK, since the VASP runner
+   passes no VMB_* setting but the mode and the check; VMB_AUTO_REGION overrides it in
+   tests and standalone runs ("none", or "<min_mn>,<min_mnk>"). */
+#ifndef VMB_AUTO_MIN_MN
+#define VMB_AUTO_MIN_MN 0
+#endif
+#ifndef VMB_AUTO_MIN_MNK
+#define VMB_AUTO_MIN_MNK 0
+#endif
 
 static struct {
     int mode, check, no_device, fault, telemetry_rank;
-    double min_work, max_work, max_bytes, test_auto_min_work;
+    double min_work, max_work, max_bytes, test_auto_min_work, auto_min_mn, auto_min_mnk;
     char report[1024], telemetry[1024];
 } cfg;
 
@@ -162,6 +166,18 @@ void vmb_config_reload(void)
     cfg.max_work = env_double("VMB_MAX_WORK", 0x1p34);
     cfg.max_bytes = env_double("VMB_MAX_BYTES", 0x1p30);
     cfg.test_auto_min_work = env_double("VMB_TEST_AUTO_MIN_WORK", -1.0);
+    cfg.auto_min_mn = VMB_AUTO_MIN_MN, cfg.auto_min_mnk = VMB_AUTO_MIN_MNK;
+    const char *region = getenv("VMB_AUTO_REGION");
+    if (region && *region) {
+        double mn, mnk;
+        char extra;
+        if (strcmp(region, "none") == 0)
+            cfg.auto_min_mn = cfg.auto_min_mnk = 0;
+        else if (sscanf(region, "%lf,%lf%c", &mn, &mnk, &extra) == 2 && mn > 0 && mnk > 0)
+            cfg.auto_min_mn = mn, cfg.auto_min_mnk = mnk;
+        else
+            fprintf(stderr, "vmb: ignoring invalid VMB_AUTO_REGION=%s\n", region);
+    }
     const char *report = getenv("VMB_REPORT"), *telemetry = getenv("VMB_TELEMETRY");
     /* "rank" selects per-rank telemetry in VMB_REPORT_DIR, never a file name;
        the report constructor rejects it without that directory. */
@@ -518,9 +534,8 @@ static int auto_selects(int m, int n, int k)
 {
     if (cfg.test_auto_min_work >= 0.0)  /* test hook: exercises the auto route */
         return (double)m * n * k >= cfg.test_auto_min_work;
-    for (int r = 0; r < n_auto_regions; r++)
-        if (m >= auto_regions[r].min_m && n >= auto_regions[r].min_n && k >= auto_regions[r].min_k)
-            return 1;
+    if (cfg.auto_min_mn > 0 || cfg.auto_min_mnk > 0)
+        return (double)m * n >= cfg.auto_min_mn && (double)m * n * k >= cfg.auto_min_mnk;
     return 0;
 }
 
@@ -650,6 +665,16 @@ void vmb_zgemm_route_write_json(FILE *out)
 {
     fprintf(out, "{\"rule\": \"%s\", \"accelerate_calls\": %llu}",
             route_on ? ZGEMM_ROUTE_RULE : "off", (unsigned long long)routed_calls);
+}
+
+/* auto mode's GPU region for the rank report (v0.8f, #61): null when it is empty. */
+void vmb_auto_region_write_json(FILE *out)
+{
+    pthread_once(&init_once, init);
+    if (cfg.auto_min_mn > 0 || cfg.auto_min_mnk > 0)
+        fprintf(out, "{\"min_mn\": %.17g, \"min_mnk\": %.17g}", cfg.auto_min_mn, cfg.auto_min_mnk);
+    else
+        fprintf(out, "null");
 }
 
 const char *vmb_cpu_library(void)

@@ -350,6 +350,10 @@ static void write_report(FILE *out, void *arg)
     fprintf(out, " \"zgemm_route\": ");
     vmb_zgemm_route_write_json(out);
     fprintf(out, ",\n");
+    /* auto mode's GPU region (v0.8f, #61): additive; null when empty. */
+    fprintf(out, " \"auto_region\": ");
+    vmb_auto_region_write_json(out);
+    fprintf(out, ",\n");
     /* FFT library declaration (v0.7): additive; null fields before any FFTW call. */
     fprintf(out, " \"fft_library\": ");
     vmb_fftw_library_write_json(out);

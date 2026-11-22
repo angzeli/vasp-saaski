@@ -54,6 +54,11 @@ DGEMV_TINY_DEFAULT ?= 0
 # Build-time default of VMB_FFT_SELECT (v0.8c, #47): the absolute path of a selection
 # file from scripts/make-fft-select.py, or empty for no selection.
 FFT_SELECT_DEFAULT ?=
+# v0.8f (#61): auto mode's GPU region, m*n >= AUTO_MIN_MN and m*n*k >= AUTO_MIN_MNK. Empty
+# (both 0) by default, so auto serves every call on the CPU. Build G sets v0.4's region:
+# AUTO_MIN_MN=16384 AUTO_MIN_MNK=1.5e7.
+AUTO_MIN_MN ?= 0
+AUTO_MIN_MNK ?= 0
 IDENTITY  = -DVMB_PROFILE_DEFAULT=$(PROFILE_DEFAULT) -DVMB_SOURCE_COMMIT='"$(SOURCE_COMMIT)"' -DVMB_SOURCE_DIGEST='"$(SOURCE_DIGEST)"' \
             -DVMB_SOURCE_DIRTY=$(SOURCE_DIRTY)
 
@@ -79,7 +84,8 @@ $(BUILD)/zgemm_df64_metal.h: src/zgemm_df64.metal | $(BUILD)
 	xxd -i -n vmb_kernel_source $< > $@
 
 $(BUILD)/vmb_dispatch.o: src/vmb_dispatch.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
-	$(CC) $(CFLAGS) -DVMB_ZGEMM_ROUTE_DEFAULT=$(ZGEMM_ROUTE_DEFAULT) -c $< -o $@
+	$(CC) $(CFLAGS) -DVMB_ZGEMM_ROUTE_DEFAULT=$(ZGEMM_ROUTE_DEFAULT) \
+	    -DVMB_AUTO_MIN_MN=$(AUTO_MIN_MN) -DVMB_AUTO_MIN_MNK=$(AUTO_MIN_MNK) -c $< -o $@
 
 $(BUILD)/vmb_metal.o: src/vmb_metal.m src/vmb_internal.h $(BUILD)/zgemm_df64_metal.h
 	$(CC) $(OBJCFLAGS) -c $< -o $@
@@ -103,8 +109,8 @@ $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT)' > $@; \
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK)' > $@; \
 	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
