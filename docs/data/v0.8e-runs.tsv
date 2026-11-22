@@ -8,6 +8,9 @@
 # shape route sent to Accelerate, and all ZGEMM calls, over the ranks.
 # compare_runs: scripts/compare_runs.py (--fixed-work for HSE06), A against B within the
 # pair (runs 1/2, 4/3, 5/6); both runs of a pair carry its result.
+# Also b12 PBE run again twice on 22 Nov 2026 (tools/rerun08e-b12.zsh; RESULTS-v0.8 §1
+# and §2.5): labels Sr-b12-pbe-* (first rerun, host disturbed by iCloud sync) and
+# Sr2-b12-pbe-* (second rerun, quiet; its set is the b12 PBE result).
 system	functional	label	case	binary	condition	manifest	pair	position	loop_plus_s	elapsed_s	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	tiny_calls_rank0	tiny_calls_all_ranks	zgemm_routed_all_ranks	zgemm_calls_all_ranks	pair_partner	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
 b12	pbe	Se-b12-pbe-1-A	b12-k664-pbe-sp	std	A	v06a-off	1	1	28.1428	28.858861	16	-107.30667679	5.10	7.63	WindowServer 44.1%	com.apple.WebKit.WebContent 41.0%; WindowServer 39.6%	off						0	649664	Se-b12-pbe-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
 b12	pbe	Se-b12-pbe-2-B	b12-k664-pbe-sp	std	B	v08d1	1	2	20.4247	21.457748	16	-107.30667679	7.63	7.83	WindowServer 34.6%	WindowServer 31.6%	670a6eea9354	0	0	kernel	0	0	11888	649664	Se-b12-pbe-1-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
@@ -69,3 +72,27 @@ c14	hse	Se-c14-hse-3-B	c14-k444-hse-fw	std	B	v08d1	2	3	1132.5686	1134.810802	2	-
 c14	hse	Se-c14-hse-4-A	c14-k444-hse-fw	std	A	v06a-off	2	4	2388.8157	2391.00359	2	-132.66823839	8.22	9.12			off						0	74472	Se-c14-hse-3-B	CPU A/B consistent		0.000e+00	0.000e+00	nan
 c14	hse	Se-c14-hse-5-A	c14-k444-hse-fw	std	A	v06a-off	3	5	2402.8902	2404.985423	2	-132.66823839	9.12	11.95	mds_stores 41.9%	mediaanalysisd 48.5%	off						0	74472	Se-c14-hse-6-B	CPU A/B consistent		0.000e+00	0.000e+00	nan
 c14	hse	Se-c14-hse-6-B	c14-k444-hse-fw	std	B	v08d1	3	6	1131.0984	1133.359314	2	-132.66823839	11.95	8.98	mediaanalysisd 111.8%		670a6eea9354	35698	0	kernel	123031552	896544768	1508	74472	Se-c14-hse-5-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	pbe	Se-s221-pbe-1-A	s221-k334-pbe-sp	std	A	v06a-off	1	1	328.7938	331.746653	17	-429.22902229	8.34	8.60			off						0	828639	Se-s221-pbe-2-B	CPU A/B consistent		0.000e+00	0.000e+00	1.000e-05
+s221	pbe	Se-s221-pbe-2-B	s221-k334-pbe-sp	std	B	v08d1	1	2	310.3504	313.834792	17	-429.22902229	8.60	8.45			670a6eea9354	0	0	kernel	0	0	14353	828639	Se-s221-pbe-1-A	CPU A/B consistent		0.000e+00	0.000e+00	1.000e-05
+s221	pbe	Se-s221-pbe-3-B	s221-k334-pbe-sp	std	B	v08d1	2	3	309.0091	312.449342	17	-429.22902229	8.45	8.54			670a6eea9354	0	0	kernel	0	0	14353	828639	Se-s221-pbe-4-A	CPU A/B consistent		0.000e+00	0.000e+00	3.000e-05
+s221	pbe	Se-s221-pbe-4-A	s221-k334-pbe-sp	std	A	v06a-off	2	4	328.0739	331.015008	17	-429.22902229	8.54	8.77			off						0	828639	Se-s221-pbe-3-B	CPU A/B consistent		0.000e+00	0.000e+00	3.000e-05
+s221	pbe	Se-s221-pbe-5-A	s221-k334-pbe-sp	std	A	v06a-off	3	5	328.4773	331.400613	17	-429.22902229	8.77	8.29			off						0	828639	Se-s221-pbe-6-B	CPU A/B consistent		0.000e+00	0.000e+00	2.000e-05
+s221	pbe	Se-s221-pbe-6-B	s221-k334-pbe-sp	std	B	v08d1	3	6	310.6557	314.156676	17	-429.22902229	8.29	8.61			670a6eea9354	0	0	kernel	0	0	14353	828639	Se-s221-pbe-5-A	CPU A/B consistent		0.000e+00	0.000e+00	2.000e-05
+s221	hse	Se-s221-hse-1-A	s221-k334-hse-fw	std	A	v06a-off	1	1	24166.0416	24170.867215	2	-529.05410050	8.61	8.63			off						0	116062	Se-s221-hse-2-B	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	hse	Se-s221-hse-2-B	s221-k334-hse-fw	std	B	v08d1	1	2	11363.8027	11368.730638	2	-529.05410050	8.10	11.22		XProtectRemediatorPirrit 80.5%	670a6eea9354	71802864	0	kernel	1456164864	11649318912	3586	116062	Se-s221-hse-1-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	hse	Se-s221-hse-3-B	s221-k334-hse-fw	std	B	v08d1	2	3	11340.5167	11345.434413	2	-529.05410050	11.22	8.26	XProtectRemediatorPirrit 81.9%		670a6eea9354	71802864	0	kernel	1456164864	11649318912	3586	116062	Se-s221-hse-4-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	hse	Se-s221-hse-4-A	s221-k334-hse-fw	std	A	v06a-off	2	4	24270.4354	24275.26807	2	-529.05410050	8.26	8.65			off						0	116062	Se-s221-hse-3-B	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	hse	Se-s221-hse-5-A	s221-k334-hse-fw	std	A	v06a-off	3	5	24152.7767	24157.577166	2	-529.05410050	8.65	9.09		deleted_helper 37.1%	off						0	116062	Se-s221-hse-6-B	CPU A/B consistent		0.000e+00	0.000e+00	nan
+s221	hse	Se-s221-hse-6-B	s221-k334-hse-fw	std	B	v08d1	3	6	11326.1907	11331.050212	2	-529.05410050	9.09	8.46			670a6eea9354	71802864	0	kernel	1456164864	11649318912	3586	116062	Se-s221-hse-5-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+b12	pbe	Sr-b12-pbe-1-A	b12-k664-pbe-sp	std	A	v06a-off	1	1	26.1786	26.854877	16	-107.30667679	17.75	16.22	bird 116.0%; fileproviderd 109.7%; cloudd 80.3%	fileproviderd 137.2%; mds 40.3%	off						0	649664	Sr-b12-pbe-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr-b12-pbe-2-B	b12-k664-pbe-sp	std	B	v08d1	1	2	18.7439	19.746834	16	-107.30667679	16.22	14.91	fileproviderd 132.6%; mds 31.4%		670a6eea9354	0	0	kernel	0	0	11888	649664	Sr-b12-pbe-1-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr-b12-pbe-3-B	b12-k664-pbe-sp	std	B	v08d1	2	3	18.6949	19.696906	16	-107.30667679	14.91	15.78	fileproviderd 41.4%	icloudmailagent 36.8%; contactsd 36.2%	670a6eea9354	0	0	kernel	0	0	11888	649664	Sr-b12-pbe-4-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr-b12-pbe-4-A	b12-k664-pbe-sp	std	A	v06a-off	2	4	25.8209	26.424214	16	-107.30667679	15.78	13.43	Mail 87.1%		off						0	649664	Sr-b12-pbe-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr-b12-pbe-5-A	b12-k664-pbe-sp	std	A	v06a-off	3	5	25.8945	26.513583	16	-107.30667679	13.43	12.24	cloudd 120.2%	bird 88.0%	off						0	649664	Sr-b12-pbe-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr-b12-pbe-6-B	b12-k664-pbe-sp	std	B	v08d1	3	6	18.4928	19.484688	16	-107.30667679	12.24	10.71	fileproviderd 155.9%; mds_stores 66.7%; claude 31.2%		670a6eea9354	0	0	kernel	0	0	11888	649664	Sr-b12-pbe-5-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-1-A	b12-k664-pbe-sp	std	A	v06a-off	1	1	25.7906	26.383525	16	-107.30667679	2.94	4.63			off						0	649664	Sr2-b12-pbe-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-2-B	b12-k664-pbe-sp	std	B	v08d1	1	2	18.6102	19.55126	16	-107.30667679	4.63	5.66			670a6eea9354	0	0	kernel	0	0	11888	649664	Sr2-b12-pbe-1-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-3-B	b12-k664-pbe-sp	std	B	v08d1	2	3	18.4779	19.379832	16	-107.30667679	5.66	6.46			670a6eea9354	0	0	kernel	0	0	11888	649664	Sr2-b12-pbe-4-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-4-A	b12-k664-pbe-sp	std	A	v06a-off	2	4	25.8880	26.562506	16	-107.30667679	6.46	6.75			off						0	649664	Sr2-b12-pbe-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-5-A	b12-k664-pbe-sp	std	A	v06a-off	3	5	25.7824	26.351819	16	-107.30667679	6.75	7.81			off						0	649664	Sr2-b12-pbe-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+b12	pbe	Sr2-b12-pbe-6-B	b12-k664-pbe-sp	std	B	v08d1	3	6	18.5113	19.486069	16	-107.30667679	7.81	8.13			670a6eea9354	0	0	kernel	0	0	11888	649664	Sr2-b12-pbe-5-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
