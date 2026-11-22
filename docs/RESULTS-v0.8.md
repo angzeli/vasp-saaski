@@ -19,12 +19,19 @@ tagged; the one release is **v0.8.0**, at the end of v0.8f.
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47, PR #49 |
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
 | v0.8e | The complete series on the final configuration, and the converged headliners (#27–#30) | #44 |
-| v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, and the v0.8.0 release | #61 |
+| v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, an attribution ladder from A to T, and the v0.8.0 release | #61 |
 
 **Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
 its checks can change T. The v0.8.0 release moves to its end, so the tag in §1's list for
 "the end of v0.8e" now comes at the end of v0.8f. Nothing else in v0.8e changes. v0.8f's
 plan goes into §1 as an amendment before any of its runs.
+
+**Changed 22 Nov 2026, by the user, before any v0.8f run: v0.8f grows, and runs before
+`s331`.**
+- **Two parts added:** r2SCAN single points on four systems, and an attribution ladder:
+  one `c14` HSE06 run per stage, A to T, in one session. Neither can change T.
+- **The order:** v0.8f now runs before v0.8e's `s331` pair, which comes back after it.
+  v0.8e's PR (#51) stays open for `s331`, and v0.8f has its own PR, stacked on it.
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
 v0.8c, then as v0.8d, and is now v0.8e. Text written before that date (the v0.8b
