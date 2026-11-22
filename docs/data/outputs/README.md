@@ -40,7 +40,7 @@ group sit together.
 | [`v0.8b`](v0.8b/README.md) | 51 | `vasp_gam`'s FFT plans cached; probes of the larger cells | `docs/RESULTS-v0.8.md` §2.2 |
 | [`v0.8c`](v0.8c/README.md) | 47 | the FFT library chosen per transform kind and grid | `docs/RESULTS-v0.8.md` §2.3 |
 | [`v0.8d`](v0.8d/README.md) | 38 | a fast path for the tiny DGEMV calls | `docs/RESULTS-v0.8.md` §2.4 |
-| [`v0.8e`](v0.8e/README.md) | 60 | the series on the final configuration (block 1 so far) | `docs/RESULTS-v0.8.md` §2.5 |
+| [`v0.8e`](v0.8e/README.md) | 84 | the series on the final configuration (both blocks), and the two reruns of `b12` PBE | `docs/RESULTS-v0.8.md` §2.5 |
 
 Each patch's README explains its own labels. Three things are common to all of them.
 

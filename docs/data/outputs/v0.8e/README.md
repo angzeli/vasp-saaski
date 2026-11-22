@@ -1,7 +1,8 @@
 # v0.8e outputs
 
-`OUTCAR` and `OSZICAR` of the 60 runs of block 1 of v0.8e's series (20–21 Nov 2026):
-every system on the final configuration against the baseline. These are the runs the
+`OUTCAR` and `OSZICAR` of the 84 runs of v0.8e: the series' 72 runs in two blocks
+(20–22 Nov 2026), every system on the final configuration against the baseline, and the
+two reruns of `b12` PBE (22 Nov 2026). These are the runs the
 v0.8 speedups come from. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.5.
 Extract: `docs/data/v0.8e-runs.tsv`.
 
@@ -18,11 +19,15 @@ Extract: `docs/data/v0.8e-runs.tsv`.
 | --- | --- | --- | --- |
 | `Se-<system>-pbe-<n>-<A\|B>` | PBE single point | A B B A A B | the series on PBE: three runs of each build, in one session |
 | `Se-<system>-hse-<n>-<A\|B>` | HSE06 fixed work | A B B A A B | the series on HSE06: three runs of each build, in one session |
+| `Sr-b12-pbe-<n>-<A\|B>` | PBE single point | A B B A A B | the first rerun of `b12` PBE; iCloud sync disturbed its host |
+| `Sr2-b12-pbe-<n>-<A\|B>` | PBE single point | A B B A A B | the second rerun of `b12` PBE, on a quiet host; its set is the `b12` PBE result |
 
 - **Pairs:** the speedup's spread comes from the adjacent pairs, runs 1 and 2, 4 and 3,
   5 and 6.
 - **`Se`** is the series of v0.8e. v0.8a's first series used `S` ([`../v0.8a`](../v0.8a/README.md)).
-- **Still to come:** `s221` (block 2), and the converged headline runs.
+- **The series' own `b12` PBE set** (`Se-b12-pbe-*`) ran while the host was settling. It's
+  kept and marked as disturbed in §2.5, beside both reruns.
+- **Still to come:** `s331`, and the converged headline runs.
 
 ## Reading a label
 
@@ -46,6 +51,7 @@ members of a rotation.
 | `g331g` | the same cell and inputs, run with `vasp_gam` |
 | `v331` | the 3×3×1 cell with one O vacancy: 107 atoms, Γ point, spin on, `vasp_gam` |
 | `c14` | Co3O4, the 14-atom primitive cell, 4×4×4 k-points, spin on, `vasp_std` |
+| `s221` | TiO2, the 2×2×1 cell (48 atoms), 3×3×4 k-points, `vasp_std` |
 
 The index, [`../README.md`](../README.md), explains how the codes are formed and what
 each case is.
