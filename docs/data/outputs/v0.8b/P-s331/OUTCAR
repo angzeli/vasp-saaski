@@ -1,0 +1,1163 @@
+ vasp.6.6.1 17Jul2026 (build Sep  7 2026 10:40:42) complex                       
+ executed on       DarwinARM64GNU date 2026.11.19  08:11:24
+ running    8 mpi-ranks, on    1 nodes
+ distrk:  each k-point on    8 cores,    1 groups
+ distr:  one band on NCORE=   1 cores,    8 groups
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ INCAR:
+   SYSTEM = v0.8 s331-k224 hse-probe
+   GGA = PE
+   ENCUT = 600
+   PREC = Accurate
+   LREAL = .FALSE.
+   LASPH = .TRUE.
+   LMAXMIX = 4
+   ALGO = Normal
+   EDIFF = 1E-6
+   ISMEAR = 0
+   SIGMA = 0.05
+   IBRION = -1
+   NSW = 0
+   LHFCALC = .TRUE.
+   HFSCREEN = 0.2
+   AEXX = 0.25
+   PRECFOCK = Normal
+   LFOCKACE = .TRUE.
+   ISTART = 1
+   ICHARG = 0
+   NELM = 1
+   NELMIN = 1
+   LWAVE = .FALSE.
+   LCHARG = .FALSE.
+   ISPIN = 1
+   NBANDS = 504
+   NGX = 90
+   NGY = 90
+   NGZ = 80
+   NGXF = 180
+   NGYF = 180
+   NGZF = 160
+   NCORE = 1
+   KPAR = 1
+
+ POTCAR:    PAW_PBE Ti_pv 07Sep2000               
+ POTCAR:    PAW_PBE O 08Apr2002                   
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     For optimal performance we recommend to set                             |
+|       NCORE = 2 up to number-of-cores-per-socket                            |
+|     NCORE specifies how many cores store one orbital (NPAR=cpu/NCORE).      |
+|     This setting can greatly improve the performance of VASP for DFT.       |
+|     The default, NCORE=1 might be grossly inefficient on modern             |
+|     multi-core architectures or massively parallel machines. Do your        |
+|     own testing! More info at https://www.vasp.at/wiki/index.php/NCORE      |
+|     Unfortunately you need to use the default for GW and RPA                |
+|     calculations (for HF NCORE is supported but not extensively tested      |
+|     yet).                                                                   |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ POTCAR:    PAW_PBE Ti_pv 07Sep2000               
+   VRHFIN =Ti: d3 s1                                                                                
+   LEXCH  = PE                                                                                      
+   EATOM  =  1042.5995 eV,   76.6289 Ry                                                             
+                                                                                                    
+   TITEL  = PAW_PBE Ti_pv 07Sep2000                                                                 
+   LULTRA =        F    use ultrasoft PP ?                                                          
+   IUNSCR =        1    unscreen: 0-lin 1-nonlin 2-no                                               
+   RPACOR =    2.200    partial core radius                                                         
+   POMASS =   47.880; ZVAL   =   10.000    mass and valenz                                          
+   RCORE  =    2.500    outmost cutoff radius                                                       
+   RWIGS  =    2.500; RWIGS  =    1.323    wigner-seitz radius (au A)                               
+   ENMAX  =  222.335; ENMIN  =  166.751 eV                                                          
+   RCLOC  =    1.701    cutoff for local pot                                                        
+   LCOR   =        T    correct aug charges                                                         
+   LPAW   =        T    paw PP                                                                      
+   EAUG   =  482.848                                                                                
+   DEXC   =    0.000                                                                                
+   RMAX   =    2.564    core radius for proj-oper                                                   
+   RAUG   =    1.300    factor for augmentation sphere                                              
+   RDEP   =    2.538    radius for radial grids                                                     
+   RDEPT  =    1.952    core radius for aug-charge                                                  
+                                                                                                    
+   Atomic configuration                                                                             
+    8 entries                                                                                       
+     n  l   j            E        occ.                                                              
+     1  0  0.50     -4865.3608   2.0000                                                             
+     2  0  0.50      -533.1368   2.0000                                                             
+     2  1  1.50      -440.5031   6.0000                                                             
+     3  0  0.50       -59.3186   2.0000                                                             
+     3  1  1.50       -35.7012   6.0000                                                             
+     3  2  2.50        -1.9157   3.0000                                                             
+     4  0  0.50        -3.7291   1.0000                                                             
+     4  3  2.50        -1.3606   0.0000                                                             
+   Description                                                                                      
+     l       E           TYP  RCUT    TYP  RCUT                                                     
+     1    -35.7012140     23  2.300                                                                 
+     1     -1.3605826     23  2.300                                                                 
+     2     -1.9156996     23  2.500                                                                 
+     2     -0.4063033     23  2.500                                                                 
+     0     -3.7290856     23  2.500                                                                 
+     0     20.4087390     23  2.500                                                                 
+  local pseudopotential read in
+  partial core-charges read in
+  partial kinetic energy density read in
+  atomic valenz-charges read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+  non local Contribution for L=           2  read in
+    real space projection operators read in
+  non local Contribution for L=           2  read in
+    real space projection operators read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+    PAW grid and wavefunctions read in
+
+   number of l-projection  operators is LMAX  =           6
+   number of lm-projection operators is LMMAX =          18
+
+ POTCAR:    PAW_PBE O 08Apr2002                   
+   VRHFIN =O: s2p4                                                                                  
+   LEXCH  = PE                                                                                      
+   EATOM  =   432.3788 eV,   31.7789 Ry                                                             
+                                                                                                    
+   TITEL  = PAW_PBE O 08Apr2002                                                                     
+   LULTRA =        F    use ultrasoft PP ?                                                          
+   IUNSCR =        1    unscreen: 0-lin 1-nonlin 2-no                                               
+   RPACOR =    1.200    partial core radius                                                         
+   POMASS =   16.000; ZVAL   =    6.000    mass and valenz                                          
+   RCORE  =    1.520    outmost cutoff radius                                                       
+   RWIGS  =    1.550; RWIGS  =    0.820    wigner-seitz radius (au A)                               
+   ENMAX  =  400.000; ENMIN  =  300.000 eV                                                          
+   ICORE  =        2    local potential                                                             
+   LCOR   =        T    correct aug charges                                                         
+   LPAW   =        T    paw PP                                                                      
+   EAUG   =  605.392                                                                                
+   DEXC   =    0.000                                                                                
+   RMAX   =    1.553    core radius for proj-oper                                                   
+   RAUG   =    1.300    factor for augmentation sphere                                              
+   RDEP   =    1.550    radius for radial grids                                                     
+   RDEPT  =    1.329    core radius for aug-charge                                                  
+                                                                                                    
+   Atomic configuration                                                                             
+    4 entries                                                                                       
+     n  l   j            E        occ.                                                              
+     1  0  0.50      -514.6923   2.0000                                                             
+     2  0  0.50       -23.9615   2.0000                                                             
+     2  1  0.50        -9.0305   4.0000                                                             
+     3  2  1.50        -9.5241   0.0000                                                             
+   Description                                                                                      
+     l       E           TYP  RCUT    TYP  RCUT                                                     
+     0    -23.9615318     23  1.200                                                                 
+     0     -9.5240782     23  1.200                                                                 
+     1     -9.0304911     23  1.520                                                                 
+     1      8.1634956     23  1.520                                                                 
+     2     -9.5240782      7  1.500                                                                 
+  local pseudopotential read in
+  partial core-charges read in
+  partial kinetic energy density read in
+  kinetic energy density of atom read in
+  atomic valenz-charges read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           0  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+  non local Contribution for L=           1  read in
+    real space projection operators read in
+    PAW grid and wavefunctions read in
+
+   number of l-projection  operators is LMAX  =           4
+   number of lm-projection operators is LMMAX =           8
+
+ -----------------------------------------------------------------------------
+|                                                                             |
+|               ----> ADVICE to this user running VASP <----                  |
+|                                                                             |
+|     You have a (more or less) 'large supercell' and for larger cells it     |
+|     might be more efficient to use real-space projection operators.         |
+|     Therefore, try LREAL= Auto in the INCAR file.                           |
+|     Mind: For very accurate calculation, you might also keep the            |
+|     reciprocal projection scheme (i.e. LREAL=.FALSE.).                      |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+  PAW_PBE Ti_pv 07Sep2000               :
+ energy of atom  1       EATOM=-1042.5995
+ kinetic energy error for atom=    0.0007 (will be added to EATOM!!)
+  PAW_PBE O 08Apr2002                   :
+ energy of atom  2       EATOM= -432.3788
+ kinetic energy error for atom=    0.0168 (will be added to EATOM!!)
+
+
+ POSCAR: TiO2 anatase 3x3x1
+  positions in direct lattice
+  No initial velocities read in
+
+
+ exchange-correlation table for PE
+   RHO(1)=    0.500       N(1)  =     2000
+   RHO(2)=  100.500       N(2)  =     4000
+
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ ion  position               nearest neighbor table
+   1  0.000  0.000  0.000-  64 1.95  70 1.95  82 1.95  84 1.95  37 2.01 106 2.01  30 3.09  36 3.09
+                            25 3.09  27 3.09
+   2  0.000  0.333  0.000-  65 1.95  71 1.95  82 1.95  83 1.95  38 2.01 107 2.01  25 3.09  26 3.09
+                            28 3.09  34 3.09
+   3  0.000  0.667  0.000-  66 1.95  72 1.95  84 1.95  83 1.95  39 2.01 108 2.01  27 3.09  26 3.09
+                            29 3.09  35 3.09
+   4  0.333  0.000  0.000-  64 1.95  67 1.95  85 1.95  87 1.95  40 2.01 100 2.01  30 3.09  21 3.09
+                            19 3.09  33 3.09
+   5  0.333  0.333  0.000-  65 1.95  68 1.95  85 1.95  86 1.95  41 2.01 101 2.01  19 3.09  28 3.09
+                            20 3.09  31 3.09
+   6  0.333  0.667  0.000-  66 1.95  69 1.95  87 1.95  86 1.95  42 2.01 102 2.01  21 3.09  29 3.09
+                            20 3.09  32 3.09
+   7  0.667  0.000  0.000-  70 1.95  67 1.95  88 1.95  90 1.95  43 2.01 103 2.01  36 3.09  24 3.09
+                            33 3.09  22 3.09
+   8  0.667  0.333  0.000-  71 1.95  68 1.95  88 1.95  89 1.95  44 2.01 104 2.01  22 3.09  34 3.09
+                            31 3.09  23 3.09
+   9  0.667  0.667  0.000-  72 1.95  69 1.95  90 1.95  89 1.95  45 2.01 105 2.01  24 3.09  35 3.09
+                            32 3.09  23 3.09
+  10  0.167  0.167  0.500-  58 1.95  74 1.95  73 1.95  55 1.95  46 2.01  91 2.01  19 3.09  28 3.09
+                            25 3.09  30 3.09
+  11  0.167  0.500  0.500-  59 1.95  56 1.95  74 1.95  75 1.95  47 2.01  92 2.01  20 3.09  26 3.09
+                            28 3.09  29 3.09
+  12  0.167  0.833  0.500-  60 1.95  75 1.95  73 1.95  57 1.95  48 2.01  93 2.01  21 3.09  29 3.09
+                            27 3.09  30 3.09
+  13  0.500  0.167  0.500-  77 1.95  61 1.95  76 1.95  58 1.95  49 2.01  94 2.01  31 3.09  22 3.09
+                            19 3.09  33 3.09
+  14  0.500  0.500  0.500-  59 1.95  62 1.95  77 1.95  78 1.95  50 2.01  95 2.01  31 3.09  32 3.09
+                            20 3.09  23 3.09
+  15  0.500  0.833  0.500-  78 1.95  63 1.95  76 1.95  60 1.95  51 2.01  96 2.01  32 3.09  24 3.09
+                            21 3.09  33 3.09
+  16  0.833  0.167  0.500-  61 1.95  80 1.95  79 1.95  55 1.95  52 2.01  97 2.01  22 3.09  34 3.09
+                            25 3.09  36 3.09
+  17  0.833  0.500  0.500-  62 1.95  56 1.95  80 1.95  81 1.95  53 2.01  98 2.01  23 3.09  26 3.09
+                            34 3.09  35 3.09
+  18  0.833  0.833  0.500-  63 1.95  81 1.95  79 1.95  57 1.95  54 2.01  99 2.01  24 3.09  35 3.09
+                            27 3.09  36 3.09
+  19  0.333  0.167  0.250-  91 1.95  94 1.95  41 1.95  40 1.95  85 2.01  58 2.01   5 3.09  10 3.09
+                             4 3.09  13 3.09
+  20  0.333  0.500  0.250-  92 1.95  95 1.95  41 1.95  42 1.95  86 2.01  59 2.01  11 3.09   6 3.09
+                             5 3.09  14 3.09
+  21  0.333  0.833  0.250-  93 1.95  96 1.95  42 1.95  40 1.95  87 2.01  60 2.01   6 3.09  12 3.09
+                             4 3.09  15 3.09
+  22  0.667  0.167  0.250-  97 1.95  94 1.95  44 1.95  43 1.95  88 2.01  61 2.01   8 3.09  16 3.09
+                            13 3.09   7 3.09
+  23  0.667  0.500  0.250-  98 1.95  95 1.95  44 1.95  45 1.95  89 2.01  62 2.01  17 3.09   9 3.09
+                            14 3.09   8 3.09
+  24  0.667  0.833  0.250-  99 1.95  96 1.95  45 1.95  43 1.95  90 2.01  63 2.01   9 3.09  18 3.09
+                            15 3.09   7 3.09
+  25  0.000  0.167  0.250-  91 1.95  97 1.95  38 1.95  37 1.95  82 2.01  55 2.01   2 3.09   1 3.09
+                            10 3.09  16 3.09
+  26  0.000  0.500  0.250-  92 1.95  98 1.95  38 1.95  39 1.95  83 2.01  56 2.01  11 3.09  17 3.09
+                             2 3.09   3 3.09
+  27  0.000  0.833  0.250-  93 1.95  99 1.95  39 1.95  37 1.95  84 2.01  57 2.01   3 3.09   1 3.09
+                            12 3.09  18 3.09
+  28  0.167  0.333  0.750-  46 1.95 101 1.95  47 1.95 107 1.95  65 2.01  74 2.01   5 3.09  10 3.09
+                             2 3.09  11 3.09
+  29  0.167  0.667  0.750-  48 1.95 102 1.95  47 1.95 108 1.95  66 2.01  75 2.01   6 3.09  12 3.09
+                            11 3.09   3 3.09
+  30  0.167  0.000  0.750- 100 1.95  48 1.95  46 1.95 106 1.95  64 2.01  73 2.01   4 3.09   1 3.09
+                            10 3.09  12 3.09
+  31  0.500  0.333  0.750-  49 1.95  50 1.95 101 1.95 104 1.95  68 2.01  77 2.01  13 3.09   8 3.09
+                             5 3.09  14 3.09
+  32  0.500  0.667  0.750-  51 1.95  50 1.95 102 1.95 105 1.95  69 2.01  78 2.01  15 3.09   9 3.09
+                            14 3.09   6 3.09
+  33  0.500  0.000  0.750-  49 1.95  51 1.95 100 1.95 103 1.95  67 2.01  76 2.01  13 3.09  15 3.09
+                             4 3.09   7 3.09
+  34  0.833  0.333  0.750-  52 1.95 104 1.95  53 1.95 107 1.95  71 2.01  80 2.01   8 3.09  16 3.09
+                             2 3.09  17 3.09
+  35  0.833  0.667  0.750-  54 1.95 105 1.95  53 1.95 108 1.95  72 2.01  81 2.01   9 3.09  18 3.09
+                            17 3.09   3 3.09
+  36  0.833  0.000  0.750- 103 1.95  54 1.95  52 1.95 106 1.95  70 2.01  79 2.01   7 3.09   1 3.09
+                            16 3.09  18 3.09
+  37  0.000  0.000  0.206-  25 1.95  27 1.95   1 2.01
+  38  0.000  0.333  0.206-  25 1.95  26 1.95   2 2.01
+  39  0.000  0.667  0.206-  27 1.95  26 1.95   3 2.01
+  40  0.333  0.000  0.206-  19 1.95  21 1.95   4 2.01
+  41  0.333  0.333  0.206-  19 1.95  20 1.95   5 2.01
+  42  0.333  0.667  0.206-  21 1.95  20 1.95   6 2.01
+  43  0.667  0.000  0.206-  22 1.95  24 1.95   7 2.01
+  44  0.667  0.333  0.206-  22 1.95  23 1.95   8 2.01
+  45  0.667  0.667  0.206-  24 1.95  23 1.95   9 2.01
+  46  0.167  0.167  0.706-  28 1.95  30 1.95  10 2.01
+  47  0.167  0.500  0.706-  28 1.95  29 1.95  11 2.01
+  48  0.167  0.833  0.706-  29 1.95  30 1.95  12 2.01
+  49  0.500  0.167  0.706-  31 1.95  33 1.95  13 2.01
+  50  0.500  0.500  0.706-  31 1.95  32 1.95  14 2.01
+  51  0.500  0.833  0.706-  32 1.95  33 1.95  15 2.01
+  52  0.833  0.167  0.706-  34 1.95  36 1.95  16 2.01
+  53  0.833  0.500  0.706-  34 1.95  35 1.95  17 2.01
+  54  0.833  0.833  0.706-  35 1.95  36 1.95  18 2.01
+  55  0.000  0.167  0.456-  10 1.95  16 1.95  25 2.01
+  56  0.000  0.500  0.456-  11 1.95  17 1.95  26 2.01
+  57  0.000  0.833  0.456-  12 1.95  18 1.95  27 2.01
+  58  0.333  0.167  0.456-  10 1.95  13 1.95  19 2.01
+  59  0.333  0.500  0.456-  11 1.95  14 1.95  20 2.01
+  60  0.333  0.833  0.456-  12 1.95  15 1.95  21 2.01
+  61  0.667  0.167  0.456-  16 1.95  13 1.95  22 2.01
+  62  0.667  0.500  0.456-  17 1.95  14 1.95  23 2.01
+  63  0.667  0.833  0.456-  18 1.95  15 1.95  24 2.01
+  64  0.167  0.000  0.956-   4 1.95   1 1.95  30 2.01
+  65  0.167  0.333  0.956-   5 1.95   2 1.95  28 2.01
+  66  0.167  0.667  0.956-   6 1.95   3 1.95  29 2.01
+  67  0.500  0.000  0.956-   4 1.95   7 1.95  33 2.01
+  68  0.500  0.333  0.956-   5 1.95   8 1.95  31 2.01
+  69  0.500  0.667  0.956-   6 1.95   9 1.95  32 2.01
+  70  0.833  0.000  0.956-   7 1.95   1 1.95  36 2.01
+  71  0.833  0.333  0.956-   8 1.95   2 1.95  34 2.01
+  72  0.833  0.667  0.956-   9 1.95   3 1.95  35 2.01
+  73  0.167  0.000  0.544-  10 1.95  12 1.95  30 2.01
+  74  0.167  0.333  0.544-  10 1.95  11 1.95  28 2.01
+  75  0.167  0.667  0.544-  12 1.95  11 1.95  29 2.01
+  76  0.500  0.000  0.544-  13 1.95  15 1.95  33 2.01
+  77  0.500  0.333  0.544-  13 1.95  14 1.95  31 2.01
+  78  0.500  0.667  0.544-  15 1.95  14 1.95  32 2.01
+  79  0.833  0.000  0.544-  16 1.95  18 1.95  36 2.01
+  80  0.833  0.333  0.544-  16 1.95  17 1.95  34 2.01
+  81  0.833  0.667  0.544-  18 1.95  17 1.95  35 2.01
+  82  0.000  0.167  0.044-   2 1.95   1 1.95  25 2.01
+  83  0.000  0.500  0.044-   2 1.95   3 1.95  26 2.01
+  84  0.000  0.833  0.044-   3 1.95   1 1.95  27 2.01
+  85  0.333  0.167  0.044-   5 1.95   4 1.95  19 2.01
+  86  0.333  0.500  0.044-   5 1.95   6 1.95  20 2.01
+  87  0.333  0.833  0.044-   6 1.95   4 1.95  21 2.01
+  88  0.667  0.167  0.044-   8 1.95   7 1.95  22 2.01
+  89  0.667  0.500  0.044-   8 1.95   9 1.95  23 2.01
+  90  0.667  0.833  0.044-   9 1.95   7 1.95  24 2.01
+  91  0.167  0.167  0.294-  19 1.95  25 1.95  10 2.01
+  92  0.167  0.500  0.294-  20 1.95  26 1.95  11 2.01
+  93  0.167  0.833  0.294-  21 1.95  27 1.95  12 2.01
+  94  0.500  0.167  0.294-  19 1.95  22 1.95  13 2.01
+  95  0.500  0.500  0.294-  20 1.95  23 1.95  14 2.01
+  96  0.500  0.833  0.294-  21 1.95  24 1.95  15 2.01
+  97  0.833  0.167  0.294-  22 1.95  25 1.95  16 2.01
+  98  0.833  0.500  0.294-  23 1.95  26 1.95  17 2.01
+  99  0.833  0.833  0.294-  24 1.95  27 1.95  18 2.01
+ 100  0.333  0.000  0.794-  30 1.95  33 1.95   4 2.01
+ 101  0.333  0.333  0.794-  28 1.95  31 1.95   5 2.01
+ 102  0.333  0.667  0.794-  29 1.95  32 1.95   6 2.01
+ 103  0.667  0.000  0.794-  36 1.95  33 1.95   7 2.01
+ 104  0.667  0.333  0.794-  34 1.95  31 1.95   8 2.01
+ 105  0.667  0.667  0.794-  35 1.95  32 1.95   9 2.01
+ 106  0.000  0.000  0.794-  30 1.95  36 1.95   1 2.01
+ 107  0.000  0.333  0.794-  28 1.95  34 1.95   2 2.01
+ 108  0.000  0.667  0.794-  29 1.95  35 1.95   3 2.01
+
+  LATTYP: Found a simple tetragonal cell.
+ ALAT       =    11.4164956679
+ C/A-ratio  =     0.8513221409
+  
+  Lattice vectors:
+  
+ A1 = (  11.4164956679,   0.0000000000,   0.0000000000)
+ A2 = (   0.0000000000,  11.4164956679,   0.0000000000)
+ A3 = (   0.0000000000,   0.0000000000,   9.7191155330)
+
+
+Analysis of symmetry for initial positions (statically):
+=====================================================================
+ Subroutine PRICEL returns following result:
+ 
+  LATTYP: Found a body centered tetragonal cell.
+ ALAT       =     3.8054985560
+ C/A-ratio  =     2.5539664226
+  
+  Lattice vectors:
+  
+ A1 = (  -1.9027492780,   1.9027492780,   4.8595577665)
+ A2 = (   1.9027492780,  -1.9027492780,   4.8595577665)
+ A3 = (   1.9027492780,   1.9027492780,  -4.8595577665)
+ 
+  18 primitive cells build up your supercell.
+ 
+
+ Routine SETGRP: Setting up the symmetry group for a 
+ simple tetragonal supercell.
+
+
+ Subroutine GETGRP returns: Found 16 space group operations
+ (whereof  8 operations were pure point group operations)
+ out of a pool of 16 trial point group operations.
+
+
+The static configuration has the point symmetry D_2d.
+ The point group associated with its full space group is D_4h.
+
+
+Analysis of symmetry for dynamics (positions and initial velocities):
+=====================================================================
+ Subroutine PRICEL returns following result:
+ 
+  LATTYP: Found a body centered tetragonal cell.
+ ALAT       =     3.8054985560
+ C/A-ratio  =     2.5539664226
+  
+  Lattice vectors:
+  
+ A1 = (  -1.9027492780,   1.9027492780,   4.8595577665)
+ A2 = (   1.9027492780,  -1.9027492780,   4.8595577665)
+ A3 = (   1.9027492780,   1.9027492780,  -4.8595577665)
+ 
+  18 primitive cells build up your supercell.
+ 
+
+ Routine SETGRP: Setting up the symmetry group for a 
+ simple tetragonal supercell.
+
+
+ Subroutine GETGRP returns: Found 16 space group operations
+ (whereof  8 operations were pure point group operations)
+ out of a pool of 16 trial point group operations.
+
+
+The dynamic configuration has the point symmetry D_2d.
+ The point group associated with its full space group is D_4h.
+
+
+ Subroutine INISYM returns: Found 16 space group operations
+ (whereof  8 operations are pure point group operations),
+ and found    18 'primitive' translations
+
+
+----------------------------------------------------------------------------------------
+
+                                     Primitive cell                                     
+
+  volume of cell :      70.3752
+
+  direct lattice vectors                    reciprocal lattice vectors
+    -1.902749278  1.902749278  4.859557766    -0.000000000  0.262777659  0.102890021
+     1.902749278 -1.902749278  4.859557766     0.262777659  0.000000000  0.102890021
+     1.902749278  1.902749278 -4.859557766     0.262777659  0.262777659 -0.000000000
+
+  length of vectors
+     5.554836750  5.554836750  5.554836750     0.282202860  0.282202860  0.371623729
+
+  position of ions in fractional coordinates (direct lattice)
+     0.000000000  0.000000000  0.000000000
+     0.750000000  0.250000000  0.500000000
+     0.206432849  0.206432849  1.000000000
+     0.956432864  0.456432864  0.500000000
+     0.543567151  0.043567151  0.500000000
+     0.793567136  0.793567136  1.000000000
+
+  ion indices of the primitive-cell ions
+   primitive index   ion index
+                 1           1
+                 2          36
+                 3          37
+                 4          64
+                 5          82
+                 6         106
+
+----------------------------------------------------------------------------------------
+
+
+
+ KPOINTS: v0.8 Gamma-centred mesh                 
+
+Automatic generation of k-mesh.
+ Grid dimensions read from file:
+ generate k-points for:    2    2    4
+
+ Generating k-lattice:
+
+  Cartesian coordinates                     Fractional coordinates (reciprocal lattice)
+     0.043796276  0.000000000  0.000000000     0.500000000  0.000000000  0.000000000
+     0.000000000  0.043796276  0.000000000     0.000000000  0.500000000  0.000000000
+     0.000000000  0.000000000  0.025722505     0.000000000  0.000000000  0.250000000
+
+  Length of vectors
+     0.043796276  0.043796276  0.025722505
+
+  Shift w.r.t. Gamma in fractional coordinates (k-lattice)
+     0.000000000  0.000000000  0.000000000
+
+ 
+ Subroutine IBZKPT returns following result:
+ ===========================================
+ 
+ Found      9 irreducible k-points:
+ 
+ Following reciprocal coordinates:
+            Coordinates               Weight
+  0.000000  0.000000  0.000000      1.000000
+  0.500000  0.000000  0.000000      2.000000
+  0.500000  0.500000  0.000000      1.000000
+  0.000000  0.000000  0.250000      2.000000
+  0.500000  0.000000  0.250000      4.000000
+  0.500000  0.500000  0.250000      2.000000
+  0.000000  0.000000  0.500000      1.000000
+  0.500000  0.000000  0.500000      2.000000
+  0.500000  0.500000  0.500000      1.000000
+ 
+ Following cartesian coordinates:
+            Coordinates               Weight
+  0.000000  0.000000  0.000000      1.000000
+  0.043796  0.000000  0.000000      2.000000
+  0.043796  0.043796  0.000000      1.000000
+  0.000000  0.000000  0.025723      2.000000
+  0.043796  0.000000  0.025723      4.000000
+  0.043796  0.043796  0.025723      2.000000
+  0.000000  0.000000  0.051445      1.000000
+  0.043796  0.000000  0.051445      2.000000
+  0.043796  0.043796  0.051445      1.000000
+ 
+ 
+ Subroutine IBZKPT_HF returns following result:
+ ==============================================
+ 
+ Found     16 k-points in 1st BZ
+ the following     16 k-points will be used (e.g. in the exchange kernel)
+ Following reciprocal coordinates:   # in IRBZ
+  0.000000  0.000000  0.000000    0.06250000   1 t-inv F
+  0.500000  0.000000  0.000000    0.06250000   2 t-inv F
+  0.500000  0.500000  0.000000    0.06250000   3 t-inv F
+  0.000000  0.000000  0.250000    0.06250000   4 t-inv F
+  0.500000  0.000000  0.250000    0.06250000   5 t-inv F
+  0.500000  0.500000  0.250000    0.06250000   6 t-inv F
+  0.000000  0.000000  0.500000    0.06250000   7 t-inv F
+  0.500000  0.000000  0.500000    0.06250000   8 t-inv F
+  0.500000  0.500000  0.500000    0.06250000   9 t-inv F
+  0.000000 -0.500000 -0.000000    0.06250000   2 t-inv F
+  0.000000 -0.000000 -0.250000    0.06250000   4 t-inv F
+  0.000000 -0.500000 -0.250000    0.06250000   5 t-inv F
+ -0.500000 -0.000000 -0.250000    0.06250000   5 t-inv F
+ -0.000000  0.500000  0.250000    0.06250000   5 t-inv F
+  0.500000 -0.500000 -0.250000    0.06250000   6 t-inv F
+  0.000000 -0.500000 -0.500000    0.06250000   8 t-inv F
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+
+
+ Dimension of arrays:
+   k-points           NKPTS =      9   k-points in BZ     NKDIM =     16   number of bands    NBANDS=    504
+   number of dos      NEDOS =    301   number of ions     NIONS =    108
+   non local maximal  LDIM  =      6   non local SUM 2l+1 LMDIM =     18
+   total plane-waves  NPLWV = 648000
+   max r-space proj   IRMAX =      1   max aug-charges    IRDMAX=  20057
+   dimension x,y,z NGX =    90 NGY =   90 NGZ =   80
+   dimension x,y,z NGXF=   180 NGYF=  180 NGZF=  160
+   support grid    NGXF=   180 NGYF=  180 NGZF=  160
+   ions per type =              36  72
+   NGX,Y,Z   is equivalent  to a cutoff of  13.11, 13.11, 13.68 a.u.
+   NGXF,Y,Z  is equivalent  to a cutoff of  26.21, 26.21, 27.37 a.u.
+
+ Based on PREC, I would recommend the following setting:
+   dimension x,y,z NGX =    96 NGY =   96 NGZ =   80
+
+ -----------------------------------------------------------------------------
+|                                                                             |
+|           W    W    AA    RRRRR   N    N  II  N    N   GGGG   !!!           |
+|           W    W   A  A   R    R  NN   N  II  NN   N  G    G  !!!           |
+|           W    W  A    A  R    R  N N  N  II  N N  N  G       !!!           |
+|           W WW W  AAAAAA  RRRRR   N  N N  II  N  N N  G  GGG   !            |
+|           WW  WW  A    A  R   R   N   NN  II  N   NN  G    G                |
+|           W    W  A    A  R    R  N    N  II  N    N   GGGG   !!!           |
+|                                                                             |
+|     Your FFT grids (NGX,NGY,NGZ) are not sufficient for an accurate         |
+|     calculation. Thus, the results might be wrong. Good settings for        |
+|     NGX, NGY and NGZ are 96, 96 and 80, respectively.                       |
+|     Mind: This setting results in a small but reasonable wrap-around        |
+|     error. It is also necessary to adjust these values to the FFT           |
+|     routines you use.                                                       |
+|                                                                             |
+ -----------------------------------------------------------------------------
+
+ SYSTEM =  v0.8 s331-k224 hse-probe                
+ POSCAR =  TiO2 anatase 3x3x1                      
+
+ Startparameter for this run:
+   NWRITE =      2    write-flag & timer
+   PREC   = accura    normal or accurate (medium, high low for compatibility)
+   ISTART =      1    job   : 0-new  1-cont  2-samecut
+   ICHARG =      0    charge: 1-file 2-atom 10-const
+   ISPIN  =      1    spin polarized calculation?
+   LNONCOLLINEAR =      F non collinear calculations
+   LSORBIT =      F    spin-orbit coupling
+   INIWAV =      1    electr: 0-lowe 1-rand  2-diag
+   LASPH  =      T    aspherical Exc in radial PAW
+ Electronic Relaxation 1
+   ENCUT  =  600.0 eV  44.10 Ry    6.64 a.u.  22.80 22.80 19.41*2*pi/ulx,y,z
+   ENINI  =  600.0     initial cutoff
+   ENAUG  =  605.4 eV  augmentation charge cutoff
+   NELM   =      1;   NELMIN=  1; NELMDL=  0     # of ELM steps 
+   EDIFF  = 0.1E-05   stopping-criterion for ELM
+   LREAL  =      F    real-space projection
+   NLSPLINE    = F    spline interpolate recip. space projectors
+   LCOMPAT=      F    compatible to vasp.4.4
+   GGA_COMPAT  = T    GGA compatible to vasp.4.4-vasp.4.6
+   LMAXPAW     = -100 max onsite density
+   LMAXMIX     =    4 max onsite mixed and CHGCAR
+   VOSKOWN=      0    Vosko Wilk Nusair interpolation
+   ROPT   =    0.00000   0.00000
+
+ Ewald summation
+   EWALD_CUTOFF =   4.00
+
+ Ionic relaxation
+   EDIFFG = 0.1E-04   stopping-criterion for IOM
+   NSW    =      0    number of steps for IOM
+   NBLOCK =      1;   KBLOCK =      1    inner block; outer block 
+   IBRION =     -1    ionic relax: 0-MD 1-quasi-New 2-CG
+   NFREE  =      0    steps in history (QN), initial steepest desc. (CG)
+   ISIF   =      0    stress and relaxation
+   IWAVPR =     10    prediction:  0-non 1-charg 2-wave 3-comb
+   MAXDIS =   0.00    maximum displacement; if above reset density
+   ISYM   =      3    0-nonsym 1-usesym 2-fastsym
+   LCORR  =      T    Harris-Foulkes like correction to forces
+
+   POTIM  = 0.5000    time-step for ionic-motion
+   TEIN   =    0.0    initial temperature
+   TEBEG  =    0.0;   TEEND  =   0.0 temperature during run
+   SMASS  =  -3.00    Nose mass-parameter (am)
+   estimated Nose-frequenzy (Omega)   =  0.10E-29 period in steps = 0.13E+47 mass=  -0.298E-26a.u.
+   SCALEE = 1.0000    scale energy and forces
+   NPACO  =    256;   APACO  = 10.0  distance and # of slots for P.C.
+   PSTRESS=    0.0 pullay stress
+
+  Mass of Ions in am
+   POMASS =  47.88 16.00
+  Ionic Valenz
+   ZVAL   =  10.00  6.00
+  Atomic Wigner-Seitz radii
+   RWIGS  =  -1.00 -1.00
+  virtual crystal weights 
+   VCA    =   1.00  1.00
+   NELECT =     792.0000    total number of electrons
+   NUPDOWN=      -1.0000    fix difference up-down
+
+ DOS related values:
+   EMIN   =  10.00;   EMAX   =-10.00  energy-range for DOS
+   EFERMI =   0.00;   METHOD = LEGACY      
+   ISMEAR =     0;   SIGMA  =   0.05  broadening in eV -4-tet -1-fermi 0-gaus
+   EFERMI_NEDOS =   21; number of points for ismear=-14 and -15
+
+ Electronic relaxation 2 (details)
+   IALGO  =     38    algorithm
+   LDIAG  =      T    sub-space diagonalisation (order eigenvalues)
+   LSUBROT=      F    optimize rotation matrix (better conditioning)
+   LROBUST=      F    robust break criterion during scf (extrapolated energy error)
+   ISEARCH=      0    line search for conjugate gradient (0, 1=use gradient)
+   TURBO    =      0    0=normal 1=particle mesh
+   IRESTART =      0    0=no restart 2=restart with 2 vectors
+   NREBOOT  =      0    no. of reboots
+   NMIN     =      0    reboot dimension
+   EREF     =   0.00    reference energy to select bands
+   IMIX   =      1    mixing-type and parameters
+     AMIX     =   0.40;   BMIX     =  1.00
+     AMIX_MAG =   1.60;   BMIX_MAG =  1.00
+     AMIN     =   0.10
+     WC   =   100.;   INIMIX=   1;  MIXPRE=   1;  MAXMIX= -45
+
+ Intra band minimization:
+   WEIMIN = 0.0000     energy-eigenvalue tresh-hold
+   EBREAK =  0.50E-09  absolut break condition
+   DEPER  =   0.30     relativ break condition  
+
+   TIME   =   0.40     timestep for ELM
+
+  volume/ion in A,a.u.               =      11.73        79.15
+  Fermi-wavevector in a.u.,A,eV,Ry     =   1.399864  2.645359 26.662228  1.959619
+  Thomas-Fermi vector in A             =   2.522881
+
+ Write flags
+   LH5          =      F    write vaspwave.h5 (instead of legacy files WAVECAR, CHGCAR, etc.)
+   LWAVE        =      F    write Kohn-Sham orbitals (WAVECAR/vaspwave.h5)
+   LDOWNSAMPLE  =      F    k-point downsampling of WAVECAR
+   LCHARG       =      F    write restart densities (CHGCAR/vaspwave.h5)
+   LCHARGH5     =      F    write charge density to vaspwave.h5
+   LTAU         =      F    evaluate kinetic energy density (TAUCAR/vaspwave.h5)
+   LVTOT        =      F    write LOCPOT, total local potential
+   LVHAR        =      F    write LOCPOT, Hartree potential only
+   WRT_POTENTIAL= None    ! write potential to vaspout.h5
+   WRT_DENSITY  = None    ! write densities to vaspout.h5
+   LELF         =      F    write electronic localiz. function (ELF)
+   LORBIT       =      0    0 simple, 1 ext, 2 COOP (PROOUT), +10 PAW based schemes
+
+
+ Python interface
+   PLUGINS active      =      F    recompile with -DPLUGINS to activate
+
+ Dipole corrections
+   LMONO      =      F    monopole corrections only (constant potential shift)
+   LDIPOL     =      F    correct potential (dipole corrections)
+   IDIPOL     =      0    1-x, 2-y, 3-z, 4-all directions 
+   EPSILON    =  1.0000000 bulk dielectric constant
+   LVACPOTAV  =      F  vacuum potentials using an averaging scheme for the charge density
+   VACPOTFLAT =  0.1000000 required flatness to determine vacuum potential
+
+Coulomb truncation method
+  LTRUNCATE          =      F  Coulomb kernel truncation to be used
+
+
+ Exchange correlation treatment:
+   GGA     = PE    functional components
+   XC_C    = 1    coefficients multiplying the functional components
+   LIBXC   =     F    Libxc                    
+   VOSKOWN =     0    Vosko Wilk Nusair interpolation
+   EXXOEP  =     0    0=HF, 1=EXX-LHF (local Hartree Fock) 2=EXX OEP
+   LHFCALC =     T    Hartree Fock is set to
+   LSYMGRAD=     F    symmetrize gradient (conserves proper symmetry)
+   PRECFOCK=normal    Normal, Fast or Accurate (Low or Medium for compatibility)
+   LRHFCALC=     F    long range Hartree Fock
+   LRSCOR  =     F    long range correlation only (use DFT for short range part)
+   LTHOMAS =     F    Thomas Fermi screening in HF
+   LMODELHF=     F    long-range HF fraction AEXX, short-range HF fraction BEXX
+   FOCKCORR=     1    mode to apply convergence corrections
+   LFOCKACE=     T    use Adeptively-Compressed-Exchange operator
+   ENCUT4O =  -1.0   cutoff for four orbital integrals eV
+   LMAXFOCK=     4    L truncation for augmentation on plane wave grid
+   LMAXFOCKAE=  -1    L truncation for all-electron charge restoration on plane wave grid
+   NMAXFOCKAE=   1    number of basis functions for all-electron charge restoration
+   LFOCKAEDFT=   F    apply the AE augmentation even for DFT
+   NKREDX  =     1    reduce k-point grid by
+   NKREDY  =     1    reduce k-point grid by
+   NKREDZ  =     1    reduce k-point grid by
+   SHIFTRED=     F    shift reduced grid of Gamma
+   HFKIDENT=     F    idential grid for each k-point
+   ODDONLY =     F    use only odd q-grid points
+   EVENONLY=     F    use only even q-grid points
+   HFALPHA =   -1.0000 decay constant for conv. correction
+   MCALPHA =    0.0000 extent of test-charge in conv. correction in multipole expansion
+   AEXX    =    0.2500 exact exchange contribution
+   BEXX    =    1.0000 short-range exact exchange contribution
+   HFSCREEN=    0.2000 screening length (either q_TF or 0.3 A-1)
+   HFSCREENC=   0.2000 screening length for correlation (either q_TF or 0.3 A-1)
+   HFRCUT  =    0.0000 spherical cutoff for potential kernel
+   ALDAX   =    0.7500 LDA exchange part
+   BLDAX   =    0.0000 short-range LDA exchange part
+   AGGAX   =    0.7500 GGA exchange part
+   BGGAX   =    0.0000 short-range GGA exchange part
+   AMGGAX  =    0.7500 meta-GGA exchange part
+   ALDAC   =    1.0000 LDA correlation
+   AGGAC   =    1.0000 GGA correlation
+   AMGGAC  =    1.0000 meta-GGA correlation
+   ENCUTFOCK=  -1.0 apply spherical cutoff to Coloumb kernel
+   NBANDSGWLOW=     1    first orbital included in HF term
+   NBLOCK_FOCK=    64    blocking factor in FOCK_ACC
+
+ Parameters of functionals:
+   PE:
+     No parameter
+
+ Van der Waals corrections
+   IVDW    =     0    specifies the selected vdW correction
+
+ Linear response parameters
+   LEPSILON=     F    determine dielectric tensor
+   LRPA    =     F    only Hartree local field effects (RPA)
+   LNABLA  =     F    use nabla operator in PAW spheres
+   LVEL    =     F    velocity operator in full k-point grid
+   CSHIFT  =0.1000    complex shift for real part using Kramers Kronig
+   OMEGAMAX=  -1.0    maximum frequency
+   DEG_THRESHOLD= 0.2000000E-02 threshold for treating states as degnerate
+   RTIME   =   -0.100 relaxation time in fs
+  (WPLASMAI=    0.000 imaginary part of plasma frequency in eV, 0.658/RTIME)
+   DFIELD  = 0.0000000 0.0000000 0.0000000 field for delta impulse in time
+
+  Optional k-point grid parameters
+   LKPOINTS_OPT  =     F    use optional k-point grid
+   KPOINTS_OPT_MODE=     1    mode for optional k-point grid
+
+ Orbital magnetization related:
+   ORBITALMAG=     F  switch on orbital magnetization
+   LCHIMAG   =     F  perturbation theory with respect to B field
+   DQ        =  0.001000  dq finite difference perturbation B field
+   LLRAUG    =     F  two centre corrections for induced B field
+   LZORA     =     F  scalar relativistic for chemical shift
+   LSOSHIFT  =     F  spin-orbit for chemical shift
+   LBONE     =     F  B-component reconstruction in AE one-centre
+   LVGVCALC  =     T  calculate vGv susceptibility
+   LVGVAPPL  =     F  apply vGv susceptibility instead of pGv for G=0
+
+ Random number generation:
+   RANDOM_GENERATOR = DEFAULT
+   PCG_SEED         = not used
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ Static calculation
+ charge density and potential will be updated during run
+ non-spin polarized calculation
+ Variant of blocked Davidson
+ Davidson routine will perform the subspace rotation
+ perform sub-space diagonalisation
+    after iterative eigenvector-optimisation
+ Kerker-like  mixing scheme
+ using additional bands          108
+ reciprocal scheme for non local part
+ use partial core corrections
+ calculate Harris-corrections to forces   (improved forces if not selfconsistent)
+ use gradient corrections 
+ use of overlap-Matrix (Vanderbilt PP)
+ Gauss-broadening in eV      SIGMA  =   0.05
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+  energy-cutoff  :      600.00
+  volume of cell :     1266.75
+      direct lattice vectors                 reciprocal lattice vectors
+    11.416495668  0.000000000  0.000000000     0.087592553  0.000000000  0.000000000
+     0.000000000 11.416495668  0.000000000     0.000000000  0.087592553  0.000000000
+     0.000000000  0.000000000  9.719115533     0.000000000  0.000000000  0.102890021
+
+  length of vectors
+    11.416495668 11.416495668  9.719115533     0.087592553  0.087592553  0.102890021
+
+
+
+ old parameters found on file WAVECAR:
+  energy-cutoff  :      600.00
+  volume of cell :     1266.75
+      direct lattice vectors                 reciprocal lattice vectors
+    11.416495668  0.000000000  0.000000000     0.087592553  0.000000000  0.000000000
+     0.000000000 11.416495668  0.000000000     0.000000000  0.087592553  0.000000000
+     0.000000000  0.000000000  9.719115533     0.000000000  0.000000000  0.102890021
+
+  length of vectors
+
+
+ k-points in units of 2pi/SCALE and weight: v0.8 Gamma-centred mesh                 
+   0.00000000  0.00000000  0.00000000       0.062
+   0.04379628  0.00000000  0.00000000       0.125
+   0.04379628  0.04379628  0.00000000       0.062
+   0.00000000  0.00000000  0.02572251       0.125
+   0.04379628  0.00000000  0.02572251       0.250
+   0.04379628  0.04379628  0.02572251       0.125
+   0.00000000  0.00000000  0.05144501       0.062
+   0.04379628  0.00000000  0.05144501       0.125
+   0.04379628  0.04379628  0.05144501       0.062
+
+ k-points in reciprocal lattice and weights: v0.8 Gamma-centred mesh                 
+   0.00000000  0.00000000  0.00000000       0.062
+   0.50000000  0.00000000  0.00000000       0.125
+   0.50000000  0.50000000  0.00000000       0.062
+   0.00000000  0.00000000  0.25000000       0.125
+   0.50000000  0.00000000  0.25000000       0.250
+   0.50000000  0.50000000  0.25000000       0.125
+   0.00000000  0.00000000  0.50000000       0.062
+   0.50000000  0.00000000  0.50000000       0.125
+   0.50000000  0.50000000  0.50000000       0.062
+
+ position of ions in fractional coordinates (direct lattice) 
+   0.00000000  0.00000000  0.00000000
+   0.00000000  0.33333333  0.00000000
+   0.00000000  0.66666667  0.00000000
+   0.33333333  0.00000000  0.00000000
+   0.33333333  0.33333333  0.00000000
+   0.33333333  0.66666667  0.00000000
+   0.66666667  0.00000000  0.00000000
+   0.66666667  0.33333333  0.00000000
+   0.66666667  0.66666667  0.00000000
+   0.16666667  0.16666667  0.50000000
+   0.16666667  0.50000000  0.50000000
+   0.16666667  0.83333333  0.50000000
+   0.50000000  0.16666667  0.50000000
+   0.50000000  0.50000000  0.50000000
+   0.50000000  0.83333333  0.50000000
+   0.83333333  0.16666667  0.50000000
+   0.83333333  0.50000000  0.50000000
+   0.83333333  0.83333333  0.50000000
+   0.33333333  0.16666667  0.25000000
+   0.33333333  0.50000000  0.25000000
+   0.33333333  0.83333333  0.25000000
+   0.66666667  0.16666667  0.25000000
+   0.66666667  0.50000000  0.25000000
+   0.66666667  0.83333333  0.25000000
+   0.00000000  0.16666667  0.25000000
+   0.00000000  0.50000000  0.25000000
+   0.00000000  0.83333333  0.25000000
+   0.16666667  0.33333333  0.75000000
+   0.16666667  0.66666667  0.75000000
+   0.16666667  0.00000000  0.75000000
+   0.50000000  0.33333333  0.75000000
+   0.50000000  0.66666667  0.75000000
+   0.50000000  0.00000000  0.75000000
+   0.83333333  0.33333333  0.75000000
+   0.83333333  0.66666667  0.75000000
+   0.83333333  0.00000000  0.75000000
+   0.00000000  0.00000000  0.20643285
+   0.00000000  0.33333333  0.20643285
+   0.00000000  0.66666667  0.20643285
+   0.33333333  0.00000000  0.20643285
+   0.33333333  0.33333333  0.20643285
+   0.33333333  0.66666667  0.20643285
+   0.66666667  0.00000000  0.20643285
+   0.66666667  0.33333333  0.20643285
+   0.66666667  0.66666667  0.20643285
+   0.16666667  0.16666667  0.70643286
+   0.16666667  0.50000000  0.70643286
+   0.16666667  0.83333333  0.70643286
+   0.50000000  0.16666667  0.70643286
+   0.50000000  0.50000000  0.70643286
+   0.50000000  0.83333333  0.70643286
+   0.83333333  0.16666667  0.70643286
+   0.83333333  0.50000000  0.70643286
+   0.83333333  0.83333333  0.70643286
+   0.00000000  0.16666667  0.45643286
+   0.00000000  0.50000000  0.45643286
+   0.00000000  0.83333333  0.45643286
+   0.33333333  0.16666667  0.45643286
+   0.33333333  0.50000000  0.45643286
+   0.33333333  0.83333333  0.45643286
+   0.66666667  0.16666667  0.45643286
+   0.66666667  0.50000000  0.45643286
+   0.66666667  0.83333333  0.45643286
+   0.16666667  0.00000000  0.95643286
+   0.16666667  0.33333333  0.95643286
+   0.16666667  0.66666667  0.95643286
+   0.50000000  0.00000000  0.95643286
+   0.50000000  0.33333333  0.95643286
+   0.50000000  0.66666667  0.95643286
+   0.83333333  0.00000000  0.95643286
+   0.83333333  0.33333333  0.95643286
+   0.83333333  0.66666667  0.95643286
+   0.16666667  0.00000000  0.54356714
+   0.16666667  0.33333333  0.54356714
+   0.16666667  0.66666667  0.54356714
+   0.50000000  0.00000000  0.54356714
+   0.50000000  0.33333333  0.54356714
+   0.50000000  0.66666667  0.54356714
+   0.83333333  0.00000000  0.54356714
+   0.83333333  0.33333333  0.54356714
+   0.83333333  0.66666667  0.54356714
+   0.00000000  0.16666667  0.04356715
+   0.00000000  0.50000000  0.04356715
+   0.00000000  0.83333333  0.04356715
+   0.33333333  0.16666667  0.04356715
+   0.33333333  0.50000000  0.04356715
+   0.33333333  0.83333333  0.04356715
+   0.66666667  0.16666667  0.04356715
+   0.66666667  0.50000000  0.04356715
+   0.66666667  0.83333333  0.04356715
+   0.16666667  0.16666667  0.29356714
+   0.16666667  0.50000000  0.29356714
+   0.16666667  0.83333333  0.29356714
+   0.50000000  0.16666667  0.29356714
+   0.50000000  0.50000000  0.29356714
+   0.50000000  0.83333333  0.29356714
+   0.83333333  0.16666667  0.29356714
+   0.83333333  0.50000000  0.29356714
+   0.83333333  0.83333333  0.29356714
+   0.33333333  0.00000000  0.79356714
+   0.33333333  0.33333333  0.79356714
+   0.33333333  0.66666667  0.79356714
+   0.66666667  0.00000000  0.79356714
+   0.66666667  0.33333333  0.79356714
+   0.66666667  0.66666667  0.79356714
+   0.00000000  0.00000000  0.79356714
+   0.00000000  0.33333333  0.79356714
+   0.00000000  0.66666667  0.79356714
+
+ position of ions in cartesian coordinates  (Angst):
+   0.00000000  0.00000000  0.00000000
+   0.00000000  3.80549856  0.00000000
+   0.00000000  7.61099711  0.00000000
+   3.80549856  0.00000000  0.00000000
+   3.80549856  3.80549856  0.00000000
+   3.80549856  7.61099711  0.00000000
+   7.61099711  0.00000000  0.00000000
+   7.61099711  3.80549856  0.00000000
+   7.61099711  7.61099711  0.00000000
+   1.90274928  1.90274928  4.85955777
+   1.90274928  5.70824783  4.85955777
+   1.90274928  9.51374639  4.85955777
+   5.70824783  1.90274928  4.85955777
+   5.70824783  5.70824783  4.85955777
+   5.70824783  9.51374639  4.85955777
+   9.51374639  1.90274928  4.85955777
+   9.51374639  5.70824783  4.85955777
+   9.51374639  9.51374639  4.85955777
+   3.80549856  1.90274928  2.42977888
+   3.80549856  5.70824783  2.42977888
+   3.80549856  9.51374639  2.42977888
+   7.61099711  1.90274928  2.42977888
+   7.61099711  5.70824783  2.42977888
+   7.61099711  9.51374639  2.42977888
+   0.00000000  1.90274928  2.42977888
+   0.00000000  5.70824783  2.42977888
+   0.00000000  9.51374639  2.42977888
+   1.90274928  3.80549856  7.28933665
+   1.90274928  7.61099711  7.28933665
+   1.90274928  0.00000000  7.28933665
+   5.70824783  3.80549856  7.28933665
+   5.70824783  7.61099711  7.28933665
+   5.70824783  0.00000000  7.28933665
+   9.51374639  3.80549856  7.28933665
+   9.51374639  7.61099711  7.28933665
+   9.51374639  0.00000000  7.28933665
+   0.00000000  0.00000000  2.00634471
+   0.00000000  3.80549856  2.00634471
+   0.00000000  7.61099711  2.00634471
+   3.80549856  0.00000000  2.00634471
+   3.80549856  3.80549856  2.00634471
+   3.80549856  7.61099711  2.00634471
+   7.61099711  0.00000000  2.00634471
+   7.61099711  3.80549856  2.00634471
+   7.61099711  7.61099711  2.00634471
+   1.90274928  1.90274928  6.86590263
+   1.90274928  5.70824783  6.86590263
+   1.90274928  9.51374639  6.86590263
+   5.70824783  1.90274928  6.86590263
+   5.70824783  5.70824783  6.86590263
+   5.70824783  9.51374639  6.86590263
+   9.51374639  1.90274928  6.86590263
+   9.51374639  5.70824783  6.86590263
+   9.51374639  9.51374639  6.86590263
+   0.00000000  1.90274928  4.43612374
+   0.00000000  5.70824783  4.43612374
+   0.00000000  9.51374639  4.43612374
+   3.80549856  1.90274928  4.43612374
+   3.80549856  5.70824783  4.43612374
+   3.80549856  9.51374639  4.43612374
+   7.61099711  1.90274928  4.43612374
+   7.61099711  5.70824783  4.43612374
+   7.61099711  9.51374639  4.43612374
+   1.90274928  0.00000000  9.29568151
+   1.90274928  3.80549856  9.29568151
+   1.90274928  7.61099711  9.29568151
+   5.70824783  0.00000000  9.29568151
+   5.70824783  3.80549856  9.29568151
+   5.70824783  7.61099711  9.29568151
+   9.51374639  0.00000000  9.29568151
+   9.51374639  3.80549856  9.29568151
+   9.51374639  7.61099711  9.29568151
+   1.90274928  0.00000000  5.28299179
+   1.90274928  3.80549856  5.28299179
+   1.90274928  7.61099711  5.28299179
+   5.70824783  0.00000000  5.28299179
+   5.70824783  3.80549856  5.28299179
+   5.70824783  7.61099711  5.28299179
+   9.51374639  0.00000000  5.28299179
+   9.51374639  3.80549856  5.28299179
+   9.51374639  7.61099711  5.28299179
+   0.00000000  1.90274928  0.42343417
+   0.00000000  5.70824783  0.42343417
+   0.00000000  9.51374639  0.42343417
+   3.80549856  1.90274928  0.42343417
+   3.80549856  5.70824783  0.42343417
+   3.80549856  9.51374639  0.42343417
+   7.61099711  1.90274928  0.42343417
+   7.61099711  5.70824783  0.42343417
+   7.61099711  9.51374639  0.42343417
+   1.90274928  1.90274928  2.85321291
+   1.90274928  5.70824783  2.85321291
+   1.90274928  9.51374639  2.85321291
+   5.70824783  1.90274928  2.85321291
+   5.70824783  5.70824783  2.85321291
+   5.70824783  9.51374639  2.85321291
+   9.51374639  1.90274928  2.85321291
+   9.51374639  5.70824783  2.85321291
+   9.51374639  9.51374639  2.85321291
+   3.80549856  0.00000000  7.71277067
+   3.80549856  3.80549856  7.71277067
+   3.80549856  7.61099711  7.71277067
+   7.61099711  0.00000000  7.71277067
+   7.61099711  3.80549856  7.71277067
+   7.61099711  7.61099711  7.71277067
+   0.00000000  0.00000000  7.71277067
+   0.00000000  3.80549856  7.71277067
+   0.00000000  7.61099711  7.71277067
+
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ k-point     1 :   0.0000 0.0000 0.0000  plane waves:   42215
+ k-point     2 :   0.5000 0.0000 0.0000  plane waves:   42290
+ k-point     3 :   0.5000 0.5000 0.0000  plane waves:   42352
+ k-point     4 :   0.0000 0.0000 0.2500  plane waves:   42263
+ k-point     5 :   0.5000 0.0000 0.2500  plane waves:   42296
+ k-point     6 :   0.5000 0.5000 0.2500  plane waves:   42284
+ k-point     7 :   0.0000 0.0000 0.5000  plane waves:   42126
+ k-point     8 :   0.5000 0.0000 0.5000  plane waves:   42292
+ k-point     9 :   0.5000 0.5000 0.5000  plane waves:   42200
+
+ maximum and minimum number of plane-waves per node :     42352    42126
+
+ maximum number of plane-waves:     42352
+ maximum index in each direction: 
+   IXMAX=   22   IYMAX=   22   IZMAX=   19
+   IXMIN=  -23   IYMIN=  -23   IZMIN=  -19
+
+
+ serial   3D FFT for wavefunctions
+ parallel 3D FFT for charge:
+    minimum data exchange during FFTs selected (reduces bandwidth)
+
+
+ FFT grid for exact exchange (Hartree Fock) 
+  NGX = 70; NGY = 70; NGZ = 60
+
+
+ Radii for the augmentation spheres in the non-local exchange
+ for species   1 augmentation radius   1.300 (default was   1.040)
+       energy cutoff for augmentation   2400.0
+ for species   2 augmentation radius   0.902 (default was   0.722)
+       energy cutoff for augmentation   2400.0
+ Maximum index for augmentation-charges in exchange         2137
+  SETUP_FOCK is finished
+
+ total amount of memory used by VASP MPI-rank0   723581. kBytes
+=======================================================================
+
+   base                                    :      30000. kBytes
+   nonl-proj                               :     182960. kBytes
+   fftplans                                :      25045. kBytes
+   grid                                    :      63475. kBytes
+   one-center                              :       1679. kBytes
+   HF                                      :        129. kBytes
+   nonlr-proj                              :      24972. kBytes
+   wavefun                                 :     395321. kBytes
+
+     INWAV:  cpu time      0.7648: real time      0.7649
+ charge density for first step will be calculated from the start-wavefunctions
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ Maximum index for augmentation-charges         2825 (set IRDMAX)
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+ initial charge from wavefunction
+ First call to EWALD:  gamma=   0.164
+ Maximum number of real-space cells   3x   3x   3
+ Maximum number of reciprocal cells   3x   3x   3
+
+    FEWALD:  cpu time      0.0206: real time      0.0206

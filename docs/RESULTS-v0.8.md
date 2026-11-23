@@ -1,14 +1,16 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
-19 Nov 2026) and v0.8d (§2.4, 20 Nov 2026) complete. v0.8e, the series, has its plan
-(§1's first amendment of 19 Nov 2026) and hasn't started. Its configuration is T
-(§2.4).** The plan and every amendment below were fixed before the runs they govern.
-Tracking: #31.
+19 Nov 2026), v0.8d (§2.4, 20 Nov 2026) and v0.8e (§2.5, 22 Nov 2026) complete. v0.8e, the
+series, ran its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again
+on a quiet host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov
+2026, with the converged headliners (#30). v0.8f's runs are done (#61, PR #64), and v0.8g,
+the last stage, follows it (#65).** The plan and every amendment below were fixed before
+the runs they govern. Tracking: #31.
 
-**Stages.** v0.8 runs in five stages, each with its own PR into `main` (three decided
-18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026). Stages aren't tagged; the one release
-is **v0.8.0**, at the end of v0.8e.
+**Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
+18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026; v0.8f added 21 Nov 2026; v0.8g added
+22 Nov 2026). Stages aren't tagged; the one release is **v0.8.0**, at the end of v0.8g.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
@@ -16,7 +18,38 @@ is **v0.8.0**, at the end of v0.8e.
 | v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43, PR #46 |
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47, PR #49 |
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
-| v0.8e | The complete series on the final configuration, the converged headliners (#27–#30), and the v0.8.0 release | #44 |
+| v0.8e | The complete series on the final configuration (#27–#29) | #44, PR #51 |
+| v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61 |
+| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65 |
+
+**Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
+its checks can change T. The v0.8.0 release moves to its end, so the tag in §1's list for
+"the end of v0.8e" now comes at the end of v0.8f. Nothing else in v0.8e changes. v0.8f's
+plan goes into §1 as an amendment before any of its runs.
+
+**Changed 22 Nov 2026, by the user, before any v0.8f run: v0.8f grows, and runs before
+`s331`.**
+- **Two parts added:** r2SCAN single points on four systems, and an attribution ladder:
+  one `c14` HSE06 run per stage, A to T, in one session. Neither can change T.
+- **The order:** v0.8f now runs before v0.8e's `s331` pair, which comes back after it.
+  v0.8e's PR (#51) stays open for `s331`, and v0.8f has its own PR, stacked on it.
+
+**Added 22 Nov 2026, by the user, before any converged run: v0.8g (#65), the last stage.**
+- **The converged headliners (#30)** move to it from v0.8e, and the v0.8.0 release from
+  the end of v0.8f. The tag in §1's list for "the end of v0.8e" now comes at the end of
+  v0.8g.
+- **The rule for choosing them** (§1, the v0.8e amendment of 19 Nov 2026) is unchanged.
+  v0.8g's own amendment re-projects their costs from the measured series before any run.
+- **The order:** v0.8f, then v0.8e's `s331` pair, then v0.8g.
+
+**Changed 23 Nov 2026, by the user, after v0.8f's runs: `s331`'s pair moves to v0.8g.**
+- **What moves:** the pair (at least one A B pair, agreed 21 Nov 2026), the decision §1
+  left to the end of v0.8e (its amendment of 19 Nov 2026), and the census item that waits
+  for its runs (the ScaLAPACK sample at 504 bands). v0.8g's own amendment records the
+  pair's plan before it runs.
+- **Why:** so that v0.8e's and v0.8f's PRs (#51, #64) can merge before v0.8g's long runs.
+- **v0.8e is complete without it:** the series' six other systems, n = 3 each (§2.5).
+- **The order is now:** v0.8f, then v0.8g.
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
 v0.8c, then as v0.8d, and is now v0.8e. Text written before that date (the v0.8b
@@ -602,6 +635,94 @@ v0.8c's chain, between about 23:45 and 10:00 UTC, on the conditions below.
 - **Expectation, not a gate:** `b12` HSE06 about 6–10% faster on T than on S, and
   `g331g` HSE06 about 2%.
 
+**Amended 20 Nov 2026, stage v0.8e, before any of its runs: B is T, what a B run must
+declare, a readiness step, the two blocks, and the projected cost on T.** Approved by the
+user on 20 Nov 2026. The v0.8e amendment of 19 Nov stands except where this one replaces
+it.
+
+- **B is T** (§2.4): S plus the tiny-DGEMV fast path in mode `kernel` (commit `2f0136d`;
+  std `v08d1`, gam `v08d1g`). A is unchanged (`v06a-off`, `v08g-off`). This replaces C's
+  manifests and declaration in the 19 Nov amendment.
+  - **What every B run must declare:** `accelerate true+kinds libarmpl_lp64.dylib
+    n>=24,m>=32,k>=56 stride+small/accelerate`, the selection's digest (`670a6eea9354…`)
+    with 0 fallbacks, and the fast path's mode `kernel`.
+  - **The selected library** must serve requests on `g331g`, `v331` and `c14` with either
+    functional and on `s221` HSE06, and none on `b12` and `g331s`.
+  - **Every B HSE06 run** must show calls served by the fast path.
+  - **On gam,** every B run must also show real-to-complex cache hits, as before.
+  - **A B run that fails any of these** stops its system's step. The next system still
+    runs.
+- **Step 0, readiness, before any timed run:**
+  - **The chain script** (`tools/series08.zsh`) gets B's manifests and the checks above.
+    The runner's preflight (`--dry-run`) must pass for every launch of the chain.
+  - **One profiled run of T:** `g331g` HSE06 fixed work, untimed, on a profiling relink
+    of T. It gives a census to set beside v0.8c's on S (§2.3), to see where T's gain
+    beyond the replay figure comes from (§2.4).
+  - **It is not a gate.** If it gives a reason to change the configuration, the change is
+    recorded here, with its gates, before the series starts.
+- **The chain runs in two blocks, back to back,** started by a detached driver, as for
+  v0.8d. No step needs a person.
+  1. `S-b12 S-g331s S-g331g S-v331 S-c14`;
+  2. `S-s221`.
+  - **Block 2 starts only if** no B run of block 1 failed a declaration check.
+  - **Within a system,** the order is as fixed: the PBE single point, then HSE06 fixed
+    work, each A B B A A B in one session.
+- **Projected cost on T,** replacing the 19 Nov table. Measured times are used where a
+  system has run on that build. The rest are projections.
+
+  | System | PBE, 6 runs | HSE06 fixed work, 6 runs | Basis |
+  | --- | --- | --- | --- |
+  | `b12` | 2 min | 5.9 h | A and T measured (§2.1, §2.4) |
+  | `g331s` | 1.6 h | about 2.4 h | PBE measured on A and R. T on HSE06 is projected at about 1,000 s, from `v07r`'s 1,081 s |
+  | `g331g` | 0.7 h | 1.1 h | A and T measured (§2.4) |
+  | `v331` | 0.8 h | 1.1 h | A measured. T is projected from S (622.5 s) and `g331g`'s T over S |
+  | `c14` | 3 min | 2.6–3.5 h | T measured. A hasn't run and is projected at 1.8–2.7× T |
+  | `s221` | 0.6 h | 28–37 h | T is projected at about 3.1 h per run, from `Pc-s221`. A is projected at 2.0–2.8× T |
+
+  That's about 17 h before `s221` starts, and 46–55 h in all.
+  - **The range for A** comes from two measured ratios: `b12`'s A over T is 2.83, and
+    `g331s`'s A over `v07r` was 1.77.
+  - **`s221`'s HSE06 rotation** is one session of 28–37 h.
+- **The budget rule:** the series stays inside the 125 h estimate. `s331` stays dropped
+  for now, and its decision stays at the end of v0.8e, as fixed.
+- **Timeouts are unchanged** (`tools/timeouts08.txt`). Each is still above twice its
+  projected A run.
+- **Unchanged from the 19 Nov amendment:** the inputs, the restarts and labels, both fold
+  criteria, the agreement checks, the census items, the measures, the rule and rough costs
+  for the converged headliners (#30), and the end of v0.8e.
+- **Results** go to §2.5.
+
+**Amended 22 Nov 2026, stage v0.8e, after both blocks and before the rerun: `b12` PBE is
+run again.** Approved by the user on 20 Nov 2026, and started on their word on 22 Nov.
+It's the one exception to "never retried", for a set the host disturbed (§2.5).
+
+- **What runs:** `b12` PBE only, A B B A A B, n = 3, on the same inputs, manifests,
+  declarations and timeout as the series. The labels are new (`Sr-b12-pbe-<i>-<A|B>`),
+  so the disturbed set stays on disk and in the record.
+- **It runs alone and detached** (`tools/rerun08e-b12.zsh`), on an idle host, with nothing
+  else started until it ends.
+- **The rerun replaces the disturbed set** in §2.5's `b12` PBE row only if both hold:
+  - no process other than VASP is at 30% of a core or more in any of its 12 host
+    snapshots;
+  - B's mean is within 2% of T's quiet-host time, 18.53 ± 0.07 s (§2.4, D4).
+- **The disturbed set stays listed beside it,** marked. If the rerun fails either
+  condition, both sets are reported as measured, and neither is called the result.
+- **The rerun is run once.** Whatever it shows is reported; it isn't repeated.
+- **Amended again on 22 Nov 2026, after that rerun and before a second one.** Approved by
+  the user the same day.
+  - **The first rerun (`Sr-b12-pbe-*`) failed the host condition:** 9 of its 12 snapshots
+    show iCloud sync (`fileproviderd`, `bird`, `cloudd`) at 80–156% of a core, with Mail
+    and Spotlight. The cause was outside the host's own state: a minute before it, the
+    agent pulled 6 commits (867 files, 104 MB of run outputs) into the repository on the
+    iCloud-synced Desktop. B's condition passed (18.64 s).
+  - **One more rerun,** `Sr2-b12-pbe-<i>-<A|B>`, under the same two conditions. It's the
+    last. If it fails either one, all three sets are reported as measured, and none is
+    called the result.
+  - **Before it starts,** the host is checked quiet, and nothing writes to the iCloud-synced
+    folders until it ends.
+  - **The first rerun is reported as measured** beside the others whatever the second
+    shows.
+
 ## 2. Results
 
 ### 2.1 v0.8a (17–18 Nov 2026)
@@ -625,6 +746,10 @@ over mean B, with the per-pair range in brackets.
 - **The vacancy** (`NUPDOWN = 2`, PBE+U relaxed geometry) ends with the moment spread
   over the three Ti next to the vacancy (0.26, 0.25 and 0.20 μB), not two localised
   Ti³⁺. A and B agree on it.
+  - **Corrected 21 Nov 2026:** those three values are the PBE+U precursor's (`W-v331`:
+    0.256, 0.253 and 0.202 μB). The timed PBE runs give 0.233, 0.231 and 0.161 μB on the
+    same three Ti, here and in v0.8e, and v0.8e's HSE06 runs give 0.244, 0.241 and
+    0.184 μB (§2.5). The description stands.
 - **Disturbance:** a background Spotlight/ML job (`spotlightknowledged`) ran during
   `g331g` PBE runs 2–5. The A runs didn't move, but B's did (422–442 s). That would fit
   the job using the matrix units, though it's an inference. The pairs stay inside the
@@ -1269,3 +1394,249 @@ It passes every v0.8d gate and replaces S for v0.8e.
 - **The mode is this machine's replay result.** Another host needs its own replay.
 - **Runs** are in `~/vasp-runs/v0.8`, copied to Scratch. The extracts above are versioned
   in `docs/data/`, generated by the workspace's `tools/extract08d.py`.
+
+### 2.5 v0.8e (from 20 Nov 2026)
+
+Step 0 and block 1 of the series are done. Block 2 (`s221`) started on 21 Nov 2026 and
+is running.
+
+#### Step 0: readiness (20 Nov 2026)
+
+No timed run. Every item of §1's step 0 is done.
+- **The chain script** (`tools/series08.zsh`) uses T's manifests and checks every B run
+  as §1 fixes: the declaration, the selection's digest with 0 fallbacks, the serving
+  rule, the mode `kernel` and, on HSE06, calls served by the fast path. The earlier
+  version is kept as `series08-v08b.zsh`.
+- **The driver** (`tools/auto08e.zsh`) starts block 2 after block 1 only when block 1's
+  chain ended normally and no B run failed a declaration check. Its dry runs behave so on
+  four fabricated outcomes.
+- **The runner's preflight** (`--dry-run`) passes for all 24 launch kinds of the chain (6
+  systems, PBE and HSE06, A and B) and for the profiled run.
+- **The profiling relink of T** (`relink-v08d1p-gam`, manifest `v08d1gp`) is built from
+  `d229859`, whose library sources have T's digest (`7d46f3b7…`), with T's selection
+  file and mode.
+- **One launch was refused** by the launcher's ledger budget, which the census script
+  hadn't set. No VASP process started and nothing was written. The run was then launched
+  with the budget set.
+
+#### Census: T beside S on `g331g` HSE06
+
+`N-g331g-hse-T` is one profiled run of T (10:15–10:26 UTC, complete, evidence
+`COMPLETE`). Its partner is v0.8c's profiled run of S, `N-g331g-hse` (19 Nov). Both are
+untimed single runs, a day apart. Rank 0's profile of the T run is in
+[`docs/data/v0.8e-census.tsv`](data/v0.8e-census.tsv), and S's in `v0.8c-census.tsv`.
+
+| Rank 0 | S (`v08c1gp`) | T (`v08d1gp`) | S minus T |
+| --- | --- | --- | --- |
+| `LOOP+` | 638.4 s | 628.6 s | 9.8 s |
+| The two SCF steps (`LOOP`) | 408.2 s | 414.0 s | −5.8 s |
+| Exchange forces (`FORHF`) | 218.2 s | 202.4 s | 15.7 s |
+| DGEMV on at most 16,384 elements: 51,710,400 calls | 33.5 s | 17.4 s | 16.1 s |
+| DGEMV on larger matrices: 371,088 calls | 26.3 s | 27.0 s | −0.7 s |
+| DGEMM: 730,940 calls | 33.4 s | 34.6 s | −1.2 s |
+| FFT executes: 285,944 | 201.7 s | 203.5 s | −1.9 s |
+| `LOOP+` outside the profiled calls | 343.5 s | 346.1 s | −2.6 s |
+
+- **The path changes only what it serves.** Every call count is the same in both runs.
+  T declares the mode `kernel` and 51,710,400 calls served in rank 0 (409,546,368 over the
+  ranks), with the selection's digest and 0 fallbacks. TOTEN is unchanged.
+- **The tiny calls, per call inside VASP,** against the replay's warm medians (§2.4):
+
+  | Call (unit stride) | Calls, rank 0 | Accelerate: VASP; replay | Kernel: VASP; replay |
+  | --- | --- | --- | --- |
+  | N 324×9 | 24,364,800 | 0.550; 0.426 µs | 0.251; 0.221 µs |
+  | N 324×25 | 12,182,400 | 0.879; 0.394 µs | 0.582; 0.517 µs |
+  | T 324×9 | 10,108,800 | 0.490; 0.454 µs | 0.179; 0.171 µs |
+  | T 324×25 | 5,054,400 | 0.878; 0.812 µs | 0.475; 0.461 µs |
+
+  - **The kernel takes about what the replay measured:** 0.34 µs per call on average in
+    VASP, against 0.31 µs.
+  - **Accelerate takes more in VASP than in the replay:** 0.65 µs on average against
+    0.46 µs, and 2.2× the replay's time on the N 324×25 call. On that call the kernel
+    lost in the replay and wins in VASP.
+- **What this explains of §2.4's open point.** There, T saved 28.1 s per run and the
+  replay figure was 8.1 s.
+  - **Inside the calls,** the saving is 16.1 s under profiling.
+  - **About 12 s isn't located.** The two profiled runs differ by 9.8 s in `LOOP+`, less
+    than the 28.1 s of the unprofiled pairs. Profiling adds about 22 s to T (628.6 s
+    against 606.7 s in D2) and 4–7 s to S (638.4 s against 631.8–634.8 s). No cause was
+    tested.
+- **The other families differ by 1–2 s** between these two single runs. The SCF steps
+  are 5.8 s slower in the T run, where D2's unprofiled pairs have them 6.6 s faster.
+- **Verdict:** nothing here gives a reason to change the configuration. The series runs
+  on T as recorded.
+
+#### Where the fast path's gain sits
+
+VASP's own timers in v0.8d's unprofiled gate runs (means of the three runs per build;
+`docs/data/v0.8d-runs.tsv` lists the runs). "After the steps" is `LOOP+` minus `LOOP`,
+which is the exchange forces and the rest of the force step.
+
+| Case | SCF steps, S; T (s) | T over S | After the steps, S; T (s) | T over S | Fixed work, T over S |
+| --- | --- | --- | --- | --- | --- |
+| `b12` HSE06 (std) | 1,195.8; 1,160.5 | 1.030 | 750.6; 695.1 | 1.080 | 1.049 |
+| `g331g` HSE06 (gam) | 406.8; 400.3 | 1.016 | 228.0; 206.4 | 1.105 | 1.046 |
+| `c14` HSE06 (std) | 690.4; 675.9 | 1.022 | 471.7; 455.1 | 1.037 | 1.028 |
+
+- **The gain is larger in the force step than in the SCF steps** in all three cases.
+- **Fixed work weights the force step heavily:** it is 2 SCF steps plus forces, and a
+  converged run computes the forces once.
+- **Projection, not a measurement:** at 20 SCF steps plus forces, with each step costing
+  what the fixed-work steps cost, T over S would be 1.033 (`b12`), 1.021 (`g331g`) and
+  1.023 (`c14`). The converged runs (#30) measure time to solution.
+
+#### The series (20–22 Nov 2026)
+
+The 72 runs of both blocks: block 1 ran the first five systems, block 2 `s221`. `b12` PBE
+was run again twice afterwards (below).
+
+A B B A A B, n = 3 each, PBE then HSE06 fixed work per system, in two chains back to
+back: block 1 from 20 Nov 18:18 to 21 Nov 11:07 UTC (16.8 h, projected 17 h), and block 2
+from then to 22 Nov 17:18 UTC (30.2 h, projected 28–37 h). A is the v0.5 OpenBLAS
+start and B is T. Times are `LOOP+` in seconds, mean ± SD. The speedup is mean A over
+mean B, with the three pair ratios (runs 1/2, 4/3, 5/6) and the same ratio on whole-job
+elapsed time beside it. Data: `docs/data/v0.8e-summary.tsv`, `v0.8e-runs.tsv`,
+`v0.8e-observables.tsv` and `v0.8e-fold.tsv`.
+
+| System | Functional | A (s) | B (s) | Speedup | Per pair | Whole job |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` (12 atoms, std, 6×6×4) | PBE, second rerun (`Sr2`, 22 Nov) | 25.82 ± 0.06 | 18.53 ± 0.07 | **1.39×** | 1.386, 1.401, 1.393 | 1.36× |
+| `b12` | PBE, first rerun (`Sr`, iCloud sync; below) | 25.96 ± 0.19 | 18.64 ± 0.13 | 1.39× | 1.397, 1.381, 1.400 | 1.35× |
+| `b12` | PBE, the series' set (disturbed; below) | 28.38 ± 0.28 | 20.00 ± 0.65 | 1.42× | 1.378, 1.412, 1.471 | 1.38× |
+| `b12` | HSE06 | 5,247.5 ± 19.3 | 1,859.5 ± 6.8 | **2.82×** | 2.838, 2.824, 2.805 | 2.82× |
+| `g331s` (108 atoms, Γ, std) | PBE | 973.2 ± 0.3 | 954.1 ± 0.5 | **1.02×** | 1.020, 1.020, 1.020 | 1.02× |
+| `g331s` | HSE06 | 1,915.4 ± 2.9 | 1,031.0 ± 2.7 | **1.86×** | 1.863, 1.855, 1.856 | 1.85× |
+| `g331g` (108 atoms, Γ, gam) | PBE | 429.4 ± 2.7 | 405.5 ± 0.2 | **1.06×** | 1.054, 1.066, 1.057 | 1.06× |
+| `g331g` | HSE06 | 741.8 ± 1.9 | 604.5 ± 0.6 | **1.23×** | 1.224, 1.226, 1.232 | 1.22× |
+| `v331` (O vacancy, 107 atoms, Γ, gam) | PBE | 474.7 ± 1.3 | 446.5 ± 1.1 | **1.06×** | 1.069, 1.060, 1.061 | 1.06× |
+| `v331` | HSE06 | 730.6 ± 3.1 | 597.9 ± 1.8 | **1.22×** | 1.223, 1.220, 1.222 | 1.22× |
+| `c14` (Co3O4, 14 atoms, std, 4×4×4) | PBE | 28.13 ± 0.26 | 22.23 ± 0.08 | **1.27×** | 1.274, 1.254, 1.267 | 1.24× |
+| `c14` | HSE06 | 2,390.7 ± 11.3 | 1,132.6 ± 1.6 | **2.11×** | 2.099, 2.109, 2.124 | 2.11× |
+| `s221` (48 atoms, std, 3×3×4) | PBE | 328.4 ± 0.4 | 310.0 ± 0.9 | **1.06×** | 1.059, 1.062, 1.057 | 1.06× |
+| `s221` | HSE06 | 24,196.4 ± 64.4 | 11,343.5 ± 19.0 | **2.13×** | 2.127, 2.140, 2.133 | 2.13× |
+
+- **All 72 runs completed** and no system's step stopped.
+- **Every pair is `CPU A/B consistent`.** The largest |ΔTOTEN|/N is 1.7e-9 eV/atom
+  (`b12` HSE06). The observables agree within 1 meV and 0.001 μB in every pair.
+- **Every B run declared what §1 fixes:** T's configuration, the selection's digest with
+  0 fallbacks, and the mode `kernel`. The gam runs show real-to-complex cache hits.
+- **A agrees with §2.1's A** on the four systems run there (`g331s` 970–974 and
+  1,911–1,919 s, `g331g` HSE06 742–744 s, `v331` 474–475 and 729–732 s, `b12` HSE06
+  5,245–5,271 s). **T agrees with §2.4's gates** on `b12` HSE06 (1,855.6 s), `g331g`
+  (403.0 and 606.7 s) and `c14` HSE06 (1,130.9 s).
+- **Against the projections in §1:** T on `g331s` HSE06 is 1,031 s (projected about
+  1,000 s), and A on `c14` HSE06 is 2.11× T (projected 1.8–2.7×). On `s221` HSE06, T takes
+  3.15 h a run (projected about 3.1 h) and A 2.13× that (projected 2.0–2.8×).
+
+**The serving rules held.** Sums over the 8 ranks of each B run; the three B runs of a
+set give the same counts.
+
+| System | Selected library, PBE | Selected library, HSE06 | Fast path, HSE06 |
+| --- | --- | --- | --- |
+| `b12` | 0 | 0 | 2,426,941,440 |
+| `g331s` | 0 | 0 | 819,092,736 |
+| `g331g` | 148,512 | 2,262,088 | 409,546,368 |
+| `v331` | 164,601 | 2,243,782 | 401,718,660 |
+| `c14` | 153,096 | 35,698 | 896,544,768 |
+| `s221` | 0 | 71,802,864 | 11,649,318,912 |
+
+The fast path served no call on any PBE run. None of `s221`'s PBE grids is listed, so its
+PBE runs aren't checked for requests (§1).
+
+**Observables.** A and B give the same values at the resolution read (1e-4 eV, 1e-3 μB).
+
+| System | Functional | Highest occupied (eV) | Gap (eV) | Total moment (μB) | Largest site moments (site: μB) |
+| --- | --- | --- | --- | --- | --- |
+| `b12` | PBE | 1.8495 | 2.1108 | — | — |
+| `b12` | HSE06 | 0.8848 | 3.7439 | — | — |
+| `g331s` | PBE | 1.8142 | 2.1434 | 0.000 | — |
+| `g331s` | HSE06 | 0.8503 | 3.7848 | 0.000 | — |
+| `g331g` | PBE | 1.8142 | 2.1435 | 0.000 | — |
+| `g331g` | HSE06 | 0.8503 | 3.7847 | 0.000 | — |
+| `v331` | PBE | 3.9456 | 0.0800 | 2.000 | 15: +0.233, 14: +0.231, 32: +0.161 |
+| `v331` | HSE06 | 4.2378 | 0.3515 | 2.000 | 15: +0.244, 14: +0.241, 32: +0.184 |
+| `c14` | PBE | 6.9717 | 0.3554 | 0.000 | 5: +2.280, 6: −2.280, 7: −0.048 |
+| `c14` | HSE06 | 5.0275 | 2.9415 | 0.000 | 5: +2.630, 6: −2.630, 7: −0.037 |
+| `s221` | PBE | 1.8495 | 2.1109 | — | — |
+| `s221` | HSE06 | 0.8802 | 3.7536 | — | — |
+
+HSE06 values are after 2 SCF steps, not converged.
+
+- **The vacancy** keeps its moment spread over the three Ti next to it, with either
+  functional. A and B agree on it.
+- **Co3O4** keeps the antiferromagnetic order on the two tetrahedral Co, with a total
+  moment of zero.
+
+**Co3O4's ZGEMM route** (§1's census item; first B run, all ranks): the shape route sent
+7,286 of 502,460 calls to Accelerate on PBE (1.5%) and 1,508 of 74,472 on HSE06 (2.0%).
+On `s221` it sent 14,353 of 828,639 (1.7%) and 3,586 of 116,062 (3.1%).
+
+**The fold check** (§1; every B PBE run of `s221` against `Se-b12-pbe-2-B`):
+- **The original criterion fails:** TOTEN per atom differs by −4.823e-5 eV/atom, against
+  the 1e-5 limit. Almost all of it is VASP's Ewald term (−4.841e-5 eV/atom).
+- **The criterion without the Ewald term passes,** at +1.767e-7 eV/atom in all three runs.
+  That's the residual v0.8b's precursors showed (+1.8e-7, §2.2).
+- **The PBE gap agrees** across the fold: 2.1109 eV on `s221` against 2.1108 eV on `b12`.
+
+**`s221`, the 48-atom cell.** The gain shrinks with size at fixed chemistry: 1.39× to
+1.06× on PBE and 2.82× to 2.13× on HSE06, from 12 to 48 atoms. Split by VASP's own
+timers (means over the three runs of each build):
+- **One HSE06 SCF step:** A 6,552 s, T 3,600 s, 1.82×.
+- **The forces and the rest of the run:** A 11,092 s, T 4,144 s, 2.68×.
+- **As on the smaller cells (§2.4),** the gain is larger in the force step than in the
+  SCF steps, and fixed work weights the force step heavily.
+
+**Host.** 50 of the 72 runs have a process other than VASP at 30% of a core or more in
+a boundary snapshot, and are flagged in `v0.8e-runs.tsv`. None is dropped.
+
+| System | PBE, flagged | HSE06, flagged |
+| --- | --- | --- |
+| `b12` | 5 of 6 | 3 of 6 |
+| `g331s` | 5 of 6 | 6 of 6 |
+| `g331g` | 6 of 6 | 6 of 6 |
+| `v331` | 6 of 6 | 6 of 6 |
+| `c14` | 2 of 6 | 2 of 6 |
+| `s221` | 0 of 6 | 3 of 6 |
+
+- **Most flags are Spotlight's indexer** (`mds_stores`) at about one core in the opening
+  snapshot, which is taken after the previous run's copy to the external disk. It is
+  absent from most closing snapshots.
+- **A second Spotlight process** (`spotlightknowledged`) held about one core from 03:33
+  to about 05:40 UTC, with a break around 04:25: from the end of `g331s` HSE06 run 4 to
+  `g331g` HSE06 run 4.
+- **Visible in the times in two places only:** `g331g` PBE run 4 (A, 432.5 s against
+  427.3 and 428.3 s), which started with three processes at 76–96% of a core each,
+  and `c14` HSE06's A runs, which rose by 0.9% over the set while B stayed within 0.3%.
+  Every other set's repeats agree within 1%.
+- **`s221`'s three flags** are macOS services: an XProtect scan
+  (`XProtectRemediatorPirrit`, 80–82% of a core) at the end of HSE06 run 2 and the start
+  of run 3, and the disk-cleanup service (`deleted_helper`, 37%) at the end of run 5.
+  Run 3 is 0.2% faster than run 2, and run 5 within 0.1% of run 1.
+- **`b12` PBE is a disturbed set.** Its six runs were the first of the chain, about 3 min
+  in all, while the host was still settling (load average 5 rising to 10; `WindowServer`,
+  `fileproviderd`, `mdsync` and `peopled` at 35–80% of a core in the snapshots). Both
+  conditions ran slow against their quiet-host times: A 28.4 s against 25.7–26.0 s
+  (§2.1), and T 20.0 s against 18.53 ± 0.07 s (§2.4, D4). It is reported as measured.
+- **`b12` PBE was run again twice on 22 Nov 2026,** under the rule recorded in §1 before
+  each rerun. The second rerun's set replaces the series' set as the `b12` PBE result.
+  - **The first rerun** (`Sr-b12-pbe-*`, 17:22–17:25 UTC) failed the host condition. 9
+    of its 12 snapshots show iCloud sync at 80–156% of a core, with Mail and Spotlight,
+    after the agent's git pull of 867 files a minute before. Its B mean, 18.64 s, passed.
+  - **The second rerun** (`Sr2-b12-pbe-*`, 17:30–17:33 UTC) passed both conditions. It
+    started after three quiet samples 10 s apart, and none of its 12 snapshots shows a
+    process outside VASP at 30% of a core or more. B's mean, 18.53 s, equals T's
+    quiet-host time (D4), and A's, 25.82 s, is inside its quiet-host range (§2.1).
+  - **Every pair of both reruns is `CPU A/B consistent`,** with |ΔTOTEN|/N, forces and
+    stress all 0, and the same TOTEN as the series' runs (−107.30667679 eV).
+  - **The disturbance moved the speedup little:** 1.42× disturbed against 1.39× in
+    both reruns. 1.39× is v0.8a's figure for `b12` PBE.
+
+**How the chain ran.** Block 1 was started on its own (`tools/series08.zsh`, detached),
+not by the driver, so that block 2 waited for the user's word. That came on 21 Nov 2026,
+during block 1. A hand-over driver (`tools/handover-auto08e.zsh`) then waited for block
+1's chain to exit and applied the driver's two conditions: the chain ended normally, and
+no B run failed a declaration check. Both held, and it started block 2 at 11:07:15 UTC,
+5 s after block 1 ended. Its dry runs behaved as intended on four outcomes: block 1
+unfinished, ended cleanly, a failed declaration check, and an existing block 2 log.
+Block 2 ended normally at 17:17:36 UTC on 22 Nov 2026, and the driver exited with it.
+Nothing was queued after it.

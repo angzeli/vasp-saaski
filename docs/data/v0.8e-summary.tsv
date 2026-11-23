@@ -1,0 +1,22 @@
+# v0.8e summary per system and functional: mean and SD of LOOP+ per condition, the
+# speedup (mean A over mean B) and the three adjacent-pair ratios (runs 1/2, 4/3, 5/6).
+# runs_done: finished runs of the six.
+# Also b12 PBE run again twice on 22 Nov 2026 (tools/rerun08e-b12.zsh; RESULTS-v0.8 §1
+# and §2.5): labels Sr-b12-pbe-* (first rerun, host disturbed by iCloud sync) and
+# Sr2-b12-pbe-* (second rerun, quiet; its set is the b12 PBE result).
+# set: the series (labels Se-), or the rerun the row is from.
+system	atoms	kpoints	binary	functional	runs_done	mean_A_s	sd_A_s	mean_B_s	sd_B_s	speedup	pair_1	pair_2	pair_3	compare_runs	observables	max_dtoten_per_atom_eV	set
+b12	12	6×6×4	std	pbe	6	28.385	0.276	19.996	0.648	1.4195	1.3779	1.4123	1.4714	CPU A/B consistent	agree	0.0e+00	series
+b12	12	6×6×4	std	hse	6	5247.485	19.303	1859.484	6.811	2.8220	2.8375	2.8238	2.8049	CPU A/B consistent	agree	1.7e-09	series
+g331s	108	Γ	std	pbe	6	973.240	0.297	954.080	0.475	1.0201	1.0199	1.0201	1.0203	CPU A/B consistent	agree	0.0e+00	series
+g331s	108	Γ	std	hse	6	1915.409	2.945	1031.013	2.707	1.8578	1.8626	1.8550	1.8559	CPU A/B consistent	agree	0.0e+00	series
+g331g	108	Γ	gam	pbe	6	429.372	2.741	405.491	0.224	1.0589	1.0537	1.0661	1.0569	CPU A/B consistent	agree	0.0e+00	series
+g331g	108	Γ	gam	hse	6	741.845	1.896	604.471	0.578	1.2273	1.2238	1.2263	1.2317	CPU A/B consistent	agree	0.0e+00	series
+v331	107	Γ	gam	pbe	6	474.694	1.349	446.499	1.097	1.0631	1.0689	1.0599	1.0607	CPU A/B consistent	agree	0.0e+00	series
+v331	107	Γ	gam	hse	6	730.613	3.148	597.910	1.797	1.2219	1.2234	1.2202	1.2223	CPU A/B consistent	agree	9.3e-11	series
+c14	14	4×4×4	std	pbe	6	28.126	0.257	22.232	0.080	1.2651	1.2744	1.2541	1.2669	CPU A/B consistent	agree	0.0e+00	series
+c14	14	4×4×4	std	hse	6	2390.741	11.310	1132.633	1.568	2.1108	2.0988	2.1092	2.1244	CPU A/B consistent	agree	0.0e+00	series
+s221	48	3×3×4	std	pbe	6	328.448	0.361	310.005	0.876	1.0595	1.0594	1.0617	1.0574	CPU A/B consistent	agree	0.0e+00	series
+s221	48	3×3×4	std	hse	6	24196.418	64.443	11343.503	18.983	2.1331	2.1266	2.1402	2.1325	CPU A/B consistent	agree	0.0e+00	series
+b12	12	6×6×4	std	pbe	6	25.965	0.189	18.644	0.133	1.3927	1.3966	1.3812	1.4002	CPU A/B consistent	agree	0.0e+00	rerun Sr
+b12	12	6×6×4	std	pbe	6	25.820	0.059	18.533	0.069	1.3932	1.3858	1.4010	1.3928	CPU A/B consistent	agree	0.0e+00	rerun Sr2

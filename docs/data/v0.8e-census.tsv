@@ -1,0 +1,208 @@
+# v0.8e census (step 0, untimed, 20 Nov 2026): rank 0's profile of N-g331g-hse-T, g331g
+# HSE06 fixed work on the profiling relink of T (v08d1gp: T built with profiling), 8
+# ranks. Its partner on S is N-g331g-hse in v0.8c-census.tsv, in the same format: one
+# row per profiled shape and call site, BLAS calls and seconds inside the library call,
+# FFT executes and execute seconds (planning excluded). dgemv: m x n, trans, incx,incy;
+# dgemm: m x n x k, transa transb. In T, dgemv calls on at most 16,384 elements are
+# served by the tiny DGEMV fast path (mode kernel). Profiling adds time to every call,
+# so the seconds of very frequent calls are upper bounds for an unprofiled run.
+# From ~/vasp-runs/v0.8 by the workspace tool tools/census08e.py --extract.
+run	op	shape	calls	seconds	site
+N-g331g-hse-T	dgemm	360x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	224x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	256x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	2137x12x25 NN	1600	0.060	racc0mu_hf__
+N-g331g-hse-T	dgemm	448x32x5278 TN	6	0.024	orth1_
+N-g331g-hse-T	dgemm	224x32x5278 TN	6	0.008	orth1_
+N-g331g-hse-T	dgemm	9x56x716 TN	6400	0.101	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	152x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	716x12x9 NN	3200	0.012	racc0mu_hf__
+N-g331g-hse-T	dgemm	248x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	264x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	32x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	320x32x5278 TN	6	0.013	orth1_
+N-g331g-hse-T	dgemm	8x8x153 TN	252	0.000	orth1_
+N-g331g-hse-T	dgemm	304x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	2126x56x25 NN	3200	0.279	racc0mu_hf__
+N-g331g-hse-T	dgemm	352x32x5278 TN	6	0.016	orth1_
+N-g331g-hse-T	dgemm	256x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	24x8x153 TN	252	0.001	orth1_
+N-g331g-hse-T	dgemm	9x64x709 TN	121600	2.063	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	192x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemv	21108x18 N inc 1,1	37728	5.570	vnlac0__
+N-g331g-hse-T	dgemm	716x56x9 NN	6400	0.112	racc0mu_hf__
+N-g331g-hse-T	dgemm	5278x8x24 NN	212	0.016	__david_MOD_eddav
+N-g331g-hse-T	dgemm	96x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	153x8x24 NN	212	0.000	__david_MOD_eddav
+N-g331g-hse-T	dgemm	80x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	232x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	9x64x716 TN	121600	2.076	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	699x56x9 NN	1600	0.028	racc0mu_hf__
+N-g331g-hse-T	dgemm	440x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	699x64x9 NN	16000	0.314	racc0mu_hf__
+N-g331g-hse-T	dgemm	8x8x5278 TN	4	0.000	orth1_
+N-g331g-hse-T	dgemm	504x24x5278 TN	6	0.021	orth1_
+N-g331g-hse-T	dgemm	408x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	464x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemv	21108x18 T inc 1,1	24120	3.445	__nonl_MOD_proj1_
+N-g331g-hse-T	dgemm	416x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemv	21108x18 T inc 1,1	24120	3.503	__nonl_MOD_proj1_
+N-g331g-hse-T	dgemm	158x504x504 NN	4	0.003	linbas_
+N-g331g-hse-T	dgemm	8x8x5278 TN	504	0.019	orth1_
+N-g331g-hse-T	dgemm	216x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	88x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	448x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	112x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	144x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	128x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	336x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	96x32x5278 TN	6	0.003	orth1_
+N-g331g-hse-T	dgemm	9x64x699 TN	30400	0.510	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	64x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	208x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	24x8x5278 TN	504	0.043	orth1_
+N-g331g-hse-T	dgemm	104x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	128x32x5278 TN	6	0.004	orth1_
+N-g331g-hse-T	dgemm	32x8x5278 TN	80	0.009	orth1_
+N-g331g-hse-T	dgemm	200x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	25x64x2105 TN	15200	1.340	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	352x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	153x8x32 NN	40	0.000	__david_MOD_eddav
+N-g331g-hse-T	dgemm	424x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	56x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	288x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	2105x56x25 NN	800	0.072	racc0mu_hf__
+N-g331g-hse-T	dgemm	5278x8x32 NN	40	0.002	__david_MOD_eddav
+N-g331g-hse-T	dgemm	699x12x9 NN	800	0.003	racc0mu_hf__
+N-g331g-hse-T	dgemm	224x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	504x8x153 TN	544	0.036	orth1_
+N-g331g-hse-T	dgemm	72x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	296x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	480x32x5278 TN	6	0.026	orth1_
+N-g331g-hse-T	dgemm	2137x56x25 NN	3200	0.289	racc0mu_hf__
+N-g331g-hse-T	dgemm	709x64x9 NN	64000	1.259	racc0mu_hf__
+N-g331g-hse-T	dgemm	344x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	504x8x5278 TN	796	1.521	__fock_ace_MOD_fock_ace_acc_apply
+N-g331g-hse-T	dgemm	280x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemv	21108x8 T inc 1,1	48240	1.323	__nonl_MOD_proj1_
+N-g331g-hse-T	dgemm	256x32x5278 TN	6	0.008	orth1_
+N-g331g-hse-T	dgemm	16x8x5278 TN	4	0.000	orth1_
+N-g331g-hse-T	dgemm	25x56x2126 TN	3200	0.262	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	9x12x716 TN	12800	0.066	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	384x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	9x12x709 TN	12800	0.065	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	2126x64x25 NN	32000	3.052	racc0mu_hf__
+N-g331g-hse-T	dgemm	5278x8x32 NN	40	0.004	__david_MOD_eddav
+N-g331g-hse-T	dgemm	120x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	184x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	136x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	153x504x504 NN	4	0.002	linbas_
+N-g331g-hse-T	dgemm	160x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	392x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	272x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	192x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	25x64x2126 TN	60800	5.229	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	2126x12x25 NN	1600	0.056	racc0mu_hf__
+N-g331g-hse-T	dgemm	2105x64x25 NN	8000	0.792	racc0mu_hf__
+N-g331g-hse-T	dgemm	32x32x5278 TN	6	0.002	orth1_
+N-g331g-hse-T	dgemm	352x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	192x32x5278 TN	6	0.007	orth1_
+N-g331g-hse-T	dgemm	9x56x699 TN	1600	0.025	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	48x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	96x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	456x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	2137x64x25 NN	32000	3.160	racc0mu_hf__
+N-g331g-hse-T	dgemm	32x8x153 TN	40	0.000	orth1_
+N-g331g-hse-T	dgemm	320x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	25x56x2105 TN	800	0.069	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	432x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	32x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	2105x12x25 NN	400	0.015	racc0mu_hf__
+N-g331g-hse-T	dgemv	324x9 T inc 1,1	10108800	1.805	rholm_kernel_
+N-g331g-hse-T	dgemm	9x12x699 TN	3200	0.016	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	384x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemv	324x25 N inc 1,1	12182400	7.089	__augfast_MOD_calc_dllmm_trans
+N-g331g-hse-T	dgemm	25x12x2105 TN	1600	0.056	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	5278x8x24 NN	212	0.012	__david_MOD_eddav
+N-g331g-hse-T	dgemv	324x9 N inc 1,1	24364800	6.104	__augfast_MOD_calc_dllmm_trans
+N-g331g-hse-T	dgemm	9x56x709 TN	6400	0.102	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	153x8x504 NN	544	0.023	__david_MOD_eddav
+N-g331g-hse-T	dgemm	472x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	496x8x5278 TN	4	0.008	orth1_
+N-g331g-hse-T	dgemm	416x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	288x32x5278 TN	6	0.010	orth1_
+N-g331g-hse-T	dgemm	504x24x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	128x8x5278 TN	4	0.002	orth1_
+N-g331g-hse-T	dgemm	328x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	288x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	448x8x5278 TN	4	0.007	orth1_
+N-g331g-hse-T	dgemm	5278x8x504 NN	796	1.421	__fock_ace_MOD_fock_ace_acc_apply
+N-g331g-hse-T	dgemm	512x504x504 NN	40	0.088	linbas_
+N-g331g-hse-T	dgemv	324x25 T inc 1,1	5054400	2.400	rholm_kernel_
+N-g331g-hse-T	dgemv	21108x18 N inc 1,1	37728	5.610	vnlac0__
+N-g331g-hse-T	dgemm	40x8x5278 TN	4	0.001	orth1_
+N-g331g-hse-T	dgemm	64x32x5278 TN	6	0.003	orth1_
+N-g331g-hse-T	dgemm	25x12x2137 TN	6400	0.214	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	709x56x9 NN	6400	0.111	racc0mu_hf__
+N-g331g-hse-T	dgemm	488x8x5278 TN	4	0.008	orth1_
+N-g331g-hse-T	dgemm	312x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	16x8x153 TN	252	0.000	orth1_
+N-g331g-hse-T	dgemm	176x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	400x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	480x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	5278x8x504 NN	544	0.977	__david_MOD_eddav
+N-g331g-hse-T	dgemm	368x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	240x8x5278 TN	4	0.004	orth1_
+N-g331g-hse-T	dgemm	64x32x153 TN	2	0.000	orth1_
+N-g331g-hse-T	dgemm	160x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemv	21108x8 N inc 1,1	75456	3.047	vnlac0__
+N-g331g-hse-T	dgemm	16x8x5278 TN	504	0.029	orth1_
+N-g331g-hse-T	dgemv	21108x8 T inc 1,1	48240	1.377	__nonl_MOD_proj1_
+N-g331g-hse-T	dgemv	21108x8 N inc 1,1	75456	3.103	vnlac0__
+N-g331g-hse-T	dgemm	376x8x5278 TN	4	0.006	orth1_
+N-g331g-hse-T	dgemm	160x32x5278 TN	6	0.006	orth1_
+N-g331g-hse-T	dgemm	709x12x9 NN	3200	0.012	racc0mu_hf__
+N-g331g-hse-T	dgemm	504x8x5278 TN	4	0.008	orth1_
+N-g331g-hse-T	dgemm	480x8x5278 TN	4	0.008	orth1_
+N-g331g-hse-T	dgemm	25x56x2137 TN	3200	0.267	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	716x64x9 NN	64000	1.252	racc0mu_hf__
+N-g331g-hse-T	dgemm	416x32x5278 TN	6	0.024	orth1_
+N-g331g-hse-T	dgemm	25x12x2126 TN	6400	0.213	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	dgemm	24x8x5278 TN	4	0.000	orth1_
+N-g331g-hse-T	dgemm	168x8x5278 TN	4	0.003	orth1_
+N-g331g-hse-T	dgemm	320x8x5278 TN	4	0.005	orth1_
+N-g331g-hse-T	dgemm	504x8x5278 TN	544	1.034	orth1_
+N-g331g-hse-T	dgemm	384x32x5278 TN	6	0.020	orth1_
+N-g331g-hse-T	dgemm	25x64x2137 TN	60800	5.337	__nonlr_MOD_rpromu_hf
+N-g331g-hse-T	fft	many_dft_c2r 160 howmany 4140	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft 180 howmany 1863 sign -1	55	0.046	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft_r2c 160 howmany 4140	55	0.054	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 492 sign 1	6	0.000	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 472 sign -1	6	0.000	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	dft_c2r_3d 90x90x80	0	0.000	fftmakeplan_
+N-g331g-hse-T	fft	many_dft 180 howmany 1863 sign 1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	dft_r2c_3d 70x70x60	0	0.000	fftmakeplan_
+N-g331g-hse-T	fft	many_dft_r2c 80 howmany 8100	6	0.005	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 180 howmany 1823 sign 1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	dft_r2c_3d 70x70x60	140652	101.457	fftbrc_plan_
+N-g331g-hse-T	fft	many_dft_c2r 160 howmany 4140	49	0.093	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft_c2r 80 howmany 8100	6	0.006	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 180 howmany 1823 sign 1	49	0.020	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 180 howmany 1823 sign -1	55	0.022	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	dft_r2c_3d 90x90x80	796	1.242	fftbrc_plan_
+N-g331g-hse-T	fft	many_dft 90 howmany 492 sign 1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 492 sign -1	6	0.000	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 180 howmany 1863 sign -1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft_r2c 80 howmany 8100	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft_c2r 80 howmany 8100	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	dft_c2r_3d 90x90x80	1096	1.750	fftbrc_plan_
+N-g331g-hse-T	fft	many_dft 180 howmany 1823 sign -1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 472 sign -1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft_r2c 160 howmany 4140	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	dft_c2r_3d 70x70x60	143052	98.820	fftbrc_plan_
+N-g331g-hse-T	fft	many_dft 90 howmany 492 sign -1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 472 sign 1	0	0.000	fftmakeplan_mpi_
+N-g331g-hse-T	fft	dft_r2c_3d 90x90x80	0	0.000	fftmakeplan_
+N-g331g-hse-T	fft	dft_c2r_3d 70x70x60	0	0.000	fftmakeplan_
+N-g331g-hse-T	fft	many_dft 180 howmany 1863 sign 1	49	0.029	fftbrc_plan_mpi_
+N-g331g-hse-T	fft	many_dft 90 howmany 472 sign 1	6	0.000	fftbrc_plan_mpi_

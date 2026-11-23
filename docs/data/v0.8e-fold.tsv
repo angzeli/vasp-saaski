@@ -1,0 +1,9 @@
+# v0.8e fold check (RESULTS-v0.8 §1): PBE energies per atom against the first B PBE run
+# of b12. d_toten: TOTEN per atom minus the reference's (the original criterion);
+# d_without_ewald: the same for TOTEN - TEWEN (the criterion added on 19 Nov 2026);
+# d_tewen: the Ewald term's own difference. Both criteria: |d| <= 1e-5 eV/atom.
+run	note	atoms	toten_per_atom_eV	d_toten_eV	d_tewen_eV	d_without_ewald_eV	original_criterion	criterion_without_ewald
+Se-b12-pbe-2-B	reference	12	-8.942223066	+0.000e+00	+0.000e+00	+0.000e+00	pass	pass
+Se-s221-pbe-2-B		48	-8.942271298	-4.823e-05	-4.841e-05	+1.767e-07	FAIL	pass
+Se-s221-pbe-3-B		48	-8.942271298	-4.823e-05	-4.841e-05	+1.767e-07	FAIL	pass
+Se-s221-pbe-6-B		48	-8.942271298	-4.823e-05	-4.841e-05	+1.767e-07	FAIL	pass

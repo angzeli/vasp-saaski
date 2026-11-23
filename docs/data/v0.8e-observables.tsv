@@ -1,0 +1,50 @@
+# v0.8e observables: scripts/compare_observables.py, A against B within each pair. Largest
+# absolute differences over the gaps (eV), band edges (eV), site moments (muB, n_sites
+# compared) and the total moment (muB); tolerances 1 meV and 0.001 muB.
+# Resolution: eigenvalues 1e-4 eV (vasprun.xml), moments 1e-3 muB (OUTCAR).
+# Also b12 PBE run again twice on 22 Nov 2026 (tools/rerun08e-b12.zsh; RESULTS-v0.8 §1
+# and §2.5): labels Sr-b12-pbe-* (first rerun, host disturbed by iCloud sync) and
+# Sr2-b12-pbe-* (second rerun, quiet; its set is the b12 PBE result).
+system	functional	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
+b12	pbe	Se-b12-pbe-1-A	Se-b12-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Se-b12-pbe-4-A	Se-b12-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Se-b12-pbe-5-A	Se-b12-pbe-6-B	0	0.0	0.0	0.0	0.0	agree
+b12	hse	Se-b12-hse-1-A	Se-b12-hse-2-B	0	0.0	0.0	0.0	0.0	agree
+b12	hse	Se-b12-hse-4-A	Se-b12-hse-3-B	0	0.0	0.0	0.0	0.0	agree
+b12	hse	Se-b12-hse-5-A	Se-b12-hse-6-B	0	0.0	0.0	0.0	0.0	agree
+g331s	pbe	Se-g331s-pbe-1-A	Se-g331s-pbe-2-B	108	0.0	0.0	0.0	0.0	agree
+g331s	pbe	Se-g331s-pbe-4-A	Se-g331s-pbe-3-B	108	0.0	0.0	0.0	0.0	agree
+g331s	pbe	Se-g331s-pbe-5-A	Se-g331s-pbe-6-B	108	0.0	0.0	0.0	0.0	agree
+g331s	hse	Se-g331s-hse-1-A	Se-g331s-hse-2-B	108	0.0	0.0	0.0	0.0	agree
+g331s	hse	Se-g331s-hse-4-A	Se-g331s-hse-3-B	108	0.0	0.0	0.0	0.0	agree
+g331s	hse	Se-g331s-hse-5-A	Se-g331s-hse-6-B	108	0.0	0.0	0.0	0.0	agree
+g331g	pbe	Se-g331g-pbe-1-A	Se-g331g-pbe-2-B	108	0.0	0.0	0.0	0.0	agree
+g331g	pbe	Se-g331g-pbe-4-A	Se-g331g-pbe-3-B	108	0.0	0.0	0.0	0.0	agree
+g331g	pbe	Se-g331g-pbe-5-A	Se-g331g-pbe-6-B	108	0.0	0.0	0.0	0.0	agree
+g331g	hse	Se-g331g-hse-1-A	Se-g331g-hse-2-B	108	0.0	0.0	0.0	0.0	agree
+g331g	hse	Se-g331g-hse-4-A	Se-g331g-hse-3-B	108	0.0	0.0	0.0	0.0	agree
+g331g	hse	Se-g331g-hse-5-A	Se-g331g-hse-6-B	108	0.0	0.0	0.0	0.0	agree
+v331	pbe	Se-v331-pbe-1-A	Se-v331-pbe-2-B	107	0.0	0.0	0.0	0.0	agree
+v331	pbe	Se-v331-pbe-4-A	Se-v331-pbe-3-B	107	0.0	0.0	0.0	0.0	agree
+v331	pbe	Se-v331-pbe-5-A	Se-v331-pbe-6-B	107	0.0	0.0	0.0	0.0	agree
+v331	hse	Se-v331-hse-1-A	Se-v331-hse-2-B	107	0.0	0.0	0.0	0.0	agree
+v331	hse	Se-v331-hse-4-A	Se-v331-hse-3-B	107	0.0	0.0	0.0	0.0	agree
+v331	hse	Se-v331-hse-5-A	Se-v331-hse-6-B	107	0.0	0.0	0.0	0.0	agree
+c14	pbe	Se-c14-pbe-1-A	Se-c14-pbe-2-B	14	0.0	0.0	0.0	0.0	agree
+c14	pbe	Se-c14-pbe-4-A	Se-c14-pbe-3-B	14	0.0	0.0	0.0	0.0	agree
+c14	pbe	Se-c14-pbe-5-A	Se-c14-pbe-6-B	14	0.0	0.0	0.0	0.0	agree
+c14	hse	Se-c14-hse-1-A	Se-c14-hse-2-B	14	0.0	0.0	0.0	0.0	agree
+c14	hse	Se-c14-hse-4-A	Se-c14-hse-3-B	14	0.0	0.0	0.0	0.0	agree
+c14	hse	Se-c14-hse-5-A	Se-c14-hse-6-B	14	0.0	0.0	0.0	0.0	agree
+s221	pbe	Se-s221-pbe-1-A	Se-s221-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+s221	pbe	Se-s221-pbe-4-A	Se-s221-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+s221	pbe	Se-s221-pbe-5-A	Se-s221-pbe-6-B	0	0.0	0.0	0.0	0.0	agree
+s221	hse	Se-s221-hse-1-A	Se-s221-hse-2-B	0	0.0	0.0	0.0	0.0	agree
+s221	hse	Se-s221-hse-4-A	Se-s221-hse-3-B	0	0.0	0.0	0.0	0.0	agree
+s221	hse	Se-s221-hse-5-A	Se-s221-hse-6-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr-b12-pbe-1-A	Sr-b12-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr-b12-pbe-4-A	Sr-b12-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr-b12-pbe-5-A	Sr-b12-pbe-6-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr2-b12-pbe-1-A	Sr2-b12-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr2-b12-pbe-4-A	Sr2-b12-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+b12	pbe	Sr2-b12-pbe-5-A	Sr2-b12-pbe-6-B	0	0.0	0.0	0.0	0.0	agree

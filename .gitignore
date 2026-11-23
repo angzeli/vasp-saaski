@@ -63,5 +63,10 @@ vmb-reports/
 vmb-evidence.json
 vmb-telemetry*.tsv
 
+# Kept on purpose (#54): the primary output files of the runs behind docs/data, and only
+# these two kinds, only under docs/data/outputs/. Everything above still applies elsewhere.
+!docs/data/outputs/**/OUTCAR
+!docs/data/outputs/**/OSZICAR
+
 # OS noise
 .DS_Store
