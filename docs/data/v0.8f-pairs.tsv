@@ -1,0 +1,33 @@
+# v0.8f comparisons, reference run first: scripts/compare_runs.py (--fixed-work for HSE06)
+# and scripts/compare_observables.py (largest absolute differences over the gaps and band
+# edges in eV, the site moments in muB over n_sites, and the total moment; tolerances 1 meV
+# and 0.001 muB; resolution 1e-4 eV and 1e-3 muB).
+step	reference	run	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	observables
+U1	Fu-s221-pbe-1-O	Fu-s221-pbe-2-F	VASP-verified		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+U1	Fu-s221-pbe-4-O	Fu-s221-pbe-3-F	VASP-verified		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+U1	Fu-s221-pbe-5-O	Fu-s221-pbe-6-F	VASP-verified		0.000e+00	0.000e+00	2.000e-05	0	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-1-O	Fu-g331s-pbe-2-F	VASP-verified		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-6-O	Fu-g331s-pbe-5-F	VASP-verified		0.000e+00	0.000e+00	0.000e+00	108	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-7-O	Fu-g331s-pbe-8-F	VASP-verified		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-1-O	Fu-g331s-pbe-3-R	VASP-verified		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-6-O	Fu-g331s-pbe-4-R	VASP-verified		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+U2	Fu-g331s-pbe-7-O	Fu-g331s-pbe-9-R	VASP-verified		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+L1	Fl-b12-pbe-1-A	Fl-b12-pbe-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+L1	Fl-b12-pbe-4-A	Fl-b12-pbe-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+L1	Fl-b12-pbe-5-A	Fl-b12-pbe-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+L2	Fl-b12-hse-1-A	Fl-b12-hse-2-B	CPU A/B consistent		8.333e-10	0.000e+00	nan	0	0.0	0.0	0.0	0.0	agree
+L3	Fl-g331g-hse-1-A	Fl-g331g-hse-2-B	CPU A/B consistent		0.000e+00	1.000e-06	nan	108	0.0	0.0	0.0	0.0	agree
+M1	Fm-b12-r2scan-1-A	Fm-b12-r2scan-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+M1	Fm-b12-r2scan-4-A	Fm-b12-r2scan-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+M1	Fm-b12-r2scan-5-A	Fm-b12-r2scan-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	0	0.0	0.0	0.0	0.0	agree
+M2	Fm-c14-r2scan-1-A	Fm-c14-r2scan-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	14	0.0	0.0	0.0	0.0	agree
+M2	Fm-c14-r2scan-4-A	Fm-c14-r2scan-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	14	0.0	0.0	0.0	0.0	agree
+M2	Fm-c14-r2scan-5-A	Fm-c14-r2scan-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	14	0.0	0.0	0.0	0.0	agree
+M3	Fm-g331g-r2scan-1-A	Fm-g331g-r2scan-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00	108	0.0	0.0	0.0	0.0	agree
+M3	Fm-g331g-r2scan-4-A	Fm-g331g-r2scan-3-B	CPU A/B consistent		0.000e+00	1.000e-06	0.000e+00	108	0.0	0.0	0.0	0.0	agree
+M3	Fm-g331g-r2scan-5-A	Fm-g331g-r2scan-6-B	CPU A/B consistent		0.000e+00	0.000e+00	1.000e-05	108	0.0	0.0	0.0	0.0	agree
+ladder	Fd-c14-hse-1	Fd-c14-hse-2	CPU A/B consistent		0.000e+00	0.000e+00	nan	14	0.0	0.0	0.0	0.0	agree
+ladder	Fd-c14-hse-1	Fd-c14-hse-3	CPU A/B consistent		0.000e+00	0.000e+00	nan	14	0.0	0.0	0.0	0.0	agree
+ladder	Fd-c14-hse-1	Fd-c14-hse-4	CPU A/B consistent		0.000e+00	0.000e+00	nan	14	0.0	0.0	0.0	0.0	agree
+ladder	Fd-c14-hse-1	Fd-c14-hse-5	CPU A/B consistent		0.000e+00	0.000e+00	nan	14	0.0	0.0	0.0	0.0	agree
+ladder	Fd-c14-hse-1	Fd-c14-hse-6	CPU A/B consistent		0.000e+00	0.000e+00	nan	14	0.0	0.0	0.0	0.0	agree

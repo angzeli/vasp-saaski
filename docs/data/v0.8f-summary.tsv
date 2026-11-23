@@ -1,0 +1,22 @@
+# v0.8f summary per step: mean and SD of LOOP+ per condition, the ratio of the means
+# (reference over run: A over B is T's speedup; O over F or R above 1 is a GPU gain), and
+# the same ratio within each pair or block. Then the ladder: each rung's LOOP+, its step over
+# the rung before, and rung 1 over it.
+part	step	system	functional	ncore	reference	n_ref	mean_ref_s	sd_ref_s	run	n_run	mean_run_s	sd_run_s	ratio	per_pair	compare_runs	observables
+1	U1	s221	pbe	1	O	3	310.093	0.532	F	3	440.560	0.417	0.7039	0.7041, 0.7051, 0.7024	VASP-verified	agree
+1	U2	g331s	pbe	1	O	3	955.431	3.916	F	3	1198.333	1.297	0.7973	0.8000, 0.7974, 0.7945	VASP-verified	agree
+1	U2	g331s	pbe	1	O	3	955.431	3.916	R	3	1020.880	1.052	0.9359	0.9412, 0.9341, 0.9324	VASP-verified	agree
+2	L1	b12	pbe	4	A	3	26.050	0.134	B	3	17.572	0.061	1.4824	1.4790, 1.4812, 1.4871	CPU A/B consistent	agree
+2	L2	b12	hse	4	A	1	6658.199		B	1	2995.558		2.2227	2.2227	CPU A/B consistent	agree
+2	L3	g331g	hse	4	A	1	917.895		B	1	807.649		1.1365	1.1365	CPU A/B consistent	agree
+3	M1	b12	r2scan	1	A	3	80.962	0.437	B	3	46.702	0.053	1.7336	1.7428, 1.7306, 1.7274	CPU A/B consistent	agree
+3	M2	c14	r2scan	1	A	3	110.107	0.970	B	3	78.475	0.009	1.4031	1.3958, 1.3962, 1.4172	CPU A/B consistent	agree
+3	M3	g331g	r2scan	1	A	3	740.702	2.749	B	3	667.208	0.377	1.1102	1.1074, 1.1141, 1.1090	CPU A/B consistent	agree
+#
+rung	manifest	loop_plus_s	step_over_previous	rung1_over_this
+1	v06a-off	2398.6640		1.0000
+2	v06a-accel-cache	1367.0069	1.7547	1.7547
+3	v07r	1162.9209	1.1755	2.0626
+4	v08s3	1162.7655	1.0001	2.0629
+5	v08c1	1161.1514	1.0014	2.0658
+6	v08d1	1131.4055	1.0263	2.1201

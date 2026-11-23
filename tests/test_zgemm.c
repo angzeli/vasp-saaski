@@ -556,6 +556,48 @@ static void mode_case(const char *label, int expect_status, int use_diag)
     free(a.v), free(b.v), free(c.v), free(cg.v), free(cc.v);
 }
 
+/* auto mode's region (v0.8f, #61): m*n >= min_mn and m*n*k >= min_mnk, as v0.4's GPU-win
+   region. Calls inside it go to the GPU; calls outside are served by the CPU, bit for bit. */
+static void region_case(const char *label, int m, int n, int k, int expect_status)
+{
+    const double one[2] = {1, 0}, zero[2] = {0, 0};
+    struct mat a = mat_new(m, k, 1), b = mat_new(k, n, 0), c = mat_new(m, n, 1);
+    fill(&a, RANDOM), fill(&b, RANDOM), fill(&c, RANDOM);
+    struct mat cg = mat_copy(&c), cc = mat_copy(&c);
+    uint64_t before[VMB_NSTAT], after[VMB_NSTAT];
+    vmb_stats_get(before);
+    call('N', 'N', m, n, k, one, &a, &b, zero, &cg, a.ld);
+    vmb_stats_get(after);
+    vmb_cpu_zgemm('N', 'N', m, n, k, one, a.v, a.ld, b.v, b.ld, zero, cc.v, cc.ld);
+    cases++;
+    expect(after[VMB_STAT_REASON_BASE + expect_status] - before[VMB_STAT_REASON_BASE + expect_status] == 1,
+           label, "unexpected outcome");
+    if (expect_status != VMB_OK)
+        expect(memcmp(cg.v, cc.v, mat_bytes(&c)) == 0, label, "CPU-served result differs");
+    printf("%-34s %dx%dx%d outcome=%d as expected\n", label, m, n, k, expect_status);
+    free(a.v), free(b.v), free(c.v), free(cg.v), free(cc.v);
+}
+
+static void region_cases(void)
+{
+    set_env("VMB_ENABLE", NULL);
+    set_env("VMB_MODE", "auto");
+    set_env("VMB_AUTO_REGION", "16384,1.5e7");
+    region_case("region: inside, square", 128, 128, 916, VMB_OK);       /* mn 16384, mnk 1.50e7 */
+    region_case("region: inside, m > n", 256, 64, 916, VMB_OK);
+    region_case("region: inside, n > m", 64, 256, 916, VMB_OK);
+    region_case("region: m*n too small, m > n", 128, 127, 2000, VMB_DECLINED_AUTO);
+    region_case("region: m*n too small, n > m", 127, 128, 2000, VMB_DECLINED_AUTO);
+    region_case("region: m*n*k too small", 128, 128, 915, VMB_DECLINED_AUTO);
+    set_env("VMB_AUTO_REGION", "none");
+    region_case("region: none", 128, 128, 916, VMB_DECLINED_AUTO);
+    set_env("VMB_AUTO_REGION", "16384");  /* invalid: ignored, the build's empty region */
+    region_case("region: invalid -> build default", 128, 128, 916, VMB_DECLINED_AUTO);
+    set_env("VMB_AUTO_REGION", NULL);
+    region_case("region: build default (empty)", 128, 128, 916, VMB_DECLINED_AUTO);
+    set_env("VMB_MODE", NULL);
+}
+
 static void mode_cases(void)
 {
     set_env("VMB_ENABLE", NULL);
@@ -670,6 +712,7 @@ int main(void)
     safety_cases();
     overflow_cases();
     mode_cases();
+    region_cases();
     telemetry_case("build/test-telemetry.tsv");
     latency_info();
     printf("\nworst err/tol over GPU cases: %.3e   worst max|err|/S: %.3e\n", worst_ratio, worst_rel);

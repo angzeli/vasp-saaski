@@ -11,7 +11,7 @@ docs/data/outputs/<patch>/<label>/OUTCAR    VASP's main output of the run with t
 docs/data/outputs/<patch>/<label>/OSZICAR   VASP's per-step summary of the same run
 ```
 
-A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8e`). A label
+A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8f`). A label
 is the run's name in the `RESULTS` documents and in the `label` column of the patch's
 extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one
 group sit together.
@@ -41,6 +41,7 @@ group sit together.
 | [`v0.8c`](v0.8c/README.md) | 47 | the FFT library chosen per transform kind and grid | `docs/RESULTS-v0.8.md` §2.3 |
 | [`v0.8d`](v0.8d/README.md) | 38 | a fast path for the tiny DGEMV calls | `docs/RESULTS-v0.8.md` §2.4 |
 | [`v0.8e`](v0.8e/README.md) | 84 | the series on the final configuration (both blocks), and the two reruns of `b12` PBE | `docs/RESULTS-v0.8.md` §2.5 |
+| [`v0.8f`](v0.8f/README.md) | 62 | the GPU route on the 48- and 108-atom cells, the layout at NCORE 4, r2SCAN, the attribution ladder, and profiles | `docs/RESULTS-v0.8.md` §2.6 |
 
 Each patch's README explains its own labels. Three things are common to all of them.
 
@@ -59,6 +60,7 @@ A case is a set of inputs. Its name is in the `case` column of the extract.
 | `<system>-…-pbe-wave` | v0.8: the PBE run that writes the wavefunction the HSE06 runs of that system restart from (the precursor) |
 | `<system>-…-pbe-sp` | v0.8: a PBE single point |
 | `<system>-…-hse-fw` | v0.8: HSE06 fixed work, 2 SCF steps and then the forces, restarted from the precursor |
+| `<system>-…-r2scan-sp` | v0.8f: the system's PBE single point with r2SCAN in place of PBE (`METAGGA = R2SCAN`) |
 | `<system>-…-hse-probe` | v0.8: HSE06 with 1 SCF step and then the forces, to time a case before committing to it |
 | `v331-relax`, `v331-pbeu-wave` | v0.8: the PBE+U relaxation of the vacancy cell, and the PBE+U single point that writes its wavefunction |
 

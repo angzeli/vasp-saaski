@@ -274,6 +274,21 @@ def check_zgemm_route(report, cpu_calls):
     return (record['rule'], record['accelerate_calls'])
 
 
+def check_auto_region(report, calls, auto_cpu):
+    """Optional v0.8f auto-mode GPU region (#61); absent in earlier reports and null when
+    empty. Without a region, auto mode serves every call on the CPU."""
+    record = report.get('auto_region')
+    if record is None:
+        _require(report['mode'] != 'auto' or auto_cpu == calls,
+                 'auto mode without a region sent calls towards the GPU')
+        return None
+    _require(isinstance(record, dict) and set(record) == {'min_mn', 'min_mnk'}
+             and all(type(record[k]) in (int, float) and math.isfinite(record[k]) and record[k] >= 0
+                     for k in record) and (record['min_mn'] > 0 or record['min_mnk'] > 0),
+             'malformed auto_region declaration')
+    return (float(record['min_mn']), float(record['min_mnk']))
+
+
 def check_fft_library(report):
     """Optional v0.7 FFT library declaration: the libfftw3 image and, behind a shim
     (scripts/armpl-fftw-shim.c), the library doing the work. Absent in earlier
@@ -340,7 +355,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
               'fft_library': None, 'zgemm_route': None, 'dblas_route': None,
-              'fft_select': None,
+              'fft_select': None, 'auto_region': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -392,7 +407,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
 
     counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
         {}, {}, [], [], {}, {}, {}, {}, {}, {}
-    select = {}
+    select, region = {}, {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -415,6 +430,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             fft[rank] = check_fft_library(report)
             select[rank] = check_fft_select(report)  # after the plan cache it counts against
             route[rank] = check_zgemm_route(report, c['cpu_calls'])
+            region[rank] = check_auto_region(report, c['calls'], s['auto_cpu'])
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
             continue
@@ -479,6 +495,12 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     elif rules and rules != {'off'}:
         result['zgemm_route'] = {'rule': rules.pop(),
                                  'accelerate_calls': sum(route[r][1] for r in counters)}
+    regions = {region[r] for r in counters if r in region}
+    if len(regions) > 1:
+        problems.append('ranks disagree on the auto region')
+    elif regions and regions != {None}:
+        min_mn, min_mnk = regions.pop()
+        result['auto_region'] = {'min_mn': min_mn, 'min_mnk': min_mnk}
     ffts = {fft[r] for r in counters if fft.get(r)}
     if len(ffts) > 1:
         problems.append('ranks disagree on the FFT library')
