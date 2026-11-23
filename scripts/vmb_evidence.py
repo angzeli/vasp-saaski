@@ -21,6 +21,14 @@ REPORT_SCHEMA = 'vmb.rank-report.v1'
 CLAIM_SCHEMA = 'vmb.rank-claim.v1'
 PROFILE_SCHEMA = 'vmb.rank-profile.v1'
 CRASH_SCHEMA = 'vmb.rank-crash.v1'  # #41: written by a rank that died on a signal
+# The signals libvmb's crash handler takes (macOS numbers), and those with a fault address.
+CRASH_SIGNALS = {4: 'SIGILL', 5: 'SIGTRAP', 6: 'SIGABRT', 8: 'SIGFPE', 10: 'SIGBUS',
+                 11: 'SIGSEGV', 12: 'SIGSYS', 15: 'SIGTERM'}
+FAULT_SIGNALS = ('SIGSEGV', 'SIGBUS', 'SIGILL', 'SIGFPE', 'SIGTRAP')
+CRASH_KEYS = {'schema', 'attempt_id', 'rank', 'world_size', 'pid', 'start_unix', 'time_unix',
+              'signal', 'signal_name', 'si_code', 'fault_address', 'zgemm', 'telemetry'}
+LAST_CALL_KEYS = {'transa', 'transb', 'm', 'n', 'k', 'lda', 'ldb', 'ldc', 'beta'}
+FAULT_ADDRESS = re.compile(r'0x[0-9a-f]{1,16}\Z')
 # Backend names a rank report may carry: the current one, then the pre-0.8 name.
 BACKEND_NAMES = ('vasp-saaski', 'vasp-metal-backend')
 PROFILE_LEVELS = ('profile', 'reuse')
@@ -68,6 +76,42 @@ def _read_json(path, limit=MAX_REPORT_BYTES):
         return json.loads(raw.decode('utf-8'), parse_constant=_reject_constant)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise EvidenceError(f'{path.name} is truncated or malformed: {exc}') from None
+
+
+def check_crash_record(crash, rank, attempt_id, world_size, claim):
+    """Validate one crash record (#41) against its file name, the attempt and its claim."""
+    _require(isinstance(crash, dict) and set(crash) == CRASH_KEYS
+             and crash['schema'] == CRASH_SCHEMA, 'not a vmb.rank-crash.v1 record')
+    _require(crash['rank'] == rank and crash['world_size'] == world_size
+             and crash['attempt_id'] == attempt_id, 'crash record belongs to another rank or attempt')
+    _require(type(crash['pid']) is int and crash['pid'] > 0 and isinstance(claim, dict)
+             and claim.get('pid') == crash['pid'], 'crash record has no matching claim from the same process')
+    times = (crash['start_unix'], crash['time_unix'])
+    _require(all(type(t) in (int, float) and math.isfinite(t) and t > 0 for t in times)
+             and times[0] <= times[1], 'malformed or non-finite crash times')
+    _require(type(crash['signal']) is int and CRASH_SIGNALS.get(crash['signal']) == crash['signal_name']
+             and type(crash['si_code']) is int, 'crash record names no handled signal')
+    address = crash['fault_address']
+    _require(isinstance(address, str) and FAULT_ADDRESS.match(address) is not None
+             if crash['signal_name'] in FAULT_SIGNALS else address is None,
+             'crash fault address disagrees with its signal')
+    zgemm = crash['zgemm']
+    _require(isinstance(zgemm, dict) and set(zgemm) == {'calls', 'in_call', 'path', 'last'}
+             and type(zgemm['calls']) is int and zgemm['calls'] >= 0
+             and isinstance(zgemm['in_call'], bool), 'malformed crash ZGEMM record')
+    last = zgemm['last']
+    if zgemm['calls'] == 0:
+        _require(last is None and zgemm['path'] is None and zgemm['in_call'] is False,
+                 'crash ZGEMM record has a call but counts none')
+    else:
+        _require(zgemm['path'] in ('gpu', 'route', 'cpu') and isinstance(last, dict)
+                 and set(last) == LAST_CALL_KEYS
+                 and all(last[t] in ('N', 'T', 'C', 'n', 't', 'c') for t in ('transa', 'transb'))
+                 and all(type(last[d]) is int and last[d] >= 0 for d in ('m', 'n', 'k', 'lda', 'ldb', 'ldc'))
+                 and last['beta'] in ('zero', 'one', 'other'), 'malformed crash ZGEMM call')
+    record = crash['telemetry']
+    _require(record is None or record == {'file': f'rank-{rank:05d}.telemetry-crash.tsv'},
+             'malformed crash telemetry declaration')
 
 
 def check_rank_report(report, rank, attempt_id, world_size):
@@ -412,29 +456,18 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     # Crash records (#41): listed, never counted as a report. A crashed rank without a
     # report is still missing evidence.
     for rank, crash in sorted(crashes.items()):
-        claim = claims.get(rank)
-        zgemm = crash.get('zgemm') if isinstance(crash, dict) else None
-        record = crash.get('telemetry') if isinstance(crash, dict) else None
-        if not (isinstance(crash, dict) and crash.get('schema') == CRASH_SCHEMA
-                and crash.get('rank') == rank and crash.get('attempt_id') == attempt_id
-                and crash.get('world_size') == world_size and type(crash.get('pid')) is int
-                and isinstance(claim, dict) and claim.get('pid') == crash['pid']
-                and type(crash.get('signal')) is int and isinstance(crash.get('signal_name'), str)
-                and isinstance(zgemm, dict) and type(zgemm.get('calls')) is int
-                and isinstance(zgemm.get('in_call'), bool)
-                and zgemm.get('path') in (None, 'gpu', 'route', 'cpu')
-                and (zgemm.get('last') is None or isinstance(zgemm['last'], dict))):
-            problems.append(f'rank {rank}: malformed or foreign crash record')
+        try:
+            check_crash_record(crash, rank, attempt_id, world_size, claims.get(rank))
+        except EvidenceError as exc:
+            problems.append(f'rank {rank}: {exc}')
             continue
-        if record is not None and record != {'file': f'rank-{rank:05d}.telemetry-crash.tsv'}:
-            problems.append(f'rank {rank}: malformed crash telemetry declaration')
-            continue
+        zgemm, record = crash['zgemm'], crash['telemetry']
         if (record is not None) != (rank in crash_telemetry):
             problems.append(f'rank {rank}: crash telemetry file and declaration disagree')
             continue
         result['crashed_ranks'].append(rank)
         result['crashes'].append({'rank': rank, 'signal_name': crash['signal_name'],
-                                  'fault_address': crash.get('fault_address'),
+                                  'fault_address': crash['fault_address'],
                                   'in_call': zgemm['in_call'], 'path': zgemm['path'],
                                   'calls': zgemm['calls'], 'last': zgemm['last']})
     for rank in sorted(crash_telemetry - set(crashes)):

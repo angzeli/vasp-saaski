@@ -182,9 +182,45 @@ class RankReportTest(unittest.TestCase):
         crash = json.loads(path.read_text())
         path.chmod(0o600)
         path.write_text(json.dumps({**crash, 'pid': crash['pid'] + 1}))
-        self.assertIn('rank 0: malformed or foreign crash record', self.agg(world=1)['problems'])
+        self.assertIn('rank 0: crash record has no matching claim from the same process',
+                      self.agg(world=1)['problems'])
         path.unlink()
         self.assertIn('rank 0: crash telemetry without a crash record', self.agg(world=1)['problems'])
+
+    def test_malformed_crash_payloads_are_invalid(self):
+        results = self.launch(1, calls='all', mode='off', check='0', how=lambda r: 'segv')
+        self.assertEqual(results[0][0], -signal.SIGSEGV)
+        path = self.dir / 'rank-00000.crash.json'
+        good = json.loads(path.read_text())
+        self.assertEqual(self.agg(world=1)['problems'], [])
+        z, last = good['zgemm'], good['zgemm']['last']
+        forged = [  # (change, the problem it must raise)
+            ({'signal': 0, 'signal_name': 'not-a-signal'}, 'names no handled signal'),
+            ({'signal': 15}, 'names no handled signal'),  # SIGSEGV's name with SIGTERM's number
+            ({'zgemm': {**z, 'calls': -1}}, 'malformed crash ZGEMM record'),
+            ({'zgemm': {**z, 'last': {}}}, 'malformed crash ZGEMM call'),
+            ({'zgemm': {**z, 'last': {**last, 'm': -32}}}, 'malformed crash ZGEMM call'),
+            ({'zgemm': {**z, 'last': {**last, 'transa': 'X'}}}, 'malformed crash ZGEMM call'),
+            ({'zgemm': {**z, 'path': None}}, 'malformed crash ZGEMM call'),
+            ({'zgemm': {'calls': 0, 'in_call': False, 'path': None, 'last': last}},
+             'has a call but counts none'),
+            ({'start_unix': None}, 'malformed or non-finite crash times'),
+            ({'time_unix': good['start_unix'] - 1}, 'malformed or non-finite crash times'),
+            ({'fault_address': None}, 'fault address disagrees with its signal'),
+            ({'fault_address': 'here'}, 'fault address disagrees with its signal'),
+            ({'telemetry': {'file': 'elsewhere.tsv'}}, 'malformed crash telemetry declaration'),
+            ({'extra': 1}, 'not a vmb.rank-crash.v1 record'),
+        ]
+        for change, problem in forged:
+            path.write_text(json.dumps({**good, **change}))
+            res = self.agg(world=1)
+            self.assertEqual(res['evidence'], 'INVALID', change)
+            self.assertIn(problem, ' '.join(res['problems']), change)
+            self.assertEqual(res['crashes'], [], change)
+        missing = dict(good)
+        del missing['time_unix']
+        path.write_text(json.dumps(missing))
+        self.assertEqual(self.agg(world=1)['evidence'], 'INVALID')
 
     # A bare prterun gives PMIX_RANK but no world size (#41, from #37).
     def test_pmix_rank_with_the_expected_world_size(self):

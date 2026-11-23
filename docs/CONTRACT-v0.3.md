@@ -191,8 +191,20 @@ python3 -I -B scripts/vmb_evidence.py aggregate --dir REPORT_DIR --attempt-id ID
 **Aggregation.** Counters and statuses are summed. `max_check_ratio` is the
 maximum over the ranks, never a sum.
 
-**Crash records (#41).** A valid crash record matches its file name, the attempt, the
-world size and its claim's pid. Its telemetry file and its declaration must agree.
+**Crash records (#41).** A crash record is valid only if all of these hold:
+- **Identity:** it has exactly the schema's fields, and matches its file name, the attempt,
+  the world size and its claim's pid.
+- **Times:** `start_unix` and `time_unix` are finite and positive, with start no later
+  than time.
+- **The signal:** it is one of the eight handled ones, and its number matches its name.
+- **`fault_address`:** a hex address for the five fault signals, and `null` for SIGABRT
+  and SIGTERM.
+- **The ZGEMM record:**
+  - With `calls` 0, there is no last call, no path and nothing in progress.
+  - Otherwise `last` has exactly the call's fields (transpose letters N, T or C, sizes
+    and leading dimensions non-negative, β zero, one or other), and `path` is `gpu`,
+    `route` or `cpu`.
+- **Telemetry:** its telemetry file and its declaration agree.
 `crashed_ranks` lists the ranks with one, and `crashes` gives each one's signal, fault
 address and ZGEMM call. A crash record never counts as a report. A malformed or
 foreign crash record, or crash telemetry without a record, makes the evidence
