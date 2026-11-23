@@ -27,7 +27,7 @@ Extract: `docs/data/v0.8e-runs.tsv`.
 - **`Se`** is the series of v0.8e. v0.8a's first series used `S` ([`../v0.8a`](../v0.8a/README.md)).
 - **The series' own `b12` PBE set** (`Se-b12-pbe-*`) ran while the host was settling. It's
   kept and marked as disturbed in §2.5, beside both reruns.
-- **Still to come:** `s331`, and the converged headline runs.
+- **Still to come, in v0.8g:** `s331`'s pair and the converged headline runs.
 
 ## Reading a label
 

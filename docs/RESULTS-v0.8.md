@@ -1,12 +1,12 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
-19 Nov 2026) and v0.8d (§2.4, 20 Nov 2026) complete. v0.8e, the series, has its plan
-(§1's v0.8e amendments of 19 and 20 Nov 2026). Its step 0 and both blocks of its series are
-done (§2.5; 72 runs, 20–22 Nov 2026), with `b12` PBE run again on a quiet host. `s331`
-comes after v0.8f, and the converged headliners (#30) are v0.8g's. Its configuration is T
-(§2.4). v0.8f is planned (#61), and v0.8g, the last stage, follows it (#65).** The plan
-and every amendment below were fixed before the runs they govern. Tracking: #31.
+19 Nov 2026), v0.8d (§2.4, 20 Nov 2026) and v0.8e (§2.5, 22 Nov 2026) complete. v0.8e, the
+series, ran its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again
+on a quiet host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov
+2026, with the converged headliners (#30). v0.8f's runs are done (#61, PR #64), and v0.8g,
+the last stage, follows it (#65).** The plan and every amendment below were fixed before
+the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
 18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026; v0.8f added 21 Nov 2026; v0.8g added
@@ -18,9 +18,9 @@ and every amendment below were fixed before the runs they govern. Tracking: #31.
 | v0.8b | `vasp_gam` keeps its FFT gain: real-to-complex plans cached (#40) | #43, PR #46 |
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47, PR #49 |
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
-| v0.8e | The complete series on the final configuration (#27–#29) | #44 |
+| v0.8e | The complete series on the final configuration (#27–#29) | #44, PR #51 |
 | v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61 |
-| v0.8g | The converged headliners (#30), the v0.8 summary, and the v0.8.0 release | #65 |
+| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65 |
 
 **Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
 its checks can change T. The v0.8.0 release moves to its end, so the tag in §1's list for
@@ -41,6 +41,15 @@ plan goes into §1 as an amendment before any of its runs.
 - **The rule for choosing them** (§1, the v0.8e amendment of 19 Nov 2026) is unchanged.
   v0.8g's own amendment re-projects their costs from the measured series before any run.
 - **The order:** v0.8f, then v0.8e's `s331` pair, then v0.8g.
+
+**Changed 23 Nov 2026, by the user, after v0.8f's runs: `s331`'s pair moves to v0.8g.**
+- **What moves:** the pair (at least one A B pair, agreed 21 Nov 2026), the decision §1
+  left to the end of v0.8e (its amendment of 19 Nov 2026), and the census item that waits
+  for its runs (the ScaLAPACK sample at 504 bands). v0.8g's own amendment records the
+  pair's plan before it runs.
+- **Why:** so that v0.8e's and v0.8f's PRs (#51, #64) can merge before v0.8g's long runs.
+- **v0.8e is complete without it:** the series' six other systems, n = 3 each (§2.5).
+- **The order is now:** v0.8f, then v0.8g.
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
 v0.8c, then as v0.8d, and is now v0.8e. Text written before that date (the v0.8b
