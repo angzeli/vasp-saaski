@@ -82,6 +82,8 @@ static int route_on;
 static zgemm_fn route_zgemm;  /* Accelerate's, resolved in init() when route_on */
 static _Atomic uint64_t routed_calls;
 
+volatile struct vmb_last_zgemm vmb_last_zgemm;  /* for the crash record (#41) */
+
 static int route_selects(int m, int n, int k) { return n >= 24 && m >= 32 && k >= 56; }
 
 __attribute__((constructor)) static void zgemm_route_init(void)
@@ -227,7 +229,10 @@ static void init(void)
         abort();
     }
     if (route_on) {
-        void *h = dlopen("/System/Library/Frameworks/Accelerate.framework/Accelerate",
+        /* VMB_TEST_ROUTE_LIBRARY is for tests only: a library whose zgemm_ faults, so the
+           crash record can be checked inside a routed call (tests/test_rank_reports.py). */
+        const char *lib = getenv("VMB_TEST_ROUTE_LIBRARY");
+        void *h = dlopen(lib && *lib ? lib : "/System/Library/Frameworks/Accelerate.framework/Accelerate",
                          RTLD_NOW | RTLD_LOCAL);
         route_zgemm = h ? (zgemm_fn)dlsym(h, "zgemm_") : NULL;
         if (!route_zgemm) {
@@ -238,6 +243,9 @@ static void init(void)
     vmb_config_reload();
     if (cfg.report[0] || cfg.telemetry[0])
         atexit(write_at_exit);
+    /* By the first call the program's runtime (gfortran, Open MPI) has installed its
+       own fault handlers over the constructor's; install ours again on top, chaining. */
+    vmb_crash_handlers_install();
 }
 
 static int trans_code(char t)
@@ -545,13 +553,26 @@ void zgemm_(const char *transa, const char *transb, const int *m, const int *n,
             const int *ldc, size_t len_transa, size_t len_transb)
 {
     pthread_once(&init_once, init);
-    stats[VMB_STAT_CALLS]++;
+    uint64_t index = ++stats[VMB_STAT_CALLS];
+    int beta_class = beta[0] == 0.0 && beta[1] == 0.0   ? 0
+                     : beta[0] == 1.0 && beta[1] == 0.0 ? 1
+                                                        : 2;
+    /* The crash record's view of this call (#41): filled before any library sees it. */
+    vmb_last_zgemm.in_call = 0;
+    vmb_last_zgemm.index = index;
+    vmb_last_zgemm.m = *m, vmb_last_zgemm.n = *n, vmb_last_zgemm.k = *k;
+    vmb_last_zgemm.lda = *lda, vmb_last_zgemm.ldb = *ldb, vmb_last_zgemm.ldc = *ldc;
+    vmb_last_zgemm.ta = *transa, vmb_last_zgemm.tb = *transb;
+    vmb_last_zgemm.beta_class = beta_class;
+    vmb_last_zgemm.path = 0;
+    vmb_last_zgemm.in_call = 1;
     double work = (double)*m * *n * *k;
     work_hist[work < 10.0 ? 0 : (int)fmin(15.0, floor(log10(work)))]++;
     uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     int status;
     if (cfg.mode == VMB_MODE_FORCE ||
         (cfg.mode == VMB_MODE_AUTO && auto_selects(*m, *n, *k))) {
+        vmb_last_zgemm.path = 1;
         status = vmb_zgemm_try(*transa, *transb, *m, *n, *k, alpha, a, *lda, b, *ldb,
                                beta, c, *ldc);
     } else {
@@ -564,23 +585,23 @@ void zgemm_(const char *transa, const char *transb, const int *m, const int *n,
         stats[VMB_STAT_CPU_CALLS]++;
         if (route_on && route_selects(*m, *n, *k)) {
             routed_calls++;
+            vmb_last_zgemm.path = 2;
             route_zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc,
                         len_transa, len_transb);
         } else {
+            vmb_last_zgemm.path = 3;
             cpu_zgemm(transa, transb, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc,
                       len_transa, len_transb);
         }
     }
+    vmb_last_zgemm.in_call = 0;
     uint64_t t2 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     if (status != VMB_OK)
         cpu_ns += t2 - t1;
     if (cfg.telemetry[0] || (cfg.telemetry_rank && vmb_rank_telemetry())) {
         struct vmb_shape shape = {
             .m = *m, .n = *n, .k = *k, .lda = *lda, .ldb = *ldb, .ldc = *ldc,
-            .ta = *transa, .tb = *transb,
-            .beta_class = beta[0] == 0.0 && beta[1] == 0.0   ? 0
-                          : beta[0] == 1.0 && beta[1] == 0.0 ? 1
-                                                             : 2,
+            .ta = *transa, .tb = *transb, .beta_class = beta_class,
         };
         vmb_telemetry_record(&shape, status, (t2 - t0) * 1e-9);
     }

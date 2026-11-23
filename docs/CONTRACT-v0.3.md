@@ -23,21 +23,27 @@ are out of scope.
 
 | Variable | Meaning |
 | --- | --- |
-| `VMB_REPORT_DIR` | Absolute path of an existing directory: a real directory (no symbolic link anywhere in the path), owned by the effective user, not group- or world-writable. Enables the route. |
+| `VMB_REPORT_DIR` | Absolute path of an existing directory: a real directory (no symbolic link anywhere in the path), owned by the effective user, not group- or world-writable. Enables the route. It must not be named `report` (in any case) inside the working directory: VASP writes its `REPORT` file there, and APFS is case-insensitive by default (#41). |
 | `VMB_ATTEMPT_ID` | Required with `VMB_REPORT_DIR`. 1–64 characters from `[A-Za-z0-9._-]`, starting with a letter or digit. |
-| `VMB_EXPECT_WORLD_SIZE` | Optional. If set, it must equal the world size the launcher reports. |
+| `VMB_EXPECT_WORLD_SIZE` | Optional. If set, it must equal the world size the launcher reports. Under a bare `prterun`, which reports no world size, it gives the world size. |
 | `VMB_TELEMETRY` | With `VMB_REPORT_DIR`, it must be unset or exactly `rank` (per-rank telemetry in the same directory). |
 | `VMB_REPORT` | Must be unset when `VMB_REPORT_DIR` is set. |
 
-**Rank source.** v0.3 supports Open MPI only:
-- rank and size come from `OMPI_COMM_WORLD_RANK` and `OMPI_COMM_WORLD_SIZE`;
+**Rank source.** Open MPI, and PMIx alone (#41):
+- rank and size come from `OMPI_COMM_WORLD_RANK` and `OMPI_COMM_WORLD_SIZE`
+  (`rank_source` `openmpi`), as Open MPI's `mpirun` sets them;
 - if `PMIX_RANK` is also set, it must equal the Open MPI rank;
+- a bare `prterun` sets only `PMIX_RANK`, with no world size. The rank then comes
+  from `PMIX_RANK` and the size from `VMB_EXPECT_WORLD_SIZE` (`rank_source` `pmix`).
+  Without `VMB_EXPECT_WORLD_SIZE` this is a configuration error, whose message names
+  `mpirun` and `VMB_EXPECT_WORLD_SIZE`;
 - the local rank and local size are recorded when present.
 
 Each value must be a canonical decimal (no sign, no leading zero), with
 `0 <= rank < size <= 4096`. If neither Open MPI variable is set, the process is a
 singleton (rank 0, size 1). If only one is set, the configuration is
-contradictory. No MPI library is linked or called.
+contradictory. No MPI library is linked or called. `rank_source` is `singleton`
+for a singleton.
 
 **Configuration errors exit before the program runs.** These include:
 - a malformed or contradictory rank;
@@ -61,6 +67,8 @@ with `O_CREAT|O_EXCL|O_NOFOLLOW` and mode 0600. Nothing is ever overwritten.
 | `rank-RRRRR.claim.json` | constructor | This process owns rank R for this attempt (pid, start time). A second claim for the same rank fails, and that process exits 78. |
 | `rank-RRRRR.telemetry.tsv` | exit, only if `VMB_TELEMETRY=rank` | Aggregated shapes, written to a temporary file and then hard-linked into place. |
 | `rank-RRRRR.report.json` | normal exit (`atexit`) | Complete final report: written to `.rank-RRRRR.report.PID.tmp`, `fsync`ed, then hard-linked to the final name (which fails if that name exists). The directory is `fsync`ed afterwards. |
+| `rank-RRRRR.crash.json` | a fatal signal (#41) | Crash record `vmb.rank-crash.v1`, below. Written in the same way, by async-signal-safe code. |
+| `rank-RRRRR.telemetry-crash.tsv` | a fatal signal, only if `VMB_TELEMETRY=rank` | The telemetry table at the signal, read without its lock, so a row being updated may be torn. |
 
 `RRRRR` is the zero-padded rank, five digits.
 - **No report means missing evidence.** A rank that is killed, or that leaves
@@ -70,6 +78,37 @@ with `O_CREAT|O_EXCL|O_NOFOLLOW` and mode 0600. Nothing is ever overwritten.
   `atexit` handler checks that it is running in the process that made the claim.
 - **Zero-call ranks still report.** A rank that never calls ZGEMM publishes a
   valid report with zero counters.
+- **A rank that dies on a signal leaves a crash record (#41).** The signals are
+  SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT, SIGSYS and SIGTERM; SIGKILL
+  cannot be caught.
+  - **What runs:** the handler writes the crash record and, with `VMB_TELEMETRY=rank`,
+    the telemetry table. It then restores the disposition it found and delivers the
+    signal to it again, so the program's own handler (gfortran's or Open MPI's
+    backtrace) or the default action, with macOS's crash report, still follows.
+  - **When it is installed:** in the constructor, and again at the first `zgemm_`
+    call, over the handlers the program's runtime has installed by then. A signal
+    the program ignores stays ignored.
+  - **No crash record still means missing evidence:** the rank has no report.
+
+### Crash record `vmb.rank-crash.v1`
+
+```json
+{"schema": "vmb.rank-crash.v1", "attempt_id": "…", "rank": 6, "world_size": 16, "pid": 1234,
+ "start_unix": 0.0, "time_unix": 0.0,
+ "signal": 11, "signal_name": "SIGSEGV", "si_code": 1, "fault_address": "0x7600400000",
+ "zgemm": {"calls": 412, "in_call": true, "path": "route",
+           "last": {"transa": "C", "transb": "N", "m": 896, "n": 32, "k": 240,
+                    "lda": 240, "ldb": 240, "ldc": 1692, "beta": "one"}},
+ "telemetry": {"file": "rank-00006.telemetry-crash.tsv"}}
+```
+
+- `zgemm.last` is the call in progress (`in_call` true) or the last one made, and
+  `null` before the first call. `path` is where that call went: `gpu`, `route`
+  (the routed library, Accelerate) or `cpu` (OpenBLAS).
+- `fault_address` is set for SIGSEGV, SIGBUS, SIGILL, SIGFPE and SIGTRAP, and
+  `null` otherwise. It is the only address the route ever records, and it belongs
+  to the fault, not to an operand value.
+- `telemetry` is `null` when telemetry is off or could not be written.
 
 ### Report schema `vmb.rank-report.v1`
 
@@ -97,7 +136,8 @@ with `O_CREAT|O_EXCL|O_NOFOLLOW` and mode 0600. Nothing is ever overwritten.
   - `none`: no checks were made, and the ratio is `null`;
   - `finite`;
   - `nonfinite`: the ratio is `null`, and the evidence fails closed.
-- **What is never recorded:** operand values and memory addresses.
+- **What is never recorded:** operand values and memory addresses (a crash
+  record's `fault_address` is the one exception).
 - **Unset values:** `cpu_library` is `null` until the first call resolves it, and
   `telemetry` is `null` when telemetry is off.
 - **Single-process use is unchanged.** Without `VMB_REPORT_DIR`, the v0.2
@@ -143,13 +183,32 @@ python3 -I -B scripts/vmb_evidence.py aggregate --dir REPORT_DIR --attempt-id ID
 **Evidence.**
 - **COMPLETE:** exactly one valid report for each rank 0…N-1, and no stray,
   temporary, duplicate or conflicting files.
-- **INCOMPLETE:** some ranks have no report (killed, or never started), and
-  nothing is invalid.
+- **INCOMPLETE:** some ranks have no report (killed, crashed, or never started),
+  and nothing is invalid.
 - **INVALID:** anything malformed, duplicated, stale, mixed-attempt,
   mixed-binary or inconsistent.
 
 **Aggregation.** Counters and statuses are summed. `max_check_ratio` is the
 maximum over the ranks, never a sum.
+
+**Crash records (#41).** A crash record is valid only if all of these hold:
+- **Identity:** it has exactly the schema's fields, and matches its file name, the attempt,
+  the world size and its claim's pid.
+- **Times:** `start_unix` and `time_unix` are finite and positive, with start no later
+  than time.
+- **The signal:** it is one of the eight handled ones, and its number matches its name.
+- **`fault_address`:** a hex address for the five fault signals, and `null` for SIGABRT
+  and SIGTERM.
+- **The ZGEMM record:**
+  - With `calls` 0, there is no last call, no path and nothing in progress.
+  - Otherwise `last` has exactly the call's fields (transpose letters N, T or C, sizes
+    and leading dimensions non-negative, β zero, one or other), and `path` is `gpu`,
+    `route` or `cpu`.
+- **Telemetry:** its telemetry file and its declaration agree.
+`crashed_ranks` lists the ranks with one, and `crashes` gives each one's signal, fault
+address and ZGEMM call. A crash record never counts as a report. A malformed or
+foreign crash record, or crash telemetry without a record, makes the evidence
+INVALID.
 
 **Separate verdicts.** Each is reported on its own:
 

@@ -17,11 +17,14 @@
 #include <dlfcn.h>
 #include <mach/mach_time.h>
 #include <math.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 #ifndef VMB_SOURCE_COMMIT
@@ -46,6 +49,7 @@ static struct {
     pid_t owner;
     int rank, world, local_rank, local_size;
     double start;
+    const char *rank_source;  /* "openmpi", "pmix" or "singleton" */
     char dir[PATH_MAX], attempt[65];
 } rr = {.dir_fd = -1, .local_rank = -1, .local_size = -1};
 
@@ -124,24 +128,37 @@ static int valid_attempt(const char *s)
     return 1;
 }
 
-/* World size and rank from Open MPI; singleton when neither is set. */
+/* World size and rank from Open MPI. A bare prterun sets only PMIX_RANK, with no world
+   size (#41): then VMB_EXPECT_WORLD_SIZE gives it. Singleton when none is set. */
 static void read_rank(int *rank, int *world)
 {
     long r = env_index("OMPI_COMM_WORLD_RANK"), w = env_index("OMPI_COMM_WORLD_SIZE");
+    long p = env_index("PMIX_RANK");
     if (r == -2 || w == -2)
         fail("malformed OMPI_COMM_WORLD_RANK or OMPI_COMM_WORLD_SIZE");
     if ((r == -1) != (w == -1))
         fail("only one of OMPI_COMM_WORLD_RANK and OMPI_COMM_WORLD_SIZE is set");
-    if (r == -1) {
+    if (p == -2)
+        fail("malformed PMIX_RANK");
+    rr.rank_source = "openmpi";
+    if (r == -1 && p >= 0) {
+        long e = env_index("VMB_EXPECT_WORLD_SIZE");
+        if (e == -2)
+            fail("malformed VMB_EXPECT_WORLD_SIZE");
+        if (e == -1)
+            fail("PMIX_RANK is set without the Open MPI rank variables (a bare prterun launch?): "
+                 "launch with mpirun, or set VMB_EXPECT_WORLD_SIZE to the world size");
+        r = p;
+        w = e;
+        rr.rank_source = "pmix";
+    } else if (r == -1) {
         r = 0;
         w = 1;
-        if (getenv("PMIX_RANK"))
-            fail("PMIX_RANK is set without the Open MPI rank variables");
+        rr.rank_source = "singleton";
     }
     if (w < 1 || w > MAX_WORLD || r >= w)
         fail("rank %ld outside world size %ld", r, w);
-    long p = env_index("PMIX_RANK");
-    if (p == -2 || (p >= 0 && p != r))
+    if (p >= 0 && p != r)
         fail("PMIX_RANK contradicts OMPI_COMM_WORLD_RANK");
     long lr = env_index("OMPI_COMM_WORLD_LOCAL_RANK"), ls = env_index("OMPI_COMM_WORLD_LOCAL_SIZE");
     if (lr == -2 || ls == -2 || (lr >= 0 && (ls < 1 || lr >= ls || ls > w)))
@@ -284,8 +301,7 @@ static void write_report(FILE *out, void *arg)
         fprintf(out, "\"local_rank\": %d, \"local_size\": %d, ", rr.local_rank, rr.local_size);
     else
         fprintf(out, "\"local_rank\": null, \"local_size\": null, ");
-    fprintf(out, "\"rank_source\": \"%s\",\n",
-            getenv("OMPI_COMM_WORLD_RANK") ? "openmpi" : "singleton");
+    fprintf(out, "\"rank_source\": \"%s\",\n", rr.rank_source);
     fprintf(out, " \"process\": {\"pid\": %d, \"ppid\": %d, \"hostname\": ", (int)getpid(),
             (int)getppid());
     vmb_json_string(out, host);
@@ -408,8 +424,202 @@ static void open_dir(const char *dir)
         fail("cannot open VMB_REPORT_DIR %s", dir);
     if (st.st_uid != geteuid() || (st.st_mode & (S_IWGRP | S_IWOTH)))
         fail("VMB_REPORT_DIR must be owned by this user and not group/world writable");
+    /* VASP writes REPORT in its working directory, and APFS is case-insensitive by
+       default, so a report directory there named report (in any case) makes VASP fail
+       with "Cannot open file 'REPORT': Is a directory" (#41, from #37). */
+    const char *base = strrchr(dir, '/');
+    char cwd[PATH_MAX], cwd_real[PATH_MAX];
+    if (strcasecmp(base + 1, "REPORT") == 0 && getcwd(cwd, sizeof cwd) && realpath(cwd, cwd_real)) {
+        size_t parent = base == dir ? 1 : (size_t)(base - dir);
+        if (strlen(cwd_real) == parent && strncmp(cwd_real, dir, parent) == 0)
+            fail("VMB_REPORT_DIR %s is the working directory's REPORT, the file VASP writes "
+                 "(APFS is case-insensitive); use another name", dir);
+    }
     snprintf(rr.dir, sizeof rr.dir, "%s", dir);
     rr.dir_fd = fd;
+}
+
+/* Crash record (#41). A rank that dies on a fault, an abort or SIGTERM writes
+   rank-RRRRR.crash.json (the signal, the fault address, and the zgemm_ call in progress
+   or the last one made) and, with VMB_TELEMETRY=rank, rank-RRRRR.telemetry-crash.tsv.
+   Both are written by async-signal-safe code only (no allocation, no stdio, no lock),
+   to a temporary file that is hard-linked into place. The previous disposition is then
+   restored and the signal delivered to it again, so the program's own handler (gfortran's
+   or Open MPI's backtrace) or the default action, with its crash report, still follows.
+   SIGKILL cannot be caught: a rank killed that way leaves only its claim. */
+static const int crash_signals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT, SIGSYS, SIGTERM};
+#define NCRASH ((int)(sizeof crash_signals / sizeof crash_signals[0]))
+static struct sigaction crash_prev[NCRASH];
+static volatile sig_atomic_t crash_entered;
+static char crash_stack[65536] __attribute__((aligned(16)));
+static char crash_name[48], crash_tmp[80], ctel_name[48], ctel_tmp[80];
+
+static const char *crash_signal_name(int sig)
+{
+    switch (sig) {
+    case SIGSEGV: return "SIGSEGV";
+    case SIGBUS: return "SIGBUS";
+    case SIGILL: return "SIGILL";
+    case SIGFPE: return "SIGFPE";
+    case SIGTRAP: return "SIGTRAP";
+    case SIGABRT: return "SIGABRT";
+    case SIGSYS: return "SIGSYS";
+    case SIGTERM: return "SIGTERM";
+    default: return "other";
+    }
+}
+
+/* Write BUF to TMP, then hard-link it to NAME (which fails rather than replace). */
+static int crash_publish(const char *tmp, const char *name, const char *buf, size_t len,
+                         int telemetry)
+{
+    int fd = openat(rr.dir_fd, tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return -1;
+    int ok = telemetry ? vmb_telemetry_write_fd(fd) >= 0 : vmb_write_all(fd, buf, len) == 0;
+    ok = fsync(fd) == 0 && ok;
+    ok = close(fd) == 0 && ok;
+    if (ok && linkat(rr.dir_fd, tmp, rr.dir_fd, name, 0) != 0)
+        ok = 0;
+    if (ok)
+        unlinkat(rr.dir_fd, tmp, 0);
+    return ok ? 0 : -1;
+}
+
+static void crash_write(int sig, const siginfo_t *info)
+{
+    int telemetry = rr.telemetry && crash_publish(ctel_tmp, ctel_name, NULL, 0, 1) == 0;
+    static const char *const paths[4] = {"null", "\"gpu\"", "\"route\"", "\"cpu\""};
+    static const char *const betas[3] = {"zero", "one", "other"};
+    int fault = sig == SIGSEGV || sig == SIGBUS || sig == SIGILL || sig == SIGFPE || sig == SIGTRAP;
+    struct timespec now;
+    clock_gettime(CLOCK_REALTIME, &now);
+    char buf[1536];
+    struct vmb_sbuf b = {buf, 0, sizeof buf, 0};
+    vmb_sbuf_str(&b, "{\"schema\": \"vmb.rank-crash.v1\", \"attempt_id\": \"");
+    vmb_sbuf_str(&b, rr.attempt);  /* validated: [A-Za-z0-9._-] only */
+    vmb_sbuf_str(&b, "\", \"rank\": ");
+    vmb_sbuf_i64(&b, rr.rank);
+    vmb_sbuf_str(&b, ", \"world_size\": ");
+    vmb_sbuf_i64(&b, rr.world);
+    vmb_sbuf_str(&b, ", \"pid\": ");
+    vmb_sbuf_i64(&b, rr.owner);
+    vmb_sbuf_str(&b, ",\n \"start_unix\": ");
+    vmb_sbuf_seconds(&b, rr.start);
+    vmb_sbuf_str(&b, ", \"time_unix\": ");
+    vmb_sbuf_seconds(&b, now.tv_sec + now.tv_nsec * 1e-9);
+    vmb_sbuf_str(&b, ",\n \"signal\": ");
+    vmb_sbuf_i64(&b, sig);
+    vmb_sbuf_str(&b, ", \"signal_name\": \"");
+    vmb_sbuf_str(&b, crash_signal_name(sig));
+    vmb_sbuf_str(&b, "\", \"si_code\": ");
+    vmb_sbuf_i64(&b, info ? info->si_code : 0);
+    vmb_sbuf_str(&b, ", \"fault_address\": ");
+    if (fault && info) {
+        vmb_sbuf_char(&b, '"');
+        vmb_sbuf_hex(&b, (uint64_t)(uintptr_t)info->si_addr);
+        vmb_sbuf_char(&b, '"');
+    } else {
+        vmb_sbuf_str(&b, "null");
+    }
+    /* A snapshot of a record zgemm_ may be writing: read once, field by field. */
+    uint64_t index = vmb_last_zgemm.index;
+    int path = vmb_last_zgemm.path, in_call = vmb_last_zgemm.in_call;
+    vmb_sbuf_str(&b, ",\n \"zgemm\": {\"calls\": ");
+    vmb_sbuf_u64(&b, index);
+    vmb_sbuf_str(&b, ", \"in_call\": ");
+    vmb_sbuf_str(&b, index && in_call ? "true" : "false");
+    vmb_sbuf_str(&b, ", \"path\": ");
+    vmb_sbuf_str(&b, index && path >= 0 && path < 4 ? paths[path] : "null");
+    vmb_sbuf_str(&b, ", \"last\": ");
+    if (index) {
+        const int v[] = {vmb_last_zgemm.m, vmb_last_zgemm.n, vmb_last_zgemm.k,
+                         vmb_last_zgemm.lda, vmb_last_zgemm.ldb, vmb_last_zgemm.ldc};
+        static const char *const keys[] = {"m", "n", "k", "lda", "ldb", "ldc"};
+        char ta = vmb_last_zgemm.ta, tb = vmb_last_zgemm.tb;
+        int bc = vmb_last_zgemm.beta_class;
+        vmb_sbuf_str(&b, "{\"transa\": \"");
+        vmb_sbuf_char(&b, (ta >= 'A' && ta <= 'Z') || (ta >= 'a' && ta <= 'z') ? ta : '?');
+        vmb_sbuf_str(&b, "\", \"transb\": \"");
+        vmb_sbuf_char(&b, (tb >= 'A' && tb <= 'Z') || (tb >= 'a' && tb <= 'z') ? tb : '?');
+        vmb_sbuf_char(&b, '"');
+        for (int i = 0; i < 6; i++) {
+            vmb_sbuf_str(&b, ", \"");
+            vmb_sbuf_str(&b, keys[i]);
+            vmb_sbuf_str(&b, "\": ");
+            vmb_sbuf_i64(&b, v[i]);
+        }
+        vmb_sbuf_str(&b, ", \"beta\": \"");
+        vmb_sbuf_str(&b, bc >= 0 && bc < 3 ? betas[bc] : "other");
+        vmb_sbuf_str(&b, "\"}");
+    } else {
+        vmb_sbuf_str(&b, "null");
+    }
+    vmb_sbuf_str(&b, "},\n \"telemetry\": ");
+    if (telemetry) {
+        vmb_sbuf_str(&b, "{\"file\": \"");
+        vmb_sbuf_str(&b, ctel_name);
+        vmb_sbuf_str(&b, "\"}");
+    } else {
+        vmb_sbuf_str(&b, "null");
+    }
+    vmb_sbuf_str(&b, "}\n");
+    if (!b.overflow)
+        crash_publish(crash_tmp, crash_name, buf, b.len, 0);
+    fsync(rr.dir_fd);
+}
+
+static void crash_handler(int sig, siginfo_t *info, void *uc)
+{
+    (void)uc;
+    int i = 0;
+    while (i < NCRASH && crash_signals[i] != sig)
+        i++;
+    if (i == NCRASH)
+        return;
+    int saved = errno;
+    if (!crash_entered && rr.active && getpid() == rr.owner) {
+        crash_entered = 1;
+        crash_write(sig, info);
+    }
+    /* Hand the signal back to what was there before us. A fault from the hardware
+       repeats when the handler returns; anything else is raised again (it stays
+       pending until this handler returns, since the signal is blocked meanwhile). */
+    sigaction(sig, &crash_prev[i], NULL);
+    int from_hardware = sig != SIGABRT && sig != SIGTERM && info && info->si_code != SI_USER &&
+                        info->si_code != SI_QUEUE;
+    if (!from_hardware)
+        raise(sig);
+    errno = saved;
+}
+
+void vmb_crash_handlers_install(void)
+{
+    if (!rr.active || getpid() != rr.owner)
+        return;
+    if (!crash_name[0]) {
+        snprintf(crash_name, sizeof crash_name, "rank-%05d.crash.json", rr.rank);
+        snprintf(crash_tmp, sizeof crash_tmp, ".rank-%05d.crash.%d.tmp", rr.rank, (int)rr.owner);
+        snprintf(ctel_name, sizeof ctel_name, "rank-%05d.telemetry-crash.tsv", rr.rank);
+        snprintf(ctel_tmp, sizeof ctel_tmp, ".rank-%05d.telemetry-crash.%d.tmp", rr.rank,
+                 (int)rr.owner);
+    }
+    stack_t ss = {.ss_sp = crash_stack, .ss_size = sizeof crash_stack, .ss_flags = 0};
+    sigaltstack(&ss, NULL);  /* this thread: a stack overflow can still be recorded */
+    for (int i = 0; i < NCRASH; i++) {
+        struct sigaction cur, sa;
+        if (sigaction(crash_signals[i], NULL, &cur) != 0)
+            continue;
+        if ((cur.sa_flags & SA_SIGINFO) && cur.sa_sigaction == crash_handler)
+            continue;  /* already ours */
+        if (!(cur.sa_flags & SA_SIGINFO) && cur.sa_handler == SIG_IGN)
+            continue;  /* the program ignores it: keep that */
+        memset(&sa, 0, sizeof sa);
+        sa.sa_sigaction = crash_handler;
+        sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+        sigemptyset(&sa.sa_mask);
+        sigaction(crash_signals[i], &sa, &crash_prev[i]);
+    }
 }
 
 __attribute__((constructor)) static void rank_report_init(void)
@@ -472,4 +682,5 @@ __attribute__((constructor)) static void rank_report_init(void)
     rr.active = 1;
     if (atexit(report_at_exit) != 0)
         fail("cannot register the rank report");
+    vmb_crash_handlers_install();  /* again at the first zgemm_ call (vmb_dispatch.c) */
 }
