@@ -20,6 +20,7 @@ SCHEMA = 'vmb.attempt-evidence.v1'
 REPORT_SCHEMA = 'vmb.rank-report.v1'
 CLAIM_SCHEMA = 'vmb.rank-claim.v1'
 PROFILE_SCHEMA = 'vmb.rank-profile.v1'
+CRASH_SCHEMA = 'vmb.rank-crash.v1'  # #41: written by a rank that died on a signal
 # Backend names a rank report may carry: the current one, then the pre-0.8 name.
 BACKEND_NAMES = ('vasp-saaski', 'vasp-metal-backend')
 PROFILE_LEVELS = ('profile', 'reuse')
@@ -28,7 +29,8 @@ STATUSES = ('ok', 'disabled', 'trivial', 'badarg', 'nonfinite', 'too_small', 'to
             'no_device', 'gpu_error', 'gpu_nonfinite', 'check_failed', 'range', 'auto_cpu')
 MODES = ('off', 'auto', 'force')
 ATTEMPT = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z')
-NAME = re.compile(r'rank-([0-9]{5})\.(claim\.json|report\.json|telemetry\.tsv|profile\.json)\Z')
+NAME = re.compile(r'rank-([0-9]{5})\.(claim\.json|report\.json|telemetry\.tsv|profile\.json'
+                  r'|crash\.json|telemetry-crash\.tsv)\Z')
 MAX_REPORT_BYTES = 64 * 1024
 MAX_PROFILE_BYTES = 64 * 1024 * 1024  # v0.5 profile files hold shape tables
 MAX_FILES = 4 * 4096 + 16
@@ -349,6 +351,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     result = {'schema': SCHEMA, 'attempt_id': attempt_id, 'world_size': world_size,
               'report_dir': str(directory), 'evidence': 'INVALID', 'problems': [],
               'ranks_reported': [], 'missing_ranks': [], 'claimed_without_report': [],
+              'crashed_ranks': [], 'crashes': [],
               'totals': None, 'statuses': None, 'max_check_ratio': None,
               'ranks_with_consumed': [], 'execution': None, 'shadow_check': None,
               'gpu_qualified': False, 'backend': None, 'mode': None, 'check': None,
@@ -375,7 +378,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
         problems.append(str(exc))
         return result
 
-    claims, reports, telemetry, profiles = {}, {}, set(), {}
+    claims, reports, telemetry, profiles, crashes, crash_telemetry = {}, {}, set(), {}, {}, set()
     for name in names:
         match = NAME.fullmatch(name)
         if match is None:
@@ -386,10 +389,10 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             problems.append(f'{name}: rank outside world size {world_size}')
             continue
         path = directory / name
-        if kind == 'telemetry.tsv':
+        if kind in ('telemetry.tsv', 'telemetry-crash.tsv'):
             if not stat.S_ISREG(path.lstat().st_mode):
                 problems.append(f'{name} is not a regular file')
-            telemetry.add(rank)
+            (telemetry if kind == 'telemetry.tsv' else crash_telemetry).add(rank)
             continue
         try:
             document = _read_json(path, MAX_PROFILE_BYTES if kind == 'profile.json'
@@ -397,13 +400,45 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
         except (OSError, EvidenceError) as exc:
             problems.append(str(exc))
             continue
-        {'claim.json': claims, 'report.json': reports, 'profile.json': profiles}[kind][rank] = document
+        {'claim.json': claims, 'report.json': reports, 'profile.json': profiles,
+         'crash.json': crashes}[kind][rank] = document
 
     for rank, claim in sorted(claims.items()):
         if not (isinstance(claim, dict) and claim.get('schema') == CLAIM_SCHEMA
                 and claim.get('rank') == rank and claim.get('attempt_id') == attempt_id
                 and claim.get('world_size') == world_size and type(claim.get('pid')) is int):
             problems.append(f'rank {rank}: malformed or foreign claim')
+
+    # Crash records (#41): listed, never counted as a report. A crashed rank without a
+    # report is still missing evidence.
+    for rank, crash in sorted(crashes.items()):
+        claim = claims.get(rank)
+        zgemm = crash.get('zgemm') if isinstance(crash, dict) else None
+        record = crash.get('telemetry') if isinstance(crash, dict) else None
+        if not (isinstance(crash, dict) and crash.get('schema') == CRASH_SCHEMA
+                and crash.get('rank') == rank and crash.get('attempt_id') == attempt_id
+                and crash.get('world_size') == world_size and type(crash.get('pid')) is int
+                and isinstance(claim, dict) and claim.get('pid') == crash['pid']
+                and type(crash.get('signal')) is int and isinstance(crash.get('signal_name'), str)
+                and isinstance(zgemm, dict) and type(zgemm.get('calls')) is int
+                and isinstance(zgemm.get('in_call'), bool)
+                and zgemm.get('path') in (None, 'gpu', 'route', 'cpu')
+                and (zgemm.get('last') is None or isinstance(zgemm['last'], dict))):
+            problems.append(f'rank {rank}: malformed or foreign crash record')
+            continue
+        if record is not None and record != {'file': f'rank-{rank:05d}.telemetry-crash.tsv'}:
+            problems.append(f'rank {rank}: malformed crash telemetry declaration')
+            continue
+        if (record is not None) != (rank in crash_telemetry):
+            problems.append(f'rank {rank}: crash telemetry file and declaration disagree')
+            continue
+        result['crashed_ranks'].append(rank)
+        result['crashes'].append({'rank': rank, 'signal_name': crash['signal_name'],
+                                  'fault_address': crash.get('fault_address'),
+                                  'in_call': zgemm['in_call'], 'path': zgemm['path'],
+                                  'calls': zgemm['calls'], 'last': zgemm['last']})
+    for rank in sorted(crash_telemetry - set(crashes)):
+        problems.append(f'rank {rank}: crash telemetry without a crash record')
 
     counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
         {}, {}, [], [], {}, {}, {}, {}, {}, {}
@@ -568,6 +603,7 @@ def summary(result):
     data = {key: result.get(key) for key in keys}
     data.update(ranks_reported=len(result.get('ranks_reported') or ()),
                 missing_ranks=result.get('missing_ranks'),
+                crashed_ranks=result.get('crashed_ranks'),
                 ranks_with_consumed=len(result.get('ranks_with_consumed') or ()),
                 calls=totals.get('calls'), consumed=totals.get('consumed'),
                 cpu_calls=totals.get('cpu_calls'), gpu_submitted=totals.get('gpu_submitted'),

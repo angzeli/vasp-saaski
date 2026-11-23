@@ -113,6 +113,114 @@ class RankReportTest(unittest.TestCase):
             p.wait(timeout=60)
         res = self.agg(world=4)
         self.assertEqual((res['evidence'], res['missing_ranks']), ('INCOMPLETE', [2]))
+        self.assertEqual(res['crashed_ranks'], [])  # SIGKILL cannot be caught: no crash record
+
+    # Crash records (#41): a rank that dies on a signal leaves rank-RRRRR.crash.json with the
+    # zgemm_ call it was in or made last, and its telemetry; it is still missing evidence.
+    def crash(self, rank=0):
+        return json.loads((self.dir / f'rank-{rank:05d}.crash.json').read_text())
+
+    def test_fault_after_a_call_writes_a_crash_record(self):
+        results = self.launch(2, calls='all', mode='off', check='0',
+                              how=lambda r: 'segv' if r == 1 else None)
+        self.assertEqual([c for c, _ in results], [0, -signal.SIGSEGV], results)
+        crash = self.crash(1)
+        self.assertEqual((crash['schema'], crash['signal_name'], crash['rank'], crash['world_size']),
+                         ('vmb.rank-crash.v1', 'SIGSEGV', 1, 2))
+        self.assertEqual(crash['fault_address'], '0x8')
+        z = crash['zgemm']
+        self.assertEqual((z['calls'], z['in_call'], z['path']), (1, False, 'cpu'))
+        self.assertEqual({k: z['last'][k] for k in ('transa', 'm', 'n', 'k', 'lda', 'beta')},
+                         {'transa': 'N', 'm': 32, 'n': 32, 'k': 32, 'lda': 32, 'beta': 'zero'})
+        self.assertEqual(crash['telemetry'], {'file': 'rank-00001.telemetry-crash.tsv'})
+        rows = [line.split('\t') for line in
+                (self.dir / 'rank-00001.telemetry-crash.tsv').read_text().splitlines()
+                if not line.startswith('#')]
+        self.assertEqual(rows[0][:3], ['m', 'n', 'k'])
+        self.assertEqual(rows[1][:3] + rows[1][10:11], ['32', '32', '32', '1'])
+        res = self.agg(world=2)
+        self.assertEqual((res['evidence'], res['missing_ranks'], res['crashed_ranks']),
+                         ('INCOMPLETE', [1], [1]), res['problems'])
+        self.assertEqual((res['crashes'][0]['signal_name'], res['crashes'][0]['in_call']),
+                         ('SIGSEGV', False))
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir() if p.name.startswith('.')), [])
+
+    def test_fault_inside_a_routed_call_names_the_call(self):
+        results = self.launch(1, calls='all', mode='off', check='0', how=lambda r: 'route',
+                              VMB_ZGEMM_ROUTE='shape',
+                              VMB_TEST_ROUTE_LIBRARY=ROOT / 'build/libcrash_zgemm.dylib')
+        self.assertEqual(results[0][0], -signal.SIGSEGV, results)
+        crash = self.crash()
+        z = crash['zgemm']
+        self.assertEqual((z['calls'], z['in_call'], z['path']), (1, True, 'route'))
+        self.assertEqual({k: z['last'][k] for k in ('m', 'n', 'k', 'lda', 'ldb', 'ldc')},
+                         {'m': 32, 'n': 32, 'k': 64, 'lda': 32, 'ldb': 64, 'ldc': 32})
+        self.assertEqual(crash['fault_address'], '0x10')
+        res = self.agg(world=1)
+        self.assertEqual((res['evidence'], res['crashed_ranks']), ('INCOMPLETE', [0]), res['problems'])
+
+    def test_sigterm_and_abort_write_crash_records(self):
+        procs = self.launch(2, calls='none', how=lambda r: 'sleep' if r == 0 else 'abort',
+                            wait=False)
+        deadline = time.time() + 30
+        while not (self.dir / 'rank-00000.claim.json').exists() and time.time() < deadline:
+            time.sleep(.05)
+        procs[0].send_signal(signal.SIGTERM)
+        self.assertEqual([p.wait(timeout=60) for p in procs], [-signal.SIGTERM, -signal.SIGABRT])
+        for rank, name in ((0, 'SIGTERM'), (1, 'SIGABRT')):
+            crash = self.crash(rank)
+            self.assertEqual((crash['signal_name'], crash['fault_address']), (name, None))
+            self.assertEqual(crash['zgemm'], {'calls': 0, 'in_call': False, 'path': None, 'last': None})
+        res = self.agg(world=2)
+        self.assertEqual((res['evidence'], res['crashed_ranks']), ('INCOMPLETE', [0, 1]),
+                         res['problems'])
+
+    def test_stray_or_foreign_crash_files_are_invalid(self):
+        results = self.launch(1, calls='all', mode='off', check='0', how=lambda r: 'segv')
+        self.assertEqual(results[0][0], -signal.SIGSEGV)
+        path = self.dir / 'rank-00000.crash.json'
+        crash = json.loads(path.read_text())
+        path.chmod(0o600)
+        path.write_text(json.dumps({**crash, 'pid': crash['pid'] + 1}))
+        self.assertIn('rank 0: malformed or foreign crash record', self.agg(world=1)['problems'])
+        path.unlink()
+        self.assertIn('rank 0: crash telemetry without a crash record', self.agg(world=1)['problems'])
+
+    # A bare prterun gives PMIX_RANK but no world size (#41, from #37).
+    def test_pmix_rank_with_the_expected_world_size(self):
+        for rank in (0, 1):
+            env = base_env(VMB_MODE='off', VMB_REPORT_DIR=self.dir, VMB_ATTEMPT_ID='A1',
+                           VMB_EXPECT_WORLD_SIZE=2, PMIX_RANK=rank)
+            code, err = self.single(env, calls='all')
+            self.assertEqual(code, 0, err)
+        report = json.loads((self.dir / 'rank-00001.report.json').read_text())
+        self.assertEqual((report['rank'], report['world_size'], report['rank_source']), (1, 2, 'pmix'))
+        self.assertEqual(self.agg(world=2)['evidence'], 'COMPLETE')
+
+    def test_pmix_rank_without_a_world_size_names_mpirun(self):
+        env = base_env(VMB_MODE='off', VMB_REPORT_DIR=self.dir, VMB_ATTEMPT_ID='A1', PMIX_RANK=0)
+        code, err = self.single(env)
+        self.assertEqual(code, CONFIG_ERROR)
+        self.assertIn('mpirun', err)
+        self.assertIn('VMB_EXPECT_WORLD_SIZE', err)
+        code, err = self.single({**env, 'PMIX_RANK': '1', 'VMB_EXPECT_WORLD_SIZE': '1'})
+        self.assertEqual(code, CONFIG_ERROR, err)
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    # VASP writes REPORT in its working directory; APFS is case-insensitive (#41, from #37).
+    def test_report_dir_named_report_in_the_working_directory(self):
+        run = self.dir.parent / 'run'
+        run.mkdir()
+        bad = run / 'report'
+        bad.mkdir(mode=0o700)
+        env = base_env(VMB_MODE='off', VMB_REPORT_DIR=bad, VMB_ATTEMPT_ID='A1')
+        p = subprocess.run([str(PROBE), 'none'], env=env, cwd=run, capture_output=True,
+                           text=True, timeout=60)
+        self.assertEqual(p.returncode, CONFIG_ERROR, p.stderr)
+        self.assertIn("working directory's REPORT", p.stderr)
+        p = subprocess.run([str(PROBE), 'none'], env=env, cwd=self.dir.parent,
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)  # the same name elsewhere is fine
 
     def test_duplicate_rank_is_refused_and_invalid(self):
         first = self.launch(2, ranks=[0, 1])
