@@ -833,6 +833,26 @@ One run per rung, in one session, each declaring its own configuration.
 
 *Cost:* 10.3–14.8 h, about 12 h at the centre (#61). Results go to §2.6.
 
+**Added 22 Nov 2026, during the v0.8f chain and before these runs: profiles of r2SCAN
+against PBE, after the chain.** Asked for by the user. Untimed, not a gate.
+
+- **Why:** r2SCAN's speedup falls between PBE's and HSE06's (b12 1.73×, `c14` 1.40×). Its
+  rank reports show about 5× PBE's FFT plan requests per SCF step, with the same ZGEMM
+  count. The profiles test that the gain follows the FFT share.
+- **What runs** (`tools/handover08f.zsh`, detached; it starts when the chain exits):
+  1. **`g331g` PBE and r2SCAN** single points on T's `vasp_gam` profiling relink
+     (`v08d1gp`), labels `N-g331g-pbe-T` and `N-g331g-r2scan-T`. With v0.8e's profiled
+     HSE06 run on the same cell and build (`N-g331g-hse-T`), all three functionals.
+  2. **Only if it is before 08:30 UTC on 23 Nov 2026,** so that the profiles end before
+     about 09:00: a `vasp_std` profiling build of T's configuration (`tools/prep08fp.zsh`,
+     `relink-v08f1p-std`, manifest `v08f1sp`), then b12 and `c14` PBE and r2SCAN single
+     points on it, labels `N-<sys>-<pbe|r2scan>-Tf`.
+- **The `vasp_std` build** is made from the current library sources (`666f1ed`): T's
+  plus the GPU region, which is empty by default, so it behaves as T. Its source digest
+  differs from T's, and its runs are labelled `Tf` for that.
+- **Reported:** each run's time split by library call (FFT, ZGEMM, DGEMV, DGEMM) from
+  rank 0's profile, beside its functional's T over A in the series and v0.8f.
+
 ## 2. Results
 
 ### 2.1 v0.8a (17–18 Nov 2026)
