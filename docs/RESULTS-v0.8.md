@@ -1,12 +1,12 @@
 # v0.8 results: the material series on the MacBook
 
 **Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
-19 Nov 2026), v0.8d (§2.4, 20 Nov 2026) and v0.8e (§2.5, 22 Nov 2026) complete. v0.8e, the
-series, ran its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again
-on a quiet host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov
-2026, with the converged headliners (#30). v0.8f's runs are done (§2.6; 55 runs and six
-profiles, 22–23 Nov 2026; #61, PR #64), and v0.8g, the last stage, follows it (#65).** The
-plan and every amendment below were fixed before the runs they govern. Tracking: #31.
+19 Nov 2026), v0.8d (§2.4, 20 Nov 2026), v0.8e (§2.5, 22 Nov 2026) and v0.8f (§2.6,
+23 Nov 2026) complete. v0.8e, the series, ran its step 0 and both blocks (72 runs, 20–22
+Nov 2026), with `b12` PBE run again on a quiet host. Its configuration is T (§2.4).
+`s331`'s pair moved to v0.8g on 23 Nov 2026, with the converged headliners (#30). v0.8g,
+the last stage, has its plan (§1's v0.8g amendment of 23 Nov 2026; #65).** The plan and
+every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
 18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026; v0.8f added 21 Nov 2026; v0.8g added
@@ -869,6 +869,73 @@ against PBE, after the chain.** Asked for by the user. Untimed, not a gate.
   differs from T's, and its runs are labelled `Tf` for that.
 - **Reported:** each run's time split by library call (FFT, ZGEMM, DGEMV, DGEMM) from
   rank 0's profile, beside its functional's T over A in the series and v0.8f.
+
+**Amended 23 Nov 2026, stage v0.8g, before any of its runs: its plan, the costs
+re-projected, and the chain.** Agreed with the user on 23 Nov 2026: the headliners `b12`
+at 8×8×4 and `v331` (the v0.8g note at the top), and `s331`'s pair on PBE and HSE06.
+Tracking: #65.
+
+- **One detached chain** (`tools/chain08g.zsh`, log `series-G.log`), in this order, so
+  that the headline doesn't wait on `s331`:
+  1. **`C-v331`:** six HSE06 runs of `v331` to convergence, A B B A A B, `vasp_gam`,
+     restarted from `W-v331`. Labels `Cv-v331-<i>-<A|B>`.
+  2. **`C-b12k884`:** six HSE06 runs of `b12` at 8×8×4 to convergence, A B B A A B,
+     `vasp_std`, restarted from `W-b12k884`. The inputs are v0.6's T1/T2 case, copied
+     unchanged (`b12-k884-hse-conv`). They keep T1's `LWAVE`, `LCHARG` and
+     `LVHAR = .TRUE.`, unlike the series' cases, so that A's runs repeat T1.
+  3. **`S-s331`:** `s331`'s pair, moved from v0.8e. The PBE single point, A then B, then
+     HSE06 fixed work, A then B, restarted from `W-s331`. Labels
+     `Se-s331-<pbe|hse>-<1-A|2-B>`, the first two positions of the series' order.
+  4. **`N-s331`:** untimed. One T run of `s331`'s PBE single point with macOS `sample`
+     windows on 2 of the 8 ranks (three of 60 s, about 10, 21 and 32 min in), for §1's
+     census item: ScaLAPACK's share at 504 bands. It runs after the timed runs so that
+     none of them is disturbed. An `LSCALAPACK = .FALSE.` pair is considered only if the
+     share is above 1%, as fixed, and isn't part of this chain.
+- **The converged runs** follow #30's setup:
+  - **The measure** is whole-job wall time, launch to exit (the runner's `elapsed_s`),
+    with `LOOP+` beside it. The PBE precursor is reported separately.
+  - **A and B restart from the same WAVECAR.** EDIFF 1e-6, NELM 100.
+  - **A run must end by reaching EDIFF.** One that runs out of steps stops its system.
+  - **Step counts:** A and B are expected to take the same number of SCF steps. If they
+    don't, all six runs are reported as measured, with the time per SCF step beside the
+    time to solution, and nothing is rerun.
+- **Every run** must complete and declare its configuration, as v0.8e's runs do. On T:
+  the selected library serves requests on `v331`, and none on `b12` and `s331` (the
+  selection lists none of their grids); every T HSE06 run shows calls served by the fast
+  path. A run that fails stops its own step, and the next step runs. No retries.
+- **Agreement:** every A/B pair (runs 1/2, 4/3, 5/6, and `s331`'s two pairs) is
+  `CPU A/B consistent` by `compare_runs.py` (`--fixed-work` for `s331`'s HSE06 runs),
+  and the observables agree within 1 meV and 0.001 μB: the gaps and band edges, and for
+  `v331` the total moment and the Ti site moments.
+- **The session check:** `b12`'s A runs against T1's 52,056 s (`LOOP+`, v0.6).
+- **Costs,** re-projected from v0.8e's runs, each split into its SCF steps and its forces:
+
+  | Step | A per run | T per run | Runs | Machine time |
+  | --- | --- | --- | --- | --- |
+  | `C-v331` | 3,900–9,900 s | 3,200–8,100 s | 6 | 5.9–15.0 h |
+  | `C-b12k884` | 52,056 s (T1, measured) | about 20,500 s | 6 | about 60 h |
+  | `S-s331` | PBE about 1.2 h; HSE06 34–44 h | PBE about 1.1 h; HSE06 16–21 h | 4 | 52–68 h |
+  | `N-s331` | — | about 1.1 h | 1 | about 1.1 h |
+  | **Total** | | | 17 | **about 120–145 h (5–6 days)** |
+
+  - **`v331`:** 15–40 SCF steps, at v0.8e's 241 s (A) and 198 s (T) per step, plus 248 s
+    and 202 s for the forces. About 1.22× at 20 steps.
+  - **`b12` at 8×8×4:** v0.8e's T over A on the 6×6×4 cell (2.45× per SCF step, 3.44× on
+    the forces), applied to T1's 12 steps of 3,806 s and its 6,388 s of forces. About
+    2.5×.
+  - **`s331`:** §2.2's projection from the stopped probe (6–8 h per SCF step and 7–9 h of
+    forces on R), scaled by `s221`'s measured T over R (0.83 per step, 0.85 on the
+    forces), and A by `s221`'s A over T (1.82 per step, 2.68 on the forces).
+- **Timeouts** only stop a hung run, at about twice the projected A run: `v331`
+  21,600 s, `b12` 108,000 s (twice T1), `s331` 10,800 s (PBE) and 324,000 s (HSE06).
+- **The runner's preflight** passed for all 17 launches on 23 Nov 2026
+  (`DRY=1 tools/chain08g.zsh`), with manifests, inputs and restart donors checked. The
+  sampler was tested on stand-in processes.
+- **Host:** the series' rules. The Mac stays on AC with the lid open, and nothing writes
+  to the repository or the workspace while the chain runs, so the write-up waits for it.
+- **After the runs:** the extracts and output files; §2.7 (v0.8g) and the v0.8 summary
+  (speedup against size, functional and code path, with spread, and the agreement
+  tables); the README, CHANGELOG and #10; then the v0.8.0 release.
 
 ## 2. Results
 
