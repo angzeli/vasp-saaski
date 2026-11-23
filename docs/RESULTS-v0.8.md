@@ -20,7 +20,7 @@ every amendment below were fixed before the runs they govern. Tracking: #31.
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
 | v0.8e | The complete series on the final configuration (#27–#29) | #44, PR #51 |
 | v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61, PR #64 |
-| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65 |
+| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65, PR #67 |
 
 **Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
 its checks can change T. The v0.8.0 release moves to its end, so the tag in §1's list for
@@ -873,7 +873,7 @@ against PBE, after the chain.** Asked for by the user. Untimed, not a gate.
 **Amended 23 Nov 2026, stage v0.8g, before any of its runs: its plan, the costs
 re-projected, and the chain.** Agreed with the user on 23 Nov 2026: the headliners `b12`
 at 8×8×4 and `v331` (the v0.8g note at the top), and `s331`'s pair on PBE and HSE06.
-Tracking: #65.
+Tracking: #65; PR #67.
 
 - **One detached chain** (`tools/chain08g.zsh`, log `series-G.log`), in this order, so
   that the headline doesn't wait on `s331`:
