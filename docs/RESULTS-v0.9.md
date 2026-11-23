@@ -263,3 +263,26 @@ and forces), one launch at a time. Labels are `Se-<sys>-<pbe|hse>-<i>-<A|B>`, as
   Mac mini.
 - **What remains:** the rest of block 1 runs with `s221` (block 2) in the next window long
   enough for it, about 35 h at the MacBook's speed.
+
+**Added 23 Nov 2026, 22:03 UTC, during window 1, by the user: energy, measured as v0.8g
+measures it on the MacBook.** It is reported beside the times, never a gate.
+- **The logger:** `tools/power09.zsh` reads the Mac mini's power telemetry every 10 s into
+  `RUNS/power-09.tsv` (`ioreg -rn AppleSmartBattery`, `PowerTelemetryData`; no root, about
+  10 ms a read). The Mac mini has no battery but publishes the same telemetry as the
+  MacBook. The logger stops when the chain does.
+- **Mean power over an interval** is ΔAccumulatedSystemPowerIn ÷
+  ΔSystemPowerInAccumulatorCount, in mW, as in v0.8g. On the Mac mini the accumulators
+  update about every 50 s, 60 samples at a time. Checked against `SystemPowerIn` during
+  `Se-b12-hse-1-A`: 60.9 W against 61.0 W.
+- **What it measures:** the DC input to the logic board, the 12 V rail after the Mac mini's
+  internal power supply. On the MacBook, `SystemPowerIn` is the DC input from the adapter.
+  Neither includes the losses before it, so the hosts are compared on DC input, not wall
+  power.
+- **Coverage:** `Se-b12-hse-1-A` (from 20:49 UTC) is covered only from 22:03 UTC, and every
+  later run in full. A run shorter than a few accumulator updates, such as the PBE single
+  points of `b12` and `c14` (about 16–28 s), is reported in aggregate only, if at all.
+- **What is reported:** per run, the energy, the energy above an idle baseline, and the A/T
+  energy ratio. The idle baseline is measured on the Mac mini, idle and in the same state,
+  right after the chain.
+- **Host rule:** the logger's reads are the one addition to "nothing else runs on the Mac
+  mini during a chain".
