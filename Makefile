@@ -54,6 +54,9 @@ DGEMV_TINY_DEFAULT ?= 0
 # Build-time default of VMB_FFT_SELECT (v0.8c, #47): the absolute path of a selection
 # file from scripts/make-fft-select.py, or empty for no selection.
 FFT_SELECT_DEFAULT ?=
+# Build-time default of VMB_ROUTING_TABLE (v0.9, #38): the absolute path of a routing table
+# from scripts/vmb_calibrate.py, or empty for the built-in rule (the defaults above).
+ROUTING_TABLE_DEFAULT ?=
 # v0.8f (#61): auto mode's GPU region, m*n >= AUTO_MIN_MN and m*n*k >= AUTO_MIN_MNK. Empty
 # (both 0) by default, so auto serves every call on the CPU. Build G sets v0.4's region:
 # AUTO_MIN_MN=16384 AUTO_MIN_MNK=1.5e7.
@@ -75,7 +78,7 @@ all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/sh
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
      $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route $(BUILD)/test_fft_select \
-     $(BUILD)/test_dgemv_tiny $(BUILD)/libcrash_zgemm.dylib
+     $(BUILD)/test_dgemv_tiny $(BUILD)/libcrash_zgemm.dylib $(BUILD)/routing_probe
 
 $(BUILD):
 	mkdir -p $@
@@ -106,15 +109,20 @@ $(BUILD)/vmb_fftw.o: src/vmb_fftw.c include/vmb.h src/vmb_internal.h $(BUILD)/so
 $(BUILD)/vmb_rank_report.o: src/vmb_rank_report.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
 	$(CC) $(CFLAGS) $(IDENTITY) -c $< -o $@
 
+$(BUILD)/vmb_routing.o: src/vmb_routing.c include/vmb.h src/vmb_internal.h $(BUILD)/source-identity | $(BUILD)
+	$(CC) $(CFLAGS) -DVMB_ROUTING_TABLE_DEFAULT='"$(ROUTING_TABLE_DEFAULT)"' -c $< -o $@
+
 # Rebuilt only when the embedded identity changes. The objects are also removed,
 # because make 3.81 compares whole-second times and could keep a stale one.
 $(BUILD)/source-identity: FORCE | $(BUILD)
-	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK)' | cmp -s - $@ || \
-	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK)' > $@; \
-	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o; }
+	@echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK) $(ROUTING_TABLE_DEFAULT)' | cmp -s - $@ || \
+	    { echo '$(SOURCE_COMMIT) $(SOURCE_DIGEST) $(SOURCE_DIRTY) $(PROFILE_DEFAULT) $(PLAN_CACHE_DEFAULT) $(DBLAS_ACCELERATE_DEFAULT) $(ZGEMM_ROUTE_DEFAULT) $(DGEMV_ROUTE_DEFAULT) $(DGEMV_SMALL_BYTES) $(DGEMM_ACCELERATE_DEFAULT) $(DGEMV_TINY_DEFAULT) $(FFT_SELECT_DEFAULT) $(AUTO_MIN_MN) $(AUTO_MIN_MNK) $(ROUTING_TABLE_DEFAULT)' > $@; \
+	      rm -f $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_fftw.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_dispatch.o \
+	          $(BUILD)/vmb_routing.o; }
 
 $(BUILD)/libvmb.a: $(BUILD)/vmb_dispatch.o $(BUILD)/vmb_metal.o $(BUILD)/vmb_telemetry.o \
-                   $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_fftw.o
+                   $(BUILD)/vmb_rank_report.o $(BUILD)/vmb_blas.o $(BUILD)/vmb_fftw.o \
+                   $(BUILD)/vmb_routing.o
 	rm -f $@
 	ar rcs $@ $^
 
@@ -166,6 +174,10 @@ $(BUILD)/fftw_replay: bench/fftw_replay.c | $(BUILD)
 
 # Harmless per-rank report fixture: calls zgemm_ only on chosen ranks.
 $(BUILD)/rank_probe: tests/rank_probe.c $(BUILD)/libvmb.a
+	$(CC) $(CFLAGS) $< $(LIBS) -o $@
+
+# One call per routing class (#38), for tests/test_routing_table.py.
+$(BUILD)/routing_probe: tests/routing_probe.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) $< $(LIBS) -o $@
 
 # A zgemm_ that faults, loaded through VMB_TEST_ROUTE_LIBRARY by tests/test_rank_reports.py,
@@ -249,6 +261,7 @@ test: all
 	python3 -B tests/test_rank_reports.py
 	python3 -B tests/test_vmb_shapes.py
 	python3 -B tests/test_vmb_profile.py
+	python3 -B tests/test_routing_table.py
 
 test-python:
 	python3 -B tests/test_rank_reports.py
@@ -258,6 +271,7 @@ test-python:
 	python3 -B tests/test_make_binary_manifest.py
 	python3 -B tests/test_vmb_shapes.py
 	python3 -B tests/test_vmb_profile.py
+	python3 -B tests/test_vmb_calibrate.py
 
 clean:
 	rm -rf $(BUILD)

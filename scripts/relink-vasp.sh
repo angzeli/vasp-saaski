@@ -5,7 +5,7 @@
 # read. The executable is written to a new directory, which must not exist.
 #
 # usage: scripts/relink-vasp.sh [--port-root PORT_ROOT] [--direct-accelerate] [--fftw-prefix PREFIX]
-#                               [--fft-select FILE] OBJECT_DIR NEW_OUTPUT_DIR
+#                               [--fft-select FILE] [--routing-table FILE] OBJECT_DIR NEW_OUTPUT_DIR
 #   --direct-accelerate  baseline for #9: no libvmb.a and no OpenBLAS on the VASP
 #                   link line; BLAS/LAPACK from Accelerate, plus
 #                   scripts/accelerate-shim.c for the complex dot functions.
@@ -20,6 +20,9 @@
 #                   build/libvmb.a was built with (make FFT_SELECT_DEFAULT=FILE). The
 #                   link is unchanged; relink.txt records the file, the library and
 #                   the wisdom it names, and their digests.
+#   --routing-table the routing table (v0.9, #38, scripts/vmb_calibrate.py) build/libvmb.a
+#                   was built with (make ROUTING_TABLE_DEFAULT=FILE). The link is
+#                   unchanged; relink.txt records the table and its digest.
 #   PORT_ROOT       VASP port checkout whose toolchain to use: its
 #                   config/toolchain-defaults.txt plus host-local
 #                   private/toolchain.env, read by its scripts/toolchain.py.
@@ -30,7 +33,7 @@ set -euo pipefail
 
 port_root=
 if [[ ${1:-} == --port-root ]]; then
-    [[ $# -ge 2 ]] || { sed -n '2,25p' "$0" >&2; exit 2; }
+    [[ $# -ge 2 ]] || { sed -n '2,31p' "$0" >&2; exit 2; }
     port_root=$2
     shift 2
 fi
@@ -51,8 +54,14 @@ if [[ ${1:-} == --fft-select ]]; then
     fft_select=$2
     shift 2
 fi
+routing_table=
+if [[ ${1:-} == --routing-table ]]; then
+    [[ $# -ge 2 && -f $2 && $2 == /* ]] || { echo "--routing-table needs the absolute path of a table" >&2; exit 2; }
+    routing_table=$2
+    shift 2
+fi
 if [[ $# -ne 2 ]]; then
-    sed -n '2,25p' "$0" >&2
+    sed -n '2,31p' "$0" >&2
     exit 2
 fi
 objdir=$1
@@ -87,6 +96,10 @@ for f in "$root/build/libvmb.a" "$root/scripts/accelerate-shim.c" "$objdir/main.
 done
 if [[ -n $fft_select ]] && ! grep -aqF "$fft_select" "$root/build/libvmb.a"; then
     echo "build/libvmb.a was not built with FFT_SELECT_DEFAULT=$fft_select" >&2
+    exit 2
+fi
+if [[ -n $routing_table ]] && ! grep -aqF "$routing_table" "$root/build/libvmb.a"; then
+    echo "build/libvmb.a was not built with ROUTING_TABLE_DEFAULT=$routing_table" >&2
     exit 2
 fi
 mkdir "$out"  # fails if it already exists
@@ -134,6 +147,10 @@ fi
         awk '$1 == "library" || $1 == "wisdom" {
                  path = $0; sub(/^[a-z]+ [0-9a-f]+ /, "", path)
                  printf "fft_select_%s=%s\nfft_select_%s_sha256=%s\n", $1, path, $1, $2 }' "$fft_select"
+    fi
+    if [[ -n $routing_table ]]; then
+        echo "routing_table=$routing_table"
+        echo "routing_table_sha256=$(shasum -a 256 "$routing_table" | cut -d' ' -f1)"
     fi
     echo "library_sha256=$(shasum -a 256 "$library" | cut -d' ' -f1)"
     if [[ $direct == 1 ]]; then

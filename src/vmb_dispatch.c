@@ -84,7 +84,11 @@ static _Atomic uint64_t routed_calls;
 
 volatile struct vmb_last_zgemm vmb_last_zgemm;  /* for the crash record (#41) */
 
-static int route_selects(int m, int n, int k) { return n >= 24 && m >= 32 && k >= 56; }
+/* The rule's bounds: the built-in ones (ZGEMM_ROUTE_RULE), or a routing table's (#38). */
+static int route_n = 24, route_m = 32, route_k = 56;
+static char route_rule[64] = ZGEMM_ROUTE_RULE;
+
+static int route_selects(int m, int n, int k) { return n >= route_n && m >= route_m && k >= route_k; }
 
 __attribute__((constructor)) static void zgemm_route_init(void)
 {
@@ -96,6 +100,15 @@ __attribute__((constructor)) static void zgemm_route_init(void)
     else {
         fprintf(stderr, "vmb: VMB_ZGEMM_ROUTE must be off or shape\n");
         exit(CONFIG_ERROR);
+    }
+    /* A routing table (#38) replaces the build default; VMB_ZGEMM_ROUTE still wins. */
+    const struct vmb_routing *table = vmb_routing();
+    if (table->loaded && v) {
+        vmb_routing_overridden("zgemm");
+    } else if (table->loaded) {
+        route_on = table->zgemm_on;
+        route_n = table->zgemm_n, route_m = table->zgemm_m, route_k = table->zgemm_k;
+        snprintf(route_rule, sizeof route_rule, "n>=%d,m>=%d,k>=%d", route_n, route_m, route_k);
     }
 }
 
@@ -685,7 +698,7 @@ void vmb_snapshot_get(struct vmb_snapshot *out)
 void vmb_zgemm_route_write_json(FILE *out)
 {
     fprintf(out, "{\"rule\": \"%s\", \"accelerate_calls\": %llu}",
-            route_on ? ZGEMM_ROUTE_RULE : "off", (unsigned long long)routed_calls);
+            route_on ? route_rule : "off", (unsigned long long)routed_calls);
 }
 
 /* auto mode's GPU region for the rank report (v0.8f, #61): null when it is empty. */

@@ -142,6 +142,47 @@ with `O_CREAT|O_EXCL|O_NOFOLLOW` and mode 0600. Nothing is ever overwritten.
   `telemetry` is `null` when telemetry is off.
 - **Single-process use is unchanged.** Without `VMB_REPORT_DIR`, the v0.2
   `VMB_REPORT` text report and `VMB_TELEMETRY` path still work.
+- **`routing_table` (v0.9, #38)** declares the per-machine routing table:
+
+  ```json
+  "routing_table": {"status": "loaded", "path": "/abs/table.txt", "sha256": "…",
+                    "reason": null, "overridden": []}
+  ```
+
+  - `status` is `builtin` (no table: `path`, `sha256` and `reason` are `null`),
+    `loaded`, or `fallback` (a table was named but is missing or malformed; `reason`
+    says why, and the built-in rule applies).
+  - `overridden` lists the routines (`dblas`, `dgemv`, `dgemm`, `zgemm`) whose `VMB_*`
+    setting won over a loaded table.
+  - The effective choices are in `dblas_route` and `zgemm_route` as before. With a
+    table, `dblas_route.dgemv` can also be `small` (strided calls on OpenBLAS, small
+    unit-stride ones on Accelerate) or `openblas` (every DGEMV on OpenBLAS), and
+    `zgemm_route.rule` can be any `n>=A,m>=B,k>=C`.
+
+### Routing table `vmb.routing_table.v1` (v0.9, #38)
+
+Written by `scripts/vmb_calibrate.py` on the host that runs VASP; read by libvmb from
+`VMB_ROUTING_TABLE`, or from the build default `ROUTING_TABLE_DEFAULT` (the VASP runner
+strips `VMB_*` settings); `VMB_ROUTING_TABLE=off` uses none. Four decisions, each exactly
+once; `#` starts a comment, and a `host` line is free text:
+
+```
+vmb.routing_table.v1
+host Apple M5 Pro, macOS 27.2 (26B123), 8 processes
+dgemv strided accelerate        # incx or incy other than 1: accelerate or openblas
+dgemv unit_max_bytes 1048576    # unit stride: up to N bytes to Accelerate, larger to OpenBLAS; or all
+dgemm accelerate                # accelerate or openblas
+zgemm n>=24,m>=32,k>=56         # inside the rule to Accelerate, the rest to OpenBLAS; or off
+```
+
+- **The built-in rule,** with no table, is the build defaults: in v0.8's final
+  configuration T, the table above. A table that is missing or malformed leaves it in
+  place, and the report says why. It is not a configuration error.
+- **A `VMB_*` setting** for one routine (`VMB_DBLAS_LIBRARY`, `VMB_DGEMV_ROUTE`,
+  `VMB_DGEMV_SMALL_BYTES`, `VMB_DGEMM_LIBRARY`, `VMB_ZGEMM_ROUTE`) still wins for that
+  routine.
+- **Pinning:** `scripts/relink-vasp.sh --routing-table FILE` checks that libvmb was built
+  with that table and records its path and digest in `relink.txt`.
 
 ## B. Attempt aggregation `vmb.attempt-evidence.v1`
 
@@ -190,6 +231,10 @@ python3 -I -B scripts/vmb_evidence.py aggregate --dir REPORT_DIR --attempt-id ID
 
 **Aggregation.** Counters and statuses are summed. `max_check_ratio` is the
 maximum over the ranks, never a sum.
+
+**Routing table (#38).** Every rank must declare the same routing table: status, path,
+digest, reason and overrides. A table other than the built-in rule is reported in
+`routing_table`.
 
 **Crash records (#41).** A crash record is valid only if all of these hold:
 - **Identity:** it has exactly the schema's fields, and matches its file name, the attempt,
