@@ -5,7 +5,8 @@
 (§1's v0.8e amendments of 19 and 20 Nov 2026). Its step 0 and both blocks of its series are
 done (§2.5; 72 runs, 20–22 Nov 2026), with `b12` PBE run again on a quiet host. `s331`
 comes after v0.8f, and the converged headliners (#30) are v0.8g's. Its configuration is T
-(§2.4). v0.8f is planned (#61), and v0.8g, the last stage, follows it (#65).** The plan
+(§2.4). v0.8f's runs are done (§2.6; 55 runs and six profiles, 22–23 Nov 2026; #61),
+and v0.8g, the last stage, follows it (#65).** The plan
 and every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
@@ -19,7 +20,7 @@ and every amendment below were fixed before the runs they govern. Tracking: #31.
 | v0.8c | The FFT library chosen per transform kind and grid, so `vasp_gam` gains from its FFTs | #47, PR #49 |
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
 | v0.8e | The complete series on the final configuration (#27–#29) | #44 |
-| v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61 |
+| v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61, PR #64 |
 | v0.8g | The converged headliners (#30), the v0.8 summary, and the v0.8.0 release | #65 |
 
 **Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
@@ -40,6 +41,14 @@ plan goes into §1 as an amendment before any of its runs.
   v0.8g.
 - **The rule for choosing them** (§1, the v0.8e amendment of 19 Nov 2026) is unchanged.
   v0.8g's own amendment re-projects their costs from the measured series before any run.
+- **The headliners, chosen by the user on 23 Nov 2026,** after v0.8f and before `s331`'s
+  pair and any converged run: `b12` at 8×8×4 and `v331`.
+  - **`b12`** is the top of the fixed-work range (2.82× on HSE06). It is v0.7's deferred E1
+    case, compares directly with v0.6's T1, and replaces v0.7's projected converged figure
+    with a measured one.
+  - **`v331`** is the low end (1.22×), on the `vasp_gam` path that large defect cells use.
+    It also gives the converged gap state and Ti³⁺ moments.
+  - **Together they bracket the series,** so the headline is a range, not the best case.
 - **The order:** v0.8f, then v0.8e's `s331` pair, then v0.8g.
 
 **Renamed 19 Nov 2026, before any of its runs:** the series stage was first planned as
@@ -1770,3 +1779,197 @@ no B run failed a declaration check. Both held, and it started block 2 at 11:07:
 unfinished, ended cleanly, a failed declaration check, and an existing block 2 log.
 Block 2 ended normally at 17:17:36 UTC on 22 Nov 2026, and the driver exited with it.
 Nothing was queued after it.
+
+### 2.6 v0.8f (22–23 Nov 2026)
+
+One detached chain of 55 runs (`tools/chain08f.zsh`), from 22 Nov 18:37:33 to 23 Nov
+06:17:43 UTC (11.7 h; §1 put the stage at 10.3–14.8 h), then six untimed profiles until
+06:38:58 UTC. The order was §1's: Part 3's probes, Part 2, Part 3, Part 4, then Part 1, so no
+GPU run came before a CPU timing. Every run completed. A is the v0.5 OpenBLAS start and T
+the final configuration. Times are `LOOP+` in seconds, mean ± SD over the three runs of a
+build where there are three. Data: `docs/data/v0.8f-runs.tsv`, `v0.8f-pairs.tsv`,
+`v0.8f-summary.tsv` and `v0.8f-profiles.tsv`; output files in `docs/data/outputs/v0.8f`.
+
+#### Part 1: the GPU on the 48- and 108-atom cells
+
+Build G, `vasp_std` PBE single point, NCORE 1. O has the GPU off, F sends every ZGEMM call
+to it, and R only the calls inside v0.4's region. `s221` has no call inside the region
+(§1, step 0), so it has no R runs. The time over O is per block: runs 1 and 2, 4 and 3, 5
+and 6 on `s221`; runs 1–3, 4–6 and 7–9 on `g331s`.
+
+| Step | System | O (s) | F (s) | R (s) | F over O | R over O |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1 | `s221` (48 atoms) | 310.1 ± 0.5 | 440.6 ± 0.4 | — | **1.42×** (1.420, 1.418, 1.424) | — |
+| U2 | `g331s` (108 atoms, Γ) | 955.4 ± 3.9 | 1,198.3 ± 1.3 | 1,020.9 ± 1.1 | **1.25×** (1.250, 1.254, 1.259) | **1.07×** (1.063, 1.071, 1.072) |
+
+- **No block passes.** F and R are slower than O in every block, so "no gain from the GPU"
+  extends to 48 and 108 atoms, as §1 fixed.
+- **R cost time where it could have saved at most 3.8%.** Its 53,560 GPU calls are the
+  ones step 0 found inside the region, worth about 3.8% of a rank's time if the GPU took
+  none of it. R ran 6.9% slower than O instead.
+- **The evidence is as §1 requires.** O submitted nothing to the GPU. F submitted and
+  consumed every call (828,639 on `s221`, 469,368 on `g331s`), and R exactly 53,560 in each
+  of its three runs.
+- **Both shadow checks passed** with no failure: C1 checked all 828,639 calls of `s221`
+  (worst err/tol 0.058), and C2 all 469,368 of `g331s` (0.062). They're untimed (953.4 and
+  2,604.5 s).
+- **All nine pairs are `VASP-verified`** (three O/F on `s221`; three O/F and three O/R on
+  `g331s`). TOTEN and the forces are equal, the stress is within 2e-5 kB, and the gaps
+  and band edges are equal at the resolution read (1e-4 eV).
+
+#### Part 2: the layout at NCORE 4
+
+8 ranks, NCORE 4, KPAR 1, A against T. L2 and L3 are one run of each build. NCORE 1's
+figures are v0.8e's (§2.5), with `b12` PBE from its second rerun.
+
+| Step | Case | A (s) | T (s) | Speedup at NCORE 4 | At NCORE 1 | Change |
+| --- | --- | --- | --- | --- | --- | --- |
+| L1 | `b12` PBE | 26.05 ± 0.13 | 17.57 ± 0.06 | **1.48×** (1.479, 1.481, 1.487) | 1.39× | +6.4% |
+| L2 | `b12` HSE06 | 6,658.2 | 2,995.6 | **2.22×** | 2.82× | −21.2% |
+| L3 | `g331g` HSE06 | 917.9 | 807.6 | **1.14×** | 1.23× | −7.4% |
+
+Each build's time at NCORE 4 over its time at NCORE 1:
+
+| Case | A | T |
+| --- | --- | --- |
+| `b12` PBE | 1.009 | 0.948 |
+| `b12` HSE06 | 1.269 | 1.611 |
+| `g331g` HSE06 | 1.237 | 1.336 |
+
+- **The wording rule (§1):** L2 is outside 10% of NCORE 1's figure, so the manuscript gives
+  both figures and names the layout as a limitation.
+- **On HSE06, both builds are slower at NCORE 4,** T more than A. On `b12` PBE, T is 5%
+  faster at NCORE 4 and A about the same.
+- **What T's libraries serve at NCORE 4** (recorded, not required, as §1 fixes; sums over
+  the 8 ranks unless named):
+  - **`vasp_gam` makes no 3D FFT plans at NCORE 4.** On `g331g` HSE06, the plan cache's
+    real-to-complex hits in rank 0 are 0 (285,592 at NCORE 1), and the selected library
+    serves no request (2,262,088 at NCORE 1). v0.8b's and v0.8c's FFT changes have
+    nothing to act on there.
+  - **The tiny-DGEMV fast path serves at both settings:** 409,546,368 calls on `g331g`
+    HSE06 at both, and 2,428,355,584 on `b12` HSE06 (2,426,941,440 at NCORE 1). On `b12`
+    PBE it serves 10,936,320 calls at NCORE 4, where it served none at NCORE 1.
+  - **`b12`'s grids aren't in the selection,** so it serves no request at either setting.
+- **The chain's log shows a failed check for `Fl-g331g-hse-2-B`.** The chain also applied
+  v0.8e's rule that every `vasp_gam` T run must show real-to-complex cache hits, a rule
+  written for NCORE 1. The run found none, as above, and the chain stopped step L3, which
+  had no runs left. The run completed and declared T's configuration. Under §1's rule for
+  this part the count is recorded, not required, so the pair is reported like the others.
+- **All five pairs are `CPU A/B consistent`.** The largest |ΔTOTEN|/N is 8.3e-10 eV/atom
+  (`b12` HSE06), and the gaps, band edges and moments agree within 1 meV and 0.001 μB.
+
+#### Part 3: r2SCAN
+
+NCORE 1, A against T. Each case is the system's PBE single point with `METAGGA = R2SCAN`
+in place of `GGA = PE`.
+
+**The probes** (`Pm-<sys>`, one untimed T run each) set the serving rule and the budget.
+
+| System | Probe (s) | SCF steps | Selected library's requests | Rule for its B runs |
+| --- | --- | --- | --- | --- |
+| `b12` | 46.6 | 15 | 0 | none |
+| `c14` | 78.5 | 23 | 901,802 | some |
+| `g331g` | 666.9 | 20 | 777,056 | some |
+| `s221` | 489.8 | 16 | 0 | none |
+
+- **The budget rule dropped M4 (`s221`).** The probes took 0.36 h. The sixes projected at
+  0.09 h (`b12`), 0.15 h (`c14`), 1.14 h (`g331g`) and 0.84 h (`s221`), so the stage came
+  to 12.2 h, above the rule's 12 h.
+
+| Step | System | A (s) | T (s) | Speedup | Per pair | PBE | HSE06 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| M1 | `b12` | 80.96 ± 0.44 | 46.70 ± 0.05 | **1.73×** | 1.743, 1.731, 1.727 | 1.39× | 2.82× |
+| M2 | `c14` | 110.11 ± 0.97 | 78.48 ± 0.01 | **1.40×** | 1.396, 1.396, 1.417 | 1.27× | 2.11× |
+| M3 | `g331g` | 740.7 ± 2.7 | 667.2 ± 0.4 | **1.11×** | 1.107, 1.114, 1.109 | 1.06× | 1.23× |
+| M4 | `s221` | not run (the budget rule) | | | | 1.06× | 2.13× |
+
+The PBE and HSE06 columns are v0.8e's speedups (§2.5).
+
+- **On every system, r2SCAN's gain lies between PBE's and HSE06's.**
+- **The serving rules held.** Every T run of `c14` and `g331g` served the probe's count
+  (901,802 and 777,056 requests), with 0 fallbacks, and `b12`'s served none. `g331g`'s T
+  runs show 97,146 real-to-complex cache hits in rank 0. The fast path served no call on
+  any r2SCAN run.
+- **T's unprofiled runs match the probes** within 0.2%: 46.70 against 46.64 s, 78.48
+  against 78.51 s, and 667.2 against 666.9 s.
+- **All nine pairs are `CPU A/B consistent`,** with TOTEN equal, and the gaps, band edges
+  and moments agree within 1 meV and 0.001 μB.
+
+#### The profiles: r2SCAN against PBE (untimed)
+
+T's runs with the profiler on (§1, the addition of 22 Nov 2026). Rank 0's time by library
+call: FFT is the planning and execution time of the FFT library behind the `libfftw3`
+shim, ZGEMM the interposer's CPU ZGEMM time, DGEMV and DGEMM the profile's BLAS totals, and
+"rest" is `LOOP+` minus those four: VASP's own code and everything else. The speedup is
+the same case's A over T, unprofiled (v0.8e and Part 3).
+
+| Run | `LOOP+` (s) | FFT (s) | ZGEMM (s) | DGEMV (s) | DGEMM (s) | Rest (s) | Speedup |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `b12` PBE (`N-b12-pbe-Tf`) | 18.5 | 4.6 (25%) | 2.2 | 3.2 | 0 | 8.5 | 1.39× |
+| `b12` r2SCAN (`N-b12-r2scan-Tf`) | 46.6 | 22.6 (**48%**) | 2.2 | 3.3 | 0 | 18.6 | 1.73× |
+| `c14` PBE (`N-c14-pbe-Tf`) | 22.2 | 8.1 (36%) | 1.8 | 2.8 | 0 | 9.5 | 1.27× |
+| `c14` r2SCAN (`N-c14-r2scan-Tf`) | 78.4 | 46.3 (**59%**) | 2.1 | 3.5 | 0 | 26.5 | 1.40× |
+| `g331g` PBE (`N-g331g-pbe-T`) | 405.2 | 30.7 (8%) | 0 | 252.1 | 27.6 | 94.7 | 1.06× |
+| `g331g` r2SCAN (`N-g331g-r2scan-T`) | 667.8 | 154.9 (**23%**) | 0 | 258.5 | 27.5 | 226.9 | 1.11× |
+| `g331g` HSE06 fixed work (`N-g331g-hse-T`, v0.8e) | 628.6 | 204.2 (32%) | 0 | 44.4 | 34.6 | 345.5 | 1.23× |
+
+- **The profiler costs little:** the six new runs are within 0.4% of T's unprofiled
+  means. v0.8e's HSE06 profile is 4.0% above its unprofiled mean (604.5 s).
+- **r2SCAN raises the FFT share on every system** (25% to 48% on `b12`, 36% to 59% on
+  `c14`, 8% to 23% on `g331g`), and the speedup rises with it.
+- **The BLAS time changes little:** ZGEMM, DGEMV and DGEMM stay within 0.7 s of PBE's on
+  `b12` and `c14`, and within 6.4 s on `g331g`, while the FFT time grows 4.9×, 5.7× and
+  5.1×. `vasp_gam` makes no ZGEMM calls.
+- **VASP's own code grows too:** "rest" is 2.2× PBE's on `b12`, 2.8× on `c14` and 2.4× on
+  `g331g`. T doesn't change that code, so r2SCAN's gain stays below HSE06's.
+- **What the profiles don't show:** A wasn't profiled. They show where T spends its time,
+  not how the speedup divides between the libraries.
+
+#### Part 4: the attribution ladder
+
+`c14` HSE06 fixed work, NCORE 1, restarted from `W-c14`, one run per rung in one session.
+The step is the rung before over this rung.
+
+| Rung | Manifest | Adds | `LOOP+` (s) | Step | Rung 1 over this rung |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `v06a-off` | A, the v0.5 OpenBLAS start | 2,398.7 | — | 1.00× |
+| 2 | `v06a-accel-cache` | v0.6: Accelerate BLAS and the FFTW plan cache | 1,367.0 | **1.755×** | 1.75× |
+| 3 | `v07r` | v0.7: the ArmPL FFT and the ZGEMM shape route | 1,162.9 | **1.176×** | 2.06× |
+| 4 | `v08s3` | v0.8a: the DGEMV stride route | 1,162.8 | 1.000× | 2.06× |
+| 5 | `v08c1` | v0.8c: the FFT library chosen per kind and grid | 1,161.2 | 1.001× | 2.07× |
+| 6 | `v08d1` | v0.8d: the tiny-DGEMV fast path (T) | 1,131.4 | **1.026×** | 2.12× |
+
+- **The session check passes:** rung 1 is 0.3% above v0.8e's A mean (2,390.7 s), and rung
+  6 0.1% below its T mean (1,132.6 s).
+- **On `c14`, v0.6's changes give most of T's 2.12×,** with v0.7's next. v0.8d's fast path
+  adds 1.026×, as its gate measured on this case (1.028×, §2.4).
+- **v0.8a's and v0.8c's steps are under 1%,** which one run per rung doesn't resolve.
+  The stride route answered the large-cell DGEMV regressions (§2.1), and the selection
+  serves only 35,698 requests on `c14` HSE06 (§2.5).
+- **One system only.** The shares belong to `c14`, a small `vasp_std` cell. v0.8b's change
+  acts on `vasp_gam` only and has no rung.
+- **Every rung against rung 1 is `CPU A/B consistent`,** with TOTEN equal, and the gaps,
+  band edges and moments agree.
+
+#### Host
+
+37 of the 62 runs have a process other than VASP at 30% of a core or more in a boundary
+snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
+
+- **Most flags are Spotlight's indexer** (`mds_stores`) at about one core in the opening
+  snapshot, as in v0.8e.
+- **Other Spotlight processes** showed in two stretches: `spotlightknowledged` at 72–99%
+  of a core around U2's runs 1 to 7 and C2, and `corespotlightd` at 112–131% around
+  r2SCAN's `b12` and `c14` runs and two profiles.
+- **The repeats agree within 1%** in every set: the largest SD is 0.9% of its mean
+  (`c14` r2SCAN, A). U2's first O run is its slowest (959.7 s against 954.5 and 952.1 s).
+
+#### How the chain ran
+
+- **The parts' times:** the probes 22 min, Part 2 3.2 h, Part 3 1.5 h, Part 4 2.3 h,
+  Part 1 4.3 h.
+- **Every one of its 55 runs completed** and passed its checks, apart from the check in
+  Part 2 that §1 didn't require. The chain ran detached, in its own process session.
+- **The hand-over** (`tools/handover08f.zsh`, detached) waited for the chain to exit and
+  started the profiles 5 s later. That was before its 08:30 UTC cut-off, so all six ran.
+  It ended at 06:38:58 UTC, and nothing was queued after it.

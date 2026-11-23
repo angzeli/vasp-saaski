@@ -1,0 +1,73 @@
+# v0.8f runs (tools/chain08f.zsh, log series-F.log; profiles by tools/handover08f.zsh), from
+# ~/vasp-runs/v0.8 by the workspace tool tools/extract08f.py. part: 1 the GPU, 2 NCORE 4,
+# 3 r2SCAN, 4 the ladder, profile. condition: A the v0.5 start, B T; O, F, R build G with the
+# GPU off, forced and auto (the region); C forced with the shadow check; a ladder run names
+# its manifest. loop_plus_s: VASP LOOP+ (the timed measure; empty when the run did not
+# finish); elapsed_s: runner launch to exit. busy_*: non-VASP processes at >= 30% CPU in the
+# host snapshot before/after the run. select_*, tiny_*, zgemm_*: as v0.8e-runs.tsv.
+# r2c_c2r_hits_rank0: the plan cache's real-to-complex hits in rank 0 (vasp_gam runs).
+# gpu_*: vmb-evidence.json (mode; calls submitted, consumed and shadow-checked over the
+# ranks; the shadow check and its worst err/tol). Untimed: C, probe and profile runs.
+part	step	system	functional	label	case	binary	condition	manifest	ncore	position	loop_plus_s	elapsed_s	scf_steps	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	tiny_calls_rank0	tiny_calls_all_ranks	zgemm_routed_all_ranks	zgemm_calls_all_ranks	r2c_c2r_hits_rank0	gpu_mode	gpu_submitted	gpu_consumed	gpu_checked	shadow_check	max_check_ratio
+1	C1	s221	pbe	Fc-s221-pbe-check	s221-k334-pbe-sp	std	C	v08f1-check	1		953.3834	959.629427	17	-429.22902229	8.55	8.36	mds_stores 35.7%		670a6eea9354	0	0	kernel	0	0	0	0		force	828639	828639	828639	PASSED	0.0578
+1	U1	s221	pbe	Fu-s221-pbe-1-O	s221-k334-pbe-sp	std	O	v08f1-off	1	1	309.8714	313.311835	17	-429.22902229	8.36	8.27			670a6eea9354	0	0	kernel	0	0	14353	828639		off	0	0	0	NOT_ENABLED	
+1	U1	s221	pbe	Fu-s221-pbe-2-F	s221-k334-pbe-sp	std	F	v08f1-force	1	2	440.1127	443.736036	17	-429.22902229	8.27	7.54			670a6eea9354	0	0	kernel	0	0	0	0		force	828639	828639	0	NOT_ENABLED	
+1	U1	s221	pbe	Fu-s221-pbe-3-F	s221-k334-pbe-sp	std	F	v08f1-force	1	3	440.6316	444.233975	17	-429.22902229	7.54	8.20			670a6eea9354	0	0	kernel	0	0	0	0		force	828639	828639	0	NOT_ENABLED	
+1	U1	s221	pbe	Fu-s221-pbe-4-O	s221-k334-pbe-sp	std	O	v08f1-off	1	4	310.6998	314.192448	17	-429.22902229	8.20	8.32			670a6eea9354	0	0	kernel	0	0	14353	828639		off	0	0	0	NOT_ENABLED	
+1	U1	s221	pbe	Fu-s221-pbe-5-O	s221-k334-pbe-sp	std	O	v08f1-off	1	5	309.7078	313.121334	17	-429.22902229	8.32	8.91			670a6eea9354	0	0	kernel	0	0	14353	828639		off	0	0	0	NOT_ENABLED	
+1	U1	s221	pbe	Fu-s221-pbe-6-F	s221-k334-pbe-sp	std	F	v08f1-force	1	6	440.9368	444.519827	17	-429.22902229	8.91	7.85			670a6eea9354	0	0	kernel	0	0	0	0		force	828639	828639	0	NOT_ENABLED	
+1	C2	g331s	pbe	Fc-g331s-pbe-check	g331-pbe-sp	std	C	v08f1-check	1		2604.5404	2619.362729	19	-966.00198135	7.85	9.39		spotlightknowledged 98.3%	670a6eea9354	0	0	kernel	0	0	0	0		force	469368	469368	469368	PASSED	0.0618
+1	U2	g331s	pbe	Fu-g331s-pbe-1-O	g331-pbe-sp	std	O	v08f1-off	1	1	959.7365	968.772001	19	-966.00198135	9.39	10.23	mds_stores 92.3%; spotlightknowledged 85.2%	spotlightknowledged 97.4%	670a6eea9354	0	0	kernel	0	0	7200	469368		off	0	0	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-2-F	g331-pbe-sp	std	F	v08f1-force	1	2	1199.6393	1208.842654	19	-966.00198135	9.49	10.02	mds_stores 92.6%; spotlightknowledged 88.6%	deleted_helper 36.9%; launchd 35.8%	670a6eea9354	0	0	kernel	0	0	0	0		force	469368	469368	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-3-R	g331-pbe-sp	std	R	v08f1-auto	1	3	1019.7466	1029.023135	19	-966.00198135	10.02	14.74	mds_stores 95.4%; deleted_helper 47.5%	spotlightknowledged 71.5%; corespotlightd 64.3%; IMDPersistenceAgent 51.8%; coreduetd 32.3%	670a6eea9354	0	0	kernel	0	0	512	415808		auto	53560	53560	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-4-R	g331-pbe-sp	std	R	v08f1-auto	1	4	1021.8268	1030.734549	19	-966.00198135	14.74	9.40	mds_stores 87.0%; spotlightknowledged 83.6%	spotlightknowledged 98.5%	670a6eea9354	0	0	kernel	0	0	512	415808		auto	53560	53560	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-5-F	g331-pbe-sp	std	F	v08f1-force	1	5	1197.0460	1206.337101	19	-966.00198135	9.40	9.07	mds_stores 96.0%; spotlightknowledged 92.5%	spotlightknowledged 98.4%	670a6eea9354	0	0	kernel	0	0	0	0		force	469368	469368	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-6-O	g331-pbe-sp	std	O	v08f1-off	1	6	954.4749	963.407651	19	-966.00198135	9.07	8.80	mds_stores 91.7%; spotlightknowledged 89.1%	spotlightknowledged 99.4%	670a6eea9354	0	0	kernel	0	0	7200	469368		off	0	0	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-7-O	g331-pbe-sp	std	O	v08f1-off	1	7	952.0819	961.023477	19	-966.00198135	8.80	8.40	mds_stores 94.9%; spotlightknowledged 90.4%		670a6eea9354	0	0	kernel	0	0	7200	469368		off	0	0	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-8-F	g331-pbe-sp	std	F	v08f1-force	1	8	1198.3126	1207.629662	19	-966.00198135	8.40	7.46	mds_stores 102.2%		670a6eea9354	0	0	kernel	0	0	0	0		force	469368	469368	0	NOT_ENABLED	
+1	U2	g331s	pbe	Fu-g331s-pbe-9-R	g331-pbe-sp	std	R	v08f1-auto	1	9	1021.0654	1030.066228	19	-966.00198135	7.46	8.72	mds_stores 94.9%		670a6eea9354	0	0	kernel	0	0	512	415808		auto	53560	53560	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-1-A	b12-k664-pbe-sp	std	A	v06a-off	4	1	26.0360	26.604095	16	-107.30667679	8.40	8.24			off						0	649680		off	0	0	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-2-B	b12-k664-pbe-sp	std	B	v08d1	4	2	17.6033	18.5284	16	-107.30667679	8.24	8.24			670a6eea9354	0	0	kernel	1367040	10936320	12000	649680		off	0	0	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-3-B	b12-k664-pbe-sp	std	B	v08d1	4	3	17.5013	18.44997	16	-107.30667679	8.24	8.17			670a6eea9354	0	0	kernel	1367040	10936320	12000	649680		off	0	0	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-4-A	b12-k664-pbe-sp	std	A	v06a-off	4	4	25.9226	26.53324	16	-107.30667679	8.17	8.11			off						0	649680		off	0	0	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-5-A	b12-k664-pbe-sp	std	A	v06a-off	4	5	26.1900	26.786475	16	-107.30667679	8.11	8.02			off						0	649680		off	0	0	0	NOT_ENABLED	
+2	L1	b12	pbe	Fl-b12-pbe-6-B	b12-k664-pbe-sp	std	B	v08d1	4	6	17.6114	18.500178	16	-107.30667679	8.02	7.94			670a6eea9354	0	0	kernel	1367040	10936320	12000	649680		off	0	0	0	NOT_ENABLED	
+2	L2	b12	hse	Fl-b12-hse-1-A	b12-k664-hse-fw	std	A	v06a-off	4	1	6658.1988	6660.005578	2	-132.25896792	7.94	8.43			off						0	95712		off	0	0	0	NOT_ENABLED	
+2	L2	b12	hse	Fl-b12-hse-2-B	b12-k664-hse-fw	std	B	v08d1	4	2	2995.5577	2997.50359	2	-132.25896791	7.83	8.18			670a6eea9354	0	0	kernel	303544448	2428355584	2870	95712		off	0	0	0	NOT_ENABLED	
+2	L3	g331g	hse	Fl-g331g-hse-1-A	g331-hse-fw	gam	A	v08g-off	4	1	917.8952	922.357818	2	-1190.99371620	8.18	8.38			off						0	0		off	0	0	0	NOT_ENABLED	
+2	L3	g331g	hse	Fl-g331g-hse-2-B	g331-hse-fw	gam	B	v08d1g	4	2	807.6487	812.602078	2	-1190.99371620	8.38	8.21	mds_stores 97.2%		670a6eea9354	0	0	kernel	51193296	409546368	0	0	0	off	0	0	0	NOT_ENABLED	
+3	probe	b12	r2scan	Pm-b12	b12-k664-r2scan-sp	std	B	v08d1	1		46.6383	47.648932	15	-139.23735449	2.54	5.98			670a6eea9354	0	0	kernel	0	0	11175	618577		off	0	0	0	NOT_ENABLED	
+3	probe	c14	r2scan	Pm-c14	c14-k444-r2scan-sp	std	B	v08d1	1		78.5066	79.49223	23	-146.37357547	5.98	7.58			670a6eea9354	901802	0	kernel	0	0	8766	564468		off	0	0	0	NOT_ENABLED	
+3	probe	g331g	r2scan	Pm-g331g	g331-r2scan-sp	gam	B	v08d1g	1		666.8543	671.638269	20	-1253.39408164	7.58	8.28	mds_stores 33.5%	hybridsearchd 78.1%	670a6eea9354	777056	0	kernel	0	0	0	0	97146	off	0	0	0	NOT_ENABLED	
+3	probe	s221	r2scan	Pm-s221	s221-k334-r2scan-sp	std	B	v08d1	1		489.7678	493.152308	16	-556.95173099	8.28	8.40	mds_stores 95.2%		670a6eea9354	0	0	kernel	0	0	13568	779744		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-1-A	b12-k664-r2scan-sp	std	A	v06a-off	1	1	81.4663	82.079451	15	-139.23735449	8.21	9.01	mds_stores 97.7%		off						0	618577		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-2-B	b12-k664-r2scan-sp	std	B	v08d1	1	2	46.7456	47.710373	15	-139.23735449	9.01	8.83	mds_stores 61.8%		670a6eea9354	0	0	kernel	0	0	11175	618577		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-3-B	b12-k664-r2scan-sp	std	B	v08d1	1	3	46.6430	47.590075	15	-139.23735449	8.83	8.61		corespotlightd 118.1%	670a6eea9354	0	0	kernel	0	0	11175	618577		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-4-A	b12-k664-r2scan-sp	std	A	v06a-off	1	4	80.7196	81.306859	15	-139.23735449	8.61	8.60	corespotlightd 120.6%		off						0	618577		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-5-A	b12-k664-r2scan-sp	std	A	v06a-off	1	5	80.6986	81.287176	15	-139.23735449	8.60	9.21			off						0	618577		off	0	0	0	NOT_ENABLED	
+3	M1	b12	r2scan	Fm-b12-r2scan-6-B	b12-k664-r2scan-sp	std	B	v08d1	1	6	46.7165	47.676735	15	-139.23735449	9.21	8.60			670a6eea9354	0	0	kernel	0	0	11175	618577		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-1-A	c14-k444-r2scan-sp	std	A	v06a-off	1	1	109.5408	110.172583	23	-146.37357547	8.60	8.68		corespotlightd 124.0%	off						0	564468		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-2-B	c14-k444-r2scan-sp	std	B	v08d1	1	2	78.4777	79.462423	23	-146.37357547	8.68	8.35	corespotlightd 121.4%; mds_stores 53.8%		670a6eea9354	901802	0	kernel	0	0	8766	564468		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-3-B	c14-k444-r2scan-sp	std	B	v08d1	1	3	78.4653	79.432314	23	-146.37357547	7.68	8.27	mds_stores 89.8%	AddressBookSourceSync 98.7%	670a6eea9354	901802	0	kernel	0	0	8766	564468		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-4-A	c14-k444-r2scan-sp	std	A	v06a-off	1	4	109.5535	110.264985	23	-146.37357547	8.27	8.41	mds_stores 95.7%		off						0	564468		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-5-A	c14-k444-r2scan-sp	std	A	v06a-off	1	5	111.2273	111.92175	23	-146.37357547	8.41	8.15	mds_stores 55.0%		off						0	564468		off	0	0	0	NOT_ENABLED	
+3	M2	c14	r2scan	Fm-c14-r2scan-6-B	c14-k444-r2scan-sp	std	B	v08d1	1	6	78.4827	79.505361	23	-146.37357547	8.15	8.33	mds_stores 40.4%		670a6eea9354	901802	0	kernel	0	0	8766	564468		off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-1-A	g331-r2scan-sp	gam	A	v08g-off	1	1	738.4424	742.823894	20	-1253.39408164	8.33	7.85	mds_stores 43.4%		off						0	0		off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-2-B	g331-r2scan-sp	gam	B	v08d1g	1	2	666.8324	671.734039	20	-1253.39408164	7.85	8.25	mds_stores 139.5%		670a6eea9354	777056	0	kernel	0	0	0	0	97146	off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-3-B	g331-r2scan-sp	gam	B	v08d1g	1	3	667.5869	672.408993	20	-1253.39408164	8.25	7.92	mds_stores 94.7%		670a6eea9354	777056	0	kernel	0	0	0	0	97146	off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-4-A	g331-r2scan-sp	gam	A	v08g-off	1	4	743.7628	748.2484	20	-1253.39408164	7.92	8.55	mds_stores 101.6%		off						0	0		off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-5-A	g331-r2scan-sp	gam	A	v08g-off	1	5	739.9000	744.296959	20	-1253.39408164	8.55	8.56	mds_stores 97.5%		off						0	0		off	0	0	0	NOT_ENABLED	
+3	M3	g331g	r2scan	Fm-g331g-r2scan-6-B	g331-r2scan-sp	gam	B	v08d1g	1	6	667.2039	672.014267	20	-1253.39408164	8.56	7.70	mds_stores 95.8%		670a6eea9354	777056	0	kernel	0	0	0	0	97146	off	0	0	0	NOT_ENABLED	
+4	rung 1	c14	hse	Fd-c14-hse-1	c14-k444-hse-fw	std	v06a-off	v06a-off	1	1	2398.6640	2400.821915	2	-132.66823839	7.70	8.12	mds_stores 97.3%		off						0	74472		off	0	0	0	NOT_ENABLED	
+4	rung 2	c14	hse	Fd-c14-hse-2	c14-k444-hse-fw	std	v06a-accel-cache	v06a-accel-cache	1	2	1367.0069	1369.203199	2	-132.66823839	8.12	8.62	mds_stores 110.7%		off						0	74472		off	0	0	0	NOT_ENABLED	
+4	rung 3	c14	hse	Fd-c14-hse-3	c14-k444-hse-fw	std	v07r	v07r	1	3	1162.9209	1165.402935	2	-132.66823839	8.62	8.45			off						1508	74472		off	0	0	0	NOT_ENABLED	
+4	rung 4	c14	hse	Fd-c14-hse-4	c14-k444-hse-fw	std	v08s3	v08s3	1	4	1162.7655	1165.199404	2	-132.66823839	8.45	8.16			off						1508	74472		off	0	0	0	NOT_ENABLED	
+4	rung 5	c14	hse	Fd-c14-hse-5	c14-k444-hse-fw	std	v08c1	v08c1	1	5	1161.1514	1163.407266	2	-132.66823839	8.16	8.38	mds_stores 37.5%		670a6eea9354	35698	0				1508	74472		off	0	0	0	NOT_ENABLED	
+4	rung 6	c14	hse	Fd-c14-hse-6	c14-k444-hse-fw	std	v08d1	v08d1	1	6	1131.4055	1133.630444	2	-132.66823839	8.38	8.55			670a6eea9354	35698	0	kernel	123031552	896544768	1508	74472		off	0	0	0	NOT_ENABLED	
+profile	profile	b12	pbe	N-b12-pbe-Tf	b12-k664-pbe-sp	std	T	v08f1sp	1		18.4647	19.713512	16	-107.30667679	7.83	9.06	cloudd 39.2%; fileproviderd 38.7%		670a6eea9354	0	0	kernel	0	0	11888	649664		off	0	0	0	NOT_ENABLED	
+profile	profile	b12	r2scan	N-b12-r2scan-Tf	b12-k664-r2scan-sp	std	T	v08f1sp	1		46.6356	47.755444	15	-139.23735449	9.06	8.76		corespotlightd 112.4%	670a6eea9354	0	0	kernel	0	0	11175	618577		off	0	0	0	NOT_ENABLED	
+profile	profile	c14	pbe	N-c14-pbe-Tf	c14-k444-pbe-sp	std	T	v08f1sp	1		22.2117	23.169174	19	-96.48467364	8.76	8.27	corespotlightd 130.7%		670a6eea9354	153096	0	kernel	0	0	7286	502460		off	0	0	0	NOT_ENABLED	
+profile	profile	c14	r2scan	N-c14-r2scan-Tf	c14-k444-r2scan-sp	std	T	v08f1sp	1		78.3793	79.344253	23	-146.37357547	8.27	7.56			670a6eea9354	901802	0	kernel	0	0	8766	564468		off	0	0	0	NOT_ENABLED	
+profile	profile	g331g	pbe	N-g331g-pbe-T	g331-pbe-sp	gam	T	v08d1gp	1		405.1605	409.998131	20	-966.00198170	10.59	7.99			670a6eea9354	148512	0	kernel	0	0	0	0	18578	off	0	0	0	NOT_ENABLED	
+profile	profile	g331g	r2scan	N-g331g-r2scan-T	g331-r2scan-sp	gam	T	v08d1gp	1		667.7636	672.531148	20	-1253.39408164	7.99	8.25	mds_stores 97.0%		670a6eea9354	777056	0	kernel	0	0	0	0	97146	off	0	0	0	NOT_ENABLED	
+profile	profile	g331g	hse	N-g331g-hse-T	g331-hse-fw	gam	T	v08d1gp	1		628.6433	634.453941	2	-1190.99371621	2.23	10.74			670a6eea9354	2262088	0	kernel	51710400	409546368	0	0	285592	off	0	0	0	NOT_ENABLED	

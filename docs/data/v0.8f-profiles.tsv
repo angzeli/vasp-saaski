@@ -1,0 +1,15 @@
+# v0.8f profiles (untimed; RESULTS-v0.8 §1, amendment of 22 Nov 2026): rank 0's time by
+# library call. fft: FFTW plan + execute seconds (the library behind the libfftw3 shim);
+# zgemm: the interposer's CPU ZGEMM time (rank report timing.cpu_s); dgemv, dgemm: the
+# profile's BLAS totals; rest: LOOP+ minus those, VASP's own code and everything else.
+# unprofiled_T_s: the mean LOOP+ of T's unprofiled runs of the same case (v0.8e, its b12 PBE
+# rerun Sr2, or v0.8f Part 3); speedup: that set's A over T. Tf runs are on the vasp_std
+# profiling build of 666f1ed's sources (T plus the empty region).
+label	system	functional	manifest	loop_plus_s	unprofiled_T_s	profiled_over_unprofiled	speedup_A_over_T	fft_s	fft_plans	fft_executes	zgemm_s	zgemm_calls	dgemv_s	dgemv_calls	dgemm_s	dgemm_calls	rest_s	fft_share
+N-b12-pbe-Tf	b12	pbe	v08f1sp	18.465	18.533	0.9963	1.3932	4.645	25460	25404	2.164	81210	3.167	512640	0.000	0	8.489	0.2516
+N-b12-r2scan-Tf	b12	r2scan	v08f1sp	46.636	46.702	0.9986	1.7336	22.555	126351	126295	2.180	77324	3.316	491856	0.000	0	18.586	0.4836
+N-c14-pbe-Tf	c14	pbe	v08f1sp	22.212	22.232	0.9991	1.2651	8.083	20824	20768	1.814	62817	2.827	460040	0.000	0	9.488	0.3639
+N-c14-r2scan-Tf	c14	r2scan	v08f1sp	78.379	78.475	0.9988	1.4031	46.336	115826	115770	2.099	70570	3.475	505680	0.000	0	26.469	0.5912
+N-g331g-pbe-T	g331g	pbe	v08d1gp	405.161	405.491	0.9992	1.0589	30.663	20232	20176	0.000	0	252.146	3395520	27.629	59974	94.722	0.0757
+N-g331g-r2scan-T	g331g	r2scan	v08d1gp	667.764	667.208	1.0008	1.1102	154.903	99700	99644	0.000	0	258.481	3376944	27.482	59673	226.898	0.2320
+N-g331g-hse-T	g331g	hse	v08d1gp	628.643	604.471	1.0400	1.2273	204.214	286016	285944	0.000	0	44.376	52081488	34.585	730940	345.469	0.3248
