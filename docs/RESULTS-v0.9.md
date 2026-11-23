@@ -1,7 +1,8 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
 **Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the
-series on T, starts after the v0.8.0 release, then v0.9c.** The plan is #12's of 23 Nov 2026;
+series on T, starts on 23 Nov 2026 in the Mac mini's idle windows, before the v0.8.0
+release (§1, v0.9b's plan). v0.9c follows.** The plan is #12's of 23 Nov 2026;
 each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, and #68
 for v0.9a.
 
@@ -13,7 +14,7 @@ M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains mor
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
 | v0.9a | Setup and gates on the Mac mini, with no timed run | #68 |
-| v0.9b | The series, the converged headliners and `s331`'s pair, A against T | #12 |
+| v0.9b | The series, the converged headliners and `s331`'s pair, A against T | #71 |
 | v0.9c | Calibration (#38), and U against T | #12, #38 |
 
 ## 1. Plan and setup
@@ -179,3 +180,86 @@ Every library VASP loads is byte-identical to the one in the MacBook's v0.8 mani
 - **The Mac mini's other software:** QE and its own VASP builds now run on the older GCC and
   Open MPI runtime, and were not re-tested.
 - **Open MPI's launch layer:** hwloc, libevent and PMIx are not the MacBook's builds.
+
+### v0.9b's plan (fixed 23 Nov 2026, before any of its runs)
+**Changed 23 Nov 2026, by the user, before any v0.9b run:**
+- **v0.9b starts before v0.8.0,** in the Mac mini's idle windows. #12 had it after v0.8.0.
+  v0.8g's chain runs on the MacBook, a separate host, and is not affected.
+- **8 ranks, confirmed.** Both hosts use v0.8's run settings: 8 ranks, NCORE 1, KPAR 1 and
+  the default NSIM. They were fixed before any run, so only the host changes between the two
+  hosts' results.
+  - **The core mix still differs:** on the Mac mini, 8 ranks span its 6 Super cores and at
+    least 2 Performance cores; the runner does not pin ranks.
+  - **What the speedups mean:** they hold at this layout. v0.8f's NCORE 4 check shows they
+    depend on it.
+- **Block 1 is split across windows.** Each system's 12 runs stay in one session, but
+  systems may run in different windows.
+
+**Conditions:** A is `v09-off` (std) and `v09g-off` (gam); T is `v09-t` and `v09g-t`
+(above).
+
+**Cases** (v0.8's inputs; the binary follows the system):
+
+| System | PBE single point | HSE06 fixed work, restarted from | Binary |
+| --- | --- | --- | --- |
+| `b12` | `b12-k664-pbe-sp` | `b12-k664-hse-fw`, `W-b12` | std |
+| `g331s` | `g331-pbe-sp` | `g331-hse-fw`, `W-g331s` | std |
+| `g331g` | `g331-pbe-sp` | `g331-hse-fw`, `W-g331g` | gam |
+| `v331` | `v331-pbe-sp` | `v331-hse-fw`, `W-v331` | gam |
+| `c14` | `c14-k444-pbe-sp` | `c14-k444-hse-fw`, `W-c14` | std |
+| `s221` | `s221-k334-pbe-sp` | `s221-k334-hse-fw`, `W-s221` | std |
+
+The converged headliners (`v331-hse-conv` from `W-v331`, and `b12-k884-hse-conv` from
+`W-b12k884`) and `s331`'s pair (`s331-k224-pbe-sp`, and `s331-k224-hse-fw` from `W-s331`)
+follow #12. Their timeouts come from v0.8g's A runs, and each is added here before any of
+its runs.
+
+**Order:** for each system, PBE A B B A A B, then HSE06 fixed work A B B A A B (2 SCF steps
+and forces), one launch at a time. Labels are `Se-<sys>-<pbe|hse>-<i>-<A|B>`, as in v0.8.
+
+**Timeouts:** `tools/timeouts09.txt`, at 3× v0.8e's A run on the MacBook, rounded up to
+100 s and at least 600 s. They only stop a hung run.
+
+**Every run is checked as v0.8's were** (`tools/chain09.zsh`):
+- **Completion:** it completes with COMPLETE evidence.
+- **Declarations:** A declares everything off. T declares the route, the selection
+  `670a6eea9354` with 0 fallbacks, and the mode `kernel`.
+- **The serving rule:** on T, the selected library serves requests on `g331g`, `v331` and
+  `c14`, and on `s221`'s HSE06 runs, and none on `b12` and `g331s`.
+- **On T's HSE06 runs:** the fast path serves calls. On gam, the plan cache shows
+  real-to-complex hits.
+- **A failure stops its system;** the next system still runs. There are no retries.
+
+**Agreement, as v0.8:**
+- **Every pair** (runs 1/2, 4/3 and 5/6) must be `CPU A/B consistent` by
+  `scripts/compare_runs.py` (`--fixed-work` for HSE06).
+- **The observables** agree within 1 meV and 0.001 μB, and the fold within 1e-5 eV/atom.
+- **Across hosts:** each condition's energy per atom is compared with the MacBook's, at the
+  same threshold. This is reported, not a gate.
+
+**Measures:**
+- `LOOP+`, mean ± SD, with whole-job time beside it.
+- The speedup is mean A over mean T, with the three pair ratios as its spread. Each is
+  given beside the M3 Max's figure for the same case (`docs/RESULTS-v0.8.md` §2.5).
+
+**Host rules:**
+- One VASP run at a time, gated on memory (normal pressure, at least 20% free) and disk (at
+  least 30 GB free). Host load is recorded before and after each run.
+- Nothing else runs on the Mac mini during a chain, and no builds or tests either. The
+  chain runs detached under `caffeinate`, needing neither the network nor Claude.
+
+**Window 1 (23–24 Nov 2026, about 13 h; the Mac mini is idle until about 09:40 UTC):**
+- **The chain:** `tools/chain09.zsh` with the steps `S-b12`, `S-g331g`, `S-v331`, `S-c14` and
+  `S-g331s`, in that order. Its deadline is 24 Nov 2026, 09:10 UTC.
+- **`b12` comes first:** #12 takes the Mac mini's own projection from its first `b12` runs.
+- **The deadline rule:** a system starts only if its projection ends before the deadline.
+  - **The projection:** the system's MacBook time (v0.8e's A and T runs, three each), times
+    the Mac mini's measured ratio so far (1 before the first system), times 1.1.
+  - **A skipped system** is left for the next window, and a system is never cut short.
+  - **The MacBook times are** 6.0 h (`b12`), 1.8 h (`g331g`), 1.9 h (`v331`), 3.0 h (`c14`)
+    and 4.1 h (`g331s`).
+  - **Expected:** `b12`, `g331g` and `v331`, and `c14` if the Mac mini is about 15% faster.
+- **Preflight:** all 60 launches of these five systems pass the runner's dry run on the
+  Mac mini.
+- **What remains:** the rest of block 1 runs with `s221` (block 2) in the next window long
+  enough for it, about 35 h at the MacBook's speed.
