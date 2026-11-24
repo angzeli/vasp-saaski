@@ -1,7 +1,10 @@
-/* v0.5 FFTW telemetry interposers for the legacy Fortran interface VASP calls.
+/* FFTW interposers for the legacy Fortran interface VASP calls: v0.5 telemetry, the
+ * v0.6 plan cache and the v0.8c library selection.
  *
- * Every entry point is forwarded, unchanged, to the loaded libfftw3 image; plans
- * are FFTW's own. With profiling active, each plan is mapped to its problem
+ * An entry point is forwarded, unchanged, to the loaded libfftw3 image, except where
+ * the plan cache or the library selection (both below) serve it: the cache keeps
+ * plans and hands out handles onto them, and the selection plans a listed problem
+ * with a second FFTW library. With profiling active, each plan is mapped to its problem
  * shape (kind, sizes, batch, strides, sign, flags, in-place, call site) and the
  * table counts plans created and destroyed, planning time, executions and
  * execution time per shape. Many plans of one shape mean repeated planning.

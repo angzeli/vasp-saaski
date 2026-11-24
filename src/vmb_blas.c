@@ -1,9 +1,11 @@
-/* v0.5 DGEMV and DGEMM telemetry interposers.
+/* DGEMV and DGEMM interposers: v0.5 telemetry, the v0.8 routes and the v0.8d tiny path.
  *
- * Both routines are always forwarded, unchanged, to the OpenBLAS image (or to
- * Accelerate when VMB_DBLAS_LIBRARY selects it, with the v0.8 DGEMV stride route
- * and DGEMM library choice, see dblas_init): this
- * layer never computes a result. With profiling active (vmb_profile_level) it
+ * Each call is forwarded, unchanged, to the OpenBLAS image or to Accelerate:
+ * VMB_DBLAS_LIBRARY selects the library, and with Accelerate the v0.8 DGEMV stride
+ * route and DGEMM library choice refine it (see dblas_init). The exception is the
+ * opt-in tiny-DGEMV path (v0.8d, VMB_DGEMV_TINY, off by default, below): it gathers
+ * a small strided call into contiguous vectors for Accelerate, or computes a small
+ * call in its own NEON kernel. With profiling active (vmb_profile_level) the layer
  * aggregates calls and time per (shape, return address). At level REUSE it
  * also checks, per DGEMV call site, whether consecutive calls use the same
  * matrix contents and whether one call's output feeds the next call's input.

@@ -195,6 +195,17 @@ before any run, is in
   runner's v1 manifest contract requires (docs/CONTRACT-v0.3.md, section C). Written
   with `vasp-saaski`, as the rename first did, the runner refuses them (#35).
 
+### Fixed
+
+- **Rank reports declare version 0.8.0 (#72).** `VMB_VERSION` had stayed at 0.5.0, so
+  the reports of v0.6 to v0.8 builds declared 0.5.0; their `source_commit` and
+  `source_digest` identify the build. Binary manifests now take `backend.version` from
+  `VMB_VERSION` too, instead of a fixed 0.3.0 that the port runner copied into every
+  run's `RUN_METADATA.txt`; manifests already written keep 0.3.0. Stale header
+  comments in `include/vmb.h`, `src/vmb_blas.c`, `src/vmb_fftw.c` and
+  `scripts/relink-vasp.sh` now describe the current code, and the relink script's
+  usage text prints in full.
+
 ## 0.7.0 (2026-11-17)
 
 CPU-only. v0.7 closes the CPU-side exploration (#23) and freezes the configuration
