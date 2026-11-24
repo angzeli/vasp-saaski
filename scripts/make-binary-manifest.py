@@ -3,7 +3,8 @@
 
 Contract: docs/CONTRACT-v0.3.md, section C. Reads a relink directory made by
 scripts/relink-vasp.sh, the port's effective toolchain and the backend build
-identity, and writes PORT_ROOT/private/binary-manifests/NAME.json exclusively.
+identity (its version from this checkout's include/vmb.h), and writes
+PORT_ROOT/private/binary-manifests/NAME.json exclusively.
 Nothing is executed except `otool -L` and `file` on the new executable and the
 port's own toolchain reader. Writing the file is the review step: inspect it
 before use, and never edit it afterwards (write a new name instead).
@@ -24,6 +25,9 @@ NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z')
 # only this backend name, so manifests keep it after the rename to vasp-saaski, as the
 # vmb.*.v1 schemas keep theirs. Rank reports carry the new name.
 RUNNER_BACKEND_NAME = 'vasp-metal-backend'
+# The version rank reports declare. Read from the checkout whose build/libvmb.a
+# relink-vasp.sh links, so write the manifest from that checkout (#72).
+VMB_VERSION = re.compile(r'^#define VMB_VERSION "([^"]+)"$', re.MULTILINE)
 TOOLCHAIN_KEYS = ('PORT_GCC_VERSION', 'PORT_OPENMPI_VERSION', 'PORT_PRRTE_VERSION',
                   'PORT_OPENBLAS_VERSION', 'PORT_SCALAPACK_VERSION', 'PORT_FFTW_VERSION')
 
@@ -31,6 +35,13 @@ TOOLCHAIN_KEYS = ('PORT_GCC_VERSION', 'PORT_OPENMPI_VERSION', 'PORT_PRRTE_VERSIO
 def sha256(path):
     with open(path, 'rb') as handle:
         return hashlib.file_digest(handle, 'sha256').hexdigest()
+
+
+def backend_version(header=ROOT / 'include/vmb.h'):
+    found = VMB_VERSION.search(header.read_text())
+    if not found:
+        raise ValueError(f'no VMB_VERSION in {header}')
+    return found.group(1)
 
 
 def runtime_dependencies(executable):
@@ -85,7 +96,7 @@ def main(argv=None):
         'executable': {'path': str(executable), 'sha256': sha256(executable),
                        'bytes': executable.stat().st_size},
         'vasp': {'version': '6.6.1', 'variant': args.variant},
-        'backend': {'name': RUNNER_BACKEND_NAME, 'version': '0.3.0',
+        'backend': {'name': RUNNER_BACKEND_NAME, 'version': backend_version(),
                     'source_commit': args.source_commit, 'source_digest': args.source_digest,
                     'source_dirty': args.source_dirty == '1',
                     'library_sha256': info['library_sha256'], 'report_schema': 'vmb.rank-report.v1',
