@@ -5,7 +5,8 @@
 23 Nov 2026) complete. v0.8e, the series, ran its step 0 and both blocks (72 runs, 20–22
 Nov 2026), with `b12` PBE run again on a quiet host. Its configuration is T (§2.4).
 `s331`'s pair moved to v0.8g on 23 Nov 2026, with the converged headliners (#30). v0.8g,
-the last stage, has its plan (§1's v0.8g amendment of 23 Nov 2026; #65).** The plan and
+the last stage, is running (§1's v0.8g amendment of 23 Nov 2026; #65), and §2.7 has its
+finished blocks.** The plan and
 every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
@@ -891,6 +892,9 @@ Tracking: #65; PR #67.
      census item: ScaLAPACK's share at 504 bands. It runs after the timed runs so that
      none of them is disturbed. An `LSCALAPACK = .FALSE.` pair is considered only if the
      share is above 1%, as fixed, and isn't part of this chain.
+     **Changed 23 Nov 2026, by the user, before the chain started:** `N-s331` runs
+     first, on its own (log `series-G-N.log`), and the chain then runs steps 1–3. It is
+     untimed and no other run is going, so no timed run is disturbed either way.
 - **The converged runs** follow #30's setup:
   - **The measure** is whole-job wall time, launch to exit (the runner's `elapsed_s`),
     with `LOOP+` beside it. The PBE precursor is reported separately.
@@ -936,6 +940,42 @@ Tracking: #65; PR #67.
 - **After the runs:** the extracts and output files; §2.7 (v0.8g) and the v0.8 summary
   (speedup against size, functional and code path, with spread, and the agreement
   tables); the README, CHANGELOG and #10; then the v0.8.0 release.
+
+**Added 23 Nov 2026, by the user, during `Cv-v331-2-B`: energy to solution.** A
+measure beside the time, not a gate.
+- **The logger** (`tools/power08g.zsh`, detached, no root) appends one reading every
+  10 s to `power-G.tsv` from 18:53:16 UTC: the Mac's battery controller (`ioreg`,
+  `AppleSmartBattery`), with the adapter's power and its accumulators, the battery's
+  power, the supply voltage, and how many VASP ranks are running. It doesn't touch VASP.
+- **Energy to solution** is the whole Mac's mean power over the run times the whole-job
+  time. The mean power is the adapter's, from its accumulators, minus the battery's (the
+  battery supplies the Mac when the charger gives less than it draws). Runs that started
+  before the logger (`Cv-v331-1-A` and `-2-B`) have none.
+- **Energy above idle** subtracts an idle baseline, measured after the runs (below).
+
+**Added 24 Nov 2026, by the user, before `Cv-b12k884-5-A`: CPU-cluster power on two
+pairs.** `pm08g.zsh`, started by the user as root on 25 Nov at 09:54 UTC, runs
+`powermetrics` (samplers `cpu_power`, `gpu_power` and `thermal`, every 10 s) over
+`Cv-b12k884-5-A` and `-6-B` (`pm-G.txt`), then over the after-chain `v331` pair and the
+idle baseline (`pm-G-P.txt`). It shows where B's extra power goes. Its cost to the runs
+wasn't measured beforehand; §2.7 reports what the runs show. A second copy, started at
+the same time by mistake, was stopped by the user before it sampled.
+
+**Added 24 and 25 Nov 2026, by the user, before any of their runs: the after-chain
+runs.** `pair08g.zsh` (detached, log `series-G-P.log`) waits for the chain to end, then
+runs, never retried:
+- **`Se-s331-pbe-3-B`, `-4-A`, `-5-A` and `-6-B`** (25 Nov): positions 3–6 of A B B A A
+  B, so that `s331`'s PBE single point has n = 3 per condition. They're launched as the
+  chain launches positions 1 and 2, with the same case, manifests, timeout and checks,
+  and only if both of those passed. The first version of the script (24 Nov), without
+  them, was stopped before it ran anything (`pair08g.v1.zsh`).
+- **`Pw-v331-1-A` and `-2-B`** (24 Nov): `v331`'s converged run, A then B, as
+  `C-v331`'s, with `powermetrics`. A profiling pair, reported beside `C-v331`, not one of
+  its n = 3.
+- **The idle baseline:** 2,400 s with no VASP running. The baseline is the mean power of
+  its last 1,800 s.
+- **Power readings:** it appends them to `power-G.tsv` itself, as the chain's logger
+  stops with the chain.
 
 ## 2. Results
 
@@ -2048,3 +2088,136 @@ snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
 - **The hand-over** (`tools/handover08f.zsh`, detached) waited for the chain to exit and
   started the profiles 5 s later. That was before its 08:30 UTC cut-off, so all six ran.
   It ended at 06:38:58 UTC, and nothing was queued after it.
+
+### 2.7 v0.8g (from 23 Nov 2026)
+
+`N-s331` ran first, on its own (23 Nov 14:27–15:32 UTC). Then one detached chain
+(`tools/chain08g.zsh`, log `series-G.log`) from 23 Nov 17:08:48 UTC. A is the v0.5
+OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seconds, launch
+to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` and
+`v0.8g-energy.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 Nov 2026, while
+the chain runs:** this section has `N-s331`, `C-v331`, `C-b12k884` and `S-s331`'s PBE
+pair. `S-s331`'s HSE06 pair and the after-chain runs (§1) are still to come.
+
+#### The converged headliners
+
+| System | A (s) | B (s) | Speedup | Per pair | SCF steps |
+| --- | --- | --- | --- | --- | --- |
+| `v331` (107 atoms, O vacancy, Γ, `vasp_gam`) | 4,114.5 ± 6.6 | 3,355.8 ± 4.4 | **1.23×** | 1.227, 1.227, 1.224 | 16 |
+| `b12` (12 atoms, 8×8×4, `vasp_std`) | 52,426.3 ± 466.3 | 20,283.5 ± 67.8 | **2.58×** | 2.563, 2.571, 2.621 | 12 |
+
+Time per SCF step, and after the steps (the forces):
+
+| System | Step, A (s) | Step, B (s) | Step speedup | Forces, A (s) | Forces, B (s) | Forces speedup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `v331` | 241.3 | 196.8 | 1.23× | 248.5 | 202.1 | 1.23× |
+| `b12` | 3,833.5 | 1,535.6 | 2.50× | 6,421.2 | 1,853.3 | 3.47× |
+
+- **Every run reached EDIFF, and A and B took the same number of steps,** so the time to
+  solution compares like for like. §1 projected 1.22× (`v331`, at 20 steps) and about
+  2.5× (`b12`).
+- **The session check:** `b12`'s A runs against T1's 52,056 s (`LOOP+`, v0.6) are +0.13%
+  (1-A), +0.25% (4-A) and +1.74% (5-A, below).
+- **The serving rules held.** Every B run of `v331` served 13,547,502 requests from the
+  selected library, with no fallback, and `b12`'s served none. The fast path served every
+  B run: 1,588,566,084 calls on `v331` and 20,096,778,240 on `b12`.
+- **All six pairs are `CPU A/B consistent`.** TOTEN is equal on `v331` and within 5e-9
+  eV/atom on `b12`, the forces are equal, and the gaps, band edges and moments agree
+  within 1 meV and 0.001 μB. `v331`: gap 0.355 eV, total moment 2.000 μB, the largest Ti
+  moments +0.246, +0.243 and +0.176 μB. `b12`: gap 3.553 eV.
+
+#### `b12`'s run 5-A
+
+5-A took 52,963.7 s, 1.5% over 1-A and 4-A (52,128.7 and 52,186.4 s), so its pair has the
+highest ratio. It ran under `powermetrics` (§1, the addition of 24 Nov). As the host rules
+fix, it is flagged and kept, and nothing is rerun. Its extra 806 s, against 1-A's and
+4-A's mean step (3,812.1 s) and forces (6,409.3 s), splits in two:
+
+- **Steps 1–3, +288 s (3,906.1, 3,935.4 and 3,883.0 s): the Mac was busier.**
+  - **At launch,** the host snapshot shows the highest load of `b12`'s six runs (9.66,
+    against 7.70–8.48), with the aerial wallpaper (`WallpaperAerialsExtension`, 18.5% of
+    a core) and WindowServer running, as when the display is on. 4-A's closing snapshot,
+    just before, also shows the wallpaper.
+  - **In the first two hours,** the whole Mac drew 63.1 and 62.6 W, against 58.6–58.8 W in
+    1-A's and 4-A's. The E cores were two to three times as busy as later in the run, and
+    the P cores at 812–818% against 805–806% later. CPU power rose 0.2 W, so most of the
+    extra power wasn't the CPU.
+- **Steps 4–12, +482 s (1.4% per step), and the forces, +36 s: no cause shows.** The
+  whole Mac drew 58.8–59.1 W, within 1-A's and 4-A's 58.4–60.2 W over the same steps. The
+  P cores ran at 4,056 MHz, thermal
+  pressure stayed Nominal, the battery was at 80% and not charging, and P-core activity
+  matched 6-B's.
+- **6-B, under the same `powermetrics`, was not slower:** 20,209.1 s, 0.5% under 2-B and
+  3-B (1,529.3 s per step against 1,540.4 and 1,537.1 s; forces 1,855.0 s against 1,853.5
+  and 1,851.3 s). So `powermetrics` doesn't slow A and B alike, if it slows either. The
+  after-chain `v331` pair, which runs with it, against `C-v331`'s six runs will show
+  whether it slows A.
+
+#### Energy to solution
+
+The whole Mac, from the battery controller (§1, the addition of 23 Nov). Mean ± SD over
+the runs the logger covered.
+
+| System | Runs with power | A (W) | B (W) | A (kJ) | B (kJ) | Energy ratio | Time ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.23× |
+| `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 2.58× |
+| `s331` PBE | 1-A, 2-B | 68.57 | 68.88 | 278.8 | 270.0 | 1.03× | 1.04× |
+
+- **B takes less energy on every system.**
+- **On `b12`, B draws 33% more power,** so its energy gain (1.94×) is smaller than its time
+  gain (2.58×). On `v331` and `s331`'s PBE the two builds draw within 2.5% of each other,
+  and the two gains are close.
+- **Where B's extra power goes (`powermetrics`, 5-A and 6-B, SCF steps):** the CPU
+  clusters drew 37.2 W on A and 43.0 W on B, about 6 W of the 19 W between their
+  whole-Mac power. The rest is outside what `powermetrics` reports as CPU power. The P
+  cores ran at 4,056 MHz on A and 4,021 MHz on B.
+- **The logger costs no measurable time.** `v331`'s A runs with it took 4,112.1 and
+  4,109.5 s, against 4,122.0 s without it (1-A).
+- **The charger fell back from 28 V to 20 V 13 times:** for 39, 14 and 41 min on 24 Nov
+  and 78 min on 25 Nov, and nine times for about a minute (25–26 Nov). At 20 V it offered
+  54–88 W, at times less than the run drew, and for 2 min on 24 Nov (17:38–17:40 UTC,
+  during 2-B) it supplied nothing. The battery made up the difference, up to 76 W, and
+  the battery term in the mean power accounts for it. No run's time shows it: 2-B (56 min
+  at 20 V) and 3-B (none) took 20,341.9 and 20,299.6 s.
+- **Energy above idle** waits for the idle baseline (§1).
+
+#### `S-s331`'s PBE pair (positions 1 and 2)
+
+| Run | Whole job (s) | SCF steps | Power (W) | Energy (kJ) |
+| --- | --- | --- | --- | --- |
+| `Se-s331-pbe-1-A` | 4,065.4 | 18 | 68.57 | 278.8 |
+| `Se-s331-pbe-2-B` | 3,919.3 | 18 | 68.88 | 270.0 |
+
+- **1.04× (n = 1 each).** Positions 3–6 run after the chain (§1).
+- **Both reached EDIFF, and the pair is `CPU A/B consistent`,** with TOTEN equal
+  (−965.77043242 eV) and the gap (2.111 eV) and band edges equal.
+- **The serving rules held:** 2-B served no request (the selection lists none of
+  `s331`'s grids), and the fast path served no call, as on every PBE run.
+
+#### `N-s331`: ScaLAPACK at 504 bands (untimed)
+
+One B run of `s331`'s PBE single point (3,942.1 s), with three 60 s `sample` windows on 2
+of the 8 ranks, about 10, 21 and 32 min in. ScaLAPACK's share is its outermost frames over
+the main thread's samples.
+
+| Window | Rank 1 | Rank 2 |
+| --- | --- | --- |
+| 1 | 0.14% | 0.14% |
+| 2 | 0.13% | 0.13% |
+| 3 | 0.09% | 0.10% |
+
+- **Under §1's 1% in every window,** almost all in `pzheevx`. So there's no
+  `LSCALAPACK = .FALSE.` pair, as fixed.
+- **The sampler cost 0.6%:** 3,942.1 s against 2-B's 3,919.3 s.
+
+#### How the chain has run so far
+
+- **The blocks' times:** `C-v331` 6.2 h (to 23 Nov 23:22:41 UTC), `C-b12k884` 60.6 h (to
+  26 Nov 11:58:30), `S-s331`'s PBE pair 2.2 h (to 14:11:39). §1 projected 5.9–15.0 h and
+  about 60 h.
+- **Every run so far completed and passed its checks.** None was retried.
+- **The host snapshots:** Spotlight's indexer (`mds_stores`) at 90–180% of a core opens
+  every run but `Cv-v331-1-A` and `Se-s331-pbe-2-B`, as in v0.8e and v0.8f, and
+  `Cv-b12k884-6-B`'s also shows `launchd` at 34%. No closing snapshot shows a process at
+  30% of a core or more.
