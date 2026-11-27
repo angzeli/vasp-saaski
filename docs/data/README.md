@@ -15,9 +15,9 @@ Files are named `<version>-<kind>.tsv`.
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
-| `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a |
+| `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a–v0.8e |
 | `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a |
-| `samples` | one symbol in a sampler dump of a running rank | v0.4, v0.5 |
+| `samples` | one symbol in a sampler dump of a running rank | v0.4–v0.6, v0.8a |
 | `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
 | `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
 
@@ -82,8 +82,15 @@ Also added afterwards (#52), from the census files of the profiled baseline runs
 
 - **`v0.4-census.tsv`:** ZGEMM only, for eight runs: each run's total and its 40 largest
   shapes.
-- **`v0.5-census.tsv`:** one HSE06 fixed-work run: every BLAS operation, its largest
-  shapes and call sites, and the FFT executes and plans.
+- **`v0.5-census.tsv`:** three runs: the HSE06 fixed-work run H1, and the PBE single
+  point A1 and relaxation A8. Each has every BLAS operation, its largest shapes and call
+  sites, and the FFT executes and plans.
+  - **A1 and A8 were added for the manuscript's data request 01.** Their census files
+    hadn't been written. They were made from the runs' rank profiles with v0.5's
+    `vmb_shapes.py profile --top 15`, which reproduces H1's archived census exactly.
+  - **A1's census doesn't reconcile with its first evidence file,** which v0.5a's
+    aggregator marked `INVALID`. Its re-aggregation (`vmb-evidence.v05b.json`) is
+    `COMPLETE` for all 8 ranks.
 - **Seconds are summed over the 8 ranks,** as the census files give them. v0.8c's census
   is rank 0's.
 - Each file's header defines its columns.
@@ -106,6 +113,32 @@ Added afterwards as well (#52). Each file's header defines its columns.
   workload: five runs (one of them the 56-atom Co3O4 cell, one stopped), with their
   ZGEMM census and sampler dumps. `RESULTS-v0.4.md` says these runs are superseded and
   not used; they are here for completeness, apart from the runs it reports.
+
+## The extracts for the manuscript's data request 01
+
+Added for `requests/laptop-data-request-01.md` in angzeli/vasp-saaski-paper (formerly
+`paper/` on the `paper-dev` branch), with the tools and formats above.
+Each file's header defines its columns.
+
+- **`v0.6-samples.tsv`:** the direct link against Accelerate (`v06d-direct2`).
+  - One rank each of three PBE single points (P1, P4, P5) and two HSE06 fixed-work runs
+    (M1, M4).
+  - Which rank isn't recorded: that build has no backend.
+- **`v0.8a-samples.tsv`:** rank 0 of four runs of v0.8a's first night: `g331s` PBE on A
+  and on `v07r`, and `g331g` HSE06 on A and on `v07r`.
+- **`v0.8b-` to `v0.8e-rank-reports.tsv`:** as `v0.8a-rank-reports.tsv`, for every run of
+  each stage that left rank reports.
+  - **Not included:** `P-s331` (stopped), and v0.8d's stock `vasp_gam` runs (`E-…-K`).
+  - **v0.8e so far:** its census run, block 1 and block 2's `s221` PBE runs, as of
+    21 Nov 2026.
+- **How to read the samples:**
+  - **Threads.** Each rank has two threads: the main thread, and PMIx's progress
+    thread, whose samples all end in `kevent` while it sleeps.
+  - **MPI waits** show on the main thread as Open MPI's polling loop (`opal_progress`,
+    `mca_btl_sm_component_progress`), not as `kevent`. The v0.4 and v0.5 headers say
+    otherwise.
+  - **Unnamed lines.** Accelerate (`libBLAS.dylib`) and privately loaded libraries have
+    no symbols. Their lines are kept whole in `symbol`, with `image` empty.
 
 ## The extracts for v0.1–v0.3
 
