@@ -151,6 +151,15 @@ before any run, is in
     flags, and the `compare_runs.py` result.
   - The observables comparisons.
   - The FFT replay medians, with their invocations, weights and criteria.
+- **`docs/data/`: the extracts of the manuscript's data request 01 (#10).**
+  - Sampler extracts of v0.6's direct link (`v0.6-samples.tsv`) and of v0.8a's first
+    night (`v0.8a-samples.tsv`).
+  - Rank reports of v0.8b to v0.8e (`v0.8b-` to `v0.8e-rank-reports.tsv`; v0.8e as of
+    21 Nov 2026).
+  - The censuses of the PBE runs A1 and A8 in `v0.5-census.tsv`.
+
+  They were made on the former `paper-dev` branch, and until now only the manuscript's
+  repository kept them.
 
 ### Changed
 

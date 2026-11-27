@@ -1,0 +1,327 @@
+# v0.6 sampler profiles: one row per symbol, from the "Sort by top of stack" section of macOS
+# `sample` dumps of running VASP ranks, by the workspace tool tools/extract_extras.py (#52).
+# profile: the run's label (docs/data/v0.6-runs.tsv): the direct link against Accelerate
+# (manifest v06d-direct2), PBE single point (P1, P4, P5) and HSE06 fixed work (M1, M4).
+# process: 1, the one rank sampled; which rank is not recorded (the direct link has no rank
+# reports). Each dump has about 3.3 s of samples (3,293-3,416 per thread), taken 18 s after
+# launch for the PBE runs and 15 min after launch for the HSE06 runs (15 Nov 2026).
+# interval: the sampling interval. symbol, image: the function a sample ended in and the
+# binary it is in; Accelerate's libBLAS.dylib and privately loaded libraries have no symbols
+# and are listed by address in symbol, with image empty. samples: how many samples ended
+# there (symbols with fewer than 5 are not listed by the tool). A rank has two threads: the
+# main thread, and PMIx's progress thread, whose samples all end in kevent (idle). Time a
+# rank waits in MPI shows on the main thread as Open MPI's progress loop (opal_progress,
+# mca_btl_sm_component_progress, ...), not as kevent.
+version	profile	process	interval	symbol	image	samples
+v0.6	M1-hse-fw-direct	1	1 millisecond	kevent	libsystem_kernel.dylib	3416
+v0.6	M1-hse-fw-direct	1	1 millisecond	n1_6	libfftw3.3.dylib	260
+v0.6	M1-hse-fw-direct	1	1 millisecond	n1_12	libfftw3.3.dylib	256
+v0.6	M1-hse-fw-direct	1	1 millisecond	racc0mu_hf__	vasp_std_vmb	245
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	234
+v0.6	M1-hse-fw-direct	1	1 millisecond	t2_4	libfftw3.3.dylib	223
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	207
+v0.6	M1-hse-fw-direct	1	1 millisecond	__nonlr_MOD_rpromu_hf	vasp_std_vmb	203
+v0.6	M1-hse-fw-direct	1	1 millisecond	t1_5	libfftw3.3.dylib	145
+v0.6	M1-hse-fw-direct	1	1 millisecond	vhamil_trace_	vasp_std_vmb	136
+v0.6	M1-hse-fw-direct	1	1 millisecond	n1_10	libfftw3.3.dylib	127
+v0.6	M1-hse-fw-direct	1	1 millisecond	apply_gfac_exchange_	vasp_std_vmb	120
+v0.6	M1-hse-fw-direct	1	1 millisecond	t1_6	libfftw3.3.dylib	113
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	101
+v0.6	M1-hse-fw-direct	1	1 millisecond	t1_4	libfftw3.3.dylib	95
+v0.6	M1-hse-fw-direct	1	1 millisecond	pw_charge_trace_mu__	vasp_std_vmb	93
+v0.6	M1-hse-fw-direct	1	1 millisecond	apply	libfftw3.3.dylib	88
+v0.6	M1-hse-fw-direct	1	1 millisecond	t1_2	libfftw3.3.dylib	87
+v0.6	M1-hse-fw-direct	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	49
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5cbe20  [0x1b1351e20]		46
+v0.6	M1-hse-fw-direct	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	42
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0cc  [0x1b12930cc]		23
+v0.6	M1-hse-fw-direct	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	23
+v0.6	M1-hse-fw-direct	1	1 millisecond	apply_dit	libfftw3.3.dylib	19
+v0.6	M1-hse-fw-direct	1	1 millisecond	htab_lookup	libfftw3.3.dylib	18
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331ecc  [0x1b10b7ecc]		16
+v0.6	M1-hse-fw-direct	1	1 millisecond	_free	libsystem_malloc.dylib	14
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x517fc  [0x1b0dd77fc]		13
+v0.6	M1-hse-fw-direct	1	1 millisecond	DYLD-STUB$$memcpy	libfftw3.3.dylib	13
+v0.6	M1-hse-fw-direct	1	1 millisecond	_malloc_zone_malloc	libsystem_malloc.dylib	13
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_tile2d	libfftw3.3.dylib	13
+v0.6	M1-hse-fw-direct	1	1 millisecond	memcpy_loop	libfftw3.3.dylib	13
+v0.6	M1-hse-fw-direct	1	1 millisecond	hinsert	libfftw3.3.dylib	12
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd8  [0x1b1047fd8]		9
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331ec0  [0x1b10b7ec0]		9
+v0.6	M1-hse-fw-direct	1	1 millisecond	rholm_kernel_aux_	vasp_std_vmb	9
+v0.6	M1-hse-fw-direct	1	1 millisecond	<deduplicated_symbol>	libsystem_malloc.dylib	8
+v0.6	M1-hse-fw-direct	1	1 millisecond	__augfast_MOD_calc_dllmm_trans	vasp_std_vmb	8
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_md5INT	libfftw3.3.dylib	8
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d550  [0x1b1293550]		7
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x51788  [0x1b0dd7788]		7
+v0.6	M1-hse-fw-direct	1	1 millisecond	DYLD-STUB$$free	libfftw3.3.dylib	7
+v0.6	M1-hse-fw-direct	1	1 millisecond	apply_buf	libfftw3.3.dylib	7
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x32e7e0  [0x1b10b47e0]		6
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd0  [0x1b1047fd0]		5
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x32e78c  [0x1b10b478c]		5
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331e28  [0x1b10b7e28]		5
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d09c  [0x1b129309c]		5
+v0.6	M1-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0ac  [0x1b12930ac]		5
+v0.6	M1-hse-fw-direct	1	1 millisecond	BLASStateRelease	libBLAS.dylib	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	DYLD-STUB$$malloc	libfftw3.3.dylib	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	__fock_MOD_set_gfac_vkpt	vasp_std_vmb	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	_xzm_free_outlined	libsystem_malloc.dylib	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	_xzm_xzone_free_freelist	libsystem_malloc.dylib	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	fftw_tensor_compress_contiguous	libfftw3.3.dylib	5
+v0.6	M1-hse-fw-direct	1	1 millisecond	mkplan	libfftw3.3.dylib	5
+v0.6	M4-hse-fw-direct	1	1 millisecond	kevent	libsystem_kernel.dylib	3412
+v0.6	M4-hse-fw-direct	1	1 millisecond	t2_4	libfftw3.3.dylib	319
+v0.6	M4-hse-fw-direct	1	1 millisecond	t1_5	libfftw3.3.dylib	305
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	280
+v0.6	M4-hse-fw-direct	1	1 millisecond	n1_6	libfftw3.3.dylib	261
+v0.6	M4-hse-fw-direct	1	1 millisecond	racc0mu_hf__	vasp_std_vmb	249
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	248
+v0.6	M4-hse-fw-direct	1	1 millisecond	n1_12	libfftw3.3.dylib	243
+v0.6	M4-hse-fw-direct	1	1 millisecond	__nonlr_MOD_rpromu_hf	vasp_std_vmb	211
+v0.6	M4-hse-fw-direct	1	1 millisecond	t1_6	libfftw3.3.dylib	141
+v0.6	M4-hse-fw-direct	1	1 millisecond	vhamil_trace_	vasp_std_vmb	116
+v0.6	M4-hse-fw-direct	1	1 millisecond	apply	libfftw3.3.dylib	106
+v0.6	M4-hse-fw-direct	1	1 millisecond	apply_gfac_exchange_	vasp_std_vmb	99
+v0.6	M4-hse-fw-direct	1	1 millisecond	pw_charge_trace_mu__	vasp_std_vmb	93
+v0.6	M4-hse-fw-direct	1	1 millisecond	n1_4	libfftw3.3.dylib	80
+v0.6	M4-hse-fw-direct	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	60
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5cbe20  [0x1b1351e20]		52
+v0.6	M4-hse-fw-direct	1	1 millisecond	htab_lookup	libfftw3.3.dylib	25
+v0.6	M4-hse-fw-direct	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	23
+v0.6	M4-hse-fw-direct	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	23
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331ecc  [0x1b10b7ecc]		22
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0cc  [0x1b12930cc]		21
+v0.6	M4-hse-fw-direct	1	1 millisecond	memcpy_loop	libfftw3.3.dylib	20
+v0.6	M4-hse-fw-direct	1	1 millisecond	<deduplicated_symbol>	libsystem_malloc.dylib	16
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd8  [0x1b1047fd8]		16
+v0.6	M4-hse-fw-direct	1	1 millisecond	apply_dit	libfftw3.3.dylib	16
+v0.6	M4-hse-fw-direct	1	1 millisecond	rholm_kernel_aux_	vasp_std_vmb	16
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x32e78c  [0x1b10b478c]		14
+v0.6	M4-hse-fw-direct	1	1 millisecond	_malloc_zone_malloc	libsystem_malloc.dylib	14
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x51788  [0x1b0dd7788]		13
+v0.6	M4-hse-fw-direct	1	1 millisecond	hinsert	libfftw3.3.dylib	10
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d550  [0x1b1293550]		9
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_tile2d	libfftw3.3.dylib	9
+v0.6	M4-hse-fw-direct	1	1 millisecond	__augfast_MOD_calc_dllmm_trans	vasp_std_vmb	8
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_md5INT	libfftw3.3.dylib	8
+v0.6	M4-hse-fw-direct	1	1 millisecond	_free	libsystem_malloc.dylib	7
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331ec0  [0x1b10b7ec0]		6
+v0.6	M4-hse-fw-direct	1	1 millisecond	DYLD-STUB$$free	libfftw3.3.dylib	6
+v0.6	M4-hse-fw-direct	1	1 millisecond	_isort	libsystem_c.dylib	6
+v0.6	M4-hse-fw-direct	1	1 millisecond	_xzm_free_outlined	libsystem_malloc.dylib	6
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_md5end	libfftw3.3.dylib	6
+v0.6	M4-hse-fw-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x331e28  [0x1b10b7e28]		5
+v0.6	M4-hse-fw-direct	1	1 millisecond	_xzm_xzone_free_freelist	libsystem_malloc.dylib	5
+v0.6	M4-hse-fw-direct	1	1 millisecond	fftw_tensor_md5	libfftw3.3.dylib	5
+v0.6	M4-hse-fw-direct	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	5
+v0.6	M4-hse-fw-direct	1	1 millisecond	really_compress	libfftw3.3.dylib	5
+v0.6	P1-sp-direct	1	1 millisecond	kevent	libsystem_kernel.dylib	3293
+v0.6	P1-sp-direct	1	1 millisecond	t2_10	libfftw3.3.dylib	396
+v0.6	P1-sp-direct	1	1 millisecond	t1_10	libfftw3.3.dylib	220
+v0.6	P1-sp-direct	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	153
+v0.6	P1-sp-direct	1	1 millisecond	n1_3	libfftw3.3.dylib	152
+v0.6	P1-sp-direct	1	1 millisecond	n1_8	libfftw3.3.dylib	127
+v0.6	P1-sp-direct	1	1 millisecond	vhamil_	vasp_std_vmb	125
+v0.6	P1-sp-direct	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	104
+v0.6	P1-sp-direct	1	1 millisecond	fftwav_	vasp_std_vmb	103
+v0.6	P1-sp-direct	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	91
+v0.6	P1-sp-direct	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	82
+v0.6	P1-sp-direct	1	1 millisecond	__nonl_MOD_proj1_	vasp_std_vmb	75
+v0.6	P1-sp-direct	1	1 millisecond	t1_6	libfftw3.3.dylib	74
+v0.6	P1-sp-direct	1	1 millisecond	vnlac0__	vasp_std_vmb	69
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x173790  [0x1b0ef9790]		66
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1558  [0x1b1427558]		66
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1438  [0x1b1427438]		64
+v0.6	P1-sp-direct	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	61
+v0.6	P1-sp-direct	1	1 millisecond	opal_progress	libopen-pal.80.dylib	57
+v0.6	P1-sp-direct	1	1 millisecond	apply	libfftw3.3.dylib	48
+v0.6	P1-sp-direct	1	1 millisecond	n1_5	libfftw3.3.dylib	48
+v0.6	P1-sp-direct	1	1 millisecond	fftw_cpy1d	libfftw3.3.dylib	46
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1628  [0x1b1427628]		44
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d54  [0x1b0dd8d54]		38
+v0.6	P1-sp-direct	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	38
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5ccd0  [0x1b0de2cd0]		37
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd8  [0x1b1047fd8]		31
+v0.6	P1-sp-direct	1	1 millisecond	__hamil_MOD_eccp_	vasp_std_vmb	29
+v0.6	P1-sp-direct	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	28
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0cc  [0x1b12930cc]		27
+v0.6	P1-sp-direct	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	27
+v0.6	P1-sp-direct	1	1 millisecond	DYLD-STUB$$opal_progress	libmpi.40.dylib	17
+v0.6	P1-sp-direct	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	15
+v0.6	P1-sp-direct	1	1 millisecond	cexp	libsystem_m.dylib	14
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0ac  [0x1b12930ac]		12
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d64  [0x1b0dd8d64]		12
+v0.6	P1-sp-direct	1	1 millisecond	htab_lookup	libfftw3.3.dylib	12
+v0.6	P1-sp-direct	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	11
+v0.6	P1-sp-direct	1	1 millisecond	mca_btl_sm_poll_handle_frag	libopen-pal.80.dylib	11
+v0.6	P1-sp-direct	1	1 millisecond	pw_charge_	vasp_std_vmb	11
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x56cf4  [0x1b0ddccf4]		10
+v0.6	P1-sp-direct	1	1 millisecond	__radial_MOD_rad_gga_asph	vasp_std_vmb	10
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33129c  [0x1b10b729c]		9
+v0.6	P1-sp-direct	1	1 millisecond	__hamil_MOD_setup_precond	vasp_std_vmb	9
+v0.6	P1-sp-direct	1	1 millisecond	exp	libsystem_m.dylib	8
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x1737a0  [0x1b0ef97a0]		7
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5cccc  [0x1b0de2ccc]		7
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a153c  [0x1b142753c]		7
+v0.6	P1-sp-direct	1	1 millisecond	__nonl_MOD_phase	vasp_std_vmb	7
+v0.6	P1-sp-direct	1	1 millisecond	apply_dit	libfftw3.3.dylib	7
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2e4ad8  [0x1b106aad8]		6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33ba28  [0x1b10c1a28]		6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x59d94  [0x1b0ddfd94]		6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1440  [0x1b1427440]		6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1630  [0x1b1427630]		6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1974  [0x1b1427974]		6
+v0.6	P1-sp-direct	1	1 millisecond	mca_btl_sm_send	libopen-pal.80.dylib	6
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c419c  [0x1b104a19c]		5
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x57138  [0x1b0ddd138]		5
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5a1b4  [0x1b0de01b4]		5
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1560  [0x1b1427560]		5
+v0.6	P1-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1a18  [0x1b1427a18]		5
+v0.6	P1-sp-direct	1	1 millisecond	_free	libsystem_malloc.dylib	5
+v0.6	P1-sp-direct	1	1 millisecond	apply_buf	libfftw3.3.dylib	5
+v0.6	P1-sp-direct	1	1 millisecond	fexcg_	vasp_std_vmb	5
+v0.6	P1-sp-direct	1	1 millisecond	fftw_md5int	libfftw3.3.dylib	5
+v0.6	P1-sp-direct	1	1 millisecond	opal_progress_events	libopen-pal.80.dylib	5
+v0.6	P4-sp-direct	1	1 millisecond	kevent	libsystem_kernel.dylib	3314
+v0.6	P4-sp-direct	1	1 millisecond	t2_10	libfftw3.3.dylib	248
+v0.6	P4-sp-direct	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	172
+v0.6	P4-sp-direct	1	1 millisecond	t1_10	libfftw3.3.dylib	144
+v0.6	P4-sp-direct	1	1 millisecond	t1_6	libfftw3.3.dylib	139
+v0.6	P4-sp-direct	1	1 millisecond	t2_5	libfftw3.3.dylib	129
+v0.6	P4-sp-direct	1	1 millisecond	fftwav_	vasp_std_vmb	121
+v0.6	P4-sp-direct	1	1 millisecond	n1_5	libfftw3.3.dylib	121
+v0.6	P4-sp-direct	1	1 millisecond	n1_8	libfftw3.3.dylib	121
+v0.6	P4-sp-direct	1	1 millisecond	vhamil_	vasp_std_vmb	116
+v0.6	P4-sp-direct	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	104
+v0.6	P4-sp-direct	1	1 millisecond	__nonl_MOD_proj1_	vasp_std_vmb	93
+v0.6	P4-sp-direct	1	1 millisecond	vnlac0__	vasp_std_vmb	92
+v0.6	P4-sp-direct	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	88
+v0.6	P4-sp-direct	1	1 millisecond	opal_progress	libopen-pal.80.dylib	82
+v0.6	P4-sp-direct	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	77
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1438  [0x1b1427438]		72
+v0.6	P4-sp-direct	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	66
+v0.6	P4-sp-direct	1	1 millisecond	n1_3	libfftw3.3.dylib	60
+v0.6	P4-sp-direct	1	1 millisecond	n1_6	libfftw3.3.dylib	59
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1558  [0x1b1427558]		57
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x173790  [0x1b0ef9790]		56
+v0.6	P4-sp-direct	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	47
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5ccd0  [0x1b0de2cd0]		39
+v0.6	P4-sp-direct	1	1 millisecond	apply	libfftw3.3.dylib	39
+v0.6	P4-sp-direct	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	34
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d54  [0x1b0dd8d54]		32
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1628  [0x1b1427628]		28
+v0.6	P4-sp-direct	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	28
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0cc  [0x1b12930cc]		27
+v0.6	P4-sp-direct	1	1 millisecond	__hamil_MOD_eccp_	vasp_std_vmb	26
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd8  [0x1b1047fd8]		20
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d64  [0x1b0dd8d64]		14
+v0.6	P4-sp-direct	1	1 millisecond	cexp	libsystem_m.dylib	14
+v0.6	P4-sp-direct	1	1 millisecond	fftw_cpy1d	libfftw3.3.dylib	13
+v0.6	P4-sp-direct	1	1 millisecond	DYLD-STUB$$opal_progress	libmpi.40.dylib	12
+v0.6	P4-sp-direct	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	12
+v0.6	P4-sp-direct	1	1 millisecond	mca_btl_sm_poll_handle_frag	libopen-pal.80.dylib	11
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x32ca50  [0x1b10b2a50]		10
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x56cf4  [0x1b0ddccf4]		10
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5cccc  [0x1b0de2ccc]		10
+v0.6	P4-sp-direct	1	1 millisecond	htab_lookup	libfftw3.3.dylib	10
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33129c  [0x1b10b729c]		9
+v0.6	P4-sp-direct	1	1 millisecond	__hamil_MOD_setup_precond	vasp_std_vmb	9
+v0.6	P4-sp-direct	1	1 millisecond	apply_dit	libfftw3.3.dylib	9
+v0.6	P4-sp-direct	1	1 millisecond	pw_charge_	vasp_std_vmb	9
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x1737a0  [0x1b0ef97a0]		8
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a153c  [0x1b142753c]		8
+v0.6	P4-sp-direct	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	8
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x173798  [0x1b0ef9798]		7
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1560  [0x1b1427560]		7
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1a18  [0x1b1427a18]		7
+v0.6	P4-sp-direct	1	1 millisecond	__radial_MOD_rad_gga_asph	vasp_std_vmb	7
+v0.6	P4-sp-direct	1	1 millisecond	apply_buf	libfftw3.3.dylib	7
+v0.6	P4-sp-direct	1	1 millisecond	cos	libsystem_m.dylib	7
+v0.6	P4-sp-direct	1	1 millisecond	fexcg_	vasp_std_vmb	7
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c4234  [0x1b104a234]		6
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d09c  [0x1b129309c]		6
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0bc  [0x1b12930bc]		6
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x571b0  [0x1b0ddd1b0]		6
+v0.6	P4-sp-direct	1	1 millisecond	___chkstk_darwin	libsystem_pthread.dylib	6
+v0.6	P4-sp-direct	1	1 millisecond	<deduplicated_symbol>	libsystem_malloc.dylib	5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x32f560  [0x1b10b5560]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33ba28  [0x1b10c1a28]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0ac  [0x1b12930ac]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x57138  [0x1b0ddd138]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x59dc8  [0x1b0ddfdc8]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1440  [0x1b1427440]		5
+v0.6	P4-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1554  [0x1b1427554]		5
+v0.6	P4-sp-direct	1	1 millisecond	log	libsystem_m.dylib	5
+v0.6	P4-sp-direct	1	1 millisecond	ompi_request_default_wait	libmpi.40.dylib	5
+v0.6	P4-sp-direct	1	1 millisecond	pw_norm_with_metric_	vasp_std_vmb	5
+v0.6	P4-sp-direct	1	1 millisecond	sin	libsystem_m.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	kevent	libsystem_kernel.dylib	3319
+v0.6	P5-sp-direct	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	195
+v0.6	P5-sp-direct	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	189
+v0.6	P5-sp-direct	1	1 millisecond	t1_5	libfftw3.3.dylib	176
+v0.6	P5-sp-direct	1	1 millisecond	n1_6	libfftw3.3.dylib	166
+v0.6	P5-sp-direct	1	1 millisecond	vhamil_	vasp_std_vmb	142
+v0.6	P5-sp-direct	1	1 millisecond	n1_10	libfftw3.3.dylib	141
+v0.6	P5-sp-direct	1	1 millisecond	t2_10	libfftw3.3.dylib	132
+v0.6	P5-sp-direct	1	1 millisecond	fftwav_	vasp_std_vmb	122
+v0.6	P5-sp-direct	1	1 millisecond	t2_5	libfftw3.3.dylib	113
+v0.6	P5-sp-direct	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	101
+v0.6	P5-sp-direct	1	1 millisecond	t1_8	libfftw3.3.dylib	101
+v0.6	P5-sp-direct	1	1 millisecond	__nonl_MOD_proj1_	vasp_std_vmb	85
+v0.6	P5-sp-direct	1	1 millisecond	vnlac0__	vasp_std_vmb	81
+v0.6	P5-sp-direct	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	80
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1438  [0x1b1427438]		79
+v0.6	P5-sp-direct	1	1 millisecond	opal_progress	libopen-pal.80.dylib	75
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1558  [0x1b1427558]		68
+v0.6	P5-sp-direct	1	1 millisecond	n1_8	libfftw3.3.dylib	61
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x173790  [0x1b0ef9790]		56
+v0.6	P5-sp-direct	1	1 millisecond	t1_3	libfftw3.3.dylib	53
+v0.6	P5-sp-direct	1	1 millisecond	apply	libfftw3.3.dylib	42
+v0.6	P5-sp-direct	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	42
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5ccd0  [0x1b0de2cd0]		40
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d54  [0x1b0dd8d54]		38
+v0.6	P5-sp-direct	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	37
+v0.6	P5-sp-direct	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	35
+v0.6	P5-sp-direct	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	34
+v0.6	P5-sp-direct	1	1 millisecond	__hamil_MOD_eccp_	vasp_std_vmb	31
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c1fd8  [0x1b1047fd8]		25
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1628  [0x1b1427628]		24
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0cc  [0x1b12930cc]		21
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x52d64  [0x1b0dd8d64]		13
+v0.6	P5-sp-direct	1	1 millisecond	apply_buf	libfftw3.3.dylib	13
+v0.6	P5-sp-direct	1	1 millisecond	mca_btl_sm_poll_handle_frag	libopen-pal.80.dylib	12
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x56cf4  [0x1b0ddccf4]		11
+v0.6	P5-sp-direct	1	1 millisecond	DYLD-STUB$$opal_progress	libmpi.40.dylib	11
+v0.6	P5-sp-direct	1	1 millisecond	dobatch	libfftw3.3.dylib	11
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x1737a0  [0x1b0ef97a0]		10
+v0.6	P5-sp-direct	1	1 millisecond	apply_dit	libfftw3.3.dylib	10
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x173798  [0x1b0ef9798]		9
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d09c  [0x1b129309c]		9
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a153c  [0x1b142753c]		9
+v0.6	P5-sp-direct	1	1 millisecond	pw_charge_	vasp_std_vmb	9
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33ba28  [0x1b10c1a28]		8
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1560  [0x1b1427560]		8
+v0.6	P5-sp-direct	1	1 millisecond	__radial_MOD_rad_gga_asph	vasp_std_vmb	8
+v0.6	P5-sp-direct	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	8
+v0.6	P5-sp-direct	1	1 millisecond	cexp	libsystem_m.dylib	8
+v0.6	P5-sp-direct	1	1 millisecond	exp	libsystem_m.dylib	8
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1440  [0x1b1427440]		7
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x6a1a18  [0x1b1427a18]		7
+v0.6	P5-sp-direct	1	1 millisecond	__david_MOD_eddav	vasp_std_vmb	7
+v0.6	P5-sp-direct	1	1 millisecond	fexcg_	vasp_std_vmb	7
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x2c4234  [0x1b104a234]		6
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33129c  [0x1b10b729c]		6
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0bc  [0x1b12930bc]		6
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x571b0  [0x1b0ddd1b0]		6
+v0.6	P5-sp-direct	1	1 millisecond	log	libsystem_m.dylib	6
+v0.6	P5-sp-direct	1	1 millisecond	mca_pml_ob1_recv_frag_callback_match	libmpi.40.dylib	6
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x33bd88  [0x1b10c1d88]		5
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x50d0ac  [0x1b12930ac]		5
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0x5a1b4  [0x1b0de01b4]		5
+v0.6	P5-sp-direct	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1b0d86000 + 0xbaa7c  [0x1b0e40a7c]		5
+v0.6	P5-sp-direct	1	1 millisecond	___chkstk_darwin	libsystem_pthread.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	_malloc_zone_malloc	libsystem_malloc.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	cos	libsystem_m.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	htab_lookup	libfftw3.3.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	mca_pml_ob1_isend	libmpi.40.dylib	5
+v0.6	P5-sp-direct	1	1 millisecond	ompi_request_default_wait	libmpi.40.dylib	5
