@@ -2096,8 +2096,9 @@ snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
 OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seconds, launch
 to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` and
 `v0.8g-energy.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 Nov 2026, while
-the chain runs:** this section has `N-s331`, `C-v331`, `C-b12k884` and `S-s331`'s PBE
-pair. `S-s331`'s HSE06 pair and the after-chain runs (§1) are still to come.
+the chain runs** (the phase split added on 28 Nov): this section has `N-s331`, `C-v331`,
+`C-b12k884` and `S-s331`'s PBE pair. `S-s331`'s HSE06 pair and the after-chain runs (§1)
+are still to come.
 
 #### The converged headliners
 
@@ -2125,6 +2126,65 @@ Time per SCF step, and after the steps (the forces):
   eV/atom on `b12`, the forces are equal, and the gaps, band edges and moments agree
   within 1 meV and 0.001 μB. `v331`: gap 0.355 eV, total moment 2.000 μB, the largest Ti
   moments +0.246, +0.243 and +0.176 μB. `b12`: gap 3.553 eV.
+
+#### Why the forces gain more than the steps
+
+**Added 28 Nov 2026.** On `vasp_std`, B's gain after the SCF steps (the forces and the rest
+of the run: `LOOP+` minus the steps) is larger than its gain per step, as §2.4 and §2.5
+noted. On `vasp_gam` the two are the same. v0.8e's HSE06 fixed work, from its output files
+(`docs/data/outputs/v0.8e`, means over the three runs of each build):
+
+| System | Binary | Step speedup | After the steps |
+| --- | --- | --- | --- |
+| `b12` (6×6×4) | `vasp_std` | 2.45× | 3.44× |
+| `c14` | `vasp_std` | 1.89× | 2.44× |
+| `s221` | `vasp_std` | 1.82× | 2.68× |
+| `g331s` | `vasp_std` | 1.60× | 2.35× |
+| `g331g` | `vasp_gam` | 1.22× | 1.23× |
+| `v331` | `vasp_gam` | 1.22× | 1.23× |
+
+The converged runs above show the same: 2.50× and 3.47× on `b12`, 1.23× and 1.23× on
+`v331`. Two measurements explain it.
+
+- **The two phases are different work.** v0.5's `sample` windows on `b12` at 8×8×4, HSE06
+  fixed work on A's libraries (`docs/RESULTS-v0.5.md` §3):
+
+  | Share of the samples | SCF step | Exact-exchange forces |
+  | --- | --- | --- |
+  | DGEMV | 30.4% | 59.2% |
+  | DGEMM | 7.7% | 8.4% |
+  | FFT | 41.8% | 19.2% |
+  | VASP's own code | 15.8% | 10.8% |
+
+  The DGEMV is mostly small calls (324×25 and 324×9) from the PAW kernels of exact
+  exchange (`dllmm_kernel`, `rholm_kernel`): the calls v0.5's Accelerate route and v0.8d's
+  fast path speed up. The force step has twice the steps' DGEMV share and half their FFT
+  share.
+- **The attribution ladder, split by phase.** §2.6's ladder (`c14`, HSE06 fixed work, one
+  run per rung), with each rung's steps and the time after them from its output file
+  (`docs/data/outputs/v0.8f/Fd-c14-hse-<rung>`):
+
+  | Rung | Adds | Step (s) | Gain | After the steps (s) | Gain |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | A | 644.3 | — | 1,110.1 | — |
+  | 2 | v0.6: Accelerate BLAS and the FFTW plan cache | 422.2 | **1.53×** | 522.7 | **2.12×** |
+  | 3 | v0.7: the ArmPL FFT and the ZGEMM shape route | 346.0 | **1.22×** | 470.9 | 1.11× |
+  | 4 | v0.8a: the DGEMV stride route | 345.7 | 1.00× | 471.3 | 1.00× |
+  | 5 | v0.8c: the FFT library chosen per kind and grid | 345.1 | 1.00× | 470.9 | 1.00× |
+  | 6 | v0.8d: the tiny-DGEMV fast path (T) | 338.6 | 1.02× | 454.2 | 1.04× |
+  | | **A to T** | | **1.90×** | | **2.44×** |
+
+  The rungs that change DGEMV and DGEMM (v0.6, which also adds the plan cache, and v0.8d)
+  gain more after the steps, and v0.7's (the ArmPL FFT and the ZGEMM route) more in the
+  steps. With one run per rung, a gain under 1% isn't resolved.
+- **On `vasp_gam`, most of the time is outside the libraries:** 346.1 s of T's 628.6 s on
+  `g331g` (rank 0, §2.5's census) is outside the profiled BLAS and FFT calls, so neither
+  phase gains much.
+- **Not checked:** why the force step issues relatively more of the PAW-kernel work. VASP's
+  source wasn't read for it.
+- **What it means for the headline:** a run's speedup depends on how much of it is forces.
+  Fixed work (2 steps and the forces) weights them heavily, so `b12`'s 2.82× on fixed work
+  (§2.5) is above its converged 2.58×, where the forces are 12% of A's run.
 
 #### `b12`'s run 5-A
 
