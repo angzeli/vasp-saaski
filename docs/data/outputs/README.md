@@ -42,7 +42,7 @@ group sit together.
 | [`v0.8d`](v0.8d/README.md) | 38 | a fast path for the tiny DGEMV calls | `docs/RESULTS-v0.8.md` §2.4 |
 | [`v0.8e`](v0.8e/README.md) | 84 | the series on the final configuration (both blocks), and the two reruns of `b12` PBE | `docs/RESULTS-v0.8.md` §2.5 |
 | [`v0.8f`](v0.8f/README.md) | 62 | the GPU route on the 48- and 108-atom cells, the layout at NCORE 4, r2SCAN, the attribution ladder, and profiles | `docs/RESULTS-v0.8.md` §2.6 |
-| [`v0.8g`](v0.8g/README.md) | 17 | the converged headliners, `s331`'s two pairs and a ScaLAPACK profile; runs are added as they finish | `docs/RESULTS-v0.8.md` §2.7 |
+| [`v0.8g`](v0.8g/README.md) | 21 | the converged headliners, `s331`'s PBE set and HSE06 pair, and a ScaLAPACK profile; runs are added as they finish | `docs/RESULTS-v0.8.md` §2.7 |
 
 Each patch's README explains its own labels. Three things are common to all of them.
 

@@ -2097,8 +2097,9 @@ OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seco
 to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` (the
 runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair), `v0.8g-energy.tsv` and
 `v0.8g-pbe-profile.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov
-2026:** this section has `N-s331` and the whole chain, `C-v331`, `C-b12k884` and both of
-`S-s331`'s pairs. The after-chain runs (§1) are still to come.
+2026:** this section has `N-s331`, the whole chain (`C-v331`, `C-b12k884` and `S-s331`), and
+`s331`'s PBE positions 3–6 from after it. The `v331` profiling pair and the idle baseline
+(§1) are still to come.
 
 #### The converged headliners
 
@@ -2223,7 +2224,7 @@ the runs the logger covered.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.23× |
 | `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 2.58× |
-| `s331` PBE | 1-A, 2-B | 68.57 | 68.88 | 278.8 | 270.0 | 1.03× | 1.04× |
+| `s331` PBE | all six | 68.78 ± 0.23 | 68.52 ± 0.38 | 278.4 ± 1.3 | 270.4 ± 0.5 | 1.03× | 1.03× |
 | `s331` HSE06 | 1-A, 2-B | 54.57 | 69.73 | 6,891.3 | 4,391.0 | **1.57×** | 2.01× |
 
 - **B takes less energy on every system.**
@@ -2251,18 +2252,34 @@ the runs the logger covered.
   run's.
 - **Energy above idle** waits for the idle baseline (§1).
 
-#### `S-s331`'s PBE pair (positions 1 and 2)
+#### `S-s331`'s PBE single point
 
-| Run | Whole job (s) | SCF steps | Power (W) | Energy (kJ) |
+Positions 1 and 2 ran in the chain (26 Nov), and positions 3–6 after it (`tools/pair08g.zsh`,
+28 Nov 18:46–23:13 UTC, §1), with the same case, manifests, timeout and checks.
+
+| A (s) | B (s) | Speedup | Per pair | SCF steps |
 | --- | --- | --- | --- | --- |
-| `Se-s331-pbe-1-A` | 4,065.4 | 18 | 68.57 | 278.8 |
-| `Se-s331-pbe-2-B` | 3,919.3 | 18 | 68.88 | 270.0 |
+| 4,046.9 ± 19.3 | 3,946.4 ± 24.6 | **1.025×** | 1.037, 1.019, 1.020 | 18 |
 
-- **1.04× (n = 1 each).** Positions 3–6 run after the chain (§1).
-- **Both reached EDIFF, and the pair is `CPU A/B consistent`,** with TOTEN equal
-  (−965.77043242 eV) and the gap (2.111 eV) and band edges equal.
-- **The serving rules held:** 2-B served no request (the selection lists none of
-  `s331`'s grids), and the fast path served no call, as on every PBE run.
+The runs: A 4,065.4, 4,027.0 and 4,048.3 s; B 3,919.3, 3,952.8 and 3,967.2 s.
+
+- **All six reached EDIFF in 18 steps, and the three pairs are `CPU A/B consistent`,**
+  with TOTEN equal (−965.77043242 eV), the forces equal, and the gap (2.111 eV) and band
+  edges equal.
+- **1.028× per SCF step** (208.0 s against 202.4 s) and 1.005× after the steps (274.0
+  against 272.6 s). Most of B's time is in the libraries A uses ("Why PBE gains little on
+  the larger cells", below).
+- **Energy:** 278.4 ± 1.3 kJ against 270.4 ± 0.5 kJ, 1.03× less, with the two builds'
+  power within 0.4% (68.78 and 68.52 W).
+- **The serving rules held:** no B run served a request from the selected library (the
+  selection lists none of `s331`'s grids) or a fast-path call, as on every PBE run.
+- **The first pair has the highest ratio** (1.037×, against 1.019× and 1.020×). With a
+  gain this small, run-to-run differences show directly in the ratio: the A runs spread
+  0.9% and the B runs 1.2%.
+- **The host, flagged and kept:** 3-B's opening snapshot shows Photos' `mediaanalysisd`
+  at 110% of a core (it also closed `Se-s331-hse-2-B`) and Contacts'
+  `AddressBookSourceSync` at 100%. 3-B isn't the slowest B run. 6-B ran 41 min at 20 V.
+  The other after-chain snapshots show nothing at 30% of a core or more.
 
 #### `S-s331`'s HSE06 pair
 
@@ -2313,7 +2330,7 @@ the main thread's samples.
 #### Why PBE gains little on the larger cells
 
 **Added 28 Nov 2026.** On PBE, B's gain shrinks with size: 1.39× at 12 atoms (`b12`) and
-1.06× at 48 (`s221`) in v0.8e, and 1.04× on `s331`'s first pair. `N-s331`'s samples
+1.06× at 48 (`s221`) in v0.8e, and 1.025× on `s331` (above). `N-s331`'s samples
 (above) show where B's time goes on `s331`. Each sample is charged to the library call
 VASP made above it, or to VASP's own code when there is none, so the shares add up to
 100% (`docs/data/v0.8g-pbe-profile.tsv`, by `tools/sample_libs.py`). The six files agree
@@ -2338,7 +2355,7 @@ within 1 point; pooled:
     (Ti 0.68 MB, O 0.30 MB) and none of the larger ones.
   - **No ZGEMM falls in the shape route's Accelerate region** (n ≥ 24, m ≥ 32, k ≥ 56),
     so they stay on OpenBLAS too.
-- **So B can gain only on the remaining fifth,** mostly the FFT, which fits the 1.04×.
+- **So B can gain only on the remaining fifth,** mostly the FFT, which fits the 1.025×.
 - **It explains the trend with size:** only on the 12-atom cell do the projector DGEMVs go
   to Accelerate. HSE06 on the same 108-atom cell gains 2.01× (above), because its time is
   in the exchange kernels' DGEMVs, which have stride 2, where OpenBLAS is 10–14× slower

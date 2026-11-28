@@ -19,3 +19,7 @@ b12k884	Cv-b12k884-5-A	b12-k884-hse-conv	A	v06a-off	3	5	52963.743	52960.9073	465
 b12k884	Cv-b12k884-6-B	b12-k884-hse-conv	B	v08d1	3	6	20209.114	20206.1114	18351.0765	12	yes	-132.28535598	8.21	8.55	mds_stores 173.6%; launchd 33.9%		CPU A/B consistent		8.333e-10	0.000e+00	agree
 s331	Se-s331-pbe-1-A	s331-k224-pbe-sp	A	v06a-off	1	1	4065.426	4036.2743	3760.8944	18	yes	-965.77043242	8.55	8.86	mds_stores 179.9%		CPU A/B consistent		0.000e+00	0.000e+00	agree
 s331	Se-s331-pbe-2-B	s331-k224-pbe-sp	B	v08d1	1	2	3919.298	3888.9710	3617.3929	18	yes	-965.77043242	8.86	8.46			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-3-B	s331-k224-pbe-sp	B	v08d1	2	3	3952.805	3921.5857	3648.7213	18	yes	-965.77043242	6.92	8.15	mediaanalysisd 110.1%; AddressBookSourceSync 100.3%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-4-A	s331-k224-pbe-sp	A	v06a-off	2	4	4026.993	3997.8987	3725.2184	18	yes	-965.77043242	8.15	8.52			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-5-A	s331-k224-pbe-sp	A	v06a-off	3	5	4048.280	4018.8962	3745.0796	18	yes	-965.77043242	8.52	8.59			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-6-B	s331-k224-pbe-sp	B	v08d1	3	6	3967.245	3937.1764	3663.7678	18	yes	-965.77043242	8.59	8.19			CPU A/B consistent		0.000e+00	0.000e+00	agree
