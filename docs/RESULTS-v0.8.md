@@ -2095,10 +2095,10 @@ snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
 (`tools/chain08g.zsh`, log `series-G.log`) from 23 Nov 17:08:48 UTC. A is the v0.5
 OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seconds, launch
 to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` (the
-runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair) and `v0.8g-energy.tsv`; output
-files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov 2026:** this section has
-`N-s331` and the whole chain, `C-v331`, `C-b12k884` and both of `S-s331`'s pairs. The
-after-chain runs (§1) are still to come.
+runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair), `v0.8g-energy.tsv` and
+`v0.8g-pbe-profile.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov
+2026:** this section has `N-s331` and the whole chain, `C-v331`, `C-b12k884` and both of
+`S-s331`'s pairs. The after-chain runs (§1) are still to come.
 
 #### The converged headliners
 
@@ -2309,6 +2309,46 @@ the main thread's samples.
 - **Under §1's 1% in every window,** almost all in `pzheevx`. So there's no
   `LSCALAPACK = .FALSE.` pair, as fixed.
 - **The sampler cost 0.6%:** 3,942.1 s against 2-B's 3,919.3 s.
+
+#### Why PBE gains little on the larger cells
+
+**Added 28 Nov 2026.** On PBE, B's gain shrinks with size: 1.39× at 12 atoms (`b12`) and
+1.06× at 48 (`s221`) in v0.8e, and 1.04× on `s331`'s first pair. `N-s331`'s samples
+(above) show where B's time goes on `s331`. Each sample is charged to the library call
+VASP made above it, or to VASP's own code when there is none, so the shares add up to
+100% (`docs/data/v0.8g-pbe-profile.tsv`, by `tools/sample_libs.py`). The six files agree
+within 1 point; pooled:
+
+| Where B's main thread is | Share | Library |
+| --- | --- | --- |
+| DGEMV from `vnlac0` (the nonlocal part of the Hamiltonian) | 41.1% | OpenBLAS |
+| DGEMV from `proj1` (the bands' projections) | 26.7% | OpenBLAS |
+| ZGEMM | 12.0% | OpenBLAS |
+| FFT | 5.5% | ArmPL |
+| MPI and ScaLAPACK | 1.5% | |
+| VASP's own code | 12.3% | |
+| Other | 0.9% | |
+
+- **80% of B's time is in OpenBLAS, the library A uses for the same calls.**
+  - **The DGEMVs are unit-stride, on projector tables over 1 MiB** (Ti 2.7–6.1 MB on the
+    48- and 108-atom cells). The stride route sends these to OpenBLAS (§2.1, #39): sent to
+    Accelerate, they made `g331s` PBE 1.34–1.41× slower, as Accelerate's per-call times
+    spread across the 8 processes and the slowest set the pace. The route's size threshold
+    sends tables up to 1 MiB to Accelerate, which covers every table of the 12-atom cell
+    (Ti 0.68 MB, O 0.30 MB) and none of the larger ones.
+  - **No ZGEMM falls in the shape route's Accelerate region** (n ≥ 24, m ≥ 32, k ≥ 56),
+    so they stay on OpenBLAS too.
+- **So B can gain only on the remaining fifth,** mostly the FFT, which fits the 1.04×.
+- **It explains the trend with size:** only on the 12-atom cell do the projector DGEMVs go
+  to Accelerate. HSE06 on the same 108-atom cell gains 2.01× (above), because its time is
+  in the exchange kernels' DGEMVs, which have stride 2, where OpenBLAS is 10–14× slower
+  than at stride 1 (§2.1), and which go to Accelerate and the fast path.
+- **A limit of choosing a library per call:** where no library on this Mac is faster for
+  a call, as for these DGEMVs, the route keeps the faster one, and the run gains nothing
+  there.
+- **Caveats:** the samples are of B only, one untimed run, 3 windows of 60 s on 2 of the 8
+  ranks, 10–32 min in, so the SCF steps and not the start. A wasn't sampled on `s331`, but
+  it sends all of these calls to OpenBLAS by construction.
 
 #### How the chain ran
 
