@@ -2094,11 +2094,11 @@ snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
 `N-s331` ran first, on its own (23 Nov 14:27–15:32 UTC). Then one detached chain
 (`tools/chain08g.zsh`, log `series-G.log`) from 23 Nov 17:08:48 UTC. A is the v0.5
 OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seconds, launch
-to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` and
-`v0.8g-energy.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 Nov 2026, while
-the chain runs** (the phase split added on 28 Nov): this section has `N-s331`, `C-v331`,
-`C-b12k884` and `S-s331`'s PBE pair. `S-s331`'s HSE06 pair and the after-chain runs (§1)
-are still to come.
+to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` (the
+runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair) and `v0.8g-energy.tsv`; output
+files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov 2026:** this section has
+`N-s331` and the whole chain, `C-v331`, `C-b12k884` and both of `S-s331`'s pairs. The
+after-chain runs (§1) are still to come.
 
 #### The converged headliners
 
@@ -2144,7 +2144,8 @@ noted. On `vasp_gam` the two are the same. v0.8e's HSE06 fixed work, from its ou
 | `v331` | `vasp_gam` | 1.22× | 1.23× |
 
 The converged runs above show the same: 2.50× and 3.47× on `b12`, 1.23× and 1.23× on
-`v331`. Two measurements explain it.
+`v331`. So does `s331`'s HSE06 pair (below): 1.71× per step and 2.55× after. Two
+measurements explain it.
 
 - **The two phases are different work.** v0.5's `sample` windows on `b12` at 8×8×4, HSE06
   fixed work on A's libraries (`docs/RESULTS-v0.5.md` §3):
@@ -2223,23 +2224,31 @@ the runs the logger covered.
 | `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.23× |
 | `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 2.58× |
 | `s331` PBE | 1-A, 2-B | 68.57 | 68.88 | 278.8 | 270.0 | 1.03× | 1.04× |
+| `s331` HSE06 | 1-A, 2-B | 54.57 | 69.73 | 6,891.3 | 4,391.0 | **1.57×** | 2.01× |
 
 - **B takes less energy on every system.**
-- **On `b12`, B draws 33% more power,** so its energy gain (1.94×) is smaller than its time
-  gain (2.58×). On `v331` and `s331`'s PBE the two builds draw within 2.5% of each other,
-  and the two gains are close.
+- **On `b12` and `s331`'s HSE06, B draws 33% and 28% more power,** so its energy gains
+  (1.94× and 1.57×) are smaller than its time gains (2.58× and 2.01×). On `v331` and
+  `s331`'s PBE the two builds draw within 2.5% of each other, and the two gains are close.
 - **Where B's extra power goes (`powermetrics`, 5-A and 6-B, SCF steps):** the CPU
   clusters drew 37.2 W on A and 43.0 W on B, about 6 W of the 19 W between their
   whole-Mac power. The rest is outside what `powermetrics` reports as CPU power. The P
   cores ran at 4,056 MHz on A and 4,021 MHz on B.
 - **The logger costs no measurable time.** `v331`'s A runs with it took 4,112.1 and
   4,109.5 s, against 4,122.0 s without it (1-A).
-- **The charger fell back from 28 V to 20 V 13 times:** for 39, 14 and 41 min on 24 Nov
-  and 78 min on 25 Nov, and nine times for about a minute (25–26 Nov). At 20 V it offered
-  54–88 W, at times less than the run drew, and for 2 min on 24 Nov (17:38–17:40 UTC,
-  during 2-B) it supplied nothing. The battery made up the difference, up to 76 W, and
-  the battery term in the mean power accounts for it. No run's time shows it: 2-B (56 min
-  at 20 V) and 3-B (none) took 20,341.9 and 20,299.6 s.
+- **The charger fell back from 28 V to 20 V 18 times over the chain:** for 39, 14 and 41
+  min on 24 Nov, 78 min on 25 Nov, and 23, 48 and 82 min on 28 Nov (in
+  `Se-s331-hse-2-B`'s forces), and 11 times for about a minute (25–27 Nov). At 20 V it
+  offered 54–88 W, at times less than the run drew, and for 2 min on 24 Nov (17:38–17:40
+  UTC, during `Cv-b12k884-2-B`) it supplied nothing. The battery made up the difference,
+  up to 76 W, and the battery term in the mean power accounts for it. Where a run can be
+  checked against its repeats, its time doesn't show it: `b12`'s 2-B (56 min at 20 V) and
+  3-B (none) took 20,341.9 and 20,299.6 s.
+- **Unplugged:** the user unplugged the Mac for 8 min on 27 Nov (17:44–17:52 UTC, in
+  `Se-s331-hse-1-A`'s forces). While the adapter is disconnected its accumulator stops
+  counting, so its mean covers only the plugged time. `tools/energy08g.py` scales it to the
+  whole run (`unplugged_s` in the data), which changes 1-A's energy by 0.4% and no other
+  run's.
 - **Energy above idle** waits for the idle baseline (§1).
 
 #### `S-s331`'s PBE pair (positions 1 and 2)
@@ -2254,6 +2263,36 @@ the runs the logger covered.
   (−965.77043242 eV) and the gap (2.111 eV) and band edges equal.
 - **The serving rules held:** 2-B served no request (the selection lists none of
   `s331`'s grids), and the fast path served no call, as on every PBE run.
+
+#### `S-s331`'s HSE06 pair
+
+HSE06 fixed work (2 SCF steps and then the forces), restarted from `W-s331`, one run of
+each build.
+
+| Run | Whole job (s) | Per SCF step (s) | After the steps (s) | Power (W) | Energy (kJ) |
+| --- | --- | --- | --- | --- | --- |
+| `Se-s331-hse-1-A` | 126,282.3 | 34,501.0 | 57,250.2 | 54.57 | 6,891.3 |
+| `Se-s331-hse-2-B` | 62,974.4 | 20,229.8 | 22,483.7 | 69.73 | 4,391.0 |
+| **B over A** | **2.01×** | 1.71× | 2.55× | | **1.57×** |
+
+- **2.01× (n = 1 each).** §1 projected 34–44 h for A and 16–21 h for B; they took 35.1 and
+  17.5 h. With v0.8e's fixed work, the gain on HSE06 at fixed chemistry is 2.82× at 12
+  atoms (`b12`), 2.13× at 48 (`s221`) and 2.01× at 108 (`s331`).
+- **The steps repeat closely:** 34,525 and 34,477 s on A, 20,235 and 20,224 s on B.
+- **The pair is `CPU A/B consistent`** (`--fixed-work`): TOTEN within 4.6e-10 eV/atom
+  (−1190.37751250 and −1190.37751245 eV), the forces equal, and the gap (3.754 eV after
+  the two steps) and band edges equal.
+- **The serving rules held:** 2-B served no request from the selected library, with no
+  fallback, and 58,974,676,992 fast-path calls.
+- **The host, flagged and kept:**
+  - **1-A:** the 8 min unplugged (above), in its forces, after which the load rose to about
+    21 for a few minutes. Measured afterwards, the ranks ran at 99.4–99.8% of a core.
+  - **2-B:** macOS background services ran for about 3 min on 28 Nov (09:01–09:04 UTC:
+    Biome and Contacts sync, storage cleanup, Spotlight). The ranks ran at 99.0% of a core
+    for the first 33 s and at 100% over the next 210 s. It fell in the second SCF step,
+    which took 11 s less than the first. 2-B's forces ran 2.5 h at 20 V, and its closing
+    snapshot shows Photos' `mediaanalysisd` at 99.5% of a core.
+  - With one run of each build, the forces can't be checked against a repeat.
 
 #### `N-s331`: ScaLAPACK at 504 bands (untimed)
 
@@ -2271,13 +2310,15 @@ the main thread's samples.
   `LSCALAPACK = .FALSE.` pair, as fixed.
 - **The sampler cost 0.6%:** 3,942.1 s against 2-B's 3,919.3 s.
 
-#### How the chain has run so far
+#### How the chain ran
 
-- **The blocks' times:** `C-v331` 6.2 h (to 23 Nov 23:22:41 UTC), `C-b12k884` 60.6 h (to
-  26 Nov 11:58:30), `S-s331`'s PBE pair 2.2 h (to 14:11:39). §1 projected 5.9–15.0 h and
-  about 60 h.
-- **Every run so far completed and passed its checks.** None was retried.
-- **The host snapshots:** Spotlight's indexer (`mds_stores`) at 90–180% of a core opens
-  every run but `Cv-v331-1-A` and `Se-s331-pbe-2-B`, as in v0.8e and v0.8f, and
-  `Cv-b12k884-6-B`'s also shows `launchd` at 34%. No closing snapshot shows a process at
-  30% of a core or more.
+- **121.6 h, from 23 Nov 17:08:48 to 28 Nov 18:46:24 UTC,** against §1's 120–145 h.
+- **The blocks:** `C-v331` 6.2 h (to 23 Nov 23:22:41), `C-b12k884` 60.6 h (to 26 Nov
+  11:58:30) and `S-s331` 54.8 h (2.2 h for the PBE pair, 52.6 h for the HSE06 pair). §1
+  projected 5.9–15.0 h, about 60 h and 52–68 h.
+- **All 16 runs completed and passed their checks.** None was retried.
+- **The host snapshots:** Spotlight's indexer (`mds_stores`) at 90–180% of a core opens 12
+  of the 16 runs (not `Cv-v331-1-A`, `Se-s331-pbe-2-B` or either HSE06 run), as in v0.8e
+  and v0.8f, and `Cv-b12k884-6-B`'s also shows `launchd` at 34%. Of the closing
+  snapshots, only `Se-s331-hse-2-B`'s shows a process at 30% of a core or more
+  (`mediaanalysisd`, above).

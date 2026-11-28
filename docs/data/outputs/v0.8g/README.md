@@ -1,11 +1,11 @@
 # v0.8g outputs
 
-`OUTCAR` and `OSZICAR` of the 15 runs of v0.8g that have finished, as of 27 Nov 2026,
-while the chain runs: the two converged headliners (23–26 Nov 2026), the first pair of
-`s331`'s PBE single point (26 Nov), and one untimed ScaLAPACK profile (23 Nov). The
-remaining runs are added as they finish. Results:
-[`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.7. Extracts:
-`docs/data/v0.8g-converged.tsv` (times, steps, agreement) and `docs/data/v0.8g-energy.tsv`
+`OUTCAR` and `OSZICAR` of the 17 runs of v0.8g that have finished, as of 28 Nov 2026: the
+chain's 16 runs (23–28 Nov 2026), that is the two converged headliners and `s331`'s two
+pairs, and one untimed ScaLAPACK profile (23 Nov). The after-chain runs are added as they
+finish. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.7. Extracts:
+`docs/data/v0.8g-converged.tsv` (the runs to EDIFF: times, steps, agreement),
+`docs/data/v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair) and `docs/data/v0.8g-energy.tsv`
 (energy to solution).
 
 ## Builds
@@ -22,15 +22,15 @@ remaining runs are added as they finish. Results:
 | --- | --- | --- | --- |
 | `Cv-<system>-<n>-<A\|B>` | HSE06 single point, run to convergence | A B B A A B | the converged headliners: time to solution, launch to exit |
 | `Se-s331-pbe-<n>-<A\|B>` | PBE single point | A B B A A B | `s331`'s PBE pair. The chain ran positions 1 and 2; positions 3 to 6 run after it |
+| `Se-s331-hse-<n>-<A\|B>` | HSE06 fixed work | A B | `s331`'s HSE06 pair: one run of each build, restarted from `W-s331` |
 | `N-s331-pbe-T` | PBE single point | one run | the ScaLAPACK profile at 504 bands: untimed, with `sample` on two of the eight ranks |
 
 - **Pairs:** the speedup's spread comes from the adjacent pairs, runs 1 and 2, 4 and 3,
   5 and 6.
 - **`Cv-b12k884-5-A` and `-6-B`** ran under `powermetrics`. 5-A is flagged in §2.7, not
   dropped.
-- **Still to come:** `Se-s331-hse-1-A` and `-2-B` (the chain's last block),
-  `Se-s331-pbe-3-B` to `-6-B`, and the profiling pair `Pw-v331-1-A` and `-2-B`, which runs
-  under `powermetrics` beside `Cv-v331`.
+- **Still to come, after the chain:** `Se-s331-pbe-3-B` to `-6-B`, and the profiling pair
+  `Pw-v331-1-A` and `-2-B`, which runs under `powermetrics` beside `Cv-v331`.
 
 ## Reading a label
 

@@ -1,19 +1,22 @@
 # v0.8g energy to solution per run, from ~/vasp-runs/v0.8/power-G.tsv (tools/power08g.zsh, one
 # reading every 10 s from 23 Nov 2026 18:53 UTC) by tools/energy08g.py. system_W = adapter_W -
 # battery_mean_W; energy_kJ = system_W x elapsed_s. readings_20V: readings while the charger
-# had fallen back to 20 V. covered: readings within 30 s of the run's start and end.
-label	start_utc	elapsed_s	readings	adapter_W	battery_mean_W	system_W	energy_kJ	readings_20V	covered
-Cv-v331-1-A	2026-11-23T17:08:50Z	4122.044	0						no
-Cv-v331-2-B	2026-11-23T18:17:36Z	3359.915	121						no
-Cv-v331-3-B	2026-11-23T19:13:39Z	3351.154	332	69.21	+0.00	69.21	231.9	0	yes
-Cv-v331-4-A	2026-11-23T20:09:34Z	4112.077	407	67.34	+0.00	67.34	276.9	0	yes
-Cv-v331-5-A	2026-11-23T21:18:10Z	4109.511	407	67.59	+0.00	67.59	277.8	0	yes
-Cv-v331-6-B	2026-11-23T22:26:43Z	3356.363	332	69.13	+0.00	69.13	232.0	0	yes
-Cv-b12k884-1-A	2026-11-23T23:22:43Z	52128.731	5164	57.69	-0.00	57.69	3007.3	220	yes
-Cv-b12k884-2-B	2026-11-24T13:51:35Z	20341.853	2011	77.12	+0.30	76.82	1562.6	336	yes
-Cv-b12k884-3-B	2026-11-24T19:30:40Z	20299.608	2007	76.71	+0.00	76.71	1557.2	0	yes
-Cv-b12k884-4-A	2026-11-25T01:09:02Z	52186.420	5169	58.00	-0.01	58.01	3027.5	475	yes
-Cv-b12k884-5-A	2026-11-25T15:38:52Z	52963.743	5243	58.36	+0.00	58.36	3091.1	0	yes
-Cv-b12k884-6-B	2026-11-26T06:21:39Z	20209.114	1997	77.76	-0.08	77.84	1573.2	6	yes
-Se-s331-pbe-1-A	2026-11-26T11:58:32Z	4065.426	402	68.57	+0.00	68.57	278.8	0	yes
-Se-s331-pbe-2-B	2026-11-26T13:06:20Z	3919.298	387	68.40	-0.48	68.88	270.0	12	yes
+# had fallen back to 20 V, the adapter connected. unplugged_s: time with the adapter disconnected;
+# adapter_W is scaled to the whole run for it. covered: readings within 30 s of the run's start and end.
+label	start_utc	elapsed_s	readings	adapter_W	battery_mean_W	system_W	energy_kJ	readings_20V	unplugged_s	covered
+Cv-v331-1-A	2026-11-23T17:08:50Z	4122.044	0							no
+Cv-v331-2-B	2026-11-23T18:17:36Z	3359.915	121							no
+Cv-v331-3-B	2026-11-23T19:13:39Z	3351.154	332	69.21	+0.00	69.21	231.9	0	0	yes
+Cv-v331-4-A	2026-11-23T20:09:34Z	4112.077	407	67.34	+0.00	67.34	276.9	0	0	yes
+Cv-v331-5-A	2026-11-23T21:18:10Z	4109.511	407	67.59	+0.00	67.59	277.8	0	0	yes
+Cv-v331-6-B	2026-11-23T22:26:43Z	3356.363	332	69.13	+0.00	69.13	232.0	0	0	yes
+Cv-b12k884-1-A	2026-11-23T23:22:43Z	52128.731	5164	57.69	-0.00	57.69	3007.3	220	0	yes
+Cv-b12k884-2-B	2026-11-24T13:51:35Z	20341.853	2011	77.12	+0.30	76.82	1562.6	335	0	yes
+Cv-b12k884-3-B	2026-11-24T19:30:40Z	20299.608	2007	76.71	+0.00	76.71	1557.2	0	0	yes
+Cv-b12k884-4-A	2026-11-25T01:09:02Z	52186.420	5169	58.00	-0.01	58.01	3027.5	475	0	yes
+Cv-b12k884-5-A	2026-11-25T15:38:52Z	52963.743	5243	58.36	+0.00	58.36	3091.1	0	0	yes
+Cv-b12k884-6-B	2026-11-26T06:21:39Z	20209.114	1997	77.76	-0.08	77.84	1573.2	6	0	yes
+Se-s331-pbe-1-A	2026-11-26T11:58:32Z	4065.426	402	68.57	+0.00	68.57	278.8	0	0	yes
+Se-s331-pbe-2-B	2026-11-26T13:06:20Z	3919.298	387	68.40	-0.48	68.88	270.0	12	0	yes
+Se-s331-hse-1-A	2026-11-26T14:11:43Z	126282.323	12526	54.63	+0.06	54.57	6891.3	48	474	yes
+Se-s331-hse-2-B	2026-11-28T01:16:40Z	62974.395	6238	69.74	+0.01	69.73	4391.0	914	0	yes
