@@ -1,0 +1,11 @@
+# v0.8g: where N-s331-pbe-T's main-thread time goes (T, s331 PBE single point, untimed), from
+# three 60 s `sample` windows on 2 of the 8 ranks, about 10, 21 and 32 min in, by the workspace
+# tool tools/sample_libs.py. Each column is a percentage of the file's main-thread samples;
+# a sample counts for the library call VASP made above it, or for vasp_own when there is none.
+window	main_samples	dgemv_openblas_vnlac0_pct	dgemv_openblas_proj1_pct	dgemv_openblas_other_pct	dgemv_accelerate_pct	zgemm_openblas_pct	zgemm_accelerate_pct	fft_pct	mpi_pct	scalapack_pct	vasp_own_pct	other_pct
+window1-pid64746	44220	41.45	26.47	0.00	0.00	11.83	0.00	5.54	1.58	0.14	11.99	1.01
+window1-pid64747	44176	41.42	26.32	0.00	0.00	11.78	0.00	5.54	1.57	0.14	12.28	0.94
+window2-pid64746	44200	40.90	26.68	0.00	0.00	11.91	0.00	5.53	1.51	0.13	12.31	1.02
+window2-pid64747	44175	40.99	26.66	0.00	0.00	11.85	0.00	5.58	1.63	0.13	12.27	0.89
+window3-pid64746	44324	40.84	27.08	0.00	0.00	12.15	0.00	5.49	1.20	0.09	12.44	0.70
+window3-pid64747	44391	40.86	27.18	0.00	0.00	12.18	0.00	5.47	1.12	0.10	12.37	0.71

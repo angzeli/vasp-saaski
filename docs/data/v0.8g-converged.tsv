@@ -1,0 +1,28 @@
+# v0.8g runs to EDIFF: the converged headliners, s331's PBE single points, and the profiling pair
+# Pw-v331 (pair08g.zsh, log series-G-P.log, under powermetrics; not one of C-v331's n = 3) (#30, #65;
+# tools/chain08g.zsh, log series-G.log, order A B B A A B), from ~/vasp-runs/v0.8 by
+# the workspace tool tools/extract08conv.py. elapsed_s: the whole job, launch to exit (the
+# timed measure); loop_plus_s and loop_s: VASP's LOOP+ and the sum of its SCF steps.
+# converged: the run ended by reaching EDIFF. compare_runs and observables: A against B
+# within the pair (runs 1/2, 4/3, 5/6); both runs of a pair carry the result.
+system	label	case	condition	manifest	pair	position	elapsed_s	loop_plus_s	loop_s	scf_steps	converged	toten_eV	load1_before	load1_after	busy_before	busy_after	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	observables
+v331	Cv-v331-1-A	v331-hse-conv	A	v08g-off	1	1	4122.044	4117.1797	3869.1515	16	yes	-1178.95644348	1.75	8.54			CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Cv-v331-2-B	v331-hse-conv	B	v08d1g	1	2	3359.915	3354.5578	3152.3673	16	yes	-1178.95644348	8.54	8.80	mds_stores 89.7%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Cv-v331-3-B	v331-hse-conv	B	v08d1g	2	3	3351.154	3345.8691	3144.0605	16	yes	-1178.95644348	8.80	9.30	mds_stores 98.7%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Cv-v331-4-A	v331-hse-conv	A	v08g-off	2	4	4112.077	4107.2961	3858.3874	16	yes	-1178.95644348	9.30	8.31	mds_stores 91.0%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Cv-v331-5-A	v331-hse-conv	A	v08g-off	3	5	4109.511	4104.7700	3856.0767	16	yes	-1178.95644348	7.81	8.67	mds_stores 98.9%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Cv-v331-6-B	v331-hse-conv	B	v08d1g	3	6	3356.363	3351.0614	3148.7226	16	yes	-1178.95644348	8.13	8.37	mds_stores 97.3%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+b12k884	Cv-b12k884-1-A	b12-k884-hse-conv	A	v06a-off	1	1	52128.731	52125.9352	45729.8387	12	yes	-132.28535602	7.70	8.41	mds_stores 98.9%		CPU A/B consistent		5.000e-09	0.000e+00	agree
+b12k884	Cv-b12k884-2-B	b12-k884-hse-conv	B	v08d1	1	2	20341.853	20338.8913	18485.3724	12	yes	-132.28535608	8.41	8.48	mds_stores 167.9%		CPU A/B consistent		5.000e-09	0.000e+00	agree
+b12k884	Cv-b12k884-3-B	b12-k884-hse-conv	B	v08d1	2	3	20299.608	20296.6944	18445.3802	12	yes	-132.28535590	8.48	8.38	mds_stores 162.3%		CPU A/B consistent		4.167e-09	0.000e+00	agree
+b12k884	Cv-b12k884-4-A	b12-k884-hse-conv	A	v06a-off	2	4	52186.420	52183.5856	45761.0801	12	yes	-132.28535595	8.38	10.24	mds_stores 173.8%		CPU A/B consistent		4.167e-09	0.000e+00	agree
+b12k884	Cv-b12k884-5-A	b12-k884-hse-conv	A	v06a-off	3	5	52963.743	52960.9073	46515.9634	12	yes	-132.28535599	9.66	8.21	mds_stores 163.8%		CPU A/B consistent		8.333e-10	0.000e+00	agree
+b12k884	Cv-b12k884-6-B	b12-k884-hse-conv	B	v08d1	3	6	20209.114	20206.1114	18351.0765	12	yes	-132.28535598	8.21	8.55	mds_stores 173.6%; launchd 33.9%		CPU A/B consistent		8.333e-10	0.000e+00	agree
+s331	Se-s331-pbe-1-A	s331-k224-pbe-sp	A	v06a-off	1	1	4065.426	4036.2743	3760.8944	18	yes	-965.77043242	8.55	8.86	mds_stores 179.9%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-2-B	s331-k224-pbe-sp	B	v08d1	1	2	3919.298	3888.9710	3617.3929	18	yes	-965.77043242	8.86	8.46			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-3-B	s331-k224-pbe-sp	B	v08d1	2	3	3952.805	3921.5857	3648.7213	18	yes	-965.77043242	6.92	8.15	mediaanalysisd 110.1%; AddressBookSourceSync 100.3%		CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-4-A	s331-k224-pbe-sp	A	v06a-off	2	4	4026.993	3997.8987	3725.2184	18	yes	-965.77043242	8.15	8.52			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-5-A	s331-k224-pbe-sp	A	v06a-off	3	5	4048.280	4018.8962	3745.0796	18	yes	-965.77043242	8.52	8.59			CPU A/B consistent		0.000e+00	0.000e+00	agree
+s331	Se-s331-pbe-6-B	s331-k224-pbe-sp	B	v08d1	3	6	3967.245	3937.1764	3663.7678	18	yes	-965.77043242	8.59	8.19			CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Pw-v331-1-A	v331-hse-conv	A	v08g-off	1	1	4108.837	4104.0979	3855.1246	16	yes	-1178.95644348	8.19	8.32			CPU A/B consistent		0.000e+00	0.000e+00	agree
+v331	Pw-v331-2-B	v331-hse-conv	B	v08d1g	1	2	3345.816	3340.4689	3138.8415	16	yes	-1178.95644348	8.32	8.78	mds_stores 98.0%		CPU A/B consistent		0.000e+00	0.000e+00	agree

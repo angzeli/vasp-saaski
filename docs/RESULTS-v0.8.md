@@ -1,12 +1,12 @@
 # v0.8 results: the material series on the MacBook
 
-**Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
-19 Nov 2026), v0.8d (§2.4, 20 Nov 2026) and v0.8e (§2.5, 22 Nov 2026) complete. v0.8e, the
-series, ran its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again
-on a quiet host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov
-2026, with the converged headliners (#30). v0.8f's runs are done (§2.6; 55 runs and six
-profiles, 22–23 Nov 2026; #61, PR #64), and v0.8g, the last stage, follows it (#65).** The
-plan and every amendment below were fixed before the runs they govern. Tracking: #31.
+**Status: complete, released as v0.8.0.** Stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2,
+19 Nov 2026), v0.8c (§2.3, 19 Nov 2026), v0.8d (§2.4, 20 Nov 2026), v0.8e (§2.5, 22 Nov
+2026), v0.8f (§2.6, 23 Nov 2026) and v0.8g (§2.7, 23–29 Nov 2026). v0.8e, the series, ran
+its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again on a quiet
+host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov 2026, with the
+converged headliners (#30). **§3 is the summary of v0.8.** The plan and
+every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
 18 Nov 2026; v0.8c and v0.8d added 19 Nov 2026; v0.8f added 21 Nov 2026; v0.8g added
@@ -20,7 +20,7 @@ plan and every amendment below were fixed before the runs they govern. Tracking:
 | v0.8d | A fast path for the tiny DGEMV calls of the exchange augmentation, and three checks of the setup | #48; code and plan in PR #49, results in PR #50 |
 | v0.8e | The complete series on the final configuration (#27–#29) | #44, PR #51 |
 | v0.8f | The GPU route on the 48- and 108-atom cells, a check of the layout at NCORE 4, r2SCAN on four systems, and an attribution ladder from A to T | #61, PR #64 |
-| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65 |
+| v0.8g | The converged headliners (#30), `s331`'s pair, the v0.8 summary, and the v0.8.0 release | #65, PR #67 |
 
 **Added 21 Nov 2026: v0.8f (#61).** It runs after v0.8e's remaining runs, and neither of
 its checks can change T. The v0.8.0 release moves to its end, so the tag in §1's list for
@@ -869,6 +869,112 @@ against PBE, after the chain.** Asked for by the user. Untimed, not a gate.
   differs from T's, and its runs are labelled `Tf` for that.
 - **Reported:** each run's time split by library call (FFT, ZGEMM, DGEMV, DGEMM) from
   rank 0's profile, beside its functional's T over A in the series and v0.8f.
+
+**Amended 23 Nov 2026, stage v0.8g, before any of its runs: its plan, the costs
+re-projected, and the chain.** Agreed with the user on 23 Nov 2026: the headliners `b12`
+at 8×8×4 and `v331` (the v0.8g note at the top), and `s331`'s pair on PBE and HSE06.
+Tracking: #65; PR #67.
+
+- **One detached chain** (`tools/chain08g.zsh`, log `series-G.log`), in this order, so
+  that the headline doesn't wait on `s331`:
+  1. **`C-v331`:** six HSE06 runs of `v331` to convergence, A B B A A B, `vasp_gam`,
+     restarted from `W-v331`. Labels `Cv-v331-<i>-<A|B>`.
+  2. **`C-b12k884`:** six HSE06 runs of `b12` at 8×8×4 to convergence, A B B A A B,
+     `vasp_std`, restarted from `W-b12k884`. The inputs are v0.6's T1/T2 case, copied
+     unchanged (`b12-k884-hse-conv`). They keep T1's `LWAVE`, `LCHARG` and
+     `LVHAR = .TRUE.`, unlike the series' cases, so that A's runs repeat T1.
+  3. **`S-s331`:** `s331`'s pair, moved from v0.8e. The PBE single point, A then B, then
+     HSE06 fixed work, A then B, restarted from `W-s331`. Labels
+     `Se-s331-<pbe|hse>-<1-A|2-B>`, the first two positions of the series' order.
+  4. **`N-s331`:** untimed. One T run of `s331`'s PBE single point with macOS `sample`
+     windows on 2 of the 8 ranks (three of 60 s, about 10, 21 and 32 min in), for §1's
+     census item: ScaLAPACK's share at 504 bands. It runs after the timed runs so that
+     none of them is disturbed. An `LSCALAPACK = .FALSE.` pair is considered only if the
+     share is above 1%, as fixed, and isn't part of this chain.
+     **Changed 23 Nov 2026, by the user, before the chain started:** `N-s331` runs
+     first, on its own (log `series-G-N.log`), and the chain then runs steps 1–3. It is
+     untimed and no other run is going, so no timed run is disturbed either way.
+- **The converged runs** follow #30's setup:
+  - **The measure** is whole-job wall time, launch to exit (the runner's `elapsed_s`),
+    with `LOOP+` beside it. The PBE precursor is reported separately.
+  - **A and B restart from the same WAVECAR.** EDIFF 1e-6, NELM 100.
+  - **A run must end by reaching EDIFF.** One that runs out of steps stops its system.
+  - **Step counts:** A and B are expected to take the same number of SCF steps. If they
+    don't, all six runs are reported as measured, with the time per SCF step beside the
+    time to solution, and nothing is rerun.
+- **Every run** must complete and declare its configuration, as v0.8e's runs do. On T:
+  the selected library serves requests on `v331`, and none on `b12` and `s331` (the
+  selection lists none of their grids); every T HSE06 run shows calls served by the fast
+  path. A run that fails stops its own step, and the next step runs. No retries.
+- **Agreement:** every A/B pair (runs 1/2, 4/3, 5/6, and `s331`'s two pairs) is
+  `CPU A/B consistent` by `compare_runs.py` (`--fixed-work` for `s331`'s HSE06 runs),
+  and the observables agree within 1 meV and 0.001 μB: the gaps and band edges, and for
+  `v331` the total moment and the Ti site moments.
+- **The session check:** `b12`'s A runs against T1's 52,056 s (`LOOP+`, v0.6).
+- **Costs,** re-projected from v0.8e's runs, each split into its SCF steps and its forces:
+
+  | Step | A per run | T per run | Runs | Machine time |
+  | --- | --- | --- | --- | --- |
+  | `C-v331` | 3,900–9,900 s | 3,200–8,100 s | 6 | 5.9–15.0 h |
+  | `C-b12k884` | 52,056 s (T1, measured) | about 20,500 s | 6 | about 60 h |
+  | `S-s331` | PBE about 1.2 h; HSE06 34–44 h | PBE about 1.1 h; HSE06 16–21 h | 4 | 52–68 h |
+  | `N-s331` | — | about 1.1 h | 1 | about 1.1 h |
+  | **Total** | | | 17 | **about 120–145 h (5–6 days)** |
+
+  - **`v331`:** 15–40 SCF steps, at v0.8e's 241 s (A) and 198 s (T) per step, plus 248 s
+    and 202 s for the forces. About 1.22× at 20 steps.
+  - **`b12` at 8×8×4:** v0.8e's T over A on the 6×6×4 cell (2.45× per SCF step, 3.44× on
+    the forces), applied to T1's 12 steps of 3,806 s and its 6,388 s of forces. About
+    2.5×.
+  - **`s331`:** §2.2's projection from the stopped probe (6–8 h per SCF step and 7–9 h of
+    forces on R), scaled by `s221`'s measured T over R (0.83 per step, 0.85 on the
+    forces), and A by `s221`'s A over T (1.82 per step, 2.68 on the forces).
+- **Timeouts** only stop a hung run, at about twice the projected A run: `v331`
+  21,600 s, `b12` 108,000 s (twice T1), `s331` 10,800 s (PBE) and 324,000 s (HSE06).
+- **The runner's preflight** passed for all 17 launches on 23 Nov 2026
+  (`DRY=1 tools/chain08g.zsh`), with manifests, inputs and restart donors checked. The
+  sampler was tested on stand-in processes.
+- **Host:** the series' rules. The Mac stays on AC with the lid open, and nothing writes
+  to the repository or the workspace while the chain runs, so the write-up waits for it.
+- **After the runs:** the extracts and output files; §2.7 (v0.8g) and the v0.8 summary
+  (speedup against size, functional and code path, with spread, and the agreement
+  tables); the README, CHANGELOG and #10; then the v0.8.0 release.
+
+**Added 23 Nov 2026, by the user, during `Cv-v331-2-B`: energy to solution.** A
+measure beside the time, not a gate.
+- **The logger** (`tools/power08g.zsh`, detached, no root) appends one reading every
+  10 s to `power-G.tsv` from 18:53:16 UTC: the Mac's battery controller (`ioreg`,
+  `AppleSmartBattery`), with the adapter's power and its accumulators, the battery's
+  power, the supply voltage, and how many VASP ranks are running. It doesn't touch VASP.
+- **Energy to solution** is the whole Mac's mean power over the run times the whole-job
+  time. The mean power is the adapter's, from its accumulators, minus the battery's (the
+  battery supplies the Mac when the charger gives less than it draws). Runs that started
+  before the logger (`Cv-v331-1-A` and `-2-B`) have none.
+- **Energy above idle** subtracts an idle baseline, measured after the runs (below).
+
+**Added 24 Nov 2026, by the user, before `Cv-b12k884-5-A`: CPU-cluster power on two
+pairs.** `pm08g.zsh`, started by the user as root on 25 Nov at 09:54 UTC, runs
+`powermetrics` (samplers `cpu_power`, `gpu_power` and `thermal`, every 10 s) over
+`Cv-b12k884-5-A` and `-6-B` (`pm-G.txt`), then over the after-chain `v331` pair and the
+idle baseline (`pm-G-P.txt`). It shows where B's extra power goes. Its cost to the runs
+wasn't measured beforehand; §2.7 reports what the runs show. A second copy, started at
+the same time by mistake, was stopped by the user before it sampled.
+
+**Added 24 and 25 Nov 2026, by the user, before any of their runs: the after-chain
+runs.** `pair08g.zsh` (detached, log `series-G-P.log`) waits for the chain to end, then
+runs, never retried:
+- **`Se-s331-pbe-3-B`, `-4-A`, `-5-A` and `-6-B`** (25 Nov): positions 3–6 of A B B A A
+  B, so that `s331`'s PBE single point has n = 3 per condition. They're launched as the
+  chain launches positions 1 and 2, with the same case, manifests, timeout and checks,
+  and only if both of those passed. The first version of the script (24 Nov), without
+  them, was stopped before it ran anything (`pair08g.v1.zsh`).
+- **`Pw-v331-1-A` and `-2-B`** (24 Nov): `v331`'s converged run, A then B, as
+  `C-v331`'s, with `powermetrics`. A profiling pair, reported beside `C-v331`, not one of
+  its n = 3.
+- **The idle baseline:** 2,400 s with no VASP running. The baseline is the mean power of
+  its last 1,800 s.
+- **Power readings:** it appends them to `power-G.tsv` itself, as the chain's logger
+  stops with the chain.
 
 ## 2. Results
 
@@ -1981,3 +2087,451 @@ snapshot, and are flagged in `v0.8f-runs.tsv`. None is dropped.
 - **The hand-over** (`tools/handover08f.zsh`, detached) waited for the chain to exit and
   started the profiles 5 s later. That was before its 08:30 UTC cut-off, so all six ran.
   It ended at 06:38:58 UTC, and nothing was queued after it.
+
+### 2.7 v0.8g (from 23 Nov 2026)
+
+`N-s331` ran first, on its own (23 Nov 14:27–15:32 UTC). Then one detached chain
+(`tools/chain08g.zsh`, log `series-G.log`) from 23 Nov 17:08:48 UTC. A is the v0.5
+OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seconds, launch
+to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` (the
+runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair), `v0.8g-energy.tsv` and
+`v0.8g-pbe-profile.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov
+2026:** this section has every v0.8g run: `N-s331`, the chain (`C-v331`, `C-b12k884` and
+`S-s331`) and the after-chain runs (`s331`'s PBE positions 3–6, the `v331` profiling pair
+and the idle baseline), which ended on 29 Nov at 01:57:43 UTC.
+
+#### The converged headliners
+
+| System | A (s) | B (s) | Speedup | Per pair | SCF steps |
+| --- | --- | --- | --- | --- | --- |
+| `v331` (107 atoms, O vacancy, Γ, `vasp_gam`) | 4,114.5 ± 6.6 | 3,355.8 ± 4.4 | **1.23×** | 1.227, 1.227, 1.224 | 16 |
+| `b12` (12 atoms, 8×8×4, `vasp_std`) | 52,426.3 ± 466.3 | 20,283.5 ± 67.8 | **2.58×** | 2.563, 2.571, 2.621 | 12 |
+
+Time per SCF step, and after the steps (the forces):
+
+| System | Step, A (s) | Step, B (s) | Step speedup | Forces, A (s) | Forces, B (s) | Forces speedup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `v331` | 241.3 | 196.8 | 1.23× | 248.5 | 202.1 | 1.23× |
+| `b12` | 3,833.5 | 1,535.6 | 2.50× | 6,421.2 | 1,853.3 | 3.47× |
+
+- **Every run reached EDIFF, and A and B took the same number of steps,** so the time to
+  solution compares like for like. §1 projected 1.22× (`v331`, at 20 steps) and about
+  2.5× (`b12`).
+- **The session check:** `b12`'s A runs against T1's 52,056 s (`LOOP+`, v0.6) are +0.13%
+  (1-A), +0.25% (4-A) and +1.74% (5-A, below).
+- **The serving rules held.** Every B run of `v331` served 13,547,502 requests from the
+  selected library, with no fallback, and `b12`'s served none. The fast path served every
+  B run: 1,588,566,084 calls on `v331` and 20,096,778,240 on `b12`.
+- **All six pairs are `CPU A/B consistent`.** TOTEN is equal on `v331` and within 5e-9
+  eV/atom on `b12`, the forces are equal, and the gaps, band edges and moments agree
+  within 1 meV and 0.001 μB. `v331`: gap 0.355 eV, total moment 2.000 μB, the largest Ti
+  moments +0.246, +0.243 and +0.176 μB. `b12`: gap 3.553 eV.
+
+#### Why the forces gain more than the steps
+
+**Added 28 Nov 2026.** On `vasp_std`, B's gain after the SCF steps (the forces and the rest
+of the run: `LOOP+` minus the steps) is larger than its gain per step, as §2.4 and §2.5
+noted. On `vasp_gam` the two are the same. v0.8e's HSE06 fixed work, from its output files
+(`docs/data/outputs/v0.8e`, means over the three runs of each build):
+
+| System | Binary | Step speedup | After the steps |
+| --- | --- | --- | --- |
+| `b12` (6×6×4) | `vasp_std` | 2.45× | 3.44× |
+| `c14` | `vasp_std` | 1.89× | 2.44× |
+| `s221` | `vasp_std` | 1.82× | 2.68× |
+| `g331s` | `vasp_std` | 1.60× | 2.35× |
+| `g331g` | `vasp_gam` | 1.22× | 1.23× |
+| `v331` | `vasp_gam` | 1.22× | 1.23× |
+
+The converged runs above show the same: 2.50× and 3.47× on `b12`, 1.23× and 1.23× on
+`v331`. So does `s331`'s HSE06 pair (below): 1.71× per step and 2.55× after. Two
+measurements explain it.
+
+- **The two phases are different work.** v0.5's `sample` windows on `b12` at 8×8×4, HSE06
+  fixed work on A's libraries (`docs/RESULTS-v0.5.md` §3):
+
+  | Share of the samples | SCF step | Exact-exchange forces |
+  | --- | --- | --- |
+  | DGEMV | 30.4% | 59.2% |
+  | DGEMM | 7.7% | 8.4% |
+  | FFT | 41.8% | 19.2% |
+  | VASP's own code | 15.8% | 10.8% |
+
+  The DGEMV is mostly small calls (324×25 and 324×9) from the PAW kernels of exact
+  exchange (`dllmm_kernel`, `rholm_kernel`): the calls v0.5's Accelerate route and v0.8d's
+  fast path speed up. The force step has twice the steps' DGEMV share and half their FFT
+  share.
+- **The attribution ladder, split by phase.** §2.6's ladder (`c14`, HSE06 fixed work, one
+  run per rung), with each rung's steps and the time after them from its output file
+  (`docs/data/outputs/v0.8f/Fd-c14-hse-<rung>`):
+
+  | Rung | Adds | Step (s) | Gain | After the steps (s) | Gain |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | A | 644.3 | — | 1,110.1 | — |
+  | 2 | v0.6: Accelerate BLAS and the FFTW plan cache | 422.2 | **1.53×** | 522.7 | **2.12×** |
+  | 3 | v0.7: the ArmPL FFT and the ZGEMM shape route | 346.0 | **1.22×** | 470.9 | 1.11× |
+  | 4 | v0.8a: the DGEMV stride route | 345.7 | 1.00× | 471.3 | 1.00× |
+  | 5 | v0.8c: the FFT library chosen per kind and grid | 345.1 | 1.00× | 470.9 | 1.00× |
+  | 6 | v0.8d: the tiny-DGEMV fast path (T) | 338.6 | 1.02× | 454.2 | 1.04× |
+  | | **A to T** | | **1.90×** | | **2.44×** |
+
+  The rungs that change DGEMV and DGEMM (v0.6, which also adds the plan cache, and v0.8d)
+  gain more after the steps, and v0.7's (the ArmPL FFT and the ZGEMM route) more in the
+  steps. With one run per rung, a gain under 1% isn't resolved.
+- **On `vasp_gam`, most of the time is outside the libraries:** 346.1 s of T's 628.6 s on
+  `g331g` (rank 0, §2.5's census) is outside the profiled BLAS and FFT calls, so neither
+  phase gains much.
+- **Not checked:** why the force step issues relatively more of the PAW-kernel work. VASP's
+  source wasn't read for it.
+- **What it means for the headline:** a run's speedup depends on how much of it is forces.
+  Fixed work (2 steps and the forces) weights them heavily, so `b12`'s 2.82× on fixed work
+  (§2.5) is above its converged 2.58×, where the forces are 12% of A's run.
+
+#### `b12`'s run 5-A
+
+5-A took 52,963.7 s, 1.5% over 1-A and 4-A (52,128.7 and 52,186.4 s), so its pair has the
+highest ratio. It ran under `powermetrics` (§1, the addition of 24 Nov). As the host rules
+fix, it is flagged and kept, and nothing is rerun. Its extra 806 s, against 1-A's and
+4-A's mean step (3,812.1 s) and forces (6,409.3 s), splits in two:
+
+- **Steps 1–3, +288 s (3,906.1, 3,935.4 and 3,883.0 s): the Mac was busier.**
+  - **At launch,** the host snapshot shows the highest load of `b12`'s six runs (9.66,
+    against 7.70–8.48), with the aerial wallpaper (`WallpaperAerialsExtension`, 18.5% of
+    a core) and WindowServer running, as when the display is on. 4-A's closing snapshot,
+    just before, also shows the wallpaper.
+  - **In the first two hours,** the whole Mac drew 63.1 and 62.6 W, against 58.6–58.8 W in
+    1-A's and 4-A's. The E cores were two to three times as busy as later in the run, and
+    the P cores at 812–818% against 805–806% later. CPU power rose 0.2 W, so most of the
+    extra power wasn't the CPU.
+- **Steps 4–12, +482 s (1.4% per step), and the forces, +36 s: no cause shows.** The
+  whole Mac drew 58.8–59.1 W, within 1-A's and 4-A's 58.4–60.2 W over the same steps. The
+  P cores ran at 4,056 MHz, thermal
+  pressure stayed Nominal, the battery was at 80% and not charging, and P-core activity
+  matched 6-B's.
+- **6-B, under the same `powermetrics`, was not slower:** 20,209.1 s, 0.5% under 2-B and
+  3-B (1,529.3 s per step against 1,540.4 and 1,537.1 s; forces 1,855.0 s against 1,853.5
+  and 1,851.3 s). So `powermetrics` doesn't slow A and B alike, if it slows either.
+- **On `v331` it slowed neither build:** the after-chain profiling pair, under
+  `powermetrics`, has each build's fastest run (below, "`P-v331`"). So it is unlikely to
+  explain 5-A. That pair is a 1-hour `vasp_gam` run and 5-A a 14.7-hour `vasp_std` one, so
+  an effect that only appears in long runs isn't ruled out.
+
+#### Energy to solution
+
+The whole Mac, from the battery controller (§1, the addition of 23 Nov). Mean ± SD over
+the runs the logger covered.
+
+| System | Runs with power | A (W) | B (W) | A (kJ) | B (kJ) | Energy ratio | Above idle | Time ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.19× | 1.23× |
+| `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 1.92× | 2.58× |
+| `s331` PBE | all six | 68.78 ± 0.23 | 68.52 ± 0.38 | 278.4 ± 1.3 | 270.4 ± 0.5 | 1.03× | 1.03× | 1.03× |
+| `s331` HSE06 | 1-A, 2-B | 54.57 | 69.73 | 6,891.3 | 4,391.0 | **1.57×** | 1.55× | 2.01× |
+
+"Above idle" is the ratio of the energies above the idle baseline, 3.12 W (below), which
+are `energy_above_idle_kJ` in the data.
+
+- **B takes less energy on every system.**
+- **On `b12` and `s331`'s HSE06, B draws 33% and 28% more power,** so its energy gains
+  (1.94× and 1.57×) are smaller than its time gains (2.58× and 2.01×). On `v331` and
+  `s331`'s PBE the two builds draw within 2.5% of each other, and the two gains are close.
+- **Where B's extra power goes (`powermetrics`, SCF steps):**
+  - **`b12` (5-A and 6-B):** the CPU clusters drew 37.2 W on A and 43.0 W on B, about 6 W
+    of the 19 W between their whole-Mac power. The P cores ran at 4,056 MHz on A and
+    4,021 MHz on B.
+  - **`v331` (the profiling pair):** 40.3 W on A and 38.2 W on B, with the P cores at
+    4,056 MHz on both, while the whole Mac drew 1.8 W more on B (66.54 and 68.33 W over
+    the runs).
+  - **On both, most of B's extra power is outside what `powermetrics` reports as CPU
+    power.**
+- **The logger costs no measurable time.** `v331`'s A runs with it took 4,112.1 and
+  4,109.5 s, against 4,122.0 s without it (1-A).
+- **The charger fell back from 28 V to 20 V 18 times over the chain:** for 39, 14 and 41
+  min on 24 Nov, 78 min on 25 Nov, and 23, 48 and 82 min on 28 Nov (in
+  `Se-s331-hse-2-B`'s forces), and 11 times for about a minute (25–27 Nov). At 20 V it
+  offered 54–88 W, at times less than the run drew, and for 2 min on 24 Nov (17:38–17:40
+  UTC, during `Cv-b12k884-2-B`) it supplied nothing. The battery made up the difference,
+  up to 76 W, and the battery term in the mean power accounts for it. Where a run can be
+  checked against its repeats, its time doesn't show it: `b12`'s 2-B (56 min at 20 V) and
+  3-B (none) took 20,341.9 and 20,299.6 s.
+- **Unplugged:** the user unplugged the Mac for 8 min on 27 Nov (17:44–17:52 UTC, in
+  `Se-s331-hse-1-A`'s forces). While the adapter is disconnected its accumulator stops
+  counting, so its mean covers only the plugged time. `tools/energy08g.py` scales it to the
+  whole run (`unplugged_s` in the data), which changes 1-A's energy by 0.4% and no other
+  run's.
+- **Energy above idle** lowers B's gain where B's run is much shorter, as it carries less
+  idle energy: from 1.94× to 1.92× on `b12` and from 1.57× to 1.55× on `s331`'s HSE06. On
+  `v331` and `s331`'s PBE it changes the ratio by 0.2% or less.
+
+#### `S-s331`'s PBE single point
+
+Positions 1 and 2 ran in the chain (26 Nov), and positions 3–6 after it (`tools/pair08g.zsh`,
+28 Nov 18:46–23:13 UTC, §1), with the same case, manifests, timeout and checks.
+
+| A (s) | B (s) | Speedup | Per pair | SCF steps |
+| --- | --- | --- | --- | --- |
+| 4,046.9 ± 19.3 | 3,946.4 ± 24.6 | **1.025×** | 1.037, 1.019, 1.020 | 18 |
+
+The runs: A 4,065.4, 4,027.0 and 4,048.3 s; B 3,919.3, 3,952.8 and 3,967.2 s.
+
+- **All six reached EDIFF in 18 steps, and the three pairs are `CPU A/B consistent`,**
+  with TOTEN equal (−965.77043242 eV), the forces equal, and the gap (2.111 eV) and band
+  edges equal.
+- **1.028× per SCF step** (208.0 s against 202.4 s) and 1.005× after the steps (274.0
+  against 272.6 s). Most of B's time is in the libraries A uses ("Why PBE gains little on
+  the larger cells", below).
+- **Energy:** 278.4 ± 1.3 kJ against 270.4 ± 0.5 kJ, 1.03× less, with the two builds'
+  power within 0.4% (68.78 and 68.52 W).
+- **The serving rules held:** no B run served a request from the selected library (the
+  selection lists none of `s331`'s grids) or a fast-path call, as on every PBE run.
+- **The first pair has the highest ratio** (1.037×, against 1.019× and 1.020×). With a
+  gain this small, run-to-run differences show directly in the ratio: the A runs spread
+  0.9% and the B runs 1.2%.
+- **The host, flagged and kept:** 3-B's opening snapshot shows Photos' `mediaanalysisd`
+  at 110% of a core (it also closed `Se-s331-hse-2-B`) and Contacts'
+  `AddressBookSourceSync` at 100%. 3-B isn't the slowest B run. 6-B ran 41 min at 20 V.
+  The other after-chain snapshots show nothing at 30% of a core or more.
+
+#### `S-s331`'s HSE06 pair
+
+HSE06 fixed work (2 SCF steps and then the forces), restarted from `W-s331`, one run of
+each build.
+
+| Run | Whole job (s) | Per SCF step (s) | After the steps (s) | Power (W) | Energy (kJ) |
+| --- | --- | --- | --- | --- | --- |
+| `Se-s331-hse-1-A` | 126,282.3 | 34,501.0 | 57,250.2 | 54.57 | 6,891.3 |
+| `Se-s331-hse-2-B` | 62,974.4 | 20,229.8 | 22,483.7 | 69.73 | 4,391.0 |
+| **B over A** | **2.01×** | 1.71× | 2.55× | | **1.57×** |
+
+- **2.01× (n = 1 each).** §1 projected 34–44 h for A and 16–21 h for B; they took 35.1 and
+  17.5 h. With v0.8e's fixed work, the gain on HSE06 at fixed chemistry is 2.82× at 12
+  atoms (`b12`), 2.13× at 48 (`s221`) and 2.01× at 108 (`s331`).
+- **The steps repeat closely:** 34,525 and 34,477 s on A, 20,235 and 20,224 s on B.
+- **The pair is `CPU A/B consistent`** (`--fixed-work`): TOTEN within 4.6e-10 eV/atom
+  (−1190.37751250 and −1190.37751245 eV), the forces equal, and the gap (3.754 eV after
+  the two steps) and band edges equal.
+- **The serving rules held:** 2-B served no request from the selected library, with no
+  fallback, and 58,974,676,992 fast-path calls.
+- **The host, flagged and kept:**
+  - **1-A:** the 8 min unplugged (above), in its forces, after which the load rose to about
+    21 for a few minutes. Measured afterwards, the ranks ran at 99.4–99.8% of a core.
+  - **2-B:** macOS background services ran for about 3 min on 28 Nov (09:01–09:04 UTC:
+    Biome and Contacts sync, storage cleanup, Spotlight). The ranks ran at 99.0% of a core
+    for the first 33 s and at 100% over the next 210 s. It fell in the second SCF step,
+    which took 11 s less than the first. 2-B's forces ran 2.5 h at 20 V, and its closing
+    snapshot shows Photos' `mediaanalysisd` at 99.5% of a core.
+  - With one run of each build, the forces can't be checked against a repeat.
+
+#### `N-s331`: ScaLAPACK at 504 bands (untimed)
+
+One B run of `s331`'s PBE single point (3,942.1 s), with three 60 s `sample` windows on 2
+of the 8 ranks, about 10, 21 and 32 min in. ScaLAPACK's share is its outermost frames over
+the main thread's samples.
+
+| Window | Rank 1 | Rank 2 |
+| --- | --- | --- |
+| 1 | 0.14% | 0.14% |
+| 2 | 0.13% | 0.13% |
+| 3 | 0.09% | 0.10% |
+
+- **Under §1's 1% in every window,** almost all in `pzheevx`. So there's no
+  `LSCALAPACK = .FALSE.` pair, as fixed.
+- **The sampler cost 0.6%:** 3,942.1 s against 2-B's 3,919.3 s.
+
+#### Why PBE gains little on the larger cells
+
+**Added 28 Nov 2026.** On PBE, B's gain shrinks with size: 1.39× at 12 atoms (`b12`) and
+1.06× at 48 (`s221`) in v0.8e, and 1.025× on `s331` (above). `N-s331`'s samples
+(above) show where B's time goes on `s331`. Each sample is charged to the library call
+VASP made above it, or to VASP's own code when there is none, so the shares add up to
+100% (`docs/data/v0.8g-pbe-profile.tsv`, by `tools/sample_libs.py`). The six files agree
+within 1 point; pooled:
+
+| Where B's main thread is | Share | Library |
+| --- | --- | --- |
+| DGEMV from `vnlac0` (the nonlocal part of the Hamiltonian) | 41.1% | OpenBLAS |
+| DGEMV from `proj1` (the bands' projections) | 26.7% | OpenBLAS |
+| ZGEMM | 12.0% | OpenBLAS |
+| FFT | 5.5% | ArmPL |
+| MPI and ScaLAPACK | 1.5% | |
+| VASP's own code | 12.3% | |
+| Other | 0.9% | |
+
+- **80% of B's time is in OpenBLAS, the library A uses for the same calls.**
+  - **The DGEMVs are unit-stride, on projector tables over 1 MiB** (Ti 2.7–6.1 MB on the
+    48- and 108-atom cells). The stride route sends these to OpenBLAS (§2.1, #39): sent to
+    Accelerate, they made `g331s` PBE 1.34–1.41× slower, as Accelerate's per-call times
+    spread across the 8 processes and the slowest set the pace. The route's size threshold
+    sends tables up to 1 MiB to Accelerate, which covers every table of the 12-atom cell
+    (Ti 0.68 MB, O 0.30 MB) and none of the larger ones.
+  - **No ZGEMM falls in the shape route's Accelerate region** (n ≥ 24, m ≥ 32, k ≥ 56),
+    so they stay on OpenBLAS too.
+- **So B can gain only on the remaining fifth,** mostly the FFT, which fits the 1.025×.
+- **It explains the trend with size:** only on the 12-atom cell do the projector DGEMVs go
+  to Accelerate. HSE06 on the same 108-atom cell gains 2.01× (above), because its time is
+  in the exchange kernels' DGEMVs, which have stride 2, where OpenBLAS is 10–14× slower
+  than at stride 1 (§2.1), and which go to Accelerate and the fast path.
+- **A limit of choosing a library per call:** where no library on this Mac is faster for
+  a call, as for these DGEMVs, the route keeps the faster one, and the run gains nothing
+  there.
+- **Caveats:** the samples are of B only, one untimed run, 3 windows of 60 s on 2 of the 8
+  ranks, 10–32 min in, so the SCF steps and not the start. A wasn't sampled on `s331`, but
+  it sends all of these calls to OpenBLAS by construction.
+
+#### `P-v331`: the profiling pair, under `powermetrics`
+
+`v331`'s converged run again, A then B, as `C-v331`'s, with `powermetrics` on (§1; 28 Nov
+23:13–29 Nov 01:17 UTC). Reported beside `C-v331`, not one of its n = 3.
+
+| | `Pw` (with `powermetrics`) | `C-v331`'s three runs |
+| --- | --- | --- |
+| A | 4,108.8 s | 4,109.5–4,122.0 s (mean 4,114.5) |
+| B | 3,345.8 s | 3,351.2–3,359.9 s (mean 3,355.8) |
+| B over A | 1.228× | 1.226× |
+
+- **`powermetrics` slowed neither build here:** each `Pw` run is its build's fastest
+  `v331` run, 0.14% (A) and 0.30% (B) under `C-v331`'s means, in the same 16 SCF steps
+  (240.9 and 196.2 s per step).
+- **The pair is `CPU A/B consistent`,** with TOTEN equal to `C-v331`'s (−1178.95644348 eV).
+  2-B served what `C-v331`'s B runs served: 13,547,502 requests from the selected library,
+  no fallback, and 1,588,566,084 fast-path calls.
+- **Energy:** 273.4 and 228.6 kJ, 1.20×, as `C-v331`'s.
+- **CPU-cluster power:** in the energy section above. The pair's `powermetrics` log is
+  `pm-G-P.txt` (983 samples, with the idle baseline).
+- **The host:** both ran at 20 V throughout (68 and 55 min). 2-B's opening snapshot shows
+  Spotlight (`mds_stores`) at 98% of a core. Flagged and kept.
+
+#### The idle baseline
+
+`pair08g.zsh` waited 2,400 s with no VASP running after `Pw-v331-2-B` (29 Nov 01:17:43–
+01:57:43 UTC). As fixed in §1, the baseline is the whole Mac's mean power over its last
+1,800 s: **3.12 W**.
+
+- **The battery was charging in that window.** The two `Pw` runs drew more than the
+  charger offered at 20 V, so the battery was at 69% when the idle period began, and it
+  charged to 80% during it (76% to 80% in the window). The mean power subtracts the
+  charging power, as on the runs.
+- **`powermetrics` sampled through it,** so the baseline includes its cost. The CPU
+  clusters drew 0.1 W, with the P cores 4.5% and the E cores 44% active (sums over cores).
+
+#### How the chain ran
+
+- **121.6 h, from 23 Nov 17:08:48 to 28 Nov 18:46:24 UTC,** against §1's 120–145 h.
+- **The blocks:** `C-v331` 6.2 h (to 23 Nov 23:22:41), `C-b12k884` 60.6 h (to 26 Nov
+  11:58:30) and `S-s331` 54.8 h (2.2 h for the PBE pair, 52.6 h for the HSE06 pair). §1
+  projected 5.9–15.0 h, about 60 h and 52–68 h.
+- **All 16 runs completed and passed their checks.** None was retried.
+- **The host snapshots:** Spotlight's indexer (`mds_stores`) at 90–180% of a core opens 12
+  of the 16 runs (not `Cv-v331-1-A`, `Se-s331-pbe-2-B` or either HSE06 run), as in v0.8e
+  and v0.8f, and `Cv-b12k884-6-B`'s also shows `launchd` at 34%. Of the closing
+  snapshots, only `Se-s331-hse-2-B`'s shows a process at 30% of a core or more
+  (`mediaanalysisd`, above).
+
+#### How the after-chain ran
+
+- **7.2 h, from 28 Nov 18:46:36 to 29 Nov 01:57:43 UTC** (`tools/pair08g.zsh`, log
+  `series-G-P.log`), starting as the chain ended.
+- **All six runs completed and passed their checks.** None was retried.
+- **The host snapshots:** `Se-s331-pbe-3-B`'s opening one (`mediaanalysisd` and
+  `AddressBookSourceSync`) and `Pw-v331-2-B`'s (`mds_stores`) show a process at 30% of a
+  core or more. Flagged and kept.
+- **The charger** was at 20 V from 28 Nov 22:31:53 UTC to the end (206 min): the last 41
+  min of `Se-s331-pbe-6-B`, both `Pw` runs and the idle baseline. The battery made up the
+  difference, down to 69%.
+- **`powermetrics`** (`pm08g.zsh`) sampled the `Pw` pair and the idle baseline, and
+  stopped with the idle baseline.
+
+## 3. Summary
+
+v0.8 measured v0.7's frozen configuration on a series of materials (v0.8a), fixed the
+losses it showed (v0.8a to v0.8d), and then benchmarked the final configuration T against
+the v0.5 OpenBLAS start A: the series as fixed work (v0.8e), the GPU route, the layout,
+r2SCAN and the attribution (v0.8f), and the converged headliners (v0.8g). One host, the
+MacBook Pro (M3 Max), 8 ranks, every comparison in one session and alternating order.
+VASP was relinked, never changed.
+
+### 3.1 Time to solution
+
+Converged HSE06, whole job (launch to exit), n = 3 per build, A B B A A B (§2.7):
+
+| System | A (s) | T (s) | Speedup | Per pair | Energy to solution | Above idle |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` (12 atoms, 8×8×4, `vasp_std`) | 52,426.3 ± 466.3 | 20,283.5 ± 67.8 | **2.58×** | 2.563, 2.571, 2.621 | 1.94× | 1.92× |
+| `v331` (107 atoms, O vacancy, Γ, `vasp_gam`) | 4,114.5 ± 6.6 | 3,355.8 ± 4.4 | **1.23×** | 1.227, 1.227, 1.224 | 1.20× | 1.19× |
+
+- **The headline is a range, 1.23× to 2.58×:** the two cases bracket the fixed-work series
+  (§1's choice), so it isn't the best case.
+- **A and T took the same number of SCF steps** (12 and 16) to the same results.
+- **`b12` replaces v0.7's projected converged figure** (about 2.4–2.5×) with a measured
+  2.58×. Its A runs are within 0.13–1.74% of v0.6's T1 (52,056 s).
+- **`b12`'s run 5-A** is 1.5% over the other A runs. It is flagged and kept (§2.7), and the
+  profiling pair makes `powermetrics` unlikely as the cause.
+
+### 3.2 The series, fixed work
+
+T over A, mean over three runs per build (the range of the three pairs). PBE is a single
+point, HSE06 two SCF steps and the forces (§2.5; `s331` from §2.7).
+
+| System | Atoms | Binary | PBE | HSE06 |
+| --- | --- | --- | --- | --- |
+| `b12` | 12 | `vasp_std` | 1.39× (1.386–1.401) | 2.82× (2.805–2.838) |
+| `c14` (Co3O4, antiferromagnetic) | 14 | `vasp_std` | 1.27× (1.254–1.274) | 2.11× (2.099–2.124) |
+| `s221` | 48 | `vasp_std` | 1.06× (1.057–1.062) | 2.13× (2.127–2.140) |
+| `s331` | 108 | `vasp_std` | 1.025× (1.019–1.037) | 2.01× (one pair) |
+| `g331s` (Γ) | 108 | `vasp_std` | 1.02× (1.020–1.020) | 1.86× (1.855–1.863) |
+| `g331g` (Γ) | 108 | `vasp_gam` | 1.06× (1.054–1.066) | 1.23× (1.224–1.232) |
+| `v331` (Γ, O vacancy) | 107 | `vasp_gam` | 1.06× (1.060–1.069) | 1.22× (1.220–1.223) |
+
+- **HSE06 gains 1.22–2.82×, PBE 1.02–1.39×.**
+- **With size, at fixed chemistry, the gain falls:** on HSE06 2.82×, 2.13× and 2.01× at 12,
+  48 and 108 atoms; on PBE 1.39×, 1.06× and 1.025×.
+- **With the code path:** the same 108-atom cell at Γ gains 1.86× on `vasp_std` and 1.23×
+  on `vasp_gam` (HSE06).
+- **Beyond the series (§2.6):** r2SCAN 1.73× (`b12`), 1.40× (`c14`) and 1.11× (`g331g`); at
+  NCORE 4, `b12` PBE 1.48×, and one HSE06 run each, `b12` 2.22× and `g331g` 1.14×.
+- **The GPU gains nothing at 48 or 108 atoms either (§2.6):** sending every ZGEMM to it
+  made `s221` 1.42× and `g331s` 1.25× slower, and only the large calls 1.07× slower.
+
+### 3.3 Why the gains differ
+
+- **The forces gain more than the SCF steps on `vasp_std`** (§2.7). On A's libraries the
+  force step is 59% DGEMV and 19% FFT, the steps 30% and 42%, and the DGEMV and DGEMM
+  changes give the forces most of their gain. So fixed work, which weights the forces
+  heavily, overstates the converged gain: `b12` is 2.82× on fixed work and 2.58× converged.
+- **On PBE from 48 atoms up, 80% of T's time is in OpenBLAS,** the library A uses (§2.7):
+  the large projector DGEMVs and the ZGEMMs stay on it, as no faster library was found for
+  them on this Mac. Only the 12-atom cell's projector tables go to Accelerate.
+- **On `vasp_gam`, most of the time is outside the libraries** (346 of 629 s on `g331g`,
+  §2.5), so both phases gain about 1.2×.
+- **By stage, on `c14` HSE06 (§2.6):** v0.6's Accelerate BLAS and plan cache 1.75×, v0.7's
+  ArmPL FFT and ZGEMM route 1.18×, and v0.8d's fast path 1.03×, 2.12× in all. v0.8a's and
+  v0.8c's changes are under 1% there; they act on the larger cells and `vasp_gam`.
+
+### 3.4 Energy to solution
+
+- **T takes less energy on every system** (§2.7): 1.94× less on `b12`, 1.57× on `s331`'s
+  HSE06, 1.20× on `v331` and 1.03× on `s331`'s PBE. Above the idle baseline (3.12 W):
+  1.92×, 1.55×, 1.19× and 1.03×.
+- **T draws more power where it gains most** (33% more on `b12`), so its energy gain is
+  smaller than its time gain. Most of the extra power is outside what `powermetrics`
+  reports as CPU power.
+
+### 3.5 Agreement
+
+- **Every A/T pair of v0.8e, v0.8f's CPU parts and v0.8g is `CPU A/B consistent`:** TOTEN
+  within 5e-9 eV/atom, the forces equal, and the gaps, band edges and moments within §1's
+  thresholds (1 meV and 0.001 μB). The GPU pairs of v0.8f are `VASP-verified`.
+- **The defect is the same state on both builds:** converged `v331` has a 0.355 eV gap and
+  a total moment of 2.000 μB, with the largest Ti moments +0.246, +0.243 and +0.176 μB.
+
+### 3.6 Limits
+
+- **One host:** the M3 Max at 8 ranks. v0.9 repeats the series on the M5 Pro Mac mini
+  (#12).
+- **`s331`'s HSE06 is one pair,** and `b12`'s 5-A is flagged.
+- **No metal:** it moves to the preprint's second version, with `vasp_ncl` (#45).
+- **Energy is the whole Mac,** from its battery controller, and the idle baseline was taken
+  while the battery charged.
+- **Not traced in VASP's source:** why the force step does relatively more of the
+  PAW-kernel work.
+
