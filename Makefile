@@ -70,7 +70,7 @@ FFLAGS    = -O1 -Wall
 LIBS      = $(BUILD)/libvmb.a -framework Metal -framework Foundation -lobjc \
             -L$(OPENBLAS)/lib -lopenblas
 
-.PHONY: all test test-python bench clean FORCE
+.PHONY: all test test-python test-zgemm-guard bench clean FORCE
 all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/shape_replay \
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
@@ -258,6 +258,13 @@ test-python:
 	python3 -B tests/test_make_binary_manifest.py
 	python3 -B tests/test_vmb_shapes.py
 	python3 -B tests/test_vmb_profile.py
+
+# #41s regression test: Accelerates zgemm_ under operand guards and Guard Malloc, on the
+# v0.8 series ZGEMM shapes and a 320-atom slabs ORTH1 shapes (tests/zgemm_guard/run_guard.sh).
+# About 4 minutes and 2 GB at its peak; LIGHT=1 skips the 64 cases with k near 66,000.
+LIGHT ?= 0
+test-zgemm-guard:
+	LIGHT=$(LIGHT) OUT=$(abspath $(BUILD))/zgemm-guard tests/zgemm_guard/run_guard.sh
 
 clean:
 	rm -rf $(BUILD)
