@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.2 (2026-11-29)
+
+The power records behind v0.8's runs, archived. Data and documentation only: the code is v0.8.0's.
+
+- **`docs/data/v0.8g-power.tsv`:** every reading of the Mac's battery controller, every 10 s, from 23 Nov 2026 18:53 to 29 Nov 01:57 UTC, which `v0.8g-energy.tsv` is made from.
+- **`docs/data/v0.8g-powermetrics.tsv`:** every `powermetrics` sample of v0.8g's two profiled spans (CPU and GPU power, core activity, P-core frequency, thermal pressure), read out of the raw logs.
+- **`docs/data/v0.8-power-events.tsv` and `v0.8-power-check.tsv`:** the sleep, wake and power-source events of macOS's power log, and every v0.8 run checked against them. No run overlaps a sleep; two v0.8g runs had short spans on battery; five 48-atom HSE06 runs aren't covered.
+- **`docs/RESULTS-v0.8.md` §2.7** gains "The machine's power log", and `docs/data/README.md` lists the new files.
+
 ## 0.8.1 (2026-11-29)
 
 An archival release, so that v0.8 has a citable DOI (Zenodo). Metadata only: the code,
