@@ -8,6 +8,11 @@ authors:
     affiliation: Imperial College London
     orcid: "https://orcid.org/0009-0007-9274-1613"
 version: 0.8.1
+doi: "10.5281/zenodo.24648970"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24648969"
+    description: "All versions (resolves to the latest)"
 date-released: 2026-11-29
 license: MIT
 repository-code: "https://github.com/angzeli/vasp-saaski"
