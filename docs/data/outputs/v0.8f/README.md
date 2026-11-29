@@ -1,11 +1,6 @@
 # v0.8f outputs
 
-`OUTCAR` and `OSZICAR` of the 62 runs of v0.8f: the chain's 55 runs (22–23 Nov 2026) and
-seven untimed profiles. The chain tested the GPU route on the 48- and 108-atom cells, the
-layout at NCORE 4, r2SCAN, and the attribution ladder from A to T. Six of the profiles ran
-after the chain; the seventh, `N-g331g-hse-T`, ran on 20 Nov 2026 in v0.8e's step 0, and
-its files are here because v0.8f's profile table uses it. Results:
-[`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.6. Extract: `docs/data/v0.8f-runs.tsv`.
+`OUTCAR` and `OSZICAR` of the 62 runs of v0.8f: the chain's 55 runs (22–23 Nov 2026) and seven untimed profiles. The chain tested the GPU route on the 48- and 108-atom cells, the layout at NCORE 4, r2SCAN, and the attribution ladder from A to T. Six of the profiles ran after the chain; the seventh, `N-g331g-hse-T`, ran on 20 Nov 2026 in v0.8e's step 0, and its files are here because v0.8f's profile table uses it. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.6. Extract: `docs/data/v0.8f-runs.tsv`.
 
 ## Builds
 
@@ -33,12 +28,8 @@ The ladder's six builds are named in the runs table.
 | `Fu-g331s-pbe-<n>-<O\|F\|R>` | PBE single point | O F R R F O O F R | the GPU on the 108-atom cell |
 | `N-<system>-<functional>-T`, `-Tf` | as the functional | single runs | profiles, untimed |
 
-- **NCORE:** the `Fl-` runs are at NCORE 4, every other run at NCORE 1 (the extract's
-  `ncore` column). All use 8 ranks and KPAR 1.
-- **`r2scan`** is the system's PBE single point with `METAGGA = R2SCAN` in place of
-  `GGA = PE`.
-- **Labels** read as v0.8e's ([`../v0.8e`](../v0.8e/README.md)):
-  `<group>-<system>-<functional>-<n>-<build>`. A ladder label ends in its rung instead.
+- **NCORE:** the `Fl-` runs are at NCORE 4, every other run at NCORE 1 (the extract's `ncore` column). All use 8 ranks and KPAR 1.
+- **`r2scan`** is the system's PBE single point with `METAGGA = R2SCAN` in place of `GGA = PE`.
+- **Labels** read as v0.8e's ([`../v0.8e`](../v0.8e/README.md)): `<group>-<system>-<functional>-<n>-<build>`. A ladder label ends in its rung instead.
 
-The systems are v0.8e's: `b12`, `s221`, `g331s`, `g331g` and `c14`. The index,
-[`../README.md`](../README.md), explains the codes and the cases.
+The systems are v0.8e's: `b12`, `s221`, `g331s`, `g331g` and `c14`. The index, [`../README.md`](../README.md), explains the codes and the cases.

@@ -1,13 +1,6 @@
 # v0.8g outputs
 
-`OUTCAR` and `OSZICAR` of the 23 runs of v0.8g: the chain's 16 runs (23–28 Nov 2026), that
-is the two converged headliners and `s331`'s two pairs, one untimed ScaLAPACK profile (23
-Nov), and the six after-chain runs (28–29 Nov): `s331`'s PBE positions 3–6 and the `v331`
-profiling pair. Results:
-[`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.7. Extracts:
-`docs/data/v0.8g-converged.tsv` (the runs to EDIFF: times, steps, agreement),
-`docs/data/v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair) and `docs/data/v0.8g-energy.tsv`
-(energy to solution).
+`OUTCAR` and `OSZICAR` of the 23 runs of v0.8g: the chain's 16 runs (23–28 Nov 2026), that is the two converged headliners and `s331`'s two pairs, one untimed ScaLAPACK profile (23 Nov), and the six after-chain runs (28–29 Nov): `s331`'s PBE positions 3–6 and the `v331` profiling pair. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.7. Extracts: `docs/data/v0.8g-converged.tsv` (the runs to EDIFF: times, steps, agreement), `docs/data/v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair) and `docs/data/v0.8g-energy.tsv` (energy to solution).
 
 ## Builds
 
@@ -27,10 +20,8 @@ profiling pair. Results:
 | `Pw-v331-<n>-<A\|B>` | HSE06 single point, run to convergence | A B | the profiling pair: `v331`'s converged run under `powermetrics`, reported beside `Cv-v331`, not one of its runs |
 | `N-s331-pbe-T` | PBE single point | one run | the ScaLAPACK profile at 504 bands: untimed, with `sample` on two of the eight ranks |
 
-- **Pairs:** the speedup's spread comes from the adjacent pairs, runs 1 and 2, 4 and 3,
-  5 and 6.
-- **`Cv-b12k884-5-A` and `-6-B`** ran under `powermetrics`. 5-A is flagged in §2.7, not
-  dropped.
+- **Pairs:** the speedup's spread comes from the adjacent pairs, runs 1 and 2, 4 and 3, 5 and 6.
+- **`Cv-b12k884-5-A` and `-6-B`** ran under `powermetrics`. 5-A is flagged in §2.7, not dropped.
 
 ## Reading a label
 
@@ -40,8 +31,7 @@ profiling pair. Results:
 - **`<n>`:** the run's position in the group's order, counted from 1.
 - **Build:** one letter, as in the builds table.
 
-`Se-` labels read as in [`../v0.8e`](../v0.8e/README.md). `N-` is a single run, not a
-member of a rotation.
+`Se-` labels read as in [`../v0.8e`](../v0.8e/README.md). `N-` is a single run, not a member of a rotation.
 
 ## Systems
 
@@ -51,5 +41,4 @@ member of a rotation.
 | `v331` | the 3×3×1 cell with one O vacancy: 107 atoms, Γ point, spin on, `vasp_gam` |
 | `s331` | TiO2, the 3×3×1 cell (108 atoms), 2×2×4 k-points, `vasp_std` |
 
-The index, [`../README.md`](../README.md), explains how the codes are formed and what
-each case is.
+The index, [`../README.md`](../README.md), explains how the codes are formed and what each case is.

@@ -1,9 +1,6 @@
 # v0.8a outputs
 
-`OUTCAR` and `OSZICAR` of v0.8a's 85 runs (17–18 Nov 2026). v0.8a ran the first material
-series on the configuration v0.7 froze, found it slower than the baseline on the large
-cells, and fixed that with a DGEMV route by stride. Results:
-[`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.1. Extract: `docs/data/v0.8a-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.8a's 85 runs (17–18 Nov 2026). v0.8a ran the first material series on the configuration v0.7 froze, found it slower than the baseline on the large cells, and fixed that with a DGEMV route by stride. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.1. Extract: `docs/data/v0.8a-runs.tsv`.
 
 ## Builds
 
@@ -37,13 +34,11 @@ cells, and fixed that with a DGEMV route by stride. Results:
 `<group>-<system>-<functional>-<n>-<build>`, for example `S-g331s-hse-4-A`:
 - **Group:** the gate or step, as in the runs table.
 - **System:** one of the codes below.
-- **Functional:** `pbe` is a PBE single point, `hse` is HSE06 fixed work (2 SCF steps and
-  then the forces).
+- **Functional:** `pbe` is a PBE single point, `hse` is HSE06 fixed work (2 SCF steps and then the forces).
 - **`<n>`:** the run's position in the group's order, counted from 1.
 - **Build:** one letter, as in the builds table.
 
-Runs without a functional and position (`W-`, `P-`, `R-`, `N-`) are single runs, not
-members of a rotation.
+Runs without a functional and position (`W-`, `P-`, `R-`, `N-`) are single runs, not members of a rotation.
 
 ## Systems
 
@@ -54,5 +49,4 @@ members of a rotation.
 | `g331g` | the same cell and inputs, run with `vasp_gam` |
 | `v331` | the 3×3×1 cell with one O vacancy: 107 atoms, Γ point, spin on, `vasp_gam` |
 
-The index, [`../README.md`](../README.md), explains how the codes are formed and what
-each case is.
+The index, [`../README.md`](../README.md), explains how the codes are formed and what each case is.
