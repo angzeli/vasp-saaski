@@ -1,10 +1,11 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
 **Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the
-series on T, starts on 23 Nov 2026 in the Mac mini's idle windows, before the v0.8.0
-release (§1, v0.9b's plan). v0.9c follows.** The plan is #12's of 23 Nov 2026;
-each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, and #68
-for v0.9a.
+series on T, ran in four of the Mac mini's idle windows from 23 to 27 Nov 2026, before the
+v0.8.0 release: the series and `C-v331` are done (§2); `C-b12k884` and `s331`'s pair are
+still to run. v0.9c follows.** The plan is #12's of 23 Nov 2026;
+each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for
+v0.9a and #71 for v0.9b.
 
 Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's
 measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks
@@ -286,3 +287,168 @@ measures it on the MacBook.** It is reported beside the times, never a gate.
   right after the chain.
 - **Host rule:** the logger's reads are the one addition to "nothing else runs on the Mac
   mini during a chain".
+
+### v0.9b's windows, and the changes made between them
+Each change below was made before any run it affects. Each window started on the user's go.
+
+| Window | Start, end (UTC) | Steps | Outcome |
+| --- | --- | --- | --- |
+| W1 | 23 Nov 20:46, 24 Nov 07:43 | `S-b12`, `S-g331g`, `S-v331`, `S-c14` | all 48 runs ok; `S-g331s` held back by the deadline rule (projected 13,936 s) |
+| W2 | 24 Nov 18:14, 25 Nov 08:30 | `S-g331s`, `C-v331`, then v0.9c's census and calibration, then an idle baseline | all 18 timed runs ok |
+| W3 | 25 Nov 18:03, 26 Nov 06:11 | `S-s221:1-9` | all 9 runs ok, about 3 h before the deadline |
+| W4 | 26 Nov 17:53, 27 Nov 08:48 | `S-s221:10-12`, no deadline | all 3 runs ok |
+
+**Window 2's first attempt (24 Nov 2026, not used).** A chain was started at 17:10 UTC
+without the user's go. The user stopped it at 17:26 UTC, after one completed run
+(`Se-g331s-pbe-1-A`) and part of a second. Everything it wrote was moved to the Mac mini's
+Trash: both run directories, their logs, and its lines in `power-09.tsv`, `power-09.log` and
+`launch-ledger.txt`, so that each of those ends with window 1 again. None of it is used.
+
+**Changed 24 Nov 2026, by the user, before window 2:**
+- **`C-v331` runs before `s221`.** The plan had `g331s` and `s221` together in one window
+  of about 30 h, which the Mac mini doesn't have. `C-v331` fits beside `g331s` in 15 h.
+- **`C-v331`'s timeout** is 12,400 s, by the plan's rule from v0.8g's three `Cv-v331` A runs
+  (whole job 4,122.0, 4,112.1 and 4,109.5 s). Its MacBook time for the deadline rule is
+  v0.8g's six runs, 22,381 s (`LOOP+`).
+- **Window 2's driver** (`tools/window2.zsh`) runs the chain, then the census and the
+  calibration plan and sweep (v0.9c's inputs: untimed census runs, and replays with no
+  VASP), then a 30-minute idle baseline, each only if it fits before the deadline.
+
+**Changed 25 Nov 2026, by the user:**
+- **The idle baseline is 2.07 W,** window 2's 30 minutes (25 Nov, 08:00–08:30 UTC,
+  `RUNS/power-idle-09-W2.tsv`), every interval quiet with the display off. An earlier
+  measurement on the afternoon of 24 Nov is not used: macOS's background jobs made its
+  intervals 3.3–9 W.
+- **`s221` spans two windows.** Its 12 runs take about 26 h on the Mac mini, and each window
+  is about 15 h. W3 runs runs 1–9 (PBE 1–6 and HSE06 1-A, 2-B, 3-B) and W4 runs 10–12
+  (HSE06 4-A, 5-A, 6-B). Each night's runs are whole pairs, so every pair runs within one
+  window.
+- **`tools/chain09.zsh` takes a run range** (`S-<sys>:F-L`, `C-<sys>:F-L`). A step with a
+  range is checked before each of its runs instead of once: the run's MacBook time (v0.8e's
+  `LOOP+`), times this chain's measured ratio so far (1 before its first run), times 1.1,
+  must end before the deadline. A run that does not fit is held back, with the runs after it,
+  for a later window. A step without a range behaves as before. `tools/test-split09.zsh`
+  tests it with VASP stubbed out (all cases pass), and a dry run of both nights' 12 launches
+  passed.
+- **`tools/window09.zsh NAME STEP...`** is the detached driver for W3 onwards: `caffeinate`,
+  the chain, the power logger beside it, and a deadline `HOURS` after the start (15 by
+  default). It refuses to start if VASP or another chain is running.
+- **W4 has no deadline** (`HOURS=0`): the user's decision that its three runs go whatever
+  their length.
+
+**What else used the Mac mini:**
+- **The Claude desktop app** was open on the Mac mini from 24 Nov, 09:43 UTC, so through
+  W2, W3 and W4. At W4's start it used about 28% of one core.
+- **Before W4,** another project's VASP work (8 ranks) ran on the Mac mini from 26 Nov,
+  15:55 UTC. None of it was running when W4 started, but its load was still decaying at W4's
+  first launch (one-minute load 14.7, five-minute 5.4).
+- **During W4's last run** (`Se-s221-hse-6-B`), the Mac mini was in use from about 07:30 UTC
+  on 27 Nov until the run ended: power rose from about 61.5 W to 67–70 W, and Activity
+  Monitor, Spotlight and the Logitech agent were busy when the run ended. Its time was not
+  affected (§2).
+
+## 2. v0.9b: A against T on the Mac mini
+
+### Times: the series and `C-v331`
+`LOOP+` in seconds, mean ± SD of three runs per condition. The speedup is mean A over mean T,
+with the pair ratios (1/2, 4/3, 5/6) as its spread. The M3 Max's figure is v0.8e's
+(`docs/RESULTS-v0.8.md` §2.5; `b12` PBE from its second rerun) and, for `C-v331`, v0.8g's
+six runs, from their OUTCARs.
+
+| System | Functional | A | T | Speedup | Pairs | Whole job | M3 Max |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `b12` | PBE | 25.59 ± 0.13 | 16.40 ± 0.11 | **1.56×** | 1.563, 1.555, 1.563 | 1.52× | 1.39× |
+| `b12` | HSE06 | 4,548.5 ± 25.4 | 1,635.7 ± 0.6 | **2.78×** | 2.777, 2.767, 2.798 | 2.78× | 2.82× |
+| `g331s` | PBE | 771.5 ± 14.6 | 726.1 ± 10.4 | **1.06×** | 1.076, 1.042, 1.070 | 1.06× | 1.02× |
+| `g331s` | HSE06 | 1,663.4 ± 14.9 | 944.0 ± 3.0 | **1.76×** | 1.776, 1.764, 1.746 | 1.76× | 1.86× |
+| `g331g` | PBE | 329.3 ± 0.4 | 289.6 ± 0.3 | **1.14×** | 1.137, 1.136, 1.139 | 1.14× | 1.06× |
+| `g331g` | HSE06 | 664.0 ± 2.6 | 558.6 ± 1.8 | **1.19×** | 1.188, 1.198, 1.181 | 1.19× | 1.23× |
+| `v331` | PBE | 363.3 ± 2.6 | 317.0 ± 0.4 | **1.15×** | 1.155, 1.141, 1.143 | 1.14× | 1.06× |
+| `v331` | HSE06 | 655.8 ± 3.8 | 551.1 ± 1.3 | **1.19×** | 1.182, 1.196, 1.192 | 1.19× | 1.22× |
+| `c14` | PBE | 27.20 ± 0.71 | 19.84 ± 0.47 | **1.37×** | 1.378, 1.355, 1.379 | 1.35× | 1.27× |
+| `c14` | HSE06 | 2,072.3 ± 2.6 | 988.5 ± 1.4 | **2.10×** | 2.097, 2.096, 2.096 | 2.09× | 2.11× |
+| `s221` | PBE | 263.3 ± 1.0 | 236.4 ± 0.3 | **1.11×** | 1.117, 1.116, 1.107 | 1.11× | 1.06× |
+| `s221` | HSE06 | 21,323.5 ± 356.9 | 10,606.0 ± 9.2 | **2.01×** | 1.972, 2.036, 2.023 | 2.01× | 2.13× |
+| `v331` | HSE06, converged (`C-v331`) | 3,692.5 ± 11.6 | 3,034.5 ± 5.4 | **1.22×** | 1.219, 1.214, 1.218 | 1.22× | 1.23× |
+
+- **On PBE, T gains more on the Mac mini** than on the M3 Max, on every system: by 0.04×
+  (`g331s`) to 0.17× (`b12`).
+- **On HSE06, T gains slightly less,** by 0.01× (`c14`, `C-v331`) to 0.12× (`s221`).
+  `b12`, `c14` and `C-v331` are within 0.04× of the M3 Max.
+- **Every choice in T was made on the M3 Max.** Whether choices made on the Mac mini recover
+  the HSE06 gap is v0.9c's question (U against T).
+- **`s221`'s A runs spread more than its T runs.** W3's A run took 20,915 s, and W4's two
+  took 21,575 s and 21,480 s, about 3% longer. T's three were within 18 s of each other
+  across both nights. From W3's pair alone the speedup is 1.97×.
+- **`Se-s221-hse-6-B`** ran while the Mac mini was in use (§1). Its `LOOP+` was 10,615.5 s,
+  against 10,605.2 and 10,597.3 s for the other two T runs, so its time is kept.
+
+### The Mac mini against the M3 Max
+Each condition's Mac mini time as a fraction of the M3 Max's, for the same case (mean
+`LOOP+`):
+
+| System | PBE, A | PBE, T | HSE06, A | HSE06, T |
+| --- | --- | --- | --- | --- |
+| `b12` | 0.99 | 0.89 | 0.87 | 0.88 |
+| `g331s` | 0.79 | 0.76 | 0.87 | 0.92 |
+| `g331g` | 0.77 | 0.71 | 0.90 | 0.92 |
+| `v331` | 0.77 | 0.71 | 0.90 | 0.92 |
+| `c14` | 0.97 | 0.89 | 0.87 | 0.87 |
+| `s221` | 0.80 | 0.76 | 0.88 | 0.94 |
+| `v331`, converged | | | 0.90 | 0.91 |
+
+- **The Mac mini is faster on every case** except `b12`'s PBE on A, which is about even.
+- **On HSE06, A gains more from the Mac mini than T does,** except on `c14`, where both gain
+  alike. This is the same gap as above, seen from the host's side.
+
+### Correctness
+- **Every pair agrees.** All 39 pairs are `CPU A/B consistent` (`tools/check09.py`), every
+  observable agrees exactly, and the largest |dF| is 1e-6 eV/Å (`g331g` HSE06, `v331`,
+  `C-v331`). `RUNS/check-W1.txt`, `check-W2.txt` and `check-s221.txt` hold the output.
+- **Across hosts,** each run's final energy per atom matches the M3 Max's runs of the same
+  case and condition. The largest difference is 1.7e-9 eV/atom (`b12` HSE06), well inside
+  the 1e-5 eV/atom threshold.
+- **Every run passed the chain's checks:** COMPLETE evidence, the declarations, the serving
+  rule and the fast path. `C-v331`'s runs converged in 16 SCF steps on both conditions, as
+  on the M3 Max.
+
+### Energy
+Measured as §1 describes: mean DC input power over the accumulator updates inside each run,
+times its elapsed time. The A/T ratio is mean A energy over mean T energy, with the pair
+ratios as its spread. Above the 2.07 W idle baseline, every ratio is within 0.007× of the
+whole-machine figure, so only the whole-machine figure is given.
+
+| System | Functional | A: W, Wh per run | T: W, Wh per run | A/T energy | Pairs | A/T time |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` | HSE06 | 64.4, 81.46 (n 2) | 69.1, 31.42 | **2.59×** | –, 2.582, 2.614 | 2.78× |
+| `g331s` | PBE | 62.7, 13.55 | 65.9, 13.42 | **1.01×** | 0.945, 1.025, 1.056 | 1.06× |
+| `g331s` | HSE06 | 62.0, 28.79 | 65.3, 17.25 | **1.67×** | 1.732, 1.653, 1.623 | 1.76× |
+| `g331g` | PBE | 67.1, 6.20 | 62.5, 5.09 | **1.22×** | 1.240, 1.188, 1.228 | 1.14× |
+| `g331g` | HSE06 | 67.1, 12.46 | 62.2, 9.72 | **1.28×** | 1.286, 1.222, 1.340 | 1.19× |
+| `v331` | PBE | 66.5, 6.78 | 67.4, 6.01 | **1.13×** | 1.113, 1.116, 1.158 | 1.15× |
+| `v331` | HSE06 | 67.4, 12.34 | 61.9, 9.55 | **1.29×** | 1.334, 1.217, 1.331 | 1.19× |
+| `c14` | HSE06 | 65.3, 37.61 | 67.1, 18.47 | **2.04×** | 2.036, 2.038, 2.035 | 2.10× |
+| `s221` | PBE | 65.6, 4.84 | 69.0, 4.59 | **1.06×** | 0.957, 1.103, 1.107 | 1.11× |
+| `s221` | HSE06 | 61.3, 363.46 | 61.6, 181.44 | **2.00×** | 1.962, 2.023, 2.025 | 2.01× |
+| `v331` | HSE06, converged (`C-v331`) | 67.6, 69.45 | 66.5, 56.15 | **1.24×** | 1.224, 1.225, 1.262 | 1.22× |
+
+- **Not covered:** `b12` and `c14` PBE (16–28 s runs, shorter than a few accumulator
+  updates), and `Se-b12-hse-1-A`, which started before the logger (§1).
+  `b12` HSE06's A mean is of runs 4 and 5.
+- **`s221` HSE06 is adjusted (the user's decision of 27 Nov 2026).** `Se-s221-hse-6-B` ran
+  while the Mac mini was in use (§1). Its energy is taken at the other two T runs' mean
+  power, 61.57 W, times its elapsed time: 181.6 Wh, against 199.9 Wh measured (67.75 W). As
+  measured, the A/T energy is 1.94× (pairs 1.962, 2.023, 1.840).
+- **The PBE figures of `g331s` and `s221` are rough.** Their runs get 9–15 and 4–5
+  accumulator updates. Their pair 1/2 ratios, below 1, come from the first run of a window
+  drawing less power: `Se-g331s-pbe-1-A` (W2) at 56.3 W and `Se-s221-pbe-1-A` (W3) at
+  60.0 W, against 64–70 W for the runs after them.
+- **The energy gain follows the time gain.** Where the two differ, T drew less power than A
+  (`g331g` and `v331` HSE06) or more (`b12` HSE06, `g331s`).
+- **The M3 Max** has no energy figures for v0.8e's series. Its v0.8g runs are reported in
+  `docs/RESULTS-v0.8.md`.
+
+### Still to run in v0.9b
+- **`C-b12k884`,** the converged `b12` at 8×8×4: six runs, about 53 h on the Mac mini.
+  Its timeout and MacBook times come from v0.8g's six runs, added here before any of its runs.
+- **`s331`'s pair,** after v0.8g's `s331` runs on the MacBook end.
