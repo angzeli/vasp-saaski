@@ -1,18 +1,14 @@
 # docs/data
 
-Extracts behind the tables in the `RESULTS` documents, as tab-separated files. Each file
-starts with `#` comment lines that say what it holds, how it was made and what its
-columns mean. The run files hold what each run wrote, unchanged. The replay files
-summarise each group of output files by its median, minimum and maximum. Nothing else
-is recomputed.
+Extracts behind the tables in the `RESULTS` documents, as tab-separated files. Each file starts with `#` comment lines that say what it holds, how it was made and what its columns mean. The run files hold what each run wrote, unchanged. The replay files summarise each group of output files by its median, minimum and maximum. Nothing else is recomputed.
 
 Files are named `<version>-<kind>.tsv`.
 
 | Kind | What a row is | Versions |
 | --- | --- | --- |
-| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8d |
-| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8d |
-| `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c |
+| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f |
+| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e |
+| `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c, v0.8e |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
 | `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a–v0.8e |
@@ -20,12 +16,17 @@ Files are named `<version>-<kind>.tsv`.
 | `samples` | one symbol in a sampler dump of a running rank | v0.4–v0.6, v0.8a |
 | `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
 | `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
+| `summary` | one system and functional (v0.8e) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f |
+| `pairs` | one comparison of two runs: `compare_runs.py` and the observables | v0.8f |
+| `fold` | one PBE run against the 12-atom cell, energy per atom across cells that fold exactly | v0.8e |
+| `profiles` | one profiled run: rank 0's time by library call | v0.8f |
+| `converged`, `fixed-work` | one run of v0.8g: the runs to EDIFF, and `s331`'s HSE06 fixed work | v0.8g |
+| `energy` | one run's energy to solution, from the Mac's battery controller | v0.8g |
+| `pbe-profile` | one sample window of `s331`'s PBE run: the time by library call | v0.8g |
 
 ## The `runs` extracts for v0.4–v0.8a
 
-These were added afterwards (#52), from the run records that were still on disk, and
-share one set of columns. A row is one launch, in launch order, so a run that was stopped
-is listed too.
+These were added afterwards (#52), from the run records that were still on disk, and share one set of columns. A row is one launch, in launch order, so a run that was stopped is listed too.
 
 | Column | Meaning |
 | --- | --- |
@@ -49,10 +50,7 @@ is listed too.
 
 ## The `replays` extracts for v0.5–v0.8a
 
-Also added afterwards (#52), from the output files of `bench/blas_replay` and
-`bench/fftw_replay`. A replay runs BLAS calls or FFTs of the shapes VASP makes, without
-VASP. One file is one process's run of one configuration over a list of shapes; a row
-here groups the files of one replay, mode, configuration, shape and measure.
+Also added afterwards (#52), from the output files of `bench/blas_replay` and `bench/fftw_replay`. A replay runs BLAS calls or FFTs of the shapes VASP makes, without VASP. One file is one process's run of one configuration over a list of shapes; a row here groups the files of one replay, mode, configuration, shape and measure.
 
 | Column | Meaning |
 | --- | --- |
@@ -69,103 +67,56 @@ here groups the files of one replay, mode, configuration, shape and measure.
 | `n`, `rounds`, `replicas` | files in the group, rounds, and processes run at once |
 | `max_rel_err` | the largest error the files report against their reference |
 
-- **Everything on disk is included,** also v0.7's replay that was stopped before a
-  recalibration (`aborted/…`) and the timing files of its bitwise check.
-- **`v0.7-bitwise.tsv`** is the byte-for-byte comparison itself: 33 results, all
-  identical.
+- **Everything on disk is included,** also v0.7's replay that was stopped before a recalibration (`aborted/…`) and the timing files of its bitwise check.
+- **`v0.7-bitwise.tsv`** is the byte-for-byte comparison itself: 33 results, all identical.
 
 ## The `census` extracts for v0.4 and v0.5
 
-Also added afterwards (#52), from the census files of the profiled baseline runs on the
-12-atom TiO2 cell. They are where the shares quoted in `RESULTS-v0.4.md` and
-`RESULTS-v0.5.md` come from: which BLAS calls and FFTs the time goes to before any route.
+Also added afterwards (#52), from the census files of the profiled baseline runs on the 12-atom TiO2 cell. They are where the shares quoted in `RESULTS-v0.4.md` and `RESULTS-v0.5.md` come from: which BLAS calls and FFTs the time goes to before any route.
 
-- **`v0.4-census.tsv`:** ZGEMM only, for eight runs: each run's total and its 40 largest
-  shapes.
-- **`v0.5-census.tsv`:** three runs: the HSE06 fixed-work run H1, and the PBE single
-  point A1 and relaxation A8. Each has every BLAS operation, its largest shapes and call
-  sites, and the FFT executes and plans.
-  - **A1 and A8 were added for the manuscript's data request 01.** Their census files
-    hadn't been written. They were made from the runs' rank profiles with v0.5's
-    `vmb_shapes.py profile --top 15`, which reproduces H1's archived census exactly.
-  - **A1's census doesn't reconcile with its first evidence file,** which v0.5a's
-    aggregator marked `INVALID`. Its re-aggregation (`vmb-evidence.v05b.json`) is
-    `COMPLETE` for all 8 ranks.
-- **Seconds are summed over the 8 ranks,** as the census files give them. v0.8c's census
-  is rank 0's.
+- **`v0.4-census.tsv`:** ZGEMM only, for eight runs: each run's total and its 40 largest shapes.
+- **`v0.5-census.tsv`:** three runs: the HSE06 fixed-work run H1, and the PBE single point A1 and relaxation A8. Each has every BLAS operation, its largest shapes and call sites, and the FFT executes and plans.
+  - **A1 and A8 were added for the manuscript's data request 01.** Their census files hadn't been written. They were made from the runs' rank profiles with v0.5's `vmb_shapes.py profile --top 15`, which reproduces H1's archived census exactly.
+  - **A1's census doesn't reconcile with its first evidence file,** which v0.5a's aggregator marked `INVALID`. Its re-aggregation (`vmb-evidence.v05b.json`) is `COMPLETE` for all 8 ranks.
+- **Seconds are summed over the 8 ranks,** as the census files give them. v0.8c's census is rank 0's.
 - Each file's header defines its columns.
 
 ## The other extracts for v0.4–v0.8a
 
 Added afterwards as well (#52). Each file's header defines its columns.
 
-- **`rank-reports`:** every field of the backend's report for each rank of each run:
-  the calls it saw, its timers, and the routes and caches the build had. The process
-  block (process ids, host name, executable) is left out, and a library given as a path
-  is written as its file name.
-- **`replay-hosts`:** for each step of a replay, whether its driver classed the host as
-  quiet or exploratory, how long it waited for a quiet host, and the load before and
-  after. Read a replay figure together with its step's class.
-- **`samples`:** the "top of stack" table of macOS `sample` dumps taken of two ranks
-  during profiled runs: which function the samples ended in. The dumps' headers and
-  binary-image lists aren't read out.
-- **`v0.4-shared-host-*`:** v0.4's first session, run on a host shared with another
-  workload: five runs (one of them the 56-atom Co3O4 cell, one stopped), with their
-  ZGEMM census and sampler dumps. `RESULTS-v0.4.md` says these runs are superseded and
-  not used; they are here for completeness, apart from the runs it reports.
+- **`rank-reports`:** every field of the backend's report for each rank of each run: the calls it saw, its timers, and the routes and caches the build had. The process block (process ids, host name, executable) is left out, and a library given as a path is written as its file name.
+- **`replay-hosts`:** for each step of a replay, whether its driver classed the host as quiet or exploratory, how long it waited for a quiet host, and the load before and after. Read a replay figure together with its step's class.
+- **`samples`:** the "top of stack" table of macOS `sample` dumps taken of two ranks during profiled runs: which function the samples ended in. The dumps' headers and binary-image lists aren't read out.
+- **`v0.4-shared-host-*`:** v0.4's first session, run on a host shared with another workload: five runs (one of them the 56-atom Co3O4 cell, one stopped), with their ZGEMM census and sampler dumps. `RESULTS-v0.4.md` says these runs are superseded and not used; they are here for completeness, apart from the runs it reports.
 
 ## The extracts for the manuscript's data request 01
 
-Added for `requests/laptop-data-request-01.md` in angzeli/vasp-saaski-paper (formerly
-`paper/` on the `paper-dev` branch), with the tools and formats above.
-Each file's header defines its columns.
+Added for `requests/laptop-data-request-01.md` in angzeli/vasp-saaski-paper (formerly `paper/` on the `paper-dev` branch), with the tools and formats above. Each file's header defines its columns.
 
 - **`v0.6-samples.tsv`:** the direct link against Accelerate (`v06d-direct2`).
-  - One rank each of three PBE single points (P1, P4, P5) and two HSE06 fixed-work runs
-    (M1, M4).
+  - One rank each of three PBE single points (P1, P4, P5) and two HSE06 fixed-work runs (M1, M4).
   - Which rank isn't recorded: that build has no backend.
-- **`v0.8a-samples.tsv`:** rank 0 of four runs of v0.8a's first night: `g331s` PBE on A
-  and on `v07r`, and `g331g` HSE06 on A and on `v07r`.
-- **`v0.8b-` to `v0.8e-rank-reports.tsv`:** as `v0.8a-rank-reports.tsv`, for every run of
-  each stage that left rank reports.
+- **`v0.8a-samples.tsv`:** rank 0 of four runs of v0.8a's first night: `g331s` PBE on A and on `v07r`, and `g331g` HSE06 on A and on `v07r`.
+- **`v0.8b-` to `v0.8e-rank-reports.tsv`:** as `v0.8a-rank-reports.tsv`, for every run of each stage that left rank reports.
   - **Not included:** `P-s331` (stopped), and v0.8d's stock `vasp_gam` runs (`E-…-K`).
-  - **v0.8e so far:** its census run, block 1 and block 2's `s221` PBE runs, as of
-    21 Nov 2026.
+  - **v0.8e so far:** its census run, block 1 and block 2's `s221` PBE runs, as of 21 Nov 2026.
 - **How to read the samples:**
-  - **Threads.** Each rank has two threads: the main thread, and PMIx's progress
-    thread, whose samples all end in `kevent` while it sleeps.
-  - **MPI waits** show on the main thread as Open MPI's polling loop (`opal_progress`,
-    `mca_btl_sm_component_progress`), not as `kevent`. The v0.4 and v0.5 headers say
-    otherwise.
-  - **Unnamed lines.** Accelerate (`libBLAS.dylib`) and privately loaded libraries have
-    no symbols. Their lines are kept whole in `symbol`, with `image` empty.
+  - **Threads.** Each rank has two threads: the main thread, and PMIx's progress thread, whose samples all end in `kevent` while it sleeps.
+  - **MPI waits** show on the main thread as Open MPI's polling loop (`opal_progress`, `mca_btl_sm_component_progress`), not as `kevent`. The v0.4 and v0.5 headers say otherwise.
+  - **Unnamed lines.** Accelerate (`libBLAS.dylib`) and privately loaded libraries have no symbols. Their lines are kept whole in `symbol`, with `image` empty.
 
 ## The extracts for v0.1–v0.3
 
-v0.1 to v0.3 are the Metal ZGEMM versions: complex matrix products sent to the GPU. Their
-records have their own form, so their files have their own columns (#58).
+v0.1 to v0.3 are the Metal ZGEMM versions: complex matrix products sent to the GPU. Their records have their own form, so their files have their own columns (#58).
 
-- **`v0.1-runs.tsv`, `v0.2-runs.tsv`, `v0.3-runs.tsv`:** two runs each of the 2-atom
-  silicon case, one with the backend off and one with every ZGEMM call forced onto the
-  GPU and checked against a CPU shadow. A row has the times, the energy, and the
-  backend's counters: calls seen, sent to the GPU, consumed, checked, and failed.
-  v0.1 and v0.2 ran on one rank on the MacBook; v0.3 ran on 16 ranks on the Mac mini.
-- **`v0.2-bench-summary.tsv`, `v0.2-bench-raw.tsv`:** the shape-replay benchmark behind
-  `RESULTS-v0.2.md` §3: OpenBLAS on the CPU against the Metal ZGEMM on 17 synthetic
-  shapes, 7 repetitions each, in two sessions (`baseline`, and `hostconv` after that
-  version's one optimisation). The summary has medians and quartiles per shape; the raw
-  file has every repetition with the GPU path's stages.
-- **`v0.2-zgemm-shapes.tsv`:** the 39 distinct ZGEMM shapes VASP issued in the forced
-  run, with their counts and times. Dimensions only, no values.
-- **Times in these runs aren't a speed comparison.** The forced runs include the shadow
-  check, and the documents say so.
-- **v0.3's whole-job time** here is the queue's elapsed time for the attempt. The
-  runner's own figure, which `RESULTS-v0.3.md` quotes, isn't in the archived records.
+- **`v0.1-runs.tsv`, `v0.2-runs.tsv`, `v0.3-runs.tsv`:** two runs each of the 2-atom silicon case, one with the backend off and one with every ZGEMM call forced onto the GPU and checked against a CPU shadow. A row has the times, the energy, and the backend's counters: calls seen, sent to the GPU, consumed, checked, and failed. v0.1 and v0.2 ran on one rank on the MacBook; v0.3 ran on 16 ranks on the Mac mini.
+- **`v0.2-bench-summary.tsv`, `v0.2-bench-raw.tsv`:** the shape-replay benchmark behind `RESULTS-v0.2.md` §3: OpenBLAS on the CPU against the Metal ZGEMM on 17 synthetic shapes, 7 repetitions each, in two sessions (`baseline`, and `hostconv` after that version's one optimisation). The summary has medians and quartiles per shape; the raw file has every repetition with the GPU path's stages.
+- **`v0.2-zgemm-shapes.tsv`:** the 39 distinct ZGEMM shapes VASP issued in the forced run, with their counts and times. Dimensions only, no values.
+- **Times in these runs aren't a speed comparison.** The forced runs include the shadow check, and the documents say so.
+- **v0.3's whole-job time** here is the queue's elapsed time for the attempt. The runner's own figure, which `RESULTS-v0.3.md` quotes, isn't in the archived records.
 
 ## Notes
 
-- **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors,
-  the first series and the DGEMV gates of `RESULTS-v0.8.md` §2.1.
-- **The files of v0.8b–v0.8d** were made with their stages. Their `runs` files carry more
-  columns (pairs, comparisons, what each run declares), and their replay files have their
-  own layouts. Their headers define them.
+- **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors, the first series and the DGEMV gates of `RESULTS-v0.8.md` §2.1.
+- **The files of v0.8b–v0.8g** were made with their stages. Their `runs` files carry more columns (pairs, comparisons, what each run declares), and their replay files have their own layouts. Their headers define them.

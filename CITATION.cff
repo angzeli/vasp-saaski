@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "vasp-saaski: kernel-library interposition for VASP on Apple Silicon"
+type: software
+authors:
+  - family-names: Li
+    given-names: Angze
+version: 0.8.1
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/angzeli/vasp-saaski"
+abstract: >-
+  A link-time interposer for VASP 6.6.1 on Apple Silicon that routes VASP's BLAS
+  and FFTW calls to a library chosen per call by fixed rules, without changing
+  VASP. On a MacBook Pro (M3 Max), converged HSE06 calculations reach their
+  solution 1.23x to 2.58x faster than an OpenBLAS and FFTW starting point. The
+  repository also holds the results documents, the extracted data and the output
+  files of every run behind them. Not affiliated with or endorsed by the VASP
+  Software GmbH; it contains no VASP source code or PAW/POTCAR datasets.
+keywords:
+  - VASP
+  - Apple Silicon
+  - hybrid DFT
+  - HSE06
+  - BLAS
+  - FFT
+  - Accelerate
+  - library interposition
+  - benchmarking

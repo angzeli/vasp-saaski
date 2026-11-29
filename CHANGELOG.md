@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1 (2026-11-29)
+
+An archival release, so that v0.8 has a citable DOI (Zenodo). Metadata only: the code,
+the results and the data are v0.8.0's, and the library still declares version 0.8.0.
+
+- **`.zenodo.json`:** the archive's title, author, MIT licence, description and keywords.
+- **`CITATION.cff`:** the same, for GitHub's "Cite this repository".
+- **`README.md`, simplified:** what the project is, the status and results by release, how it works, building and use, the settings, and the limits. The per-release history, already in this file and the results documents, is left out. The settings table gains `VMB_DGEMV_ROUTE`, `VMB_DGEMM_LIBRARY` and `VMB_AUTO_REGION`, and a section on citing is added.
+- **`docs/data/README.md`** lists v0.8e's to v0.8g's data files.
+- **Every README is unwrapped,** one line per paragraph and list item. The unwrapping itself changes no word.
+
 ## 0.8.0 (2026-11-29)
 
 CPU-only. v0.8 benchmarks v0.7's frozen configuration on a series of materials (#31):

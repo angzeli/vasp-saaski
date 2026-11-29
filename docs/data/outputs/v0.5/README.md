@@ -1,20 +1,14 @@
 # v0.5 outputs
 
-`OUTCAR` and `OSZICAR` of v0.5's 25 runs (12–13 Nov 2026). v0.5 measured where the time
-goes with timers on every BLAS and FFT call, and then moved DGEMV and DGEMM to
-Accelerate. Results: [`docs/RESULTS-v0.5.md`](../../../RESULTS-v0.5.md). Extract:
-`docs/data/v0.5-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.5's 25 runs (12–13 Nov 2026). v0.5 measured where the time goes with timers on every BLAS and FFT call, and then moved DGEMV and DGEMM to Accelerate. Results: [`docs/RESULTS-v0.5.md`](../../../RESULTS-v0.5.md). Extract: `docs/data/v0.5-runs.tsv`.
 
 ## Cases
 
-`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE
-single point), `tio2-pbe` (PBE relaxation) and `tio2-hse06-fw` (HSE06 fixed work: 2 SCF
-steps and then the forces).
+`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE single point), `tio2-pbe` (PBE relaxation) and `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the forces).
 
 ## Builds
 
-Every build is the same VASP objects relinked; within a family the builds differ in one
-default only.
+Every build is the same VASP objects relinked; within a family the builds differ in one default only.
 
 | Manifest | What it is |
 | --- | --- |
@@ -24,8 +18,7 @@ default only.
 | `v05f-off` | the BLAS A/B family, with DGEMV and DGEMM on OpenBLAS |
 | `v05f-accel` | the same, with DGEMV and DGEMM on Accelerate |
 
-The document's table of binaries lists the `v05b` and `v05f` families. It doesn't say
-how the `v05-` builds, used by the first runs, differ from `v05b-`.
+The document's table of binaries lists the `v05b` and `v05f` families. It doesn't say how the `v05-` builds, used by the first runs, differ from `v05b-`.
 
 ## Runs
 
@@ -47,8 +40,6 @@ how the `v05-` builds, used by the first runs, differ from `v05b-`.
 ## Reading a label
 
 `<series><number>-<case>-<build>`:
-- **Series:** `A` the profiling phase, `H` HSE06, `P` the PBE pairs, `S` and `Si` smoke
-  tests. Numbers are the launch order within the series. H3 to H6 aren't in the launch ledgers.
-- **`sp`, `relax`, `hse-fw`, `si`:** the PBE single point, the relaxation, HSE06 fixed
-  work, the silicon smoke test.
+- **Series:** `A` the profiling phase, `H` HSE06, `P` the PBE pairs, `S` and `Si` smoke tests. Numbers are the launch order within the series. H3 to H6 aren't in the launch ledgers.
+- **`sp`, `relax`, `hse-fw`, `si`:** the PBE single point, the relaxation, HSE06 fixed work, the silicon smoke test.
 - **`off`, `profile`, `reuse`, `accel`:** the build, as in the table above.
