@@ -1,5 +1,7 @@
 # vasp-saaski
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24648969.svg)](https://doi.org/10.5281/zenodo.24648969)
+
 Formerly `vasp-metal-backend`. The `VMB_*` settings, `libvmb.a` and the `vmb.*.v1` report schemas keep their names.
 
 > [!IMPORTANT]
@@ -138,7 +140,7 @@ Out-of-envelope operands, non-finite input, quick returns, invalid lda, calls be
 
 ## Citing
 
-The citation metadata is in [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository"). Releases from v0.8.1 on are archived on Zenodo with a DOI.
+Releases from v0.8.1 on are archived on Zenodo. Cite the version you used: v0.8.1, which holds v0.8.0's code, results and data, is [10.5281/zenodo.24648970](https://doi.org/10.5281/zenodo.24648970). [10.5281/zenodo.24648969](https://doi.org/10.5281/zenodo.24648969) always resolves to the latest version. The citation metadata is in [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository").
 
 ## License
 
