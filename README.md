@@ -18,22 +18,20 @@ profile them and to offer two opt-in CPU-side routes.
 
 ## Status
 
-**Current release: v0.7.0** (CPU only). TiO2 HSE06 fixed work runs **about 2.7×
-faster** than the OpenBLAS starting point, and the PBE single point 1.40×, with
-results `CPU A/B consistent`. The GPU route gives no VASP speedup.
+**Current release: v0.8.0** (CPU only). On a series of materials (TiO2 at 12, 48 and 108
+atoms, the 108-atom cell at the Γ point with and without an oxygen vacancy, and Co3O4),
+**converged HSE06 runs reach their solution 1.23× to 2.58× faster** than the OpenBLAS
+starting point (n = 3 each, the same SCF steps and results), for 1.20–1.94× less energy.
+HSE06 fixed work is 1.22–2.82× faster and the PBE single point 1.02–1.39×, with every pair
+`CPU A/B consistent`. The GPU route gives no VASP speedup. Summary:
+[docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md) §3.
 
-**In development: v0.8** (CPU only), in seven stages, v0.8a to v0.8g. It measures that
-configuration on a series of materials (12-atom TiO2, a 108-atom TiO2 cell with and
-without an oxygen vacancy, and Co3O4) and fixes the losses the series showed. Stages
-v0.8a to v0.8d are complete. v0.8e, the full series on the final configuration, is in progress.
-v0.8f is next: a test of the GPU route on larger cells, a check of the run layout, r2SCAN,
-and the speedup broken down by stage. v0.8g, the converged headline runs, comes last.
-The stages aren't tagged: v0.8.0 is released at the end of v0.8g.
+**Next: v0.9,** the same series on the M5 Pro Mac mini (#12).
 
 | Release | Focus | Main result | Results |
 | --- | --- | --- | --- |
-| v0.8 (in development) | v0.7's configuration on a series of materials, in seven stages | v0.8a to v0.8d complete, v0.8e in progress, v0.8f and v0.8g planned: by stage below | [v0.8](docs/RESULTS-v0.8.md) |
-| **v0.7.0** | ArmPL FFT; ZGEMM routed by shape | HSE06 fixed work **≈2.7×** vs OpenBLAS; PBE 1.40× | [v0.7](docs/RESULTS-v0.7.md) |
+| **v0.8.0** | The configuration on a series of materials, in seven stages (below) | Converged HSE06 **1.23–2.58×** vs OpenBLAS; fixed work 1.22–2.82×; PBE 1.02–1.39× | [v0.8](docs/RESULTS-v0.8.md) |
+| v0.7.0 | ArmPL FFT; ZGEMM routed by shape | HSE06 fixed work ≈2.7× vs OpenBLAS; PBE 1.40× | [v0.7](docs/RESULTS-v0.7.md) |
 | v0.6.0 | CPU routes on by default; NEON FFTW | HSE06 fixed work ≈2.2×; PBE ≈1.3× | [v0.6](docs/RESULTS-v0.6.md) |
 | v0.5.0 | Call profiles; opt-in CPU routes | DGEMV/DGEMM on Accelerate: 1.76× on HSE06 fixed work | [v0.5](docs/RESULTS-v0.5.md) |
 | v0.4.0 | TiO2 on the M3 Max | No ZGEMM call reaches the GPU-win region | [v0.4](docs/RESULTS-v0.4.md) |
@@ -46,9 +44,9 @@ The stages aren't tagged: v0.8.0 is released at the end of v0.8g.
 
 | Stage | Focus | Main result | Results |
 | --- | --- | --- | --- |
-| v0.8g (planned) | The converged headline runs; the v0.8 summary; the v0.8.0 release | Planned ([#65](https://github.com/angzeli/vasp-saaski/issues/65)) | [v0.8](docs/RESULTS-v0.8.md) |
-| v0.8f (planned) | The GPU route on the 48- and 108-atom cells; the layout at NCORE 4; r2SCAN on four systems; the speedup broken down by stage | Planned ([#61](https://github.com/angzeli/vasp-saaski/issues/61)) | [v0.8](docs/RESULTS-v0.8.md) |
-| v0.8e (in progress) | The full series on the final configuration | In progress ([#44](https://github.com/angzeli/vasp-saaski/issues/44)) | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
+| v0.8g | The converged headline runs; `s331`'s pair; the v0.8 summary | Converged HSE06 2.58× (12-atom TiO2) and 1.23× (O vacancy, `vasp_gam`); energy 1.94× and 1.20× less | [v0.8 §2.7, §3](docs/RESULTS-v0.8.md) |
+| v0.8f | The GPU route on the 48- and 108-atom cells; the layout at NCORE 4; r2SCAN on three systems; the speedup broken down by stage | GPU 1.42× and 1.25× slower; r2SCAN 1.11–1.73×; Co3O4 HSE06 by stage: v0.6 1.75×, v0.7 1.18×, v0.8d 1.03× | [v0.8 §2.6](docs/RESULTS-v0.8.md) |
+| v0.8e | The full series on the final configuration | HSE06 fixed work 1.22–2.82×, PBE 1.02–1.39× vs OpenBLAS, n = 3 each | [v0.8 §2.5](docs/RESULTS-v0.8.md) |
 | v0.8d | A fast path for the tiny DGEMV calls of HSE06's exchange | HSE06 fixed work 1.03–1.05× vs v0.8c | [v0.8 §2.4](docs/RESULTS-v0.8.md) |
 | v0.8c | FFT library chosen per transform kind and grid | `vasp_gam` HSE06 1.16–1.17× vs v0.8b; Co3O4 PBE 1.14–1.15× | [v0.8 §2.3](docs/RESULTS-v0.8.md) |
 | v0.8b | `vasp_gam`'s real-to-complex FFT plans cached | `vasp_gam` HSE06 1.09× vs v0.8a, level with the OpenBLAS start | [v0.8 §2.2](docs/RESULTS-v0.8.md) |
@@ -59,19 +57,19 @@ The stages aren't tagged: v0.8.0 is released at the end of v0.8g.
 <details>
 <summary>Full status by release</summary>
 
-**v0.8 (in development: stages v0.8a to v0.8g, not tagged; v0.8.0 at the end of v0.8g)**
+**v0.8 (`v0.8.0`; stages v0.8a to v0.8g, not tagged)**
 
-- Standalone correctness: numerical gates unchanged; tests added for the DGEMV route, the FFT library selection, the tiny-DGEMV fast path (8,329 exact cases per mode, each bit for bit), the observables comparison and `vasp_gam` manifests
+- Standalone correctness: numerical gates unchanged; tests added for the DGEMV route, the FFT library selection, the tiny-DGEMV fast path (8,329 exact cases per mode, each bit for bit), the observables comparison, `vasp_gam` manifests and auto mode's GPU region
 - Private relink: link-only relinks on the MacBook (M3 Max), now of `vasp_gam` as well as `vasp_std`
-- VASP integration: 8 ranks, on 12-atom TiO2, the 108-atom cell at the Γ point with `vasp_std` and with `vasp_gam`, the same cell with an oxygen vacancy, and Co3O4: every gate pair of v0.8a to v0.8d `CPU A/B consistent`, with gaps, band edges and moments in agreement: see [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md)
+- VASP integration: 8 ranks, on 12-atom TiO2, the 108-atom cell at the Γ point with `vasp_std` and with `vasp_gam`, the same cell with an oxygen vacancy, and Co3O4: every A/B pair of v0.8a to v0.8g `CPU A/B consistent`, with gaps, band edges and moments in agreement; the GPU pairs of v0.8f `VASP-verified`: see [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md)
 - VASP performance acceleration: **CPU-side, by stage** (HSE06 is fixed work; "the OpenBLAS start" is the v0.5 starting point):
   - **v0.8a:** v0.7's configuration in triplicate: 12-atom TiO2 HSE06 2.70× and PBE 1.39× faster than the OpenBLAS start. On the 108-atom cell it was slower on PBE (0.76×), and on `vasp_gam` HSE06 (0.93×). DGEMV routed by stride and size, now the default, fixes the first: 1.02× faster than the start
   - **v0.8b:** the plan cache keeps `vasp_gam`'s real-to-complex plans: `vasp_gam` HSE06 1.085–1.091× as fast as v0.8a's configuration, which brings it level with the OpenBLAS start (1.003–1.014×)
   - **v0.8c:** the plan cache takes listed transforms from a second FFT library: `vasp_gam` HSE06 1.160–1.169× as fast as v0.8b's configuration and 1.168–1.176× as fast as the OpenBLAS start; `vasp_gam` PBE 1.057–1.059× and Co3O4 PBE 1.137–1.153× as fast as v0.8b's
   - **v0.8d:** a fast path for the tiny DGEMV calls of HSE06's exchange augmentation: 1.048–1.050× as fast as v0.8c's configuration on 12-atom TiO2, 1.044–1.051× on the 108-atom cell with `vasp_gam`, 1.026–1.031× on Co3O4; PBE level
-  - **v0.8e (in progress):** every system on the final configuration against the OpenBLAS start. Not on `main` yet
-  - **v0.8f (planned):** whether sending large ZGEMM calls to the GPU gains end to end on the 48- and 108-atom TiO2 cells (PBE, `vasp_std`), the final configuration against the OpenBLAS start at NCORE 4 and with r2SCAN, and the speedup broken down by stage in one session ([#61](https://github.com/angzeli/vasp-saaski/issues/61))
-  - **v0.8g (planned):** the converged headline runs, timed end to end, n = 3 per condition, on the case or cases chosen from the series ([#65](https://github.com/angzeli/vasp-saaski/issues/65))
+  - **v0.8e:** every system on the final configuration against the OpenBLAS start, n = 3 each: HSE06 fixed work 2.82× (12-atom TiO2), 2.13× (48 atoms), 2.11× (Co3O4), 1.86× and 1.23× (108 atoms at Γ, `vasp_std` and `vasp_gam`), 1.22× (oxygen vacancy); PBE 1.39× (12 atoms), 1.27× (Co3O4) and 1.02–1.06× on the larger cells
+  - **v0.8f:** the GPU route gains nothing at 48 and 108 atoms (1.42× and 1.25× slower with every ZGEMM on the GPU); at NCORE 4, 12-atom TiO2 PBE 1.48×; r2SCAN 1.11–1.73×; on Co3O4 HSE06, v0.6's changes give 1.75×, v0.7's 1.18× and v0.8d's 1.03×
+  - **v0.8g:** converged HSE06, timed to solution, n = 3 per build: **2.58×** on 12-atom TiO2 at 8×8×4 and **1.23×** on the oxygen vacancy (`vasp_gam`), for 1.94× and 1.20× less energy; the 108-atom cell with k-points 2.01× on HSE06 fixed work and 1.025× on PBE
   - v0.8c's and v0.8d's additions are off by default in the library and on in the measured configuration. No GPU speedup
 
 **v0.7 (`v0.7.0`)**
@@ -417,8 +415,8 @@ Repeated GPU calls are bitwise deterministic.
 
 ## Limitations
 
-- One GPU operation (ZGEMM), with no measured VASP win. The CPU-side routes
-  (v0.5–v0.7) have been measured on one system (TiO2) and one host (M3 Max) only.
+- One GPU operation (ZGEMM), with no measured VASP win. The CPU-side routes have been
+  measured on one host (M3 Max) only, on TiO2 and Co3O4 (v0.8); v0.9 adds the M5 Pro.
 - The per-rank route supports Open MPI launches only; other launchers are not
   yet scoped. The literal `VMB_REPORT` and `VMB_TELEMETRY` paths remain
   single-process only.

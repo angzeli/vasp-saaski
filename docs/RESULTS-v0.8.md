@@ -1,12 +1,11 @@
 # v0.8 results: the material series on the MacBook
 
-**Status: stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2, 19 Nov 2026), v0.8c (§2.3,
-19 Nov 2026), v0.8d (§2.4, 20 Nov 2026), v0.8e (§2.5, 22 Nov 2026) and v0.8f (§2.6,
-23 Nov 2026) complete. v0.8e, the series, ran its step 0 and both blocks (72 runs, 20–22
-Nov 2026), with `b12` PBE run again on a quiet host. Its configuration is T (§2.4).
-`s331`'s pair moved to v0.8g on 23 Nov 2026, with the converged headliners (#30). v0.8g,
-the last stage, is running (§1's v0.8g amendment of 23 Nov 2026; #65), and §2.7 has its
-finished blocks.** The plan and
+**Status: complete, released as v0.8.0.** Stages v0.8a (§2.1, 18 Nov 2026), v0.8b (§2.2,
+19 Nov 2026), v0.8c (§2.3, 19 Nov 2026), v0.8d (§2.4, 20 Nov 2026), v0.8e (§2.5, 22 Nov
+2026), v0.8f (§2.6, 23 Nov 2026) and v0.8g (§2.7, 23–29 Nov 2026). v0.8e, the series, ran
+its step 0 and both blocks (72 runs, 20–22 Nov 2026), with `b12` PBE run again on a quiet
+host. Its configuration is T (§2.4). `s331`'s pair moved to v0.8g on 23 Nov 2026, with the
+converged headliners (#30). **§3 is the summary of v0.8.** The plan and
 every amendment below were fixed before the runs they govern. Tracking: #31.
 
 **Stages.** v0.8 runs in seven stages, each with its own PR into `main` (three decided
@@ -2441,3 +2440,98 @@ within 1 point; pooled:
   difference, down to 69%.
 - **`powermetrics`** (`pm08g.zsh`) sampled the `Pw` pair and the idle baseline, and
   stopped with the idle baseline.
+
+## 3. Summary
+
+v0.8 measured v0.7's frozen configuration on a series of materials (v0.8a), fixed the
+losses it showed (v0.8a to v0.8d), and then benchmarked the final configuration T against
+the v0.5 OpenBLAS start A: the series as fixed work (v0.8e), the GPU route, the layout,
+r2SCAN and the attribution (v0.8f), and the converged headliners (v0.8g). One host, the
+MacBook Pro (M3 Max), 8 ranks, every comparison in one session and alternating order.
+VASP was relinked, never changed.
+
+### 3.1 Time to solution
+
+Converged HSE06, whole job (launch to exit), n = 3 per build, A B B A A B (§2.7):
+
+| System | A (s) | T (s) | Speedup | Per pair | Energy to solution | Above idle |
+| --- | --- | --- | --- | --- | --- | --- |
+| `b12` (12 atoms, 8×8×4, `vasp_std`) | 52,426.3 ± 466.3 | 20,283.5 ± 67.8 | **2.58×** | 2.563, 2.571, 2.621 | 1.94× | 1.92× |
+| `v331` (107 atoms, O vacancy, Γ, `vasp_gam`) | 4,114.5 ± 6.6 | 3,355.8 ± 4.4 | **1.23×** | 1.227, 1.227, 1.224 | 1.20× | 1.19× |
+
+- **The headline is a range, 1.23× to 2.58×:** the two cases bracket the fixed-work series
+  (§1's choice), so it isn't the best case.
+- **A and T took the same number of SCF steps** (12 and 16) to the same results.
+- **`b12` replaces v0.7's projected converged figure** (about 2.4–2.5×) with a measured
+  2.58×. Its A runs are within 0.13–1.74% of v0.6's T1 (52,056 s).
+- **`b12`'s run 5-A** is 1.5% over the other A runs. It is flagged and kept (§2.7), and the
+  profiling pair makes `powermetrics` unlikely as the cause.
+
+### 3.2 The series, fixed work
+
+T over A, mean over three runs per build (the range of the three pairs). PBE is a single
+point, HSE06 two SCF steps and the forces (§2.5; `s331` from §2.7).
+
+| System | Atoms | Binary | PBE | HSE06 |
+| --- | --- | --- | --- | --- |
+| `b12` | 12 | `vasp_std` | 1.39× (1.386–1.401) | 2.82× (2.805–2.838) |
+| `c14` (Co3O4, antiferromagnetic) | 14 | `vasp_std` | 1.27× (1.254–1.274) | 2.11× (2.099–2.124) |
+| `s221` | 48 | `vasp_std` | 1.06× (1.057–1.062) | 2.13× (2.127–2.140) |
+| `s331` | 108 | `vasp_std` | 1.025× (1.019–1.037) | 2.01× (one pair) |
+| `g331s` (Γ) | 108 | `vasp_std` | 1.02× (1.020–1.020) | 1.86× (1.855–1.863) |
+| `g331g` (Γ) | 108 | `vasp_gam` | 1.06× (1.054–1.066) | 1.23× (1.224–1.232) |
+| `v331` (Γ, O vacancy) | 107 | `vasp_gam` | 1.06× (1.060–1.069) | 1.22× (1.220–1.223) |
+
+- **HSE06 gains 1.22–2.82×, PBE 1.02–1.39×.**
+- **With size, at fixed chemistry, the gain falls:** on HSE06 2.82×, 2.13× and 2.01× at 12,
+  48 and 108 atoms; on PBE 1.39×, 1.06× and 1.025×.
+- **With the code path:** the same 108-atom cell at Γ gains 1.86× on `vasp_std` and 1.23×
+  on `vasp_gam` (HSE06).
+- **Beyond the series (§2.6):** r2SCAN 1.73× (`b12`), 1.40× (`c14`) and 1.11× (`g331g`); at
+  NCORE 4, `b12` PBE 1.48×, and one HSE06 run each, `b12` 2.22× and `g331g` 1.14×.
+- **The GPU gains nothing at 48 or 108 atoms either (§2.6):** sending every ZGEMM to it
+  made `s221` 1.42× and `g331s` 1.25× slower, and only the large calls 1.07× slower.
+
+### 3.3 Why the gains differ
+
+- **The forces gain more than the SCF steps on `vasp_std`** (§2.7). On A's libraries the
+  force step is 59% DGEMV and 19% FFT, the steps 30% and 42%, and the DGEMV and DGEMM
+  changes give the forces most of their gain. So fixed work, which weights the forces
+  heavily, overstates the converged gain: `b12` is 2.82× on fixed work and 2.58× converged.
+- **On PBE from 48 atoms up, 80% of T's time is in OpenBLAS,** the library A uses (§2.7):
+  the large projector DGEMVs and the ZGEMMs stay on it, as no faster library was found for
+  them on this Mac. Only the 12-atom cell's projector tables go to Accelerate.
+- **On `vasp_gam`, most of the time is outside the libraries** (346 of 629 s on `g331g`,
+  §2.5), so both phases gain about 1.2×.
+- **By stage, on `c14` HSE06 (§2.6):** v0.6's Accelerate BLAS and plan cache 1.75×, v0.7's
+  ArmPL FFT and ZGEMM route 1.18×, and v0.8d's fast path 1.03×, 2.12× in all. v0.8a's and
+  v0.8c's changes are under 1% there; they act on the larger cells and `vasp_gam`.
+
+### 3.4 Energy to solution
+
+- **T takes less energy on every system** (§2.7): 1.94× less on `b12`, 1.57× on `s331`'s
+  HSE06, 1.20× on `v331` and 1.03× on `s331`'s PBE. Above the idle baseline (3.12 W):
+  1.92×, 1.55×, 1.19× and 1.03×.
+- **T draws more power where it gains most** (33% more on `b12`), so its energy gain is
+  smaller than its time gain. Most of the extra power is outside what `powermetrics`
+  reports as CPU power.
+
+### 3.5 Agreement
+
+- **Every A/T pair of v0.8e, v0.8f's CPU parts and v0.8g is `CPU A/B consistent`:** TOTEN
+  within 5e-9 eV/atom, the forces equal, and the gaps, band edges and moments within §1's
+  thresholds (1 meV and 0.001 μB). The GPU pairs of v0.8f are `VASP-verified`.
+- **The defect is the same state on both builds:** converged `v331` has a 0.355 eV gap and
+  a total moment of 2.000 μB, with the largest Ti moments +0.246, +0.243 and +0.176 μB.
+
+### 3.6 Limits
+
+- **One host:** the M3 Max at 8 ranks. v0.9 repeats the series on the M5 Pro Mac mini
+  (#12).
+- **`s331`'s HSE06 is one pair,** and `b12`'s 5-A is flagged.
+- **No metal:** it moves to the preprint's second version, with `vasp_ncl` (#45).
+- **Energy is the whole Mac,** from its battery controller, and the idle baseline was taken
+  while the battery charged.
+- **Not traced in VASP's source:** why the force step does relatively more of the
+  PAW-kernel work.
+

@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased (v0.8)
+## 0.8.0 (2026-11-29)
 
-v0.8 benchmarks the frozen v0.7 configuration on the material series (#31). It runs in
-seven stages, v0.8a to v0.8g (v0.8f added 21 Nov 2026, #61; v0.8g added 22 Nov 2026,
-#65). The stages aren't tagged; v0.8.0 is released at the end of v0.8g. The plan, fixed
-before any run, is in
-[docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
+CPU-only. v0.8 benchmarks v0.7's frozen configuration on a series of materials (#31):
+TiO2 at 12, 48 and 108 atoms, the 108-atom cell at the Γ point with and without an oxygen
+vacancy, and Co3O4. It fixes the losses the series showed (v0.8a to v0.8d) and measures
+the final configuration against the v0.5 OpenBLAS start: **converged HSE06 runs reach
+their solution 1.23× to 2.58× faster** (n = 3 each, in the same SCF steps to the same
+results), for 1.20–1.94× less energy. Across the series, HSE06 fixed work is 1.22–2.82×
+faster and PBE 1.02–1.39×. The GPU route still gives no gain. v0.8 ran in seven stages,
+v0.8a to v0.8g (v0.8f added 21 Nov 2026, #61; v0.8g added 22 Nov 2026, #65), each with its
+own PR; only v0.8.0 is tagged. The plan, fixed before any run, the results and the summary
+(§3) are in [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md).
 
 **Stage v0.8a (18 Nov 2026).**
 - **v0.7's configuration, measured in triplicate, one session:** TiO2 HSE06 fixed work
@@ -84,8 +89,50 @@ before any run, is in
 - **The session ran unattended:** a detached driver applied v0.8c's gates, ran the
   tests and replays, built the new configuration and started the chain.
 
+**Stage v0.8e (20–22 Nov 2026).**
+- **The series on the final configuration T (#27–#29, #44):** six systems, PBE single
+  point and HSE06 fixed work, three runs per build in A B B A A B order, against the
+  v0.5 OpenBLAS start. Every pair `CPU A/B consistent`.
+  - **HSE06:** 12-atom TiO2 2.82×, 48-atom 2.13×, Co3O4 2.11×, the 108-atom cell at Γ
+    1.86× on `vasp_std` and 1.23× on `vasp_gam`, and with an oxygen vacancy 1.22×.
+  - **PBE:** 12-atom TiO2 1.39× (from a rerun on a quiet host), Co3O4 1.27×, and 1.02–1.06×
+    on the larger cells.
+- **`s331`'s pair** (108 atoms with k-points) moved to v0.8g.
+
+**Stage v0.8f (22–23 Nov 2026).**
+- **The GPU route gains nothing at 48 and 108 atoms either:** every ZGEMM on the GPU made
+  the PBE single point 1.42× and 1.25× slower, and only the calls in v0.4's region 1.07×
+  slower. Every pair `VASP-verified`, and the shadow checks passed.
+- **At NCORE 4** (8 ranks): 12-atom TiO2 PBE 1.48×; HSE06, one run each, 2.22× on 12-atom
+  TiO2 and 1.14× on the 108-atom cell at Γ (`vasp_gam`).
+- **r2SCAN:** 1.73× (12-atom TiO2), 1.40× (Co3O4), 1.11× (108 atoms at Γ, `vasp_gam`).
+- **The speedup by stage** (Co3O4 HSE06): v0.6's Accelerate BLAS and plan cache 1.75×,
+  v0.7's ArmPL FFT and ZGEMM route 1.18×, v0.8d's fast path 1.03×; 2.12× in all.
+
+**Stage v0.8g (23–29 Nov 2026).**
+- **Converged HSE06, timed to solution, n = 3 per build (#30):** 12-atom TiO2 at 8×8×4
+  **2.58×** (52,426 s to 20,284 s) and the oxygen vacancy on `vasp_gam` **1.23×** (4,115 s
+  to 3,356 s), in the same SCF steps to the same results. One A run of the first is flagged
+  (1.5% over the other two) and kept.
+- **Energy to solution,** from the Mac's battery controller: 1.94× and 1.20× less (1.92×
+  and 1.19× above idle).
+- **The 108-atom cell with k-points:** HSE06 fixed work 2.01× (one pair), PBE 1.025×.
+- **Why the gains differ:** on `vasp_std` the forces gain more than the SCF steps, and on
+  PBE the large cells' projector DGEMVs stay on OpenBLAS, where no faster library was
+  found. ScaLAPACK is 0.1% of the time at 504 bands.
+
 ### Added
 
+- **A GPU region for auto mode (#61, stage v0.8f),** a build option (`AUTO_MIN_MN`,
+  `AUTO_MIN_MNK`). Empty by default (both 0), so auto still serves every call on the CPU
+  and no default changes. `VMB_AUTO_REGION` overrides it in tests and standalone runs.
+  The rank report declares it (`auto_region`), and `scripts/vmb_evidence.py` checks it:
+  well formed, the same on every rank, and no call sent towards the GPU without a region.
+  Tested in `tests/test_zgemm.c` and `tests/test_rank_reports.py`.
+- **`docs/data/outputs/` (#54):** the `OUTCAR` and `OSZICAR` of every run behind the
+  results, v0.1 to v0.8g, copied byte for byte, each `LOOP+` checked against its extract.
+- **`docs/data/`: v0.8c's to v0.8g's data,** as TSV files: the runs, pairs, observables,
+  replays, censuses and profiles, and v0.8g's converged, fixed-work and energy extracts.
 - **A fast path for tiny DGEMV calls (#48, stage v0.8d)**, off by default
   (`VMB_DGEMV_TINY=off|destride|kernel-strided|kernel`, build default
   `DGEMV_TINY_DEFAULT`).
