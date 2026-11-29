@@ -1,15 +1,10 @@
 # v0.6 outputs
 
-`OUTCAR` and `OSZICAR` of v0.6's 56 runs (13–16 Nov 2026). v0.6 ran the first converged
-HSE06 pair and tested three more changes: VASP linked directly against Accelerate, a
-cache for FFTW plans, and an FFTW built with NEON. Results:
-[`docs/RESULTS-v0.6.md`](../../../RESULTS-v0.6.md). Extract: `docs/data/v0.6-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.6's 56 runs (13–16 Nov 2026). v0.6 ran the first converged HSE06 pair and tested three more changes: VASP linked directly against Accelerate, a cache for FFTW plans, and an FFTW built with NEON. Results: [`docs/RESULTS-v0.6.md`](../../../RESULTS-v0.6.md). Extract: `docs/data/v0.6-runs.tsv`.
 
 ## Cases
 
-`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE
-single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the forces) and
-`tio2-hse06-sp` (HSE06 to convergence).
+`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the forces) and `tio2-hse06-sp` (HSE06 to convergence).
 
 ## Builds
 
@@ -45,7 +40,4 @@ single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the force
 
 ## Reading a label
 
-`<series><number>-<case>-<build>`: the series letter and number are in the table; the
-number is the position within the series, and the last word says which of the two builds
-that run used. `sp` is the PBE single point, `hse-fw` HSE06 fixed work, `hse-conv` the
-converged HSE06 run.
+`<series><number>-<case>-<build>`: the series letter and number are in the table; the number is the position within the series, and the last word says which of the two builds that run used. `sp` is the PBE single point, `hse-fw` HSE06 fixed work, `hse-conv` the converged HSE06 run.

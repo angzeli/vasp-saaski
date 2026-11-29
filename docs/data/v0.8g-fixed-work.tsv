@@ -1,0 +1,9 @@
+# v0.8g HSE06 fixed work, exactly NELM = 2 SCF steps and the forces (#65; tools/chain08g.zsh,
+# log series-G.log, order A B B A A B), from ~/vasp-runs/v0.8 by the workspace tool
+# tools/extract08conv.py --fixed-work. elapsed_s: the whole job, launch to exit (the timed
+# measure); loop_plus_s and loop_s: VASP's LOOP+ and the sum of its SCF steps. compare_runs
+# (--fixed-work) and observables: A against B within the pair (runs 1/2, 4/3, 5/6); both runs
+# of a pair carry the result.
+system	label	case	condition	manifest	pair	position	elapsed_s	loop_plus_s	loop_s	scf_steps	converged	toten_eV	load1_before	load1_after	busy_before	busy_after	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	observables
+s331	Se-s331-hse-1-A	s331-k224-hse-fw	A	v06a-off	1	1	126282.323	126252.1310	69001.9678	2	fixed work	-1190.37751250	8.46	9.08			CPU A/B consistent		4.630e-10	0.000e+00	agree
+s331	Se-s331-hse-2-B	s331-k224-hse-fw	B	v08d1	1	2	62974.395	62943.2084	40459.5124	2	fixed work	-1190.37751245	7.99	8.82		mediaanalysisd 99.5%	CPU A/B consistent		4.630e-10	0.000e+00	agree

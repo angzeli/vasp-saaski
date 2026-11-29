@@ -1,14 +1,10 @@
 # v0.4 outputs
 
-`OUTCAR` and `OSZICAR` of v0.4's 20 runs (launched 10–11 Nov 2026). v0.4 asked whether the ZGEMM
-calls of a real workload are large enough for the GPU, and what forcing them there
-costs. Results: [`docs/RESULTS-v0.4.md`](../../../RESULTS-v0.4.md). Extract:
-`docs/data/v0.4-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.4's 20 runs (launched 10–11 Nov 2026). v0.4 asked whether the ZGEMM calls of a real workload are large enough for the GPU, and what forcing them there costs. Results: [`docs/RESULTS-v0.4.md`](../../../RESULTS-v0.4.md). Extract: `docs/data/v0.4-runs.tsv`.
 
 ## Cases
 
-All on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe` (variable-cell relaxation),
-`tio2-pbe-sp` (single point on the relaxed cell) and `tio2-hse06-sp` (HSE06 single point).
+All on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe` (variable-cell relaxation), `tio2-pbe-sp` (single point on the relaxed cell) and `tio2-hse06-sp` (HSE06 single point).
 
 ## Builds
 
@@ -36,8 +32,7 @@ All on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe` (variable-cell rela
 ## Reading a label
 
 `<series><number>-<case>-<settings>`:
-- **Series:** `A` census of the relaxation, `S` single point, `H` HSE06, `T` timing pair,
-  `P` profiled.
+- **Series:** `A` census of the relaxation, `S` single point, `H` HSE06, `T` timing pair, `P` profiled.
 - **`tio2`, `sp`, `hse`:** the relaxation, the PBE single point, the HSE06 single point.
 - **`r4`, `r8`:** 4 or 8 MPI ranks. **`nc1`, `nc4`:** NCORE 1 or 4.
 - **`off`, `force`, `force-check`:** the backend's mode, as in the builds table.

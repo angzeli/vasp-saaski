@@ -1,9 +1,6 @@
 # v0.8d outputs
 
-`OUTCAR` and `OSZICAR` of v0.8d's 38 runs (19–20 Nov 2026). v0.8d added a fast path for
-the very small DGEMV calls of the exchange augmentation, and checked the baseline against
-stock VASP. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.4. Extract:
-`docs/data/v0.8d-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.8d's 38 runs (19–20 Nov 2026). v0.8d added a fast path for the very small DGEMV calls of the exchange augmentation, and checked the baseline against stock VASP. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.4. Extract: `docs/data/v0.8d-runs.tsv`.
 
 ## Builds
 
@@ -29,13 +26,11 @@ stock VASP. Results: [`docs/RESULTS-v0.8.md`](../../../RESULTS-v0.8.md) §2.4. E
 `<group>-<system>-<functional>-<n>-<build>`, for example `D1-b12-hse-2-T`:
 - **Group:** the gate or step, as in the runs table.
 - **System:** one of the codes below.
-- **Functional:** `pbe` is a PBE single point, `hse` is HSE06 fixed work (2 SCF steps and
-  then the forces).
+- **Functional:** `pbe` is a PBE single point, `hse` is HSE06 fixed work (2 SCF steps and then the forces).
 - **`<n>`:** the run's position in the group's order, counted from 1.
 - **Build:** one letter, as in the builds table.
 
-Runs without a functional and position (`W-`, `P-`, `R-`, `N-`) are single runs, not
-members of a rotation.
+Runs without a functional and position (`W-`, `P-`, `R-`, `N-`) are single runs, not members of a rotation.
 
 ## Systems
 
@@ -45,5 +40,4 @@ members of a rotation.
 | `g331g` | the same cell and inputs, run with `vasp_gam` |
 | `c14` | Co3O4, the 14-atom primitive cell, 4×4×4 k-points, spin on, `vasp_std` |
 
-The index, [`../README.md`](../README.md), explains how the codes are formed and what
-each case is.
+The index, [`../README.md`](../README.md), explains how the codes are formed and what each case is.

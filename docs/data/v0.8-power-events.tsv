@@ -1,0 +1,41 @@
+# v0.8: sleep, wake and power-source events. record 'log': macOS's power log (pmset -g log) as saved on
+# 29 Nov 2026, which then reached back to 2026-11-22T10:33:59Z; only its sleep, wake and AC/battery lines are read
+# out. record 'reading of 21 Nov': the spans the reading of 21 Nov 2026 reported (data request 01, answer
+# A2), whose log ran from 17 Nov 11:52 UTC; those lines are no longer in the log.
+utc	record	event	reason	power_source
+2026-11-17T13:37:59Z	reading of 21 Nov	battery start		
+2026-11-17T15:07:50Z	reading of 21 Nov	battery end		
+2026-11-20T15:11:24Z	reading of 21 Nov	battery start		
+2026-11-20T15:47:27Z	reading of 21 Nov	battery end		
+2026-11-20T17:59:33Z	reading of 21 Nov	battery start		
+2026-11-20T17:59:39Z	reading of 21 Nov	sleep start		
+2026-11-20T18:11:48Z	reading of 21 Nov	sleep end		
+2026-11-20T18:12:56Z	reading of 21 Nov	battery end		
+2026-11-23T09:06:27Z	log	sleep	Clamshell Sleep	AC
+2026-11-23T09:06:29Z	log	source		battery
+2026-11-23T09:06:32Z	log	sleep	Clamshell Sleep	battery
+2026-11-23T09:07:32Z	log	darkwake	smc.sysState.Wake(0x70070000) USB-C_plug	
+2026-11-23T09:07:39Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:11:57Z	log	darkwake	smc.sysState.Wake(0x70070000) wifibt SMC	
+2026-11-23T09:12:19Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:13:47Z	log	darkwake	smc.sysState.Wake(0x70070000) wifibt SMC	
+2026-11-23T09:14:00Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:14:20Z	log	darkwake	smc.sysState.Wake(0x70070000) wifibt SMC	
+2026-11-23T09:14:32Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:15:32Z	log	darkwake	smc.sysState.Wake(0x70070000) wifibt SMC	
+2026-11-23T09:15:37Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:16:32Z	log	darkwake	smc.sysState.Wake(0x70070000) wifibt SMC	
+2026-11-23T09:16:38Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:17:01Z	log	darkwake	smc.sysState.Wake(0x70070000) USB-C_plug	
+2026-11-23T09:17:11Z	log	sleep	Maintenance Sleep	battery
+2026-11-23T09:20:09Z	log	darkwake	smc.sysState.Wake(0x70070000) USB-C_plug	
+2026-11-23T09:20:10Z	log	source		AC
+2026-11-23T09:20:10Z	log	wake	Notification Using AC (Charge	AC
+2026-11-23T09:20:14Z	log	sleep	Notification Wake Back to Sleep	AC
+2026-11-23T09:20:14Z	log	wake	UserActivity Assertion Using AC (Charge	AC
+2026-11-24T17:38:33Z	log	source		battery
+2026-11-24T17:38:35Z	log	source		AC
+2026-11-24T17:39:19Z	log	source		battery
+2026-11-24T17:39:31Z	log	source		AC
+2026-11-27T17:43:53Z	log	source		battery
+2026-11-27T17:51:56Z	log	source		AC

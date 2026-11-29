@@ -1,7 +1,6 @@
 # docs/data/outputs
 
-The primary files behind the timings in `docs/data`: what VASP itself wrote for each
-run, kept so that a figure in an extract can be checked against its source (#54).
+The primary files behind the timings in `docs/data`: what VASP itself wrote for each run, kept so that a figure in an extract can be checked against its source (#54).
 
 ## Layout
 
@@ -11,10 +10,7 @@ docs/data/outputs/<patch>/<label>/OUTCAR    VASP's main output of the run with t
 docs/data/outputs/<patch>/<label>/OSZICAR   VASP's per-step summary of the same run
 ```
 
-A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8f`). A label
-is the run's name in the `RESULTS` documents and in the `label` column of the patch's
-extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one
-group sit together.
+A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8g`). A label is the run's name in the `RESULTS` documents and in the `label` column of the patch's extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one group sit together.
 
 | File | What it is the source of |
 | --- | --- |
@@ -22,8 +18,7 @@ group sit together.
 | `OSZICAR` | the energy at each SCF step |
 
 - **Both are byte-for-byte copies.** Nothing in them was edited.
-- **Checked when copied:** each `OUTCAR`'s last `LOOP+` equals `loop_plus_s` in the run's
-  row of the extract. A stopped run has no `LOOP+`, and its row has none.
+- **Checked when copied:** each `OUTCAR`'s last `LOOP+` equals `loop_plus_s` in the run's row of the extract. A stopped run has no `LOOP+`, and its row has none.
 
 ## Patches
 
@@ -42,6 +37,7 @@ group sit together.
 | [`v0.8d`](v0.8d/README.md) | 38 | a fast path for the tiny DGEMV calls | `docs/RESULTS-v0.8.md` §2.4 |
 | [`v0.8e`](v0.8e/README.md) | 84 | the series on the final configuration (both blocks), and the two reruns of `b12` PBE | `docs/RESULTS-v0.8.md` §2.5 |
 | [`v0.8f`](v0.8f/README.md) | 62 | the GPU route on the 48- and 108-atom cells, the layout at NCORE 4, r2SCAN, the attribution ladder, and profiles | `docs/RESULTS-v0.8.md` §2.6 |
+| [`v0.8g`](v0.8g/README.md) | 23 | the converged headliners, `s331`'s PBE set and HSE06 pair, a ScaLAPACK profile, and a profiling pair under `powermetrics` | `docs/RESULTS-v0.8.md` §2.7 |
 
 Each patch's README explains its own labels. Three things are common to all of them.
 
@@ -61,11 +57,11 @@ A case is a set of inputs. Its name is in the `case` column of the extract.
 | `<system>-…-pbe-sp` | v0.8: a PBE single point |
 | `<system>-…-hse-fw` | v0.8: HSE06 fixed work, 2 SCF steps and then the forces, restarted from the precursor |
 | `<system>-…-r2scan-sp` | v0.8f: the system's PBE single point with r2SCAN in place of PBE (`METAGGA = R2SCAN`) |
+| `<system>-…-hse-conv` | v0.8g: an HSE06 single point run to convergence (EDIFF), restarted from the precursor and timed launch to exit: the headline time to solution |
 | `<system>-…-hse-probe` | v0.8: HSE06 with 1 SCF step and then the forces, to time a case before committing to it |
 | `v331-relax`, `v331-pbeu-wave` | v0.8: the PBE+U relaxation of the vacancy cell, and the PBE+U single point that writes its wavefunction |
 
-In v0.8 case names, `k664`, `k334`, `k224` and `k444` are the k-point mesh (6×6×4 and so
-on). The Γ-point cases have none.
+In v0.8 case names, `k664`, `k334`, `k224` and `k444` are the k-point mesh (6×6×4 and so on). `k884` is v0.4–v0.7's 8×8×4 mesh, which `b12`'s converged runs use. The Γ-point cases have none.
 
 ## Systems of v0.8
 
@@ -79,32 +75,21 @@ on). The Γ-point cases have none.
 | `v331` | **v**acancy, **3×3×1** | the 108-atom cell with one O removed: 107 atoms, Γ point, spin on, `vasp_gam` |
 | `c14` | **C**o3O4, **14** atoms | Co3O4, the 14-atom primitive cell, 4×4×4 k-points, spin on (antiferromagnetic), `vasp_std` |
 
-The three meshes of `b12`, `s221` and `s331` are the same sampling folded into larger
-cells, so their PBE energies per atom must agree. `g331s` and `g331g` share the cases
-named `g331-…`: the same physics through two code paths.
+The three meshes of `b12`, `s221` and `s331` are the same sampling folded into larger cells, so their PBE energies per atom must agree. `g331s` and `g331g` share the cases named `g331-…`: the same physics through two code paths.
 
 ## Builds
 
-A run's build is in the `manifest` column of the extract: the name of the reviewed
-binary manifest the launcher was given. Each patch's README says what its manifests
-are. Two recur as baselines:
+A run's build is in the `manifest` column of the extract: the name of the reviewed binary manifest the launcher was given. Each patch's README says what its manifests are. Two recur as baselines:
 
-- **`v06a-off`** (`vasp_std`) and **`v08g-off`** (`vasp_gam`): VASP relinked with the
-  interposer present and everything in it off, on OpenBLAS and Homebrew's FFTW. This is
-  "the v0.5 OpenBLAS start", condition A of v0.7 and v0.8.
+- **`v06a-off`** (`vasp_std`) and **`v08g-off`** (`vasp_gam`): VASP relinked with the interposer present and everything in it off, on OpenBLAS and Homebrew's FFTW. This is "the v0.5 OpenBLAS start", condition A of v0.7 and v0.8.
 - **`none`:** stock VASP, with no interposer.
 
 ## What is not here
 
-- **`POTCAR`:** not redistributed, under the VASP licence. Each `OUTCAR` names the
-  potentials used and echoes their header parameters.
-- **`WAVECAR`, `CHGCAR`, `vasprun.xml`, `PROCAR`, `DOSCAR`:** too large for a repository
-  (`vasprun.xml` alone is about 10 MiB per run of the larger cells).
-- **The runner's records and the backend's reports:** they carry process ids, the host
-  name and paths. What they record is in the extracts (`-runs.tsv`, `-rank-reports.tsv`).
+- **`POTCAR`:** not redistributed, under the VASP licence. Each `OUTCAR` names the potentials used and echoes their header parameters.
+- **`WAVECAR`, `CHGCAR`, `vasprun.xml`, `PROCAR`, `DOSCAR`:** too large for a repository (`vasprun.xml` alone is about 10 MiB per run of the larger cells).
+- **The runner's records and the backend's reports:** they carry process ids, the host name and paths. What they record is in the extracts (`-runs.tsv`, `-rank-reports.tsv`).
 - **Launches that left no run directory.** They are listed in the extracts as `no record`.
-- **v0.3:** its two runs were made on the Mac mini, and only their evidence was archived, not
-  their output files. Their figures are in `docs/data/v0.3-runs.tsv`.
+- **v0.3:** its two runs were made on the Mac mini, and only their evidence was archived, not their output files. Their figures are in `docs/data/v0.3-runs.tsv`.
 
-`.gitignore` excludes VASP outputs everywhere in the repository. The two file kinds
-here are let through by an exception scoped to `docs/data/outputs/`.
+`.gitignore` excludes VASP outputs everywhere in the repository. The two file kinds here are let through by an exception scoped to `docs/data/outputs/`.

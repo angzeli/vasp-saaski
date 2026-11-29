@@ -1,15 +1,10 @@
 # v0.7 outputs
 
-`OUTCAR` and `OSZICAR` of v0.7's 35 runs (16–17 Nov 2026). v0.7 moved the FFTs to ArmPL
-and routed some ZGEMM shapes to Accelerate, then froze the configuration that v0.8
-benchmarks. Results: [`docs/RESULTS-v0.7.md`](../../../RESULTS-v0.7.md). Extract:
-`docs/data/v0.7-runs.tsv`.
+`OUTCAR` and `OSZICAR` of v0.7's 35 runs (16–17 Nov 2026). v0.7 moved the FFTs to ArmPL and routed some ZGEMM shapes to Accelerate, then froze the configuration that v0.8 benchmarks. Results: [`docs/RESULTS-v0.7.md`](../../../RESULTS-v0.7.md). Extract: `docs/data/v0.7-runs.tsv`.
 
 ## Cases
 
-`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE
-single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the forces) and
-`tio2-hse06-sp` (HSE06 to convergence).
+`si2` (smoke test), and on anatase TiO2 (12 atoms, 8×8×4 k-points): `tio2-pbe-sp` (PBE single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the forces) and `tio2-hse06-sp` (HSE06 to convergence).
 
 ## Builds
 
@@ -37,7 +32,4 @@ single point), `tio2-hse06-fw` (HSE06 fixed work: 2 SCF steps and then the force
 
 ## Reading a label
 
-`<phase><gate>-<n>-<build word>`: `D` and `E` are the document's phases D (VASP pairs)
-and E (baselines), the digit is the gate, `<n>` is the run's position in the gate's
-order (1 to 6), and the last word is the build, as in the builds table. `E3-1-stock` was
-launched twice: the first launch was refused before VASP started and left no files.
+`<phase><gate>-<n>-<build word>`: `D` and `E` are the document's phases D (VASP pairs) and E (baselines), the digit is the gate, `<n>` is the run's position in the gate's order (1 to 6), and the last word is the build, as in the builds table. `E3-1-stock` was launched twice: the first launch was refused before VASP started and left no files.
