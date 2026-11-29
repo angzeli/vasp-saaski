@@ -1,8 +1,6 @@
 # v0.1 results (d3be811)
 
-Host: Apple M3 Max (30-core GPU, Metal 4), 36 GiB, 14 physical CPU cores.
-Toolchain: Apple clang 21, Homebrew GCC/gfortran 16.1.0, OpenMPI 5.0.9,
-OpenBLAS 0.3.34.
+Host: Apple M3 Max (30-core GPU, Metal 4), 36 GiB, 14 physical CPU cores. Toolchain: Apple clang 21, Homebrew GCC/gfortran 16.1.0, OpenMPI 5.0.9, OpenBLAS 0.3.34.
 
 ## Verified
 
@@ -17,10 +15,7 @@ OpenBLAS 0.3.34.
 
 ## VASP integration: verified (correctness and dispatch only)
 
-Two sequential launches on 2 November 2026 used the same privately relinked
-binary and identical 2-atom Si static PBE inputs (ENCUT 300, 2×2×2 Γ mesh,
-EDIFF 1e-6): 1 MPI rank (synthetic-topology OpenMPI), one OpenMP/BLAS thread,
-NCORE = KPAR = 1, 60 s hard timeout, no retries.
+Two sequential launches on 2 November 2026 used the same privately relinked binary and identical 2-atom Si static PBE inputs (ENCUT 300, 2×2×2 Γ mesh, EDIFF 1e-6): 1 MPI rank (synthetic-topology OpenMPI), one OpenMP/BLAS thread, NCORE = KPAR = 1, 60 s hard timeout, no retries.
 
 | | Backend off | Backend on (`VMB_CHECK=1`) |
 | --- | --- | --- |
@@ -33,29 +28,16 @@ NCORE = KPAR = 1, 60 s hard timeout, no retries.
 | Calls served by OpenBLAS | 802 (disabled) | 0 |
 | Shadow-check worst err/tol | — | 4.39e-2 over 802 checks, 0 failures |
 
-- |ΔTOTEN| / N_atoms = 0 at OUTCAR precision (1e-8 eV); the largest
-  per-iteration energy difference in OSZICAR is 4.2e-10 eV. Small differences in
-  the residual columns show that the GPU results fed the SCF.
-- Maximum force-component difference: 0 eV/Å. In this ideal diamond structure
-  both forces are exactly zero by symmetry, so the force comparison carries no
-  information here.
-- ZGEMM sizes (m·n·k): 339 calls in [1e3, 1e4), 419 in [1e4, 1e5), 44 in
-  [1e5, 1e6).
-- Verdict from `scripts/compare_runs.py`: **VASP-verified** (both converged,
-  GPU results consumed, |ΔTOTEN|/N_atoms ≤ 1e-5 eV/atom).
+- |ΔTOTEN| / N_atoms = 0 at OUTCAR precision (1e-8 eV); the largest per-iteration energy difference in OSZICAR is 4.2e-10 eV. Small differences in the residual columns show that the GPU results fed the SCF.
+- Maximum force-component difference: 0 eV/Å. In this ideal diamond structure both forces are exactly zero by symmetry, so the force comparison carries no information here.
+- ZGEMM sizes (m·n·k): 339 calls in [1e3, 1e4), 419 in [1e4, 1e5), 44 in [1e5, 1e6).
+- Verdict from `scripts/compare_runs.py`: **VASP-verified** (both converged, GPU results consumed, |ΔTOTEN|/N_atoms ≤ 1e-5 eV/atom).
 
-Memory pressure was WARN (level 2, 39 to 43% free) at every check. Both launches
-used the explicit, user-authorized `--allow-warn-pressure` override; the default
-gate still requires normal pressure, and critical pressure or < 20% free memory
-is always refused. A separate 8-rank job ran throughout and was only observed.
+Memory pressure was WARN (level 2, 39 to 43% free) at every check. Both launches used the explicit, user-authorized `--allow-warn-pressure` override; the default gate still requires normal pressure, and critical pressure or < 20% free memory is always refused. A separate 8-rank job ran throughout and was only observed.
 
 ## Not claimed: performance
 
-This is a correctness and dispatch result, not a speedup. VASP's elapsed time
-was 0.244 s with the backend off and 1.102 s with it on. The on-run also
-includes the shadow check, and each GPU call carries roughly 0.3 to 1 ms of
-packing and synchronization overhead, far more than the matrix work at these
-sizes. No timing study was performed.
+This is a correctness and dispatch result, not a speedup. VASP's elapsed time was 0.244 s with the backend off and 1.102 s with it on. The on-run also includes the shadow check, and each GPU call carries roughly 0.3 to 1 ms of packing and synchronization overhead, far more than the matrix work at these sizes. No timing study was performed.
 
 ## Reproduce
 
@@ -69,12 +51,10 @@ python3 scripts/run_si2.py --binary private/relink-<stamp>/vasp_std_vmb \
 python3 scripts/compare_runs.py private/si2-off private/si2-on
 ```
 
-`$SI2_FIXTURE` holds your licensed Si2 inputs. Add `--allow-warn-pressure` only
-as a deliberate override.
+`$SI2_FIXTURE` holds your licensed Si2 inputs. Add `--allow-warn-pressure` only as a deliberate override.
 
 ## Limitations
 
 - One tiny system, one rank, one k-point set; forces are zero by symmetry.
-- Only ZGEMM calls from VASP's own objects are offloaded; calls inside
-  ScaLAPACK and OpenBLAS stay on the CPU.
+- Only ZGEMM calls from VASP's own objects are offloaded; calls inside ScaLAPACK and OpenBLAS stay on the CPU.
 - Float-float arithmetic is not IEEE FP64; see `PRECISION.md`.

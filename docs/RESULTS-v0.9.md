@@ -1,14 +1,8 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the
-series on T, starts after the v0.8.0 release, then v0.9c.** The plan is #12's of 23 Nov 2026;
-each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, and #68
-for v0.9a.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, starts after the v0.8.0 release, then v0.9c.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, and #68 for v0.9a.
 
-Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's
-measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks
-whether T, v0.8's final configuration, still gains there with every choice made on the
-M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
+Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
@@ -19,21 +13,12 @@ M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains mor
 ## 1. Plan and setup
 
 ### Decisions of 23 Nov 2026, by the user
-- **No rank scan.** v0.8's run settings carry over: 8 ranks, NCORE 1, KPAR 1 and the default
-  NSIM, for every case. They are recorded, not tuned.
-- **Two configurations:** T unchanged, as the M3 Max chose it, and U, calibrated on the
-  Mac mini (#38).
-- **T runs unchanged on the Mac mini.** #41's crash is attributed to libmalloc under memory
-  pressure (#41, comments of 23 Nov 2026). The series' systems use 8 ranks and far less
-  memory than that run's. `MallocLargeCache=0` is not used.
-- **The MacBook's toolchain,** copied: GCC 16.1.0 and Open MPI 5.0.9 (the Mac mini had 16.2.0
-  and 5.0.11), PRRTE 4.1.0 (which the port runner names), and the MacBook's builds of
-  OpenBLAS 0.3.34, ScaLAPACK 2.2.3 and FFTW 3.3.11. The Mac mini's Homebrew points at them
-  for the duration of v0.9.
-- **No second disk.** Run outputs stay on the Mac mini's internal disk, with a free-space
-  gate at each launch.
-- **The restart files** were copied while v0.8g's chain was running on the MacBook, throttled
-  and at the lowest priority (below).
+- **No rank scan.** v0.8's run settings carry over: 8 ranks, NCORE 1, KPAR 1 and the default NSIM, for every case. They are recorded, not tuned.
+- **Two configurations:** T unchanged, as the M3 Max chose it, and U, calibrated on the Mac mini (#38).
+- **T runs unchanged on the Mac mini.** #41's crash is attributed to libmalloc under memory pressure (#41, comments of 23 Nov 2026). The series' systems use 8 ranks and far less memory than that run's. `MallocLargeCache=0` is not used.
+- **The MacBook's toolchain,** copied: GCC 16.1.0 and Open MPI 5.0.9 (the Mac mini had 16.2.0 and 5.0.11), PRRTE 4.1.0 (which the port runner names), and the MacBook's builds of OpenBLAS 0.3.34, ScaLAPACK 2.2.3 and FFTW 3.3.11. The Mac mini's Homebrew points at them for the duration of v0.9.
+- **No second disk.** Run outputs stay on the Mac mini's internal disk, with a free-space gate at each launch.
+- **The restart files** were copied while v0.8g's chain was running on the MacBook, throttled and at the lowest priority (below).
 
 ### Hosts
 
@@ -60,30 +45,17 @@ Every library VASP loads is byte-identical to the one in the MacBook's v0.8 mani
 | ArmPL (`libarmpl_lp64`) | 26.07 | yes (`/opt/arm`, `2af76452…`) |
 
 - **How:**
-  - The MacBook's kegs were copied into the Mac mini's Cellar, beside its own GCC 16.2.0,
-    Open MPI 5.0.11 and PRRTE 4.1.0_1.
-  - Those three were unlinked, the copied kegs linked, and the formulae pinned. `brew cleanup`
-    keeps linked kegs, and pinned ones are not upgraded.
+  - The MacBook's kegs were copied into the Mac mini's Cellar, beside its own GCC 16.2.0, Open MPI 5.0.11 and PRRTE 4.1.0_1.
+  - Those three were unlinked, the copied kegs linked, and the formulae pinned. `brew cleanup` keeps linked kegs, and pinned ones are not upgraded.
   - The Mac mini's own builds of OpenBLAS, ScaLAPACK and FFTW are kept in the workspace.
   - The workspace's `toolchain/undo-switch.sh` restores all of it.
-- **Outside VASP's computation, three libraries differ:** Open MPI's launch layer, hwloc 2.15.0
-  against 2.13.0, libevent 2.1.13_1 against 2.1.13, and a different build of PMIx 6.1.0.
-- **The port runner's Python** is Homebrew's 3.14.10, against 3.14.6 on the MacBook. It only
-  runs the runner's own scripts. The runner finds it as `/opt/homebrew/bin/python3`, a link
-  added for v0.9 (the current formula no longer links that name). The Mac mini's shells put
-  `/opt/homebrew/bin` last, so their `python3` is unchanged.
-- **Also affected:** QE and the Mac mini's own VASP builds now load GCC 16.1.0 and Open MPI 5.0.9
-  as well.
+- **Outside VASP's computation, three libraries differ:** Open MPI's launch layer, hwloc 2.15.0 against 2.13.0, libevent 2.1.13_1 against 2.1.13, and a different build of PMIx 6.1.0.
+- **The port runner's Python** is Homebrew's 3.14.10, against 3.14.6 on the MacBook. It only runs the runner's own scripts. The runner finds it as `/opt/homebrew/bin/python3`, a link added for v0.9 (the current formula no longer links that name). The Mac mini's shells put `/opt/homebrew/bin` last, so their `python3` is unchanged.
+- **Also affected:** QE and the Mac mini's own VASP builds now load GCC 16.1.0 and Open MPI 5.0.9 as well.
 
 ### The executables: copied, not relinked (changed 23 Nov 2026, before any run)
-- **Why the plan changed:** #12 planned relinks on the Mac mini from the port's objects. The
-  Mac mini's Command Line Tools differ from the MacBook's (above), so a relink would rebuild
-  libvmb into different machine code. The four v0.8 executables are copied instead, byte for
-  byte.
-- **New manifests** (`scripts/make-binary-manifest.py`, written on the Mac mini). Each records
-  the Mac mini's libraries. Each has the same executable, toolchain, backend (commit, source
-  digest and library digest) and aggregator as its source. Every runtime library resolves to
-  the same file with the same digest.
+- **Why the plan changed:** #12 planned relinks on the Mac mini from the port's objects. The Mac mini's Command Line Tools differ from the MacBook's (above), so a relink would rebuild libvmb into different machine code. The four v0.8 executables are copied instead, byte for byte.
+- **New manifests** (`scripts/make-binary-manifest.py`, written on the Mac mini). Each records the Mac mini's libraries. Each has the same executable, toolchain, backend (commit, source digest and library digest) and aggregator as its source. Every runtime library resolves to the same file with the same digest.
 
   | Condition | Binary | Source manifest | v0.9 manifest | Executable |
   | --- | --- | --- | --- | --- |
@@ -94,15 +66,11 @@ Every library VASP loads is byte-identical to the one in the MacBook's v0.8 mani
 - **Paths compiled into T:**
   - T's executables link the ArmPL FFTW shim by its absolute path.
   - T's libvmb names the FFT selection file, which names its NEON FFTW and its wisdom.
-  - These are MacBook paths. They are recreated on the Mac mini, whose Desktop is not synced,
-    with identical files: the shim `0837f0b6…`, `select-m3max-v1.txt` `670a6eea…`, the NEON
-    FFTW `9e5c7058…` and `neon-patient-m3max.wis` `0ab7f93f…`.
+  - These are MacBook paths. They are recreated on the Mac mini, whose Desktop is not synced, with identical files: the shim `0837f0b6…`, `select-m3max-v1.txt` `670a6eea…`, the NEON FFTW `9e5c7058…` and `neon-patient-m3max.wis` `0ab7f93f…`.
   - The shim's ArmPL path links to `/opt/arm`'s identical library.
 
 ### Inputs and restart files
-- **Inputs:** `cases/INPUTS.sha256` lists 128 files, all matching on the Mac mini. The file's
-  digest is `608e0b29…`. #12 names `762ebfb9…`, the 104-file version of v0.8's plan of
-  17 Nov 2026; v0.8's later amendments added cases.
+- **Inputs:** `cases/INPUTS.sha256` lists 128 files, all matching on the Mac mini. The file's digest is `608e0b29…`. #12 names `762ebfb9…`, the 104-file version of v0.8's plan of 17 Nov 2026; v0.8's later amendments added cases.
 - **Restart files:** the MacBook's eight precursors (`W-*`, 2.7 GB), with their WAVECARs:
 
   | Donor | WAVECAR | Donor | WAVECAR |
@@ -112,39 +80,28 @@ Every library VASP loads is byte-identical to the one in the MacBook's v0.8 mani
   | `W-c14` | `a135ca5fad52…` | `W-s331` | `853e428ae17d…` |
   | `W-g331g` | `76587a38f987…` | `W-v331` | `2e409ef7b323…` |
 
-  - **When:** copied 23 Nov 2026, 17:23:17–17:28:04 UTC, throttled to 10 MB/s at the lowest
-    priority. rsync verified each file.
-  - **The overlap:** the copy ran during v0.8g's run `Cv-v331-1-A` on the MacBook, so that run
-    overlaps other activity on that host.
+  - **When:** copied 23 Nov 2026, 17:23:17–17:28:04 UTC, throttled to 10 MB/s at the lowest priority. rsync verified each file.
+  - **The overlap:** the copy ran during v0.8g's run `Cv-v331-1-A` on the MacBook, so that run overlaps other activity on that host.
 
 ### Tools
 - **The workspace** is on the Mac mini's local disk (`~/vasp-metal-gpu-v0.9`).
-- **One host file per host** (`hosts/mini.env`, `hosts/macbook.env`), copied as `host.env`.
-  No v0.9 tool hard-codes a host path. The host file also lists the paths compiled into T.
-- **`tools/launch.sh`,** from v0.8's. It adds a free-space gate: at least 30 GB free on the
-  runs disk.
-- **`tools/chain09.zsh`,** from v0.8's series, converged and v0.8g drivers, with their checks
-  unchanged:
-  - steps: the series (`S-<sys>`), the converged headliners (`C-v331`, `C-b12k884`) and
-    `s331`'s pair (`P-s331`);
+- **One host file per host** (`hosts/mini.env`, `hosts/macbook.env`), copied as `host.env`. No v0.9 tool hard-codes a host path. The host file also lists the paths compiled into T.
+- **`tools/launch.sh`,** from v0.8's. It adds a free-space gate: at least 30 GB free on the runs disk.
+- **`tools/chain09.zsh`,** from v0.8's series, converged and v0.8g drivers, with their checks unchanged:
+  - steps: the series (`S-<sys>`), the converged headliners (`C-v331`, `C-b12k884`) and `s331`'s pair (`P-s331`);
   - blocks: B1 is block 1 of the series, B2 is `s221`, B3 the headliners, B4 `s331`'s pair;
   - `X-smoke`, the untimed smoke runs below.
 - **`tools/timeouts09.txt`:**
   - The series' timeouts are 3× v0.8e's A run, rounded up to 100 s, and at least 600 s.
-  - The converged runs' and `s331`'s lines come from v0.8g's A runs, by the same rule, before
-    any of their runs. Until then, the driver refuses those steps.
-- **Preflight, 23 Nov 2026:** `DRY=1 chain09.zsh ALL` checked all 88 launches of v0.9b. All
-  passed, and every restart donor was found.
+  - The converged runs' and `s331`'s lines come from v0.8g's A runs, by the same rule, before any of their runs. Until then, the driver refuses those steps.
+- **Preflight, 23 Nov 2026:** `DRY=1 chain09.zsh ALL` checked all 88 launches of v0.9b. All passed, and every restart donor was found.
 - **Space:**
-  - v0.9b needs about 20 GB: 7.4 GB for the series (each restarted run stages its WAVECAR),
-    about 2 GB for the converged runs, about 5.6 GB for `s331`'s, and 2.7 GB of restart files.
+  - v0.9b needs about 20 GB: 7.4 GB for the series (each restarted run stages its WAVECAR), about 2 GB for the converged runs, about 5.6 GB for `s331`'s, and 2.7 GB of restart files.
   - 196 GB is free.
 
 ### Correctness on the Mac mini (untimed)
-- **The test suites at T's commit (`2f0136d`):** `make test`, `make test-armpl` (ArmPL at
-  `/opt/arm`) and `make test-python` pass, with no compiler warnings.
-- **The replays** (`replays/replays09.zsh`, no VASP, one thread) pass. The BLAS replay's
-  inputs are exact multiples of 2^-15, so a correct result matches its reference exactly.
+- **The test suites at T's commit (`2f0136d`):** `make test`, `make test-armpl` (ArmPL at `/opt/arm`) and `make test-python` pass, with no compiler warnings.
+- **The replays** (`replays/replays09.zsh`, no VASP, one thread) pass. The BLAS replay's inputs are exact multiples of 2^-15, so a correct result matches its reference exactly.
 
   | Library | Shapes | Largest error |
   | --- | --- | --- |
@@ -154,28 +111,16 @@ Every library VASP loads is byte-identical to the one in the MacBook's v0.8 mani
   | ArmPL and the NEON FFTW (both modes) | `vasp_gam`'s 4 real-to-complex grids | 3.3e-16 against Homebrew FFTW |
 
   - **T's wisdom:** the PATIENT wisdom written on the M3 Max is accepted on the M5 Pro.
-  - **The real-to-complex criterion was added after the first run.** `fftw_replay` has no
-    reference for real-to-complex transforms (it reports NaN), so those shapes are compared
-    across libraries. The BLAS criterion and the complex-FFT criterion were fixed before the
-    first run.
+  - **The real-to-complex criterion was added after the first run.** `fftw_replay` has no reference for real-to-complex transforms (it reports NaN), so those shapes are compared across libraries. The BLAS criterion and the complex-FFT criterion were fixed before the first run.
 - **#41's guard,** with its full pass on the idle Mac mini:
   - The self-check caught 3 of 3 deliberate over-reads.
-  - 28,596 cases, none faulted. They include the 64 cases with `k` near 66,000 that the light
-    pass of 20 Nov 2026 had skipped.
-  - The kit is now in the repository as `make test-zgemm-guard` (`tests/zgemm_guard/`). It
-    cannot catch #41's fault itself: Guard Malloc replaces libmalloc, and each case runs in a
-    fresh process.
-- **Smoke runs** (`chain09.zsh X-smoke`, untimed): `b12` PBE (std) and `g331g` PBE (gam),
-  once each on A and T.
-  - **All four completed with COMPLETE evidence** and declared what the series' checks
-    require. A declared everything off. T declared the route, the selection's digest
-    `670a6eea9354` with 0 fallbacks, and the mode `kernel`.
-  - **The serving rule:** on `g331g`, the selected library served 148,512 requests, the count
-    of v0.8e's T runs on the MacBook, and the plan cache had 18,578 real-to-complex hits. On
-    `b12` it served none, as the rule requires.
+  - 28,596 cases, none faulted. They include the 64 cases with `k` near 66,000 that the light pass of 20 Nov 2026 had skipped.
+  - The kit is now in the repository as `make test-zgemm-guard` (`tests/zgemm_guard/`). It cannot catch #41's fault itself: Guard Malloc replaces libmalloc, and each case runs in a fresh process.
+- **Smoke runs** (`chain09.zsh X-smoke`, untimed): `b12` PBE (std) and `g331g` PBE (gam), once each on A and T.
+  - **All four completed with COMPLETE evidence** and declared what the series' checks require. A declared everything off. T declared the route, the selection's digest `670a6eea9354` with 0 fallbacks, and the mode `kernel`.
+  - **The serving rule:** on `g331g`, the selected library served 148,512 requests, the count of v0.8e's T runs on the MacBook, and the plan cache had 18,578 real-to-complex hits. On `b12` it served none, as the rule requires.
   - **Their times are not measurements.** The `g331g` runs overlapped the guard test.
 
 ### Not covered
-- **The Mac mini's other software:** QE and its own VASP builds now run on the older GCC and
-  Open MPI runtime, and were not re-tested.
+- **The Mac mini's other software:** QE and its own VASP builds now run on the older GCC and Open MPI runtime, and were not re-tested.
 - **Open MPI's launch layer:** hwloc, libevent and PMIx are not the MacBook's builds.
