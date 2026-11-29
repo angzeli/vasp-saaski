@@ -23,6 +23,9 @@ Files are named `<version>-<kind>.tsv`.
 | `converged`, `fixed-work` | one run of v0.8g: the runs to EDIFF, and `s331`'s HSE06 fixed work | v0.8g |
 | `energy` | one run's energy to solution, from the Mac's battery controller | v0.8g |
 | `pbe-profile` | one sample window of `s331`'s PBE run: the time by library call | v0.8g |
+| `power` | one reading of the Mac's battery controller, every 10 s, 23–29 Nov 2026 | v0.8g |
+| `powermetrics` | one `powermetrics` sample: CPU and GPU power, core activity, P-core frequency, thermal pressure | v0.8g |
+| `power-events`, `power-check` | one sleep, wake or power-source event of macOS's power log; one run, checked against them | v0.8 |
 
 ## The `runs` extracts for v0.4–v0.8a
 

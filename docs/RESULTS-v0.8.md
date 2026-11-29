@@ -2414,6 +2414,14 @@ within 1 point; pooled:
 - **`powermetrics` sampled through it,** so the baseline includes its cost. The CPU
   clusters drew 0.1 W, with the P cores 4.5% and the E cores 44% active (sums over cores).
 
+#### The machine's power log
+
+**Added 29 Nov 2026.** macOS's power log (`pmset -g log`) records sleep and wake, and each change between AC and battery. It was read on 21 Nov 2026 at about 16:30 UTC (data request 01), and saved on 29 Nov, when it reached back to 22 Nov 10:33:59 UTC. Every v0.8 run with a start and an end is checked against both in `docs/data/v0.8-power-check.tsv`, and the events are in `v0.8-power-events.tsv`.
+
+- **No covered run overlaps a sleep.** The only sleeps recorded, on 20 Nov (17:59–18:11 UTC) and 23 Nov (09:06–09:20), fell between runs.
+- **Every run was on AC, except two:** `Cv-b12k884-2-B` (twice for a few seconds on 24 Nov, 17:38–17:39 UTC, when the charger supplied nothing) and `Se-s331-hse-1-A` (8 min on 27 Nov, 17:43–17:51, unplugged by the user). Both are in §2.7's energy notes.
+- **Not covered:** the 48-atom HSE06 runs `Se-s221-hse-1-A` to `-4-A` (21 Nov 11:39 to 22 Nov 07:25 UTC) ended after the first reading and before the saved log begins, and `-5-A` started before it. They repeat within 0.27% (A) and 0.17% (B, SD over mean), which a sleep would not allow, but nothing records their power source.
+
 #### How the chain ran
 
 - **121.6 h, from 23 Nov 17:08:48 to 28 Nov 18:46:24 UTC,** against §1's 120–145 h.
