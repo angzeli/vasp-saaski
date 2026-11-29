@@ -59,7 +59,7 @@ HSE06 fixed work is 1.22–2.82× faster and the PBE single point 1.02–1.39×,
 
 **v0.8 (`v0.8.0`; stages v0.8a to v0.8g, not tagged)**
 
-- Standalone correctness: numerical gates unchanged; tests added for the DGEMV route, the FFT library selection, the tiny-DGEMV fast path (8,329 exact cases per mode, each bit for bit), the observables comparison, `vasp_gam` manifests and auto mode's GPU region
+- Standalone correctness: numerical gates unchanged; tests added for the DGEMV route, the FFT library selection, the tiny-DGEMV fast path (8,329 exact cases per mode, each bit for bit), the observables comparison, `vasp_gam` manifests, auto mode's GPU region and per-rank crash records
 - Private relink: link-only relinks on the MacBook (M3 Max), now of `vasp_gam` as well as `vasp_std`
 - VASP integration: 8 ranks, on 12-atom TiO2, the 108-atom cell at the Γ point with `vasp_std` and with `vasp_gam`, the same cell with an oxygen vacancy, and Co3O4: every A/B pair of v0.8a to v0.8g `CPU A/B consistent`, with gaps, band edges and moments in agreement; the GPU pairs of v0.8f `VASP-verified`: see [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md)
 - VASP performance acceleration: **CPU-side, by stage** (HSE06 is fixed work; "the OpenBLAS start" is the v0.5 starting point):
@@ -417,9 +417,23 @@ Repeated GPU calls are bitwise deterministic.
 
 - One GPU operation (ZGEMM), with no measured VASP win. The CPU-side routes have been
   measured on one host (M3 Max) only, on TiO2 and Co3O4 (v0.8); v0.9 adds the M5 Pro.
-- The per-rank route supports Open MPI launches only; other launchers are not
-  yet scoped. The literal `VMB_REPORT` and `VMB_TELEMETRY` paths remain
-  single-process only.
+- The per-rank route supports Open MPI launches. Under a bare `prterun`, which
+  sets no world size, `VMB_EXPECT_WORLD_SIZE` gives it. Other launchers are not yet
+  scoped. The literal `VMB_REPORT` and `VMB_TELEMETRY` paths remain single-process
+  only. A rank that dies on a signal leaves a crash record with the ZGEMM call it was
+  in (docs/CONTRACT-v0.3.md).
+- **Accelerate's ZGEMM under memory pressure (#41).**
+  - **The crash:** one 16-rank run of a 320-atom slab, at about 3.4 GB per rank on a
+    64 GB Mac mini, died with SIGSEGV inside Accelerate's ZGEMM, on the shape route.
+    The fault was a store into the buffer Accelerate allocates on each call, which
+    libmalloc had handed back partly unmapped. It is attributed to libmalloc's reuse
+    of freed large blocks under memory pressure, not to an operand or the route's
+    shapes.
+  - **Not reproduced:** stress tests sized like that run did not reproduce it in 2 h.
+  - **The route stays on.** For a run that swaps heavily, `MallocLargeCache=0` in each
+    rank's environment removes libmalloc's large-block cache. It cost about 19% of
+    Accelerate's calls per second in the stress test. Alternatively,
+    `VMB_ZGEMM_ROUTE=off` sends those calls to OpenBLAS.
 - Float-float arithmetic is not IEEE FP64; see the tolerance policy. The range
   envelope is conservative.
 - Timing so far is exploratory: busy host, single-thread CPU baseline,

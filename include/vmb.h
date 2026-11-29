@@ -1,13 +1,21 @@
 /*
- * vasp-saaski: opt-in Apple Metal backend for complex GEMM (ZGEMM).
+ * vasp-saaski: BLAS and FFTW interposers for VASP on Apple Silicon, with an
+ * opt-in Apple Metal backend for complex GEMM (ZGEMM).
  *
- * The library defines the reference-BLAS symbol `zgemm_` (LP64, 32-bit
- * integers, gfortran hidden character lengths). When linked ahead of OpenBLAS
- * it receives every ZGEMM call of the program. VMB_MODE selects off (default),
- * auto (GPU only for measured winning shape regions) or force (GPU for every
- * call inside the safety envelope; validation only). GPU calls are computed in
- * float-float ("df64") arithmetic; every other call is forwarded unchanged to
- * the original OpenBLAS `zgemm_`.
+ * The library defines the reference-BLAS symbols `zgemm_`, `dgemv_` and `dgemm_`
+ * (LP64, 32-bit integers, gfortran hidden character lengths) and the legacy
+ * Fortran FFTW entry points VASP calls. When linked ahead of OpenBLAS and FFTW
+ * (scripts/relink-vasp.sh) it receives every such call of the program.
+ * - ZGEMM (src/vmb_dispatch.c): VMB_MODE selects off (default), auto (GPU only
+ *   inside the build's measured region, empty by default) or force (GPU for every
+ *   call inside the safety envelope; validation only). GPU calls are computed in
+ *   float-float ("df64") arithmetic. The calls the CPU serves go to Accelerate or
+ *   OpenBLAS by shape (VMB_ZGEMM_ROUTE, v0.7).
+ * - DGEMV and DGEMM (src/vmb_blas.c): to Accelerate or OpenBLAS (VMB_DBLAS_LIBRARY;
+ *   since v0.8, DGEMV by stride and size), and an opt-in path computes tiny DGEMVs
+ *   itself (VMB_DGEMV_TINY, v0.8d).
+ * - FFTW (src/vmb_fftw.c): a plan cache (v0.6) and an optional second FFTW library
+ *   for listed problems (VMB_FFT_SELECT, v0.8c).
  *
  * Complex matrices are column-major arrays of interleaved (re, im) doubles.
  */
@@ -22,7 +30,7 @@
 extern "C" {
 #endif
 
-#define VMB_VERSION "0.5.0"
+#define VMB_VERSION "0.8.0"
 
 /* Outcome of vmb_zgemm_try. Only VMB_OK writes to C. */
 enum vmb_status {

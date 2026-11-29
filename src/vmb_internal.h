@@ -48,6 +48,42 @@ void vmb_telemetry_record(const struct vmb_shape *shape, int status, double seco
 void vmb_telemetry_write(const char *path);
 /* Writes the table to an open stream; returns the dropped-shape count. */
 uint64_t vmb_telemetry_write_stream(FILE *out);
+/* The same table for the crash record (#41): async-signal-safe (write(2) only, no
+   lock, no allocation), so a row being updated when the signal arrived may be torn.
+   Returns the number of rows written, or -1 if a write failed. */
+long vmb_telemetry_write_fd(int fd);
+
+/* Async-signal-safe text building for the crash record (#41): a fixed buffer, no
+   locale and no allocation. Output past cap is dropped and sets overflow. */
+struct vmb_sbuf {
+    char *p;
+    size_t len, cap;
+    int overflow;
+};
+void vmb_sbuf_str(struct vmb_sbuf *b, const char *s);
+void vmb_sbuf_char(struct vmb_sbuf *b, char c);
+void vmb_sbuf_u64(struct vmb_sbuf *b, uint64_t v);
+void vmb_sbuf_i64(struct vmb_sbuf *b, int64_t v);
+void vmb_sbuf_hex(struct vmb_sbuf *b, uint64_t v);       /* 0x... */
+void vmb_sbuf_seconds(struct vmb_sbuf *b, double s);     /* as %.9f; "nan" outside [0, 1e10) */
+int vmb_write_all(int fd, const char *p, size_t n);      /* 0, or -1 on a failed write */
+
+/* The zgemm_ call in progress, or the last one made (#41), for the crash record.
+   zgemm_ fills it before it calls a library and clears in_call on return; the crash
+   handler only reads it. path: 0 before the first call, 1 the GPU attempt, 2 the
+   routed library (Accelerate), 3 the CPU library (OpenBLAS). */
+struct vmb_last_zgemm {
+    uint64_t index;              /* this process's call number, from 1 */
+    int m, n, k, lda, ldb, ldc;
+    char ta, tb;
+    int beta_class;              /* as struct vmb_shape */
+    int path, in_call;
+};
+extern volatile struct vmb_last_zgemm vmb_last_zgemm;
+/* Crash and termination handlers for the per-rank report route (#41): a no-op unless
+   the route is active. Idempotent; each call (re)installs them over whatever handler
+   is current and keeps that one to chain to. */
+void vmb_crash_handlers_install(void);
 
 double vmb_now(void);            /* monotonic seconds */
 

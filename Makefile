@@ -75,7 +75,7 @@ all: $(BUILD)/libvmb.a $(BUILD)/test_zgemm $(BUILD)/test_fortran_abi $(BUILD)/sh
      $(BUILD)/rank_probe $(BUILD)/test_blas_fftw $(BUILD)/blas_replay \
      $(BUILD)/test_accelerate_abi $(BUILD)/fftw_replay $(BUILD)/blas_replay_vmb \
      $(BUILD)/test_zgemm_route $(BUILD)/test_dgemv_route $(BUILD)/test_fft_select \
-     $(BUILD)/test_dgemv_tiny
+     $(BUILD)/test_dgemv_tiny $(BUILD)/libcrash_zgemm.dylib
 
 $(BUILD):
 	mkdir -p $@
@@ -167,6 +167,11 @@ $(BUILD)/fftw_replay: bench/fftw_replay.c | $(BUILD)
 # Harmless per-rank report fixture: calls zgemm_ only on chosen ranks.
 $(BUILD)/rank_probe: tests/rank_probe.c $(BUILD)/libvmb.a
 	$(CC) $(CFLAGS) $< $(LIBS) -o $@
+
+# A zgemm_ that faults, loaded through VMB_TEST_ROUTE_LIBRARY by tests/test_rank_reports.py,
+# so the crash record (#41) is checked inside a routed call.
+$(BUILD)/libcrash_zgemm.dylib: tests/crash_zgemm.c | $(BUILD)
+	$(CC) $(CFLAGS) -O0 -dynamiclib $< -o $@
 
 # Forwarding of the v0.5 interposers, linked like VASP: libvmb.a ahead of
 # OpenBLAS and FFTW.

@@ -54,3 +54,79 @@ v0.5	H1-hse-fw-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 4
 v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 648, flags 0, in place	0	0	0		
 v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 567, flags 0, in place	0	0	0		
 v0.5	H1-hse-fw-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 648, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	blas_op	dgemm			0	0	0		8
+v0.5	A1-sp-profile	blas_op	dgemv			6137088	60.8817	0.167909		8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x18	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	48352	0.87944	0.00242546	18.1883	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x18	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	48192	0.868386	0.00239497	18.0193	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x18	trans T, incx 1, incy 1, lda 4736, alpha one, beta zero, site __nonl_MOD_proj1_+980	42976	0.758429	0.00209172	17.6477	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x18	trans T, incx 1, incy 1, lda 4736, alpha one, beta zero, site __nonl_MOD_proj1_+980	42816	0.755949	0.00208488	17.6558	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x8	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	96704	0.729808	0.00201278	7.54682	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x8	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	96384	0.728988	0.00201052	7.56337	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x18	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+784	48352	0.698808	0.00192728	14.4525	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x8	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+784	96704	0.69523	0.00191742	7.18925	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x18	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+784	48192	0.694743	0.00191607	14.4162	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x8	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+784	96384	0.689187	0.00190075	7.15043	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4696x18	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	35904	0.658036	0.00181484	18.3276	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4696x18	trans T, incx 1, incy 1, lda 4736, alpha one, beta zero, site __nonl_MOD_proj1_+980	31872	0.565174	0.00155873	17.7326	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4696x8	trans N, incx 1, incy 1, lda 4736, alpha one, beta zero, site vnlac0__+688	71808	0.543664	0.0014994	7.57108	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4704x8	trans T, incx 1, incy 1, lda 4736, alpha one, beta zero, site __nonl_MOD_proj1_+980	85952	0.540694	0.00149121	6.29065	8
+v0.5	A1-sp-profile	blas_shape	dgemv	4688x8	trans T, incx 1, incy 1, lda 4736, alpha one, beta zero, site __nonl_MOD_proj1_+980	85632	0.538154	0.00148421	6.28449	8
+v0.5	A1-sp-profile	blas_site	dgemv	60 distinct shapes	vnlac0__+688	1624992	18.0067	0.0496619		
+v0.5	A1-sp-profile	blas_site	dgemv	60 distinct shapes	vnlac0__+784	1624992	16.9604	0.046776		
+v0.5	A1-sp-profile	blas_site	dgemv	60 distinct shapes	__nonl_MOD_proj1_+980	1443552	14.5325	0.04008		
+v0.5	A1-sp-profile	blas_site	dgemv	60 distinct shapes	__nonl_MOD_proj1_+1080	1443552	11.3821	0.0313914		
+v0.5	A1-sp-profile	fft_total	execute			299570	125.562	0.346296		
+v0.5	A1-sp-profile	fft_total	plan			299962	13.3142	0.03672		
+v0.5	A1-sp-profile	fft_shape	execute	30x30x80	dft_3d, sign 1, howmany 1, flags 64, in place	159176	68.2454	0.188218	428.742	
+v0.5	A1-sp-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 64, in place	135416	56.944	0.157049	420.512	
+v0.5	A1-sp-profile	fft_shape	execute	30x30x80	dft_3d, sign 1, howmany 1, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 480, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 420, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 480, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 420, flags 0, in place	0	0	0		
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 480, flags 64, in place	396	0.0402182	0.00011092	101.561	
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 480, flags 64, in place	360	0.0366698	0.000101134	101.861	
+v0.5	A1-sp-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 420, flags 64, in place	396	0.0356221	9.82444e-05	89.9549	
+v0.5	A1-sp-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 567, flags 64, in place	396	0.0357336	9.85518e-05	90.2363	
+v0.5	A1-sp-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 607, flags 64, in place	360	0.0246089	6.78704e-05	68.3581	
+v0.5	A1-sp-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 607, flags 64, in place	396	0.0275342	7.59382e-05	69.5308	
+v0.5	A1-sp-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 648, flags 64, in place	396	0.0314488	8.67345e-05	79.4161	
+v0.5	A8-relax-profile	blas_op	dgemm			0	0	0		8
+v0.5	A8-relax-profile	blas_op	dgemv			34107840	311.212	0.171416		8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x18	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+980	329568	5.1875	0.00285729	15.7403	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x18	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	301568	5.17938	0.00285282	17.1748	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x8	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	603136	4.3307	0.00238536	7.18031	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x18	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+784	301568	4.15999	0.00229134	13.7945	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x8	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+784	603136	4.12727	0.00227331	6.84301	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x18	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+1080	329568	3.86797	0.00213049	11.7365	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x8	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+980	659136	3.83084	0.00211004	5.81191	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4544x8	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+1080	659136	3.45568	0.0019034	5.24274	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4556x18	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	181856	3.10826	0.00171204	17.0919	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4532x18	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	181248	3.0965	0.00170556	17.0843	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4556x18	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+980	198656	3.09114	0.00170261	15.5602	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4516x18	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+980	197920	3.08639	0.00169999	15.5941	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4516x18	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	181120	3.08096	0.001697	17.0106	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4532x18	trans T, incx 1, incy 1, lda 4592, alpha one, beta zero, site __nonl_MOD_proj1_+980	198048	3.06573	0.00168861	15.4797	8
+v0.5	A8-relax-profile	blas_shape	dgemv	4556x8	trans N, incx 1, incy 1, lda 4592, alpha one, beta zero, site vnlac0__+688	363712	2.60495	0.00143481	7.16212	8
+v0.5	A8-relax-profile	blas_site	dgemv	54 distinct shapes	vnlac0__+688	8148960	85.4551	0.0470689		
+v0.5	A8-relax-profile	blas_site	dgemv	54 distinct shapes	__nonl_MOD_proj1_+980	8904960	80.8229	0.0445175		
+v0.5	A8-relax-profile	blas_site	dgemv	54 distinct shapes	vnlac0__+784	8148960	78.564	0.0432733		
+v0.5	A8-relax-profile	blas_site	dgemv	54 distinct shapes	__nonl_MOD_proj1_+1080	8904960	66.3695	0.0365565		
+v0.5	A8-relax-profile	fft_total	execute			1553953	629.606	0.346789		
+v0.5	A8-relax-profile	fft_total	plan			1554345	64.1904	0.0353563		
+v0.5	A8-relax-profile	fft_shape	execute	30x30x80	dft_3d, sign 1, howmany 1, flags 64, in place	839460	347.021	0.19114	413.386	
+v0.5	A8-relax-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 64, in place	679080	280.109	0.154285	412.483	
+v0.5	A8-relax-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 480, flags 64, in place	2840	0.241318	0.000132919	84.9712	
+v0.5	A8-relax-profile	fft_shape	execute	160x0x0	many_dft_r2c, sign 0, howmany 420, flags 64, in place	2840	0.237079	0.000130584	83.4784	
+v0.5	A8-relax-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 480, flags 64, in place	2572	0.2323	0.000127951	90.3186	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 648, flags 64, in place	2840	0.225724	0.00012433	79.4803	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 607, flags 64, in place	2840	0.191079	0.000105247	67.2812	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 607, flags 64, in place	2572	0.181414	9.99234e-05	70.5342	
+v0.5	A8-relax-profile	fft_shape	execute	160x0x0	many_dft_c2r, sign 0, howmany 420, flags 64, in place	2572	0.194037	0.000106876	75.4422	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 608, flags 64, in place	2840	0.1976	0.000108838	69.5773	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign -1, howmany 567, flags 64, in place	2840	0.191493	0.000105475	67.4272	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 648, flags 64, in place	2572	0.198753	0.000109474	77.2758	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 608, flags 64, in place	2572	0.174091	9.58897e-05	67.6869	
+v0.5	A8-relax-profile	fft_shape	execute	60x0x0	many_dft, sign 1, howmany 567, flags 64, in place	2572	0.171692	9.45683e-05	66.7541	
+v0.5	A8-relax-profile	fft_shape	execute	30x30x80	dft_3d, sign -1, howmany 1, flags 0, in place	0	0	0		

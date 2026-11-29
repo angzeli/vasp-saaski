@@ -129,6 +129,18 @@ own PR; only v0.8.0 is tagged. The plan, fixed before any run, the results and t
   The rank report declares it (`auto_region`), and `scripts/vmb_evidence.py` checks it:
   well formed, the same on every rank, and no call sent towards the GPU without a region.
   Tested in `tests/test_zgemm.c` and `tests/test_rank_reports.py`.
+- **A crash record per rank (#41).** A rank on the per-rank report route that dies on a
+  signal (SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP, SIGABRT, SIGSYS or SIGTERM) writes
+  `rank-RRRRR.crash.json`: the signal, the fault address, and the `zgemm_` call in
+  progress or the last one made (its shape, beta and where it went). With
+  `VMB_TELEMETRY=rank` it also writes the telemetry so far. The handler is
+  async-signal-safe and then hands the signal on, so the runtime's handlers and the
+  default action still follow. `scripts/vmb_evidence.py` validates each record's
+  contents and lists crashed ranks, which still count as missing evidence. The README's
+  limits describe #41's crash and its workaround.
+- **Under a bare `prterun`,** which sets only `PMIX_RANK`, `VMB_EXPECT_WORLD_SIZE` gives
+  the world size. A `VMB_REPORT_DIR` named `report` (any case) in the working directory
+  is refused, as VASP writes `REPORT` there and APFS is case-insensitive.
 - **`docs/data/outputs/` (#54):** the `OUTCAR` and `OSZICAR` of every run behind the
   results, v0.1 to v0.8g, copied byte for byte, each `LOOP+` checked against its extract.
 - **`docs/data/`: v0.8c's to v0.8g's data,** as TSV files: the runs, pairs, observables,
@@ -198,6 +210,15 @@ own PR; only v0.8.0 is tagged. The plan, fixed before any run, the results and t
     flags, and the `compare_runs.py` result.
   - The observables comparisons.
   - The FFT replay medians, with their invocations, weights and criteria.
+- **`docs/data/`: the extracts of the manuscript's data request 01 (#10).**
+  - Sampler extracts of v0.6's direct link (`v0.6-samples.tsv`) and of v0.8a's first
+    night (`v0.8a-samples.tsv`).
+  - Rank reports of v0.8b to v0.8e (`v0.8b-` to `v0.8e-rank-reports.tsv`; v0.8e as of
+    21 Nov 2026).
+  - The censuses of the PBE runs A1 and A8 in `v0.5-census.tsv`.
+
+  They were made on the former `paper-dev` branch, and until now only the manuscript's
+  repository kept them.
 
 ### Changed
 
@@ -241,6 +262,17 @@ own PR; only v0.8.0 is tagged. The plan, fixed before any run, the results and t
 - **Binary manifests keep `"name": "vasp-metal-backend"`,** the backend name the port
   runner's v1 manifest contract requires (docs/CONTRACT-v0.3.md, section C). Written
   with `vasp-saaski`, as the rename first did, the runner refuses them (#35).
+
+### Fixed
+
+- **Rank reports declare version 0.8.0 (#72).** `VMB_VERSION` had stayed at 0.5.0, so
+  the reports of v0.6 to v0.8 builds declared 0.5.0; their `source_commit` and
+  `source_digest` identify the build. Binary manifests now take `backend.version` from
+  `VMB_VERSION` too, instead of a fixed 0.3.0 that the port runner copied into every
+  run's `RUN_METADATA.txt`; manifests already written keep 0.3.0. Stale header
+  comments in `include/vmb.h`, `src/vmb_blas.c`, `src/vmb_fftw.c` and
+  `scripts/relink-vasp.sh` now describe the current code, and the relink script's
+  usage text prints in full.
 
 ## 0.7.0 (2026-11-17)
 

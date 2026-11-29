@@ -1,0 +1,399 @@
+# v0.8a sampler profiles: one row per symbol, from the "Sort by top of stack" section of macOS
+# `sample` dumps of running VASP ranks, by the workspace tool tools/extract_extras.py (#52).
+# profile: the run's label (docs/data/v0.8a-runs.tsv). process: 1, the one rank sampled, which
+# is rank 0 of that run. Each dump has about 7 s of samples (6,582-7,311 per thread), taken
+# 35-190 s after the rank started, during the first night of v0.8a (17-18 Nov 2026).
+# interval: the sampling interval. symbol, image: the function a sample ended in and the
+# binary it is in; Accelerate's libBLAS.dylib and privately loaded libraries have no symbols
+# and are listed by address in symbol, with image empty. samples: how many samples ended
+# there (symbols with fewer than 5 are not listed by the tool). A rank has two threads: the
+# main thread, and PMIx's progress thread, whose samples all end in kevent (idle). Time a
+# rank waits in MPI shows on the main thread as Open MPI's progress loop (opal_progress,
+# mca_btl_sm_component_progress, ...), not as kevent.
+version	profile	process	interval	symbol	image	samples
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	kevent	libsystem_kernel.dylib	6652
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	racc0mu_hf__	vasp_std_vmb	655
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	__nonlr_MOD_rpromu_hf	vasp_std_vmb	600
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	vhamil_trace_	vasp_std_vmb	459
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::batched_1d_plan<std::complex<double>, double>::execute(long long, void const*, void*) const	libarmpl_lp64.dylib	367
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	pw_charge_trace_mu__	vasp_std_vmb	287
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	apply_gfac_exchange_	vasp_std_vmb	214
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	restride_r2q_	vasp_std_vmb	190
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	<deduplicated_symbol>	libarmpl_lp64.dylib	138
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	restride_q2r_	vasp_std_vmb	102
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	66
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	armpl::fft::fftw_support::make_batched_plans_along_dimensions<std::complex<double>, std::complex<double>>(std::vector<armpl::fft::fftw_support::armpl_fft_iodim> const&, long long, unsigned long, bool, bool, arm::fft1d::inout_place, std::vector<std::pair<long long, long long>>&, int, int, arm::fft1d::r2r_variant)	libarmpl_lp64.dylib	53
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d94198]		48
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d9417c]		47
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d940fc]		46
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	46
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d94118]		42
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a56412c]		42
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4198]		40
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5640f8]		39
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d94134]		38
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::level_ab_t<std::complex<double>, std::complex<double>, void>::execute(long long, void const*, long long, long long, void*, long long, long long) const	libarmpl_lp64.dylib	37
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_platform_memcmp	libsystem_platform.dylib	36
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	34
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb42b0]		33
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d9409c]		33
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	33
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d94160]		32
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc409c]		31
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc4160]		30
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c04c]		30
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544088]		30
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x331ecc  [0x1a78afecc]		30
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544168]		29
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x50d0cc  [0x1a7a8b0cc]		29
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5640dc]		27
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc417c]		26
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc4198]		26
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34064]		25
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	DYLD-STUB$$memcmp	libarmpl_lp64.dylib	25
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544184]		24
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d940e0]		23
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5640c0]		23
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544140]		22
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_free	libsystem_malloc.dylib	22
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	armpl::fft::fftw_support::make_batched_plans_along_dimensions<double, std::complex<double>>(std::vector<armpl::fft::fftw_support::armpl_fft_iodim> const&, long long, unsigned long, bool, bool, arm::fft1d::inout_place, std::vector<std::pair<long long, long long>>&, int, int, arm::fft1d::r2r_variant)	libarmpl_lp64.dylib	22
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34114]		21
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34150]		21
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc4134]		21
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5141f8]		21
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x52634  [0x1a75d0634]		21
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc40e0]		20
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc40fc]		20
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	20
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d340dc]		19
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d94150]		19
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc4118]		19
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	armpl::fft::fftw_support::make_batched_plans_along_dimensions<std::complex<double>, double>(std::vector<armpl::fft::fftw_support::armpl_fft_iodim> const&, long long, unsigned long, bool, bool, arm::fft1d::inout_place, std::vector<std::pair<long long, long long>>&, int, int, arm::fft1d::r2r_variant)	libarmpl_lp64.dylib	19
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5441a0]		18
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::level_ab_t<double, std::complex<double>, void>::execute(long long, void const*, long long, long long, void*, long long, long long) const	libarmpl_lp64.dylib	18
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::level_ab_t<std::complex<double>, double, void>::execute(long long, void const*, long long, long long, void*, long long, long long) const	libarmpl_lp64.dylib	18
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4248]		17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc4150]		17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a524088]		17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_platform_memset	libsystem_platform.dylib	17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::base_kernels_provider::get_kernel_data<std::complex<double>, std::complex<double>>(long long, std::optional<long long>, std::optional<long long>, std::optional<long long>, std::optional<long long>, std::optional<long long>, arm::fft1d::direction, int, arm::fft1d::order_kind, bool)	libarmpl_lp64.dylib	17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::__tree<std::__value_type<std::basic_string<char>, arm::fft1d::kernel_registry_entry<void>>, std::__map_value_compare<std::basic_string<char>, std::__value_type<std::basic_string<char>, arm::fft1d::kernel_registry_entry<void>>, true>>::find<std::basic_string<char>>(std::basic_string<char> const&)	libarmpl_lp64.dylib	17
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4184]		16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb423c]		16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d340f8]		16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x2c1fd8  [0x1a783ffd8]		16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x517d8  [0x1a75cf7d8]		16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	__augfast_MOD_calc_dllmm_trans	vasp_std_vmb	16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_malloc_zone_malloc	libsystem_malloc.dylib	16
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc40c0]		15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a524140]		15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a524184]		15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5640a8]		15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x32e7e0  [0x1a78ac7e0]		15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::__pad_and_output[abi:nn190102]<char>(std::ostreambuf_iterator<char>, char const*, char const*, char const*, std::ios_base&, char)	libarmpl_lp64.dylib	15
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb42c0]		14
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a524168]		14
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544124]		14
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::get_factorisation(int)	libarmpl_lp64.dylib	14
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_string<char>::append(char const*, unsigned long)	libc++.1.dylib	14
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	<deduplicated_symbol>	libsystem_malloc.dylib	13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4174]		13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4264]		13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c04c]		13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c0d4]		13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_streambuf<char>::xsputn(char const*, long)	libc++.1.dylib	13
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4320]		12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34098]		12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d940c0]		12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::factorize_square<std::complex<double>, std::complex<double>>(long long, arm::fft1d::kernel_provider_use)	libarmpl_lp64.dylib	12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::wfta::get_kernel_name<std::complex<double>, std::complex<double>, std::complex<double>>(std::basic_string<char> const&, arm::fft1d::wfta::twiddleness, arm::fft1d::direction, arm::fft1d::order_kind, std::optional<int>, std::optional<int>, std::optional<int>, std::optional<int>, std::optional<int>, arm::fft1d::out_mods, arm::fft1d::in_mods, bool)	libarmpl_lp64.dylib	12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	12
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb421c]		11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a52415c]		11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c06c]		11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c0f0]		11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x32e78c  [0x1a78ac78c]		11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	overl_fock_	vasp_std_vmb	11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	rholm_kernel_aux_	vasp_std_vmb	11
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb416c]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb41fc]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d941b4]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a514144]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a51416c]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a514188]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x18bb08568]		10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::execute<double, std::complex<double>>(arm::fft1d::composition<double, std::complex<double>> const&, long long, double const*, std::complex<double>*, long long, long long, long long, long long)	libarmpl_lp64.dylib	10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::kernel_data_generator<std::complex<double>, std::complex<double>, std::complex<double>, void>::get_from_factors<arm::fft1d::Some<1>, arm::fft1d::None, arm::fft1d::Some<1>, arm::fft1d::None, arm::fft1d::Some<1>>(arm::fft1d::kernel_data<std::complex<double>, std::complex<double>, void>, arm::fft1d::wfta::options_t const&, long long, arm::fft1d::direction, arm::fft1d::lazy<arm::fft1d::wfta::kernel_algo_data>&, std::basic_string<char> const&, arm::fft1d::order_kind)	libarmpl_lp64.dylib	10
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb415c]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb41d0]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4214]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4234]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34184]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5141a4]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c090]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c0d4]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5440c8]		9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_malloc_zone_realloc	libsystem_malloc.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::execute<std::complex<double>, std::complex<double>>(arm::fft1d::composition<std::complex<double>, std::complex<double>> const&, long long, std::complex<double> const*, std::complex<double>*, long long, long long, long long, long long)	libarmpl_lp64.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::level_ab_t<std::complex<double>, std::complex<double>, void>::execute(void const*, void*) const	libarmpl_lp64.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	opal_progress	libopen-pal.80.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_ostream<char>::sentry::~sentry()	libc++.1.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_stringbuf<char>::overflow(int)	libc++.1.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	vnlac0__	vasp_std_vmb	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	wmemchr	libsystem_c.dylib	9
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb412c]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb41ec]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4208]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb422c]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d9415c]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d941b8]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5140ac]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5140cc]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a514128]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a524108]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544108]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x331ec0  [0x1a78afec0]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x50d550  [0x1a7a8b550]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x517fc  [0x1a75cf7fc]		8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	xzm_malloc_zone_malloc_type_realloc	libsystem_malloc.dylib	8
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4108]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d3415c]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d941e8]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc41bc]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a514160]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5240c8]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5440a8]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a54415c]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c0f0]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x51788  [0x1a75cf788]		7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	DYLD-STUB$$std::basic_string<char>::append(char const*, unsigned long)	libarmpl_lp64.dylib	7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	fock_fwd.1	vasp_std_vmb	7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::locale::__global()	libc++.1.dylib	7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::locale::use_facet(std::locale::id&) const	libc++.1.dylib	7
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34130]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d941c0]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a51410c]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5240a8]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5241a0]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c10c]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5400fc]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a544078]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5440ec]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5441c4]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5441d0]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c090]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c09c]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a56408c]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a56411c]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x18bb083d8]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5d7624  [0x1a7b55624]		6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_realloc	libsystem_malloc.dylib	6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	_xzm_free	libsystem_malloc.dylib	6
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4230]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4280]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb4294]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109bb42dc]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109d34168]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc408c]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x109dc41b4]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a51830c]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5240ec]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c118]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a53c120]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c118]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a55c120]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a5640a0]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x169624  [0x1a76e7624]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x230f24  [0x1a77aef24]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x331e28  [0x1a78afe28]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x50d544  [0x1a7a8b544]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x517d4  [0x1a75cf7d4]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x51834  [0x1a75cf834]		5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	BLASStateRelease	libBLAS.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	DYLD-STUB$$std::basic_ostream<char>::sentry::~sentry()	libarmpl_lp64.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::kernel_data_generator<std::complex<double>, std::complex<double>, std::complex<double>, void>::get_from_factors<arm::fft1d::None, arm::fft1d::None, arm::fft1d::None, arm::fft1d::None, arm::fft1d::None>(arm::fft1d::kernel_data<std::complex<double>, std::complex<double>, void>, arm::fft1d::wfta::options_t const&, long long, arm::fft1d::direction, arm::fft1d::lazy<arm::fft1d::wfta::kernel_algo_data>&, std::basic_string<char> const&, arm::fft1d::order_kind)	libarmpl_lp64.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	arm::fft1d::level_ab_n<std::complex<double>, std::complex<double>>::execute(void const*, void*) const	libarmpl_lp64.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	ompi_op_base_2buff_sum_c_double_complex	libmpi.40.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_ostream<char>::sentry::sentry(std::basic_ostream<char>&)	libc++.1.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_string<char>::append(unsigned long, char)	libc++.1.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::basic_stringbuf<char>::str[abi:nn190102]() &&	libarmpl_lp64.dylib	5
+v0.8a	S-g331g-hse-3-B	1	1 millisecond	std::locale::locale(std::locale const&)	libc++.1.dylib	5
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	kevent	libsystem_kernel.dylib	7311
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	t2_10	libfftw3.3.dylib	1165
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	racc0mu_hf__	vasp_std_vmb	721
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	__nonlr_MOD_rpromu_hf	vasp_std_vmb	677
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	vhamil_trace_	vasp_std_vmb	449
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	n1_7	libfftw3.3.dylib	426
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	n1_6	libfftw3.3.dylib	350
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	284
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	pw_charge_trace_mu__	vasp_std_vmb	272
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_gfac_exchange_	vasp_std_vmb	225
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	r2cb_14	libfftw3.3.dylib	207
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	hb2_5	libfftw3.3.dylib	190
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	fftw_cpy2d	libfftw3.3.dylib	183
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	hf_10	libfftw3.3.dylib	181
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_22	libopenblasp-r0.3.34.dylib	174
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	restride_q2r_	vasp_std_vmb	166
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	restride_r2q_	vasp_std_vmb	150
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_hc2r	libfftw3.3.dylib	144
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	r2cf_7	libfftw3.3.dylib	133
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_r2hc	libfftw3.3.dylib	121
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Lgemv_n_kernel_F320	libopenblasp-r0.3.34.dylib	107
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Lgemv_t_kernel_F320	libopenblasp-r0.3.34.dylib	98
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	fftw_md5putc	libfftw3.3.dylib	86
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply	libfftw3.3.dylib	76
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M1_22	libopenblasp-r0.3.34.dylib	57
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Lgemm_beta_zero_03	libopenblasp-r0.3.34.dylib	55
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_20	libopenblasp-r0.3.34.dylib	47
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_22a	libopenblasp-r0.3.34.dylib	44
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_ncopy_L4_M4_20	libopenblasp-r0.3.34.dylib	40
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	30
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_32	libopenblasp-r0.3.34.dylib	25
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_tcopy_L8_M8_20	libopenblasp-r0.3.34.dylib	25
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	r2cf_10	libfftw3.3.dylib	25
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	rholm_kernel_aux_	vasp_std_vmb	23
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	__augfast_MOD_calc_dllmm_trans	vasp_std_vmb	22
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	20
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_100	libopenblasp-r0.3.34.dylib	19
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_ncopy_L8_M8_20	libopenblasp-r0.3.34.dylib	18
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_dit	libfftw3.3.dylib	18
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	opal_progress	libopen-pal.80.dylib	17
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	dobatch	libfftw3.3.dylib	15
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	fock_fwd.1	vasp_std_vmb	14
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	r2cbIII_5	libfftw3.3.dylib	13
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_buf	libfftw3.3.dylib	12
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	12
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	r2cb_5	libfftw3.3.dylib	11
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	_xzm_xzone_malloc_tiny	libsystem_malloc.dylib	10
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	overl_fock_	vasp_std_vmb	9
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	restride_q2r_cmplx_	vasp_std_vmb	8
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	7
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	.Ldgemm_kernel_L4_M8_44	libopenblasp-r0.3.34.dylib	6
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	mkplan	libfftw3.3.dylib	6
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	_malloc_zone_malloc	libsystem_malloc.dylib	5
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	_platform_memset	libsystem_platform.dylib	5
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	apply_dif	libfftw3.3.dylib	5
+v0.8a	S-g331g-hse-4-A	1	1 millisecond	htab_lookup	libfftw3.3.dylib	5
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	kevent	libsystem_kernel.dylib	7299
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lgemv_n_kernel_F320	libopenblasp-r0.3.34.dylib	2758
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lgemv_t_kernel_F320	libopenblasp-r0.3.34.dylib	1930
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lzgemm_kernel_L4_M4_22	libopenblasp-r0.3.34.dylib	404
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	vnlac0__	vasp_std_vmb	373
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	__nonl_MOD_proj1_	vasp_std_vmb	352
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	zgemm_oncopy_NEOVERSEN1	libopenblasp-r0.3.34.dylib	293
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lscal_kernel_Z1	libopenblasp-r0.3.34.dylib	198
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	t2_10	libfftw3.3.dylib	107
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	fftw_cpy2d_pair_ci	libfftw3.3.dylib	86
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	vhamil_	vasp_std_vmb	76
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	zgemm_otcopy_NEOVERSEN1	libopenblasp-r0.3.34.dylib	75
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	n1_10	libfftw3.3.dylib	65
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	fftwav_	vasp_std_vmb	61
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	n1_8	libfftw3.3.dylib	54
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	t1_15	libfftw3.3.dylib	53
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	q1_3	libfftw3.3.dylib	49
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	t1_10	libfftw3.3.dylib	48
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	t1_3	libfftw3.3.dylib	47
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lzgemm_kernel_L4_M4_20	libopenblasp-r0.3.34.dylib	40
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	n1_9	libfftw3.3.dylib	36
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	.Lzgemm_kernel_L4_M4_22a	libopenblasp-r0.3.34.dylib	30
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	n1_6	libfftw3.3.dylib	18
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	apply	libfftw3.3.dylib	17
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	16
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	fftw_cpy1d	libfftw3.3.dylib	16
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	__hamil_MOD_eccp_	vasp_std_vmb	14
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	zcopy_k_NEOVERSEN1	libopenblasp-r0.3.34.dylib	7
+v0.8a	S-g331s-pbe-5-A	1	1 millisecond	_xzm_free_main	libsystem_malloc.dylib	5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	kevent	libsystem_kernel.dylib	6582
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	mca_btl_sm_component_progress	libopen-pal.80.dylib	1127
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	opal_progress	libopen-pal.80.dylib	561
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	.Lzgemm_kernel_L4_M4_22	libopenblasp-r0.3.34.dylib	449
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x1737a0  [0x1a76f17a0]		367
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	ompi_coll_libnbc_progress	libmpi.40.dylib	324
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	mca_part_persist_progress	libmpi.40.dylib	320
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	__nonl_MOD_proj1_	vasp_std_vmb	268
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	vnlac0__	vasp_std_vmb	257
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	zgemm_oncopy_NEOVERSEN1	libopenblasp-r0.3.34.dylib	178
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	mach_absolute_time	libsystem_kernel.dylib	150
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffcc  [0x1a75ddfcc]		149
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59d94  [0x1a75d7d94]		136
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59d14  [0x1a75d7d14]		116
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x173790  [0x1a76f1790]		115
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	DYLD-STUB$$opal_progress	libmpi.40.dylib	82
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5a1b4  [0x1a75d81b4]		78
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60040  [0x1a75de040]		75
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	zgemm_otcopy_NEOVERSEN1	libopenblasp-r0.3.34.dylib	75
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x52634  [0x1a75d0634]		72
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5510c  [0x1a75d310c]		72
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5266c  [0x1a75d066c]		62
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	vhamil_	vasp_std_vmb	62
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5a0d0  [0x1a75d80d0]		60
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	.Lzgemm_kernel_L4_M4_22a	libopenblasp-r0.3.34.dylib	53
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	.Lzgemm_kernel_L4_M4_20	libopenblasp-r0.3.34.dylib	44
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x52648  [0x1a75d0648]		44
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x525c0  [0x1a75d05c0]		42
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59da0  [0x1a75d7da0]		40
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	fftwav_	vasp_std_vmb	38
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59ca4  [0x1a75d7ca4]		37
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x52628  [0x1a75d0628]		35
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5a1a8  [0x1a75d81a8]		34
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60078  [0x1a75de078]		34
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5a1b0  [0x1a75d81b0]		32
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	opal_progress_events	libopen-pal.80.dylib	28
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffb4  [0x1a75ddfb4]		27
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffc0  [0x1a75ddfc0]		23
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60034  [0x1a75de034]		19
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5a1ac  [0x1a75d81ac]		18
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a730198]		17
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x525e4  [0x1a75d05e4]		16
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59dc8  [0x1a75d7dc8]		16
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59e74  [0x1a75d7e74]		16
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a73017c]		15
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	_platform_memmove	libsystem_platform.dylib	15
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	zcopy_k_NEOVERSEN1	libopenblasp-r0.3.34.dylib	14
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffd8  [0x1a75ddfd8]		13
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffa8  [0x1a75ddfa8]		12
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x52598  [0x1a75d0598]		11
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5259c  [0x1a75d059c]		11
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	__hamil_MOD_eccp_	vasp_std_vmb	11
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a7300e0]		10
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a730118]		10
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a730150]		10
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59cb0  [0x1a75d7cb0]		10
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60054  [0x1a75de054]		10
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a73009c]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a730134]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a76009c]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x55124  [0x1a75d3124]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59ce8  [0x1a75d7ce8]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5fffc  [0x1a75ddffc]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60018  [0x1a75de018]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60028  [0x1a75de028]		9
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	.Lzgemm_kernel_L4_M4_100	libopenblasp-r0.3.34.dylib	8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a71818c]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59ddc  [0x1a75d7ddc]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ff54  [0x1a75ddf54]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ff88  [0x1a75ddf88]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x6001c  [0x1a75de01c]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x600d0  [0x1a75de0d0]		8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	arm::fft1d::level_ab_t<std::complex<double>, std::complex<double>, void>::execute(long long, void const*, long long, long long, void*, long long, long long) const	libarmpl_lp64.dylib	8
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	.Lzgemm_kernel_L4_M4_44	libopenblasp-r0.3.34.dylib	7
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5511c  [0x1a75d311c]		7
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x60100  [0x1a75de100]		7
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a76017c]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a77c0c0]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x525a8  [0x1a75d05a8]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59e18  [0x1a75d7e18]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffd0  [0x1a75ddfd0]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x5ffd4  [0x1a75ddfd4]		6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	ompi_request_default_wait	libmpi.40.dylib	6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	pw_norm_with_metric_	vasp_std_vmb	6
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a718128]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a730160]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a73420c]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a760198]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a778090]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a778154]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in <unknown binary>)  [0x10a8040ac]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	???  (in libBLAS.dylib)  load address 0x1a757e000 + 0x59cb8  [0x1a75d7cb8]		5
+v0.8a	S-g331s-pbe-6-B	1	1 millisecond	arm::fft1d::execute<std::complex<double>, std::complex<double>>(arm::fft1d::composition<std::complex<double>, std::complex<double>> const&, long long, std::complex<double> const*, std::complex<double>*, long long, long long, long long, long long)	libarmpl_lp64.dylib	5
