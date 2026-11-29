@@ -2097,9 +2097,9 @@ OpenBLAS start and B the final configuration T (§2.4). Times are whole-job seco
 to exit, mean ± SD over a build's three runs. Data: `docs/data/v0.8g-converged.tsv` (the
 runs to EDIFF), `v0.8g-fixed-work.tsv` (`s331`'s HSE06 pair), `v0.8g-energy.tsv` and
 `v0.8g-pbe-profile.tsv`; output files in `docs/data/outputs/v0.8g`. **Written 27 and 28 Nov
-2026:** this section has `N-s331`, the whole chain (`C-v331`, `C-b12k884` and `S-s331`), and
-`s331`'s PBE positions 3–6 from after it. The `v331` profiling pair and the idle baseline
-(§1) are still to come.
+2026:** this section has every v0.8g run: `N-s331`, the chain (`C-v331`, `C-b12k884` and
+`S-s331`) and the after-chain runs (`s331`'s PBE positions 3–6, the `v331` profiling pair
+and the idle baseline), which ended on 29 Nov at 01:57:43 UTC.
 
 #### The converged headliners
 
@@ -2211,30 +2211,40 @@ fix, it is flagged and kept, and nothing is rerun. Its extra 806 s, against 1-A'
   matched 6-B's.
 - **6-B, under the same `powermetrics`, was not slower:** 20,209.1 s, 0.5% under 2-B and
   3-B (1,529.3 s per step against 1,540.4 and 1,537.1 s; forces 1,855.0 s against 1,853.5
-  and 1,851.3 s). So `powermetrics` doesn't slow A and B alike, if it slows either. The
-  after-chain `v331` pair, which runs with it, against `C-v331`'s six runs will show
-  whether it slows A.
+  and 1,851.3 s). So `powermetrics` doesn't slow A and B alike, if it slows either.
+- **On `v331` it slowed neither build:** the after-chain profiling pair, under
+  `powermetrics`, has each build's fastest run (below, "`P-v331`"). So it is unlikely to
+  explain 5-A. That pair is a 1-hour `vasp_gam` run and 5-A a 14.7-hour `vasp_std` one, so
+  an effect that only appears in long runs isn't ruled out.
 
 #### Energy to solution
 
 The whole Mac, from the battery controller (§1, the addition of 23 Nov). Mean ± SD over
 the runs the logger covered.
 
-| System | Runs with power | A (W) | B (W) | A (kJ) | B (kJ) | Energy ratio | Time ratio |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.23× |
-| `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 2.58× |
-| `s331` PBE | all six | 68.78 ± 0.23 | 68.52 ± 0.38 | 278.4 ± 1.3 | 270.4 ± 0.5 | 1.03× | 1.03× |
-| `s331` HSE06 | 1-A, 2-B | 54.57 | 69.73 | 6,891.3 | 4,391.0 | **1.57×** | 2.01× |
+| System | Runs with power | A (W) | B (W) | A (kJ) | B (kJ) | Energy ratio | Above idle | Time ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `v331` | A 4, 5; B 3, 6 | 67.47 ± 0.18 | 69.17 ± 0.06 | 277.4 ± 0.6 | 231.9 ± 0.1 | **1.20×** | 1.19× | 1.23× |
+| `b12` | all six | 58.02 ± 0.34 | 77.12 ± 0.62 | 3,042.0 ± 43.7 | 1,564.3 ± 8.1 | **1.94×** | 1.92× | 2.58× |
+| `s331` PBE | all six | 68.78 ± 0.23 | 68.52 ± 0.38 | 278.4 ± 1.3 | 270.4 ± 0.5 | 1.03× | 1.03× | 1.03× |
+| `s331` HSE06 | 1-A, 2-B | 54.57 | 69.73 | 6,891.3 | 4,391.0 | **1.57×** | 1.55× | 2.01× |
+
+"Above idle" is the ratio of the energies above the idle baseline, 3.12 W (below), which
+are `energy_above_idle_kJ` in the data.
 
 - **B takes less energy on every system.**
 - **On `b12` and `s331`'s HSE06, B draws 33% and 28% more power,** so its energy gains
   (1.94× and 1.57×) are smaller than its time gains (2.58× and 2.01×). On `v331` and
   `s331`'s PBE the two builds draw within 2.5% of each other, and the two gains are close.
-- **Where B's extra power goes (`powermetrics`, 5-A and 6-B, SCF steps):** the CPU
-  clusters drew 37.2 W on A and 43.0 W on B, about 6 W of the 19 W between their
-  whole-Mac power. The rest is outside what `powermetrics` reports as CPU power. The P
-  cores ran at 4,056 MHz on A and 4,021 MHz on B.
+- **Where B's extra power goes (`powermetrics`, SCF steps):**
+  - **`b12` (5-A and 6-B):** the CPU clusters drew 37.2 W on A and 43.0 W on B, about 6 W
+    of the 19 W between their whole-Mac power. The P cores ran at 4,056 MHz on A and
+    4,021 MHz on B.
+  - **`v331` (the profiling pair):** 40.3 W on A and 38.2 W on B, with the P cores at
+    4,056 MHz on both, while the whole Mac drew 1.8 W more on B (66.54 and 68.33 W over
+    the runs).
+  - **On both, most of B's extra power is outside what `powermetrics` reports as CPU
+    power.**
 - **The logger costs no measurable time.** `v331`'s A runs with it took 4,112.1 and
   4,109.5 s, against 4,122.0 s without it (1-A).
 - **The charger fell back from 28 V to 20 V 18 times over the chain:** for 39, 14 and 41
@@ -2250,7 +2260,9 @@ the runs the logger covered.
   counting, so its mean covers only the plugged time. `tools/energy08g.py` scales it to the
   whole run (`unplugged_s` in the data), which changes 1-A's energy by 0.4% and no other
   run's.
-- **Energy above idle** waits for the idle baseline (§1).
+- **Energy above idle** lowers B's gain where B's run is much shorter, as it carries less
+  idle energy: from 1.94× to 1.92× on `b12` and from 1.57× to 1.55× on `s331`'s HSE06. On
+  `v331` and `s331`'s PBE it changes the ratio by 0.2% or less.
 
 #### `S-s331`'s PBE single point
 
@@ -2367,6 +2379,42 @@ within 1 point; pooled:
   ranks, 10–32 min in, so the SCF steps and not the start. A wasn't sampled on `s331`, but
   it sends all of these calls to OpenBLAS by construction.
 
+#### `P-v331`: the profiling pair, under `powermetrics`
+
+`v331`'s converged run again, A then B, as `C-v331`'s, with `powermetrics` on (§1; 28 Nov
+23:13–29 Nov 01:17 UTC). Reported beside `C-v331`, not one of its n = 3.
+
+| | `Pw` (with `powermetrics`) | `C-v331`'s three runs |
+| --- | --- | --- |
+| A | 4,108.8 s | 4,109.5–4,122.0 s (mean 4,114.5) |
+| B | 3,345.8 s | 3,351.2–3,359.9 s (mean 3,355.8) |
+| B over A | 1.228× | 1.226× |
+
+- **`powermetrics` slowed neither build here:** each `Pw` run is its build's fastest
+  `v331` run, 0.14% (A) and 0.30% (B) under `C-v331`'s means, in the same 16 SCF steps
+  (240.9 and 196.2 s per step).
+- **The pair is `CPU A/B consistent`,** with TOTEN equal to `C-v331`'s (−1178.95644348 eV).
+  2-B served what `C-v331`'s B runs served: 13,547,502 requests from the selected library,
+  no fallback, and 1,588,566,084 fast-path calls.
+- **Energy:** 273.4 and 228.6 kJ, 1.20×, as `C-v331`'s.
+- **CPU-cluster power:** in the energy section above. The pair's `powermetrics` log is
+  `pm-G-P.txt` (983 samples, with the idle baseline).
+- **The host:** both ran at 20 V throughout (68 and 55 min). 2-B's opening snapshot shows
+  Spotlight (`mds_stores`) at 98% of a core. Flagged and kept.
+
+#### The idle baseline
+
+`pair08g.zsh` waited 2,400 s with no VASP running after `Pw-v331-2-B` (29 Nov 01:17:43–
+01:57:43 UTC). As fixed in §1, the baseline is the whole Mac's mean power over its last
+1,800 s: **3.12 W**.
+
+- **The battery was charging in that window.** The two `Pw` runs drew more than the
+  charger offered at 20 V, so the battery was at 69% when the idle period began, and it
+  charged to 80% during it (76% to 80% in the window). The mean power subtracts the
+  charging power, as on the runs.
+- **`powermetrics` sampled through it,** so the baseline includes its cost. The CPU
+  clusters drew 0.1 W, with the P cores 4.5% and the E cores 44% active (sums over cores).
+
 #### How the chain ran
 
 - **121.6 h, from 23 Nov 17:08:48 to 28 Nov 18:46:24 UTC,** against §1's 120–145 h.
@@ -2379,3 +2427,17 @@ within 1 point; pooled:
   and v0.8f, and `Cv-b12k884-6-B`'s also shows `launchd` at 34%. Of the closing
   snapshots, only `Se-s331-hse-2-B`'s shows a process at 30% of a core or more
   (`mediaanalysisd`, above).
+
+#### How the after-chain ran
+
+- **7.2 h, from 28 Nov 18:46:36 to 29 Nov 01:57:43 UTC** (`tools/pair08g.zsh`, log
+  `series-G-P.log`), starting as the chain ended.
+- **All six runs completed and passed their checks.** None was retried.
+- **The host snapshots:** `Se-s331-pbe-3-B`'s opening one (`mediaanalysisd` and
+  `AddressBookSourceSync`) and `Pw-v331-2-B`'s (`mds_stores`) show a process at 30% of a
+  core or more. Flagged and kept.
+- **The charger** was at 20 V from 28 Nov 22:31:53 UTC to the end (206 min): the last 41
+  min of `Se-s331-pbe-6-B`, both `Pw` runs and the idle baseline. The battery made up the
+  difference, down to 69%.
+- **`powermetrics`** (`pm08g.zsh`) sampled the `Pw` pair and the idle baseline, and
+  stopped with the idle baseline.
