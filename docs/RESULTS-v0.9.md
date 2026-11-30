@@ -1,6 +1,6 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, has run in the Mac mini's idle windows since 23 Nov 2026, starting before the v0.8.0 release: the series, `C-v331` and `C-b12k884` are done (§2); `s331` is running (window W6, from 30 Nov 2026). v0.9c follows.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, has run in the Mac mini's idle windows since 23 Nov 2026, starting before the v0.8.0 release: the series, `C-v331`, `C-b12k884` and `s331`'s PBE are done (§2); `s331`'s HSE06 pair is running (window W6, from 30 Nov 2026). v0.9c follows.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
 Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
@@ -234,7 +234,7 @@ Each change below was made before any run it affects. Each window started on the
 ## 2. v0.9b: A against T on the Mac mini
 
 ### Times: the series and the converged runs
-`LOOP+` in seconds, mean ± SD of three runs per condition. The speedup is mean A over mean T, with the pair ratios (1/2, 4/3, 5/6) as its spread. The M3 Max's figure is v0.8e's (`docs/RESULTS-v0.8.md` §2.5; `b12` PBE from its second rerun) and, for `C-v331` and `C-b12k884`, v0.8g's six runs each, from their OUTCARs.
+`LOOP+` in seconds, mean ± SD of three runs per condition. The speedup is mean A over mean T, with the pair ratios (1/2, 4/3, 5/6) as its spread. The M3 Max's figure is v0.8e's (`docs/RESULTS-v0.8.md` §2.5; `b12` PBE from its second rerun) and, for `s331`'s PBE, `C-v331` and `C-b12k884`, v0.8g's six runs each, from their OUTCARs.
 
 | System | Functional | A | T | Speedup | Pairs | Whole job | M3 Max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -250,10 +250,11 @@ Each change below was made before any run it affects. Each window started on the
 | `c14` | HSE06 | 2,072.3 ± 2.6 | 988.5 ± 1.4 | **2.10×** | 2.097, 2.096, 2.096 | 2.09× | 2.11× |
 | `s221` | PBE | 263.3 ± 1.0 | 236.4 ± 0.3 | **1.11×** | 1.117, 1.116, 1.107 | 1.11× | 1.06× |
 | `s221` | HSE06 | 21,323.5 ± 356.9 | 10,606.0 ± 9.2 | **2.01×** | 1.972, 2.036, 2.023 | 2.01× | 2.13× |
+| `s331` | PBE | 2,980.3 ± 16.5 | 2,833.1 ± 12.4 | **1.05×** | 1.053, 1.052, 1.051 | 1.05× | 1.03× |
 | `v331` | HSE06, converged (`C-v331`) | 3,692.5 ± 11.6 | 3,034.5 ± 5.4 | **1.22×** | 1.219, 1.214, 1.218 | 1.22× | 1.23× |
 | `b12` at 8×8×4 | HSE06, converged (`C-b12k884`) | 46,541.8 ± 251.6 | 18,619.6 ± 102.6 | **2.50×** | 2.494, 2.488, 2.517 | 2.50× | 2.58× |
 
-- **On PBE, T gains more on the Mac mini** than on the M3 Max, on every system: by 0.04× (`g331s`) to 0.17× (`b12`).
+- **On PBE, T gains more on the Mac mini** than on the M3 Max, on every system: by 0.03× (`s331`) to 0.17× (`b12`).
 - **On HSE06, T gains slightly less,** by 0.01× (`c14`, `C-v331`) to 0.12× (`s221`). `b12`, `c14` and `C-v331` are within 0.04× of the M3 Max, and `C-b12k884` is 0.08× below it.
 - **The converged runs,** v0.8's headline measure, gain 2.50× (`C-b12k884`) and 1.22× (`C-v331`) on the Mac mini, against 2.58× and 1.23× on the M3 Max.
 - **Every choice in T was made on the M3 Max.** Whether choices made on the Mac mini recover the HSE06 gap is v0.9c's question (U against T).
@@ -271,6 +272,7 @@ Each condition's Mac mini time as a fraction of the M3 Max's, for the same case 
 | `v331` | 0.77 | 0.71 | 0.90 | 0.92 |
 | `c14` | 0.97 | 0.89 | 0.87 | 0.87 |
 | `s221` | 0.80 | 0.76 | 0.88 | 0.94 |
+| `s331` | 0.74 | 0.72 | | |
 | `v331`, converged | | | 0.90 | 0.91 |
 | `b12` at 8×8×4, converged | | | 0.89 | 0.92 |
 
@@ -281,6 +283,7 @@ Each condition's Mac mini time as a fraction of the M3 Max's, for the same case 
 - **Every pair agrees.** All 42 pairs are `CPU A/B consistent` (`tools/check09.py`) and every observable agrees exactly. The largest energy difference within a pair is 1.1e-8 eV/atom (`C-b12k884`), and the largest |dF| is 1e-6 eV/Å (`g331g` HSE06, `v331`, `C-v331`). `RUNS/check-W1.txt`, `check-W2.txt`, `check-s221.txt` and `check-W5.txt` hold the output.
 - **Across hosts,** each run's final energy per atom matches the M3 Max's runs of the same case and condition, well inside the 1e-5 eV/atom threshold. The largest difference is 2.0e-8 eV/atom (`C-b12k884`), the size of the differences between its repeats on one host (up to 1.5e-8 eV/atom on the M3 Max, 2.0e-8 on the Mac mini). Among the fixed-work runs it is 1.7e-9 eV/atom (`b12` HSE06).
 - **Every run passed the chain's checks:** COMPLETE evidence, the declarations, the serving rule and the fast path. `C-v331`'s runs converged in 16 SCF steps and `C-b12k884`'s in 12, on both conditions, as on the M3 Max.
+- **`s331`'s PBE** (W6): all six runs end at the same energy, −965.77043242 eV, which is also that of v0.8g's six runs on the M3 Max, in 18 SCF steps. `check09.py`'s pairs check runs after W6 ends, so that nothing reads the run directories during the timed HSE06 runs.
 
 ### Energy
 Measured as §1 describes: mean DC input power over the accumulator updates inside each run, times its elapsed time. The A/T ratio is mean A energy over mean T energy, with the pair ratios as its spread. Above the 2.07 W idle baseline, every ratio is within 0.007× of the whole-machine figure, so only the whole-machine figure is given.
@@ -297,15 +300,16 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 | `c14` | HSE06 | 65.3, 37.61 | 67.1, 18.47 | **2.04×** | 2.036, 2.038, 2.035 | 2.10× |
 | `s221` | PBE | 65.6, 4.84 | 69.0, 4.59 | **1.06×** | 0.957, 1.103, 1.107 | 1.11× |
 | `s221` | HSE06 | 61.3, 363.46 | 61.6, 181.44 | **2.00×** | 1.962, 2.023, 2.025 | 2.01× |
+| `s331` | PBE | 66.6, 55.52 | 65.7, 52.10 | **1.07×** | 1.057, 1.059, 1.082 | 1.05× |
 | `v331` | HSE06, converged (`C-v331`) | 67.6, 69.45 | 66.5, 56.15 | **1.24×** | 1.224, 1.225, 1.262 | 1.22× |
 | `b12` at 8×8×4 | HSE06, converged (`C-b12k884`) | 62.1, 803.50 | 66.3, 343.17 | **2.34×** | 2.359, 2.317, 2.349 | 2.50× |
 
 - **Not covered:** `b12` and `c14` PBE (16–28 s runs, shorter than a few accumulator updates), and `Se-b12-hse-1-A`, which started before the logger (§1). `b12` HSE06's A mean is of runs 4 and 5.
 - **`s221` HSE06 is adjusted (the user's decision of 27 Nov 2026).** `Se-s221-hse-6-B` ran while the Mac mini was in use (§1). Its energy is taken at the other two T runs' mean power, 61.57 W, times its elapsed time: 181.6 Wh, against 199.9 Wh measured (67.75 W). As measured, the A/T energy is 1.94× (pairs 1.962, 2.023, 1.840).
 - **The PBE figures of `g331s` and `s221` are rough.** Their runs get 9–15 and 4–5 accumulator updates. Their pair 1/2 ratios, below 1, come from the first run of a window drawing less power: `Se-g331s-pbe-1-A` (W2) at 56.3 W and `Se-s221-pbe-1-A` (W3) at 60.0 W, against 64–70 W for the runs after them.
-- **The energy gain follows the time gain.** Where the two differ, T drew less power than A (`g331g` and `v331` HSE06) or more (`b12` HSE06, `g331s`, `C-b12k884`).
-- **Against the M3 Max, on the converged runs** (v0.8g, `docs/RESULTS-v0.8.md`): `C-b12k884` 2.34× against 1.94×, and `C-v331` 1.24× against 1.20×. On the M3 Max, T draws 33% more power than A on `C-b12k884` (77.1 W against 58.0 W) and 2.5% more on `C-v331`. On the Mac mini it draws 7% more and 1.6% less, so its energy gain stays closer to its time gain.
+- **The energy gain follows the time gain.** Where the two differ, T drew less power than A (`g331g` and `v331` HSE06, `s331` PBE) or more (`b12` HSE06, `g331s`, `C-b12k884`).
+- **Against the M3 Max, on v0.8g's runs** (`docs/RESULTS-v0.8.md`): `C-b12k884` 2.34× against 1.94×, `C-v331` 1.24× against 1.20×, and `s331`'s PBE 1.07× against 1.03×. On the M3 Max, T draws 33% more power than A on `C-b12k884` (77.1 W against 58.0 W) and 2.5% more on `C-v331`. On the Mac mini it draws 7% more and 1.6% less, so its energy gain stays closer to its time gain.
 - **The M3 Max** has no energy figures for v0.8e's series.
 
 ### Still to run in v0.9b
-- **`s331`** (window W6, from 30 Nov 2026, 11:12 UTC; §1): PBE A B B A A B, then the HSE06 fixed-work pair, about 52 h on the Mac mini.
+- **`s331`'s HSE06 fixed-work pair** (window W6; §1): 1-A from 30 Nov 2026, 16:05 UTC, then 2-B, about 47 h on the Mac mini. Its PBE runs are done (above).
