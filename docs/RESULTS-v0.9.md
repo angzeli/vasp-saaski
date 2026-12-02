@@ -1,6 +1,6 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c follows.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
 Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
@@ -230,6 +230,50 @@ Each change below was made before any run it affects. Each window started on the
 - **The Claude desktop app** was open on the Mac mini from 24 Nov, 09:43 UTC, so through W2, W3 and W4. At W4's start it used about 28% of one core.
 - **Before W4,** another project's VASP work (8 ranks) ran on the Mac mini from 26 Nov, 15:55 UTC. None of it was running when W4 started, but its load was still decaying at W4's first launch (one-minute load 14.7, five-minute 5.4).
 - **During W4's last run** (`Se-s221-hse-6-B`), the Mac mini was in use from about 07:30 UTC on 27 Nov until the run ended: power rose from about 61.5 W to 67–70 W, and Activity Monitor, Spotlight and the Logitech agent were busy when the run ended. Its time was not affected (§2).
+
+### v0.9c's plan (fixed 2 Dec 2026, before any of its VASP runs)
+The user approved #12's steps 1–3 on 2 Dec 2026, with U linked on the MacBook. Step 4's run list and the converged runs (steps 5–6) are decided later, each before its runs.
+
+**Untimed profiles, before this plan (2 Dec 2026, the user's go).** One T run of `g331g` HSE06 fixed work on each host (`Pf-g331g-hse-T`), with macOS `sample` on rank 0 in back-to-back 20 s windows, split by phase (under `elmin_` or `force_and_stress_`).
+- **T's forces took 229 s on both hosts** in these runs (the sampler added about 14%). In them, the selected NEON FFTW with the M3 Max's wisdom (30% of the forces) took 1.07× the MacBook's time on the Mac mini, the tiny DGEMV kernel 1.14×, and VASP's own code 0.93×.
+- **Both runs end at −1190.99371621 eV.** The MacBook's SCF steps were slowed by other load (U's build, below, and the desktop app), so only the forces are compared.
+
+**The code (#12 step 1).**
+- **#38's routing table, loader and calibration tool** (branch `v0.9c-38-routing`, `c873619`) and #41's review (`39bc054`) are merged with main as `v0.9c-dev` (`0b4ddc7`). Two conflicts were resolved: `scripts/relink-vasp.sh`'s usage range, and `docs/CONTRACT-v0.3.md`, unwrapped as #80.
+- **`make test`, `make test-python` and `make test-armpl` pass** on both hosts. On the Mac mini they need Homebrew's Python 3.14 first on the path, because `/usr/bin/python3` is 3.9.
+- **The runner strips `VMB_*` settings,** so each host's choices are build defaults: `ROUTING_TABLE_DEFAULT`, `FFT_SELECT_DEFAULT` and `DGEMV_TINY_DEFAULT`.
+- **U's executables:** libvmb from `0b4ddc7` with the Mac mini's three choices, relinked on the MacBook from T's 321 objects with T's toolchain (`tools/prep09u.zsh` in the MacBook's v0.9 workspace, as v0.8's `prep08d.zsh` built T), and copied to the Mac mini unchanged.
+  - Manifests `v09-u` (`vasp_std`, `b5e0b673…`) and `v09g-u` (`vasp_gam`, `8297ebb8…`); library `f609d297…`; aggregator `aggregators/vmb_evidence-v09u.py`.
+  - The Mac mini's files are in `~/vasp-metal-gpu-v0.9/u/`, recreated at the same path on the MacBook so that the relink pins their digests.
+  - The runner's preflight passes for all 16 launches U could make (7 systems on PBE and HSE06, and both converged cases).
+
+**U's choices, beside T's (#12 step 3).** Each was derived on the idle Mac mini with no VASP running.
+
+| Choice | T (M3 Max) | U (Mac mini) | How U's was found |
+| --- | --- | --- | --- |
+| DGEMV, strided | Accelerate | Accelerate | `scripts/vmb_calibrate.py` (W2, 25 Nov; `RUNS/calib38`) |
+| DGEMV, unit stride | Accelerate up to 1 MiB | Accelerate up to 512 KiB | the same sweep: the 1 MiB bucket passes warm (4.88×) but not cold (1.01×) |
+| DGEMM | Accelerate | Accelerate | the same sweep |
+| ZGEMM rule | n≥24, m≥32, k≥56 | n≥48, m≥128, k≥56 | the same sweep; all 6 census shapes fall under both rules |
+| Fast path's mode | `kernel` | `kernel-strided` | v0.8d's replay, unchanged (`tools/tinyreplay09.zsh`): the kernel passes on strided calls (0.485× warm, 0.704× cold) and fails on unit-stride ones (1.196× warm, 0.977× cold; it needs ≤ 0.85× warm) |
+| FFT selection: problems | 6 | the same 6 | `tools/fftsel09.zsh`, T's candidates: NEON FFTW PATIENT below ArmPL in W64 and no slower in C64 (`RUNS/calib-u`) |
+| FFT selection: wisdom | planned on the M3 Max (`0ab7f93f…`) | planned on the Mac mini (`64d37a1c…`) | the same replay |
+
+- **`vasp_gam`'s tiny DGEMV calls leave the kernel on U** and go to Accelerate. `vasp_std`'s strided calls stay in it.
+- **The FFT selection lists the same problems; only the plans differ.** `select-mini-v1.txt` is `a550ec64…`.
+
+**Step 2, the MacBook check (#12 item 2).**
+- **The calibration sweep on the M3 Max,** with the Mac mini's plan: the same shapes and weights (`RUNS/calib38-m3` on the MacBook). Its table is compared with T's choices, and each difference is explained.
+- **U's library with the M3 Max's choices** (that table, `select-m3max-v1.txt` and `kernel`), relinked as `vasp_std` with `tools/prep09u.zsh`, against T (`v08d1`), on `b12` PBE and then HSE06 fixed work from `W-b12`, A B B A A B, n = 3 (A is T).
+- **It passes when U is no slower than T:** within 3% in every pair, v0.8c's definition.
+- **One detached chain on the MacBook,** about 4 h, started on the user's word when the MacBook can be left quiet. The sweep refuses rounds that start busy.
+
+**Step 4, U against T on the Mac mini, by #12's rule:** a system qualifies when its runs reach a class where U's choice differs from T's.
+- **The fast path:** every `vasp_gam` HSE06 run (`g331g`, `v331`), whose tiny calls are unit stride.
+- **The FFT wisdom:** every run whose plans come from the selection. On T these are `g331g`, `v331`, `c14` and `s221`'s HSE06 (`tools/chain09.zsh`'s serving rule).
+- **DGEMV unit stride from 512 KiB to 1 MiB:** 14 shapes, 0.2% of the census weight. Which systems reach them is found per run before the list is drawn up.
+- **ZGEMM:** no census shape lies between the two rules.
+- **The run list,** with its machine time, is presented to the user before it starts.
 
 ## 2. v0.9b: A against T on the Mac mini
 
