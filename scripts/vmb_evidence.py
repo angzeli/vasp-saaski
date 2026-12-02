@@ -256,7 +256,7 @@ def check_dblas(report):
     return record['library']
 
 
-DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride', 'stride+small')
+DBLAS_ROUTE_DGEMV = ('off', 'all', 'stride', 'stride+small', 'small', 'openblas')  # the last two from a routing table (#38)
 DBLAS_ROUTE_DGEMM = ('off', 'accelerate', 'openblas')
 # v0.8d (#48): the tiny DGEMV fast path, declared with its size bound and call count.
 DBLAS_ROUTE_TINY = ('off', 'destride', 'kernel-strided', 'kernel')
@@ -285,24 +285,30 @@ def check_dblas_route(report, library):
     _require((record['dgemv'] == 'off') == (library == 'openblas')
              and (record['dgemm'] == 'off') == (library == 'openblas'),
              'dblas_route disagrees with the declared DGEMV/DGEMM library')
-    _require(record['dgemv'] in ('stride', 'stride+small')
+    stride_route = ('stride', 'stride+small', 'small', 'openblas')  # the last two: strided to OpenBLAS
+    _require(record['dgemv'] in stride_route
              or record['dgemv_strided_calls'] == record['dgemv_unit_stride_calls'] == small == 0,
              'dblas_route counted calls without the stride route')
-    _require(record['dgemv'] == 'stride+small' or (small == 0 and record.get('small_bytes', 0) == 0),
+    _require(record['dgemv'] in ('stride+small', 'small') or (small == 0 and record.get('small_bytes', 0) == 0),
              'dblas_route counted small calls without stride+small')
     mode, served = record.get('tiny', 'off'), record.get('dgemv_tiny_calls', 0)
     _require(mode != 'off' or (served == 0 and record.get('tiny_elements', 0) == 0),
              'dblas_route counted tiny calls while the fast path is off')
     _require(mode == 'off' or (library == 'accelerate' and record['tiny_elements'] > 0),
              'dblas_route declares the tiny fast path without Accelerate or a size bound')
-    if record['dgemv'] in ('stride', 'stride+small'):  # "all" keeps no per-class counts
-        bound = record['dgemv_strided_calls'] + (small if mode == 'kernel' else 0)
+    if record['dgemv'] in stride_route:  # "all" keeps no per-class counts
+        strided = record['dgemv_strided_calls'] if record['dgemv'] in ('stride', 'stride+small') else 0
+        bound = strided + (small if mode == 'kernel' else 0)
         _require(served <= bound, 'dblas_route served more tiny calls than it routed to Accelerate')
     return (record['dgemv'], record['dgemm'], record['dgemv_strided_calls'],
             record['dgemv_unit_stride_calls'], small, mode, served)
 
 
-ZGEMM_ROUTE_RULES = ('off', 'n>=24,m>=32,k>=56')
+# 'off', or a rule: v0.7's built-in one, or a routing table's (#38).
+ZGEMM_ROUTE_RULE = re.compile(r'off|n>=(0|[1-9][0-9]{0,6}),m>=(0|[1-9][0-9]{0,6}),k>=(0|[1-9][0-9]{0,6})')
+ROUTING_STATUSES = ('builtin', 'loaded', 'fallback')
+ROUTING_OVERRIDES = ('dblas', 'dgemv', 'dgemm', 'zgemm')
+SHA256 = re.compile(r'[0-9a-f]{64}')
 
 
 def check_zgemm_route(report, cpu_calls):
@@ -311,13 +317,39 @@ def check_zgemm_route(report, cpu_calls):
     if record is None:
         return ('off', 0)
     _require(isinstance(record, dict) and set(record) == {'rule', 'accelerate_calls'}
-             and record['rule'] in ZGEMM_ROUTE_RULES
+             and isinstance(record['rule'], str) and ZGEMM_ROUTE_RULE.fullmatch(record['rule'])
              and type(record['accelerate_calls']) is int and record['accelerate_calls'] >= 0,
              'malformed zgemm_route declaration')
     _require(record['rule'] != 'off' or record['accelerate_calls'] == 0,
              'zgemm_route used while declared off')
     _require(record['accelerate_calls'] <= cpu_calls, 'zgemm_route routed more calls than the CPU served')
     return (record['rule'], record['accelerate_calls'])
+
+
+def check_routing_table(report):
+    """Optional v0.9 routing-table declaration (#38); absent in earlier reports (builtin)."""
+    record = report.get('routing_table')
+    if record is None:
+        return ('builtin', None, None, None, ())
+    _require(isinstance(record, dict)
+             and set(record) == {'status', 'path', 'sha256', 'reason', 'overridden'}
+             and record['status'] in ROUTING_STATUSES
+             and (record['path'] is None or isinstance(record['path'], str) and record['path'])
+             and (record['sha256'] is None or isinstance(record['sha256'], str)
+                  and SHA256.fullmatch(record['sha256']))
+             and (record['reason'] is None or isinstance(record['reason'], str) and record['reason'])
+             and isinstance(record['overridden'], list)
+             and all(o in ROUTING_OVERRIDES for o in record['overridden'])
+             and len(set(record['overridden'])) == len(record['overridden']),
+             'malformed routing_table declaration')
+    status = record['status']
+    _require({'builtin': record['path'] is None and record['sha256'] is None and record['reason'] is None,
+              'loaded': record['path'] is not None and record['sha256'] is not None
+                        and record['reason'] is None,
+              'fallback': record['path'] is not None and record['reason'] is not None}[status]
+             and (status == 'loaded' or not record['overridden']),
+             'routing_table fields disagree with its status')
+    return (status, record['path'], record['sha256'], record['reason'], tuple(record['overridden']))
 
 
 def check_auto_region(report, calls, auto_cpu):
@@ -402,7 +434,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
               'executable': None, 'hostname': None, 'timing': None, 'work_decades': None,
               'profile': None, 'fftw_plan_cache': None, 'dblas_library': None,
               'fft_library': None, 'zgemm_route': None, 'dblas_route': None,
-              'fft_select': None, 'auto_region': None,
+              'fft_select': None, 'auto_region': None, 'routing_table': None,
               'limitations': ['Counts calls made by the program through zgemm_ only.',
                               'Says nothing about speed, scientific convergence or agreement '
                               'with a reference.']}
@@ -475,7 +507,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
 
     counters, statuses, ratios, consumed_ranks, shared, cache_enabled, dblas, fft, route, droute = \
         {}, {}, [], [], {}, {}, {}, {}, {}, {}
-    select, region = {}, {}
+    select, region, routing = {}, {}, {}
     for rank, report in sorted(reports.items()):
         try:
             c, s = check_rank_report(report, rank, attempt_id, world_size)
@@ -499,6 +531,7 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
             select[rank] = check_fft_select(report)  # after the plan cache it counts against
             route[rank] = check_zgemm_route(report, c['cpu_calls'])
             region[rank] = check_auto_region(report, c['calls'], s['auto_cpu'])
+            routing[rank] = check_routing_table(report)
         except EvidenceError as exc:
             problems.append(f'rank {rank}: {exc}')
             continue
@@ -569,6 +602,13 @@ def aggregate(directory, attempt_id, world_size, *, mode=None, check=None, execu
     elif regions and regions != {None}:
         min_mn, min_mnk = regions.pop()
         result['auto_region'] = {'min_mn': min_mn, 'min_mnk': min_mnk}
+    tables = {routing[r] for r in counters if r in routing}
+    if len(tables) > 1:
+        problems.append('ranks disagree on the routing table')
+    elif tables and tables != {('builtin', None, None, None, ())}:
+        status, path, sha256, reason, overridden = tables.pop()
+        result['routing_table'] = {'status': status, 'path': path, 'sha256': sha256,
+                                   'reason': reason, 'overridden': list(overridden)}
     ffts = {fft[r] for r in counters if fft.get(r)}
     if len(ffts) > 1:
         problems.append('ranks disagree on the FFT library')

@@ -87,6 +87,9 @@ static int use_accelerate;
 #endif
 static int dgemv_stride, dgemv_small, dgemm_accelerate;
 static size_t small_bytes;  /* "stride+small": unit-stride matrices up to this size to Accelerate */
+/* With the stride route on, where strided calls go: Accelerate (the built-in rule) or,
+   from a routing table (#38), OpenBLAS. */
+static int dgemv_strided_accelerate = 1;
 /* stride route: [0] unit stride to OpenBLAS, [1] strided, [2] unit stride, small, to Accelerate */
 static uint64_t dgemv_calls[3];
 
@@ -126,8 +129,15 @@ static int setting(const char *name, const char *a, const char *b, int dflt)
 
 __attribute__((constructor)) static void dblas_init(void)
 {
+    /* A routing table (#38) replaces the build defaults below; a VMB_* setting still wins
+       for its own routine. */
+    const struct vmb_routing *routing = vmb_routing();
     use_accelerate = setting("VMB_DBLAS_LIBRARY", "accelerate", "openblas",
                              VMB_DBLAS_ACCELERATE_DEFAULT);
+    if (routing->loaded && getenv("VMB_DBLAS_LIBRARY"))
+        vmb_routing_overridden("dblas");
+    else if (routing->loaded)
+        use_accelerate = 1;  /* the table routes each class; OpenBLAS stays reachable */
     const char *route = getenv("VMB_DGEMV_ROUTE");
     int r = VMB_DGEMV_ROUTE_DEFAULT;
     if (route) {
@@ -155,8 +165,24 @@ __attribute__((constructor)) static void dblas_init(void)
         }
         small_bytes = (size_t)v;
     }
+    if (routing->loaded && use_accelerate && (route || sb)) {
+        vmb_routing_overridden("dgemv");
+    } else if (routing->loaded && use_accelerate) {
+        if (routing->dgemv_strided_accelerate && routing->dgemv_unit_max_bytes == SIZE_MAX) {
+            dgemv_stride = dgemv_small = 0;  /* every DGEMV to Accelerate: "all" */
+        } else {
+            dgemv_stride = 1;
+            dgemv_strided_accelerate = routing->dgemv_strided_accelerate;
+            dgemv_small = routing->dgemv_unit_max_bytes > 0;
+            small_bytes = routing->dgemv_unit_max_bytes;
+        }
+    }
     dgemm_accelerate = use_accelerate && setting("VMB_DGEMM_LIBRARY", "accelerate", "openblas",
                                                  VMB_DGEMM_ACCELERATE_DEFAULT);
+    if (routing->loaded && use_accelerate && getenv("VMB_DGEMM_LIBRARY"))
+        vmb_routing_overridden("dgemm");
+    else if (routing->loaded && use_accelerate)
+        dgemm_accelerate = routing->dgemm_accelerate;
     const char *tiny = getenv("VMB_DGEMV_TINY");
     int mode = VMB_DGEMV_TINY_DEFAULT;
     if (tiny) {
@@ -205,11 +231,16 @@ void vmb_dblas_write_json(FILE *out)
    Accelerate is selected ("off" with OpenBLAS), and the stride route's call counts. */
 void vmb_dblas_route_write_json(FILE *out)
 {
+    /* "small" and "openblas" (#38): the stride route with strided calls on OpenBLAS, and
+       small unit-stride ones on Accelerate or none. */
     fprintf(out, "{\"dgemv\": \"%s\", \"dgemm\": \"%s\", \"small_bytes\": %llu, "
                  "\"dgemv_strided_calls\": %llu, \"dgemv_unit_small_calls\": %llu, "
                  "\"dgemv_unit_stride_calls\": %llu, \"tiny\": \"%s\", \"tiny_elements\": %d, "
                  "\"dgemv_tiny_calls\": %llu}",
-            !use_accelerate ? "off" : dgemv_small ? "stride+small" : dgemv_stride ? "stride" : "all",
+            !use_accelerate ? "off"
+            : !dgemv_stride ? "all"
+            : !dgemv_strided_accelerate ? (dgemv_small ? "small" : "openblas")
+            : dgemv_small ? "stride+small" : "stride",
             !use_accelerate ? "off" : dgemm_accelerate ? "accelerate" : "openblas",
             (unsigned long long)(dgemv_small ? small_bytes : 0),
             (unsigned long long)dgemv_calls[1], (unsigned long long)dgemv_calls[2],
@@ -386,7 +417,7 @@ static inline dgemv_fn pick_dgemv(const int *m, const int *n, const int *incx, c
     /* VASP's ranks call BLAS from one thread, so plain counters suffice. */
     if (*incx != 1 || *incy != 1) {
         dgemv_calls[1]++;
-        return cpu_dgemv;
+        return dgemv_strided_accelerate ? cpu_dgemv : unit_dgemv;
     }
     if (dgemv_small && *m > 0 && *n > 0 && (size_t)*m * (size_t)*n * sizeof(double) <= small_bytes) {
         dgemv_calls[2]++;
