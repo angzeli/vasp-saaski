@@ -314,3 +314,51 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 - **`s331`'s HSE06 runs at two power levels:** its SCF steps at 63.2 W (A) and 68.4 W (T), then the forces at 57.2 W and 58.0 W. In each run the change falls where its second SCF step ends (about 09:00 UTC on 1 and 2 Dec), so it comes from the run, not from other use of the Mac mini.
 - **Against the M3 Max, on v0.8g's runs** (`docs/RESULTS-v0.8.md`): `C-b12k884` 2.34× against 1.94×, `C-v331` 1.24× against 1.20×, and `s331` 1.07× against 1.03× (PBE) and 1.80× against 1.57× (HSE06). On the M3 Max, T draws 33% more power than A on `C-b12k884` (77.1 W against 58.0 W), 28% more on `s331`'s HSE06 (69.7 W against 54.6 W) and 2.5% more on `C-v331`. On the Mac mini it draws 7% and 6.5% more, and 1.6% less, so its energy gain stays closer to its time gain.
 - **The M3 Max** has no energy figures for v0.8e's series.
+
+### Predicting the Mac mini from the M3 Max
+Analysed on 2 Dec 2026, after v0.9b's runs, from the `LOOP:` and `LOOP+:` lines of the HSE06 fixed-work runs on both hosts (v0.8e's and v0.8g's on the M3 Max). Each run has two SCF steps (`LOOP:`). "Forces" is the rest of `LOOP+`, mostly the exact-exchange forces (`docs/RESULTS-v0.8.md` §2.7). Each figure is a mean of three runs per condition, one for `s331`.
+
+**Where the hosts differ.** Each phase's Mac mini time as a fraction of the M3 Max's, and each phase's speedup (A over T) on both hosts:
+
+| System | Atoms | A, SCF steps | A, forces | T, SCF steps | T, forces | SCF steps, speedup (M3 Max, Mac mini) | Forces, speedup (M3 Max, Mac mini) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `b12` | 12 | 0.87 | 0.87 | 0.88 | **0.87** | 2.45×, 2.41× | 3.44×, 3.41× |
+| `c14` | 14 | 0.87 | 0.87 | 0.88 | **0.87** | 1.89×, 1.88× | 2.44×, 2.43× |
+| `g331s` | 108 | 0.86 | 0.88 | 0.88 | **0.98** | 1.60×, 1.56× | 2.35×, 2.12× |
+| `g331g` | 108 | 0.90 | 0.89 | 0.90 | **0.97** | 1.22×, 1.23× | 1.23×, 1.12× |
+| `v331` | 107 | 0.90 | 0.89 | 0.89 | **0.98** | 1.22×, 1.23× | 1.23×, 1.11× |
+| `s221` | 48 | 0.89 | 0.87 | 0.91 | **0.98** | 1.82×, 1.78× | 2.68×, 2.39× |
+| `s331` | 108 | 0.89 | 0.87 | 0.89 | **0.98** | 1.71×, 1.69× | 2.55×, 2.28× |
+
+- **The Mac mini takes 0.86–0.91 of the M3 Max's time in every phase of both builds, except T's forces on the cells of 48 atoms or more, where it takes 0.97–0.98.** On `b12` and `c14`, T's forces gain from the Mac mini as much as A's do.
+- **So the SCF steps gain alike on both hosts,** within 0.04×, and so do `b12`'s and `c14`'s forces. The forces of the larger cells gain 0.11–0.29× less on the Mac mini. This is the HSE06 gap in the times above.
+- **Not explained yet:** why T's forces on the larger cells barely gain from the Mac mini. The rate of T's tiny-kernel calls does not separate the two groups: 0.73–1.10 million per second of `LOOP+` on the larger cells, against 0.91 million (`c14`) and 1.48 million (`b12`) on the small ones (each case's run 2-B, from the chain logs). An untimed profile of T's forces on `g331g` on both hosts would show which routine does not gain. It has not been run.
+
+**Leave-one-out prediction.** Each case's Mac mini speedup is predicted from its own M3 Max times and the other six cases' host ratios (mean Mac mini over M3 Max time, for A and for T). The error against the measured speedup is in brackets:
+
+| System | Mac mini, measured | The M3 Max's speedup | Host ratio, whole run | Host ratio, per phase | Per phase, same size group |
+| --- | --- | --- | --- | --- | --- |
+| `b12` | 2.781× | 2.822× (+0.041) | 2.718× (−0.063) | 2.711× (−0.070) | 2.802× (+0.021) |
+| `c14` | 2.096× | 2.111× (+0.014) | 2.030× (−0.066) | 2.021× (−0.075) | 2.080× (−0.016) |
+| `g331s` | 1.762× | 1.858× (+0.096) | 1.800× (+0.038) | 1.800× (+0.038) | 1.783× (+0.021) |
+| `g331g` | 1.189× | 1.227× (+0.038) | 1.185× (−0.004) | 1.186× (−0.003) | 1.173× (−0.016) |
+| `v331` | 1.190× | 1.222× (+0.032) | 1.179× (−0.011) | 1.180× (−0.010) | 1.166× (−0.024) |
+| `s221` | 2.011× | 2.133× (+0.123) | 2.069× (+0.059) | 2.066× (+0.055) | 2.045× (+0.034) |
+| `s331` | 1.912× | 2.006× (+0.094) | 1.942× (+0.030) | 1.940× (+0.028) | 1.919× (+0.007) |
+| Mean error; largest | | 0.063×; 0.123× | 0.039×; 0.066× | 0.040×; 0.075× | 0.020×; 0.034× |
+
+- **Taking the M3 Max's speedup as the Mac mini's** overestimates every case, by 0.063× on average.
+- **The host ratio predicts without bias,** within 0.04× on average (mean signed error −0.002×), and 0.07× at most. Splitting it by phase does not help on its own, because the ratio for T's forces mixes the two groups. It overestimates the larger cells and underestimates `b12` and `c14`.
+- **Within each size group, per phase, the error is 0.02× on average.** The groups were drawn after seeing the phase table above, and the small group has two cases, so this row is a fit, not a test.
+- **`s331`'s was the one prediction made before its result.** By 1 Dec 2026, during its 1-A run, the other cases' host ratios gave about 111,500 s (A), 57,200 s (T) and 1.95×. It was stated to the user then, but not recorded here. A came in 0.3% under it, T 1.6% over it, and the speedup 0.04× under it.
+
+**Energy.** T's extra power over A does not carry from one host to the other:
+
+| Case | T's power over A's, M3 Max | T's power over A's, Mac mini |
+| --- | --- | --- |
+| `C-b12k884` | +33% | +6.8% |
+| `s331` HSE06 | +28% | +6.5% |
+| `C-v331` | +2.5% | −1.6% |
+
+- **On the Mac mini, T draws 0.5–7.3% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
+- **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.78–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
