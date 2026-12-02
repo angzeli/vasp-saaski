@@ -275,6 +275,24 @@ The user approved #12's steps 1–3 on 2 Dec 2026, with U linked on the MacBook.
 - **ZGEMM:** no census shape lies between the two rules.
 - **The run list,** with its machine time, is presented to the user before it starts.
 
+**Step 4's run list (the user's decisions of 2 Dec 2026, before its runs).** Each census run's calls and time in the classes where U differs were measured from its rank profiles (`RUNS/calib-u/classes09.txt`). The share of T's time on calls U handles differently is an upper bound on what U can change, not a prediction.
+
+| System | PBE | HSE06 |
+| --- | --- | --- |
+| `g331g` | about 10% (FFT) | about 39% (FFT, unit-stride tiny calls) |
+| `v331` | about 10% (FFT) | about 39% (FFT, unit-stride tiny calls) |
+| `s221` | none | about 41% (FFT) |
+| `c14` | about 40% (FFT, DGEMV 512 KiB–1 MiB) | about 0.2% |
+| `b12` | about 8% (DGEMV 512 KiB–1 MiB) | about 0.01% |
+| `g331s` | none | none |
+
+- **The runs:** `g331g`, `v331`, `c14` and `b12`, PBE then HSE06 fixed work, then `s221`'s HSE06, each A B B A A B, n = 3 (A is T, `v09-t` / `v09g-t`; B is U, `v09-u` / `v09g-u`). That is 54 runs, about 25 h on the Mac mini, labels `Ue-<sys>-<pbe|hse>-<i>-<A|B>`.
+- **`c14` and `b12` HSE06 are kept as near-controls** (the user's decision): U changes almost nothing there, so they show whether U's library costs time where its choices don't matter.
+- **Not run:** `g331s` and `s221`'s PBE (no class differs), and `s331` (not in the census; on T it serves no selected FFT problem and makes only strided tiny calls).
+- **One chain with no deadline, window W7** (the user's decision), started before step 2's MacBook check (the hosts are separate).
+- **`tools/chain09.zsh`'s step `U4`** checks each U run's declaration (`accelerate true+kinds libarmpl_lp64.dylib n>=48,m>=128,k>=56 stride+small/accelerate sel:a550ec648a4b tiny:kernel-strided`) and its routing table (loaded, `b90ecd55…`, nothing overridden). U serves the same FFT problems as T. Its `vasp_gam` HSE06 runs are not required to serve tiny calls. The runner's preflight passes for all 54 launches.
+- **Converged runs (step 6)** are decided from these results: `C-v331` is the likely candidate (about 5 h), and `C-b12k884` is likely skipped.
+
 ## 2. v0.9b: A against T on the Mac mini
 
 ### Times: the series and the converged runs
