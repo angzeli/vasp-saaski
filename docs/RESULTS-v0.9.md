@@ -1,6 +1,6 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1).** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
 Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
@@ -293,6 +293,11 @@ The user approved #12's steps 1–3 on 2 Dec 2026, with U linked on the MacBook.
 - **`tools/chain09.zsh`'s step `U4`** checks each U run's declaration (`accelerate true+kinds libarmpl_lp64.dylib n>=48,m>=128,k>=56 stride+small/accelerate sel:a550ec648a4b tiny:kernel-strided`) and its routing table (loaded, `b90ecd55…`, nothing overridden). U serves the same FFT problems as T. Its `vasp_gam` HSE06 runs are not required to serve tiny calls. The runner's preflight passes for all 54 launches.
 - **Converged runs (step 6)** are decided from these results: `C-v331` is the likely candidate (about 5 h), and `C-b12k884` is likely skipped.
 
+### Decisions of 3 Dec 2026, by the user
+Made after step 2's MacBook check and its process-count test (§3), with W7 at 53 of 54 runs. U's HSE06 cases then stood at T/U 1.000–1.006 (pairs 0.998–1.012), and its PBE losses at 0.95–0.96 on `b12` and `c14`.
+- **#38 is recorded as a negative result.** Per-machine calibration by replay is not adopted: its table failed step 2's gate on the M3 Max, and on the Mac mini U gained nothing on HSE06. T's rules stay the built-in defaults on every host. The routing-table loader stays, so a table can still override them.
+- **Step 6 is skipped:** no converged runs on U.
+
 ## 2. v0.9b: A against T on the Mac mini
 
 ### Times: the series and the converged runs
@@ -424,3 +429,47 @@ Analysed on 2 Dec 2026, after v0.9b's runs, from the `LOOP:` and `LOOP+:` lines 
 
 - **On the Mac mini, T draws 0.5–7.3% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
 - **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.78–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
+
+## 3. v0.9c: calibration (#38), and U against T
+
+### Step 2: the MacBook check
+Run on the MacBook from 2 Dec 2026, 23:56 UTC, to 3 Dec, 03:41 UTC, in one detached session (`tools/stepK09.zsh` in the MacBook's v0.9 workspace; results in `~/vasp-runs/v0.9` there).
+
+**The sweep on the M3 Max** (`calib38-m3`): `scripts/vmb_calibrate.py` with the Mac mini's plan (the same shapes and weights), 8 processes; every round started quiet. Its table (`350c12b8…`) beside T's choices, with the class ratios (OpenBLAS's time over Accelerate's, warm and cold; the gate is 1.1× in both):
+
+| Choice | Ratios | The M3 Max's table | T |
+| --- | --- | --- | --- |
+| DGEMV, strided | 9.42, 9.24 | Accelerate | Accelerate |
+| DGEMV, unit stride | 0.64, 0.79 (the smallest bucket, up to 32 KiB) | OpenBLAS at every size | Accelerate up to 1 MiB |
+| DGEMM | 0.91, 0.91 | OpenBLAS | Accelerate |
+| ZGEMM | 1.17, 1.23 at T's rule, with at least one shape slower on Accelerate | off: no rule passes | n≥24, m≥32, k≥56 |
+
+**U with the M3 Max's choices (U-M3) against T.** U's library (`0b4ddc7`) with that table, `select-m3max-v1.txt` and mode `kernel`, relinked as `vasp_std` (manifest `v09m3`), against T (`v08d1`): `b12` PBE, then HSE06 fixed work from `W-b12`, A B B A A B, n = 3 (A is T; labels `Kc-b12-<pbe|hse>-<i>-<A|B>`).
+
+| `b12` | T | U-M3 | U-M3 over T | Pairs (1/2, 4/3, 5/6) |
+| --- | --- | --- | --- | --- |
+| PBE | 18.51 ± 0.04 s | 19.18 ± 0.02 s | 1.036 | 1.034, 1.038, 1.036 |
+| HSE06 | 1,854.30 ± 2.55 s | 2,041.60 ± 6.96 s | 1.101 | 1.100, 1.098, 1.106 |
+
+- **The gate fails in every pair:** U-M3 is 3.4–3.8% slower than T on PBE and 9.8–10.6% slower on HSE06. #38's M3 Max check is not met.
+- **Every pair is `CPU A/B consistent`,** with identical energies and forces and all six observables equal (`check-K.txt`).
+- **T's HSE06 times match v0.8e's** on the same machine (1,854–1,867 s).
+
+### Why the sweep chose differently: the process count (post hoc)
+Run on 3 Dec 2026, from 14:46 to 15:51 UTC, after the gate failed, on the user's request (`tools/procs09.zsh`; `calib38-m3-p1`, `calib38-m3-p8b`). The hypothesis: 8 processes calling BLAS at the same moment slow Accelerate, while VASP's ranks rarely call it at once. The tool ran unchanged, on the same plan and shapes, at 1 process and then at 8 again. No round started busy.
+
+| Class | 2 Dec, 8 processes | 3 Dec, 1 process | 3 Dec, 8 processes |
+| --- | --- | --- | --- |
+| DGEMV, strided | 9.42, 9.24 | 7.48, 9.93 | 10.12, 9.08 |
+| DGEMV, unit stride, up to 32 KiB | 0.64, 0.79 | 1.09, 1.27 | 0.59, 0.63 |
+| DGEMM | 0.91, 0.91 | **3.75, 4.01** | 0.96, 0.88 |
+| ZGEMM at T's rule | 1.17, 1.23 | **5.40, 5.53** | 1.13, 1.47 |
+
+- **At 1 process the table moves toward T's:** DGEMM on Accelerate, and ZGEMM at n≥48, m≥128, k≥56. Unit-stride DGEMV stays on OpenBLAS, because its smallest bucket is 1.09× warm, under the 1.1× gate.
+- **At 8 processes the table repeats 2 Dec's exactly.**
+- **The slowdown is Accelerate's.** From 1 process to 8, each class's weighted time per call rises:
+  - Accelerate: 4.3–5.3× on DGEMM and unit-stride DGEMV, 2.0× on ZGEMM, and 1.1× on strided DGEMV;
+  - OpenBLAS: 1.1–1.4×, except cold unit-stride DGEMV at 2.2×.
+- **So the sweep tests a worst case.** It keeps every process in BLAS at once, and VASP's ranks are not. T's rules were each kept by paired VASP runs, so they reflect VASP's own overlap. #38 cited the same effect for DGEMV from v0.5: Accelerate's gain fell from 8.3× with 1 process to 1.7–2.9× with 8.
+- **The Mac mini's 8-process sweep still favoured Accelerate** (DGEMM 1.14, 1.37; ZGEMM 1.35, 1.50 at T's rule). It was not run there at 1 process.
+- **Not known:** which shared hardware the 8 processes wait on (the M3 Max's layout was not checked), and how often VASP's ranks are in BLAS together.
