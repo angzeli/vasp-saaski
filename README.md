@@ -143,7 +143,7 @@ Out-of-envelope operands, non-finite input, quick returns, invalid lda, calls be
 
 ## Citing
 
-Releases from v0.8.1 on are archived on Zenodo. Cite the version you used: v0.8.1, which holds v0.8.0's code, results and data, is [10.5281/zenodo.24648970](https://doi.org/10.5281/zenodo.24648970), and v0.8.2, which adds the power records, is [10.5281/zenodo.24649491](https://doi.org/10.5281/zenodo.24649491). [10.5281/zenodo.24648969](https://doi.org/10.5281/zenodo.24648969) always resolves to the latest version. The citation metadata is in [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository").
+Releases from v0.8.1 on are archived on Zenodo. Cite the version you used: v0.8.1, which holds v0.8.0's code, results and data, is [10.5281/zenodo.24648970](https://doi.org/10.5281/zenodo.24648970), v0.8.2, which adds the power records, is [10.5281/zenodo.24649491](https://doi.org/10.5281/zenodo.24649491), and v0.9.0, which adds the M5 Pro, is [10.5281/zenodo.24793426](https://doi.org/10.5281/zenodo.24793426). [10.5281/zenodo.24648969](https://doi.org/10.5281/zenodo.24648969) always resolves to the latest version. The citation metadata is in [CITATION.cff](CITATION.cff) (GitHub's "Cite this repository").
 
 ## License
 
