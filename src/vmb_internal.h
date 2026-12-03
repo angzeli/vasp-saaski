@@ -142,4 +142,20 @@ void vmb_fft_select_write_json(FILE *out);
 void vmb_dblas_write_json(FILE *out);
 void vmb_dblas_route_write_json(FILE *out);
 
+/* Per-machine routing table (#38; vmb_routing.c): VMB_ROUTING_TABLE, build default
+   ROUTING_TABLE_DEFAULT. Read once, by the first constructor that asks; loaded is 0 when
+   there is none or it was malformed, and the built-in rule (the build defaults) stays. */
+struct vmb_routing {
+    int loaded;
+    int dgemv_strided_accelerate;    /* strided DGEMV: 1 Accelerate, 0 OpenBLAS */
+    size_t dgemv_unit_max_bytes;     /* unit-stride DGEMV up to this many bytes to Accelerate;
+                                        SIZE_MAX: all */
+    int dgemm_accelerate;
+    int zgemm_on, zgemm_n, zgemm_m, zgemm_k;  /* the ZGEMM route's rule */
+};
+const struct vmb_routing *vmb_routing(void);
+/* A routine ("dblas", "dgemv", "dgemm", "zgemm") whose VMB_* setting overrode the table. */
+void vmb_routing_overridden(const char *routine);
+void vmb_routing_write_json(FILE *out);
+
 #endif

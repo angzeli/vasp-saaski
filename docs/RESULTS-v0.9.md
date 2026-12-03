@@ -1,8 +1,8 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c follows.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1), and step 5's phase model (#81) was written down and tested post hoc on both hosts (§1, §3). Step 4, U against T on the Mac mini (window W7, 54 runs), ended on 3 Dec 2026: U is level with T on HSE06 and 4–5% slower on two PBE cases (§3). v0.9 is done, and released as v0.9.0 on 3 Dec 2026: the summary is §4.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
-Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
+Before v0.9, every result came from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
@@ -231,6 +231,98 @@ Each change below was made before any run it affects. Each window started on the
 - **Before W4,** another project's VASP work (8 ranks) ran on the Mac mini from 26 Nov, 15:55 UTC. None of it was running when W4 started, but its load was still decaying at W4's first launch (one-minute load 14.7, five-minute 5.4).
 - **During W4's last run** (`Se-s221-hse-6-B`), the Mac mini was in use from about 07:30 UTC on 27 Nov until the run ended: power rose from about 61.5 W to 67–70 W, and Activity Monitor, Spotlight and the Logitech agent were busy when the run ended. Its time was not affected (§2).
 
+### v0.9c's plan (fixed 2 Dec 2026, before any of its VASP runs)
+The user approved #12's steps 1–3 on 2 Dec 2026, with U linked on the MacBook. Step 4's run list and the converged runs (steps 5–6) are decided later, each before its runs.
+
+**Untimed profiles, before this plan (2 Dec 2026, the user's go).** One T run of `g331g` HSE06 fixed work on each host (`Pf-g331g-hse-T`), with macOS `sample` on rank 0 in back-to-back 20 s windows, split by phase (under `elmin_` or `force_and_stress_`).
+- **T's forces took 229 s on both hosts** in these runs (the sampler added about 14%). In them, the selected NEON FFTW with the M3 Max's wisdom (30% of the forces) took 1.07× the MacBook's time on the Mac mini, the tiny DGEMV kernel 1.14×, and VASP's own code 0.93×.
+- **Both runs end at −1190.99371621 eV.** The MacBook's SCF steps were slowed by other load (U's build, below, and the desktop app), so only the forces are compared.
+
+**The code (#12 step 1).**
+- **#38's routing table, loader and calibration tool** (branch `v0.9c-38-routing`, `c873619`) and #41's review (`39bc054`) are merged with main as `v0.9c-dev` (`0b4ddc7`). Two conflicts were resolved: `scripts/relink-vasp.sh`'s usage range, and `docs/CONTRACT-v0.3.md`, unwrapped as #80.
+- **`make test`, `make test-python` and `make test-armpl` pass** on both hosts. On the Mac mini they need Homebrew's Python 3.14 first on the path, because `/usr/bin/python3` is 3.9.
+- **The runner strips `VMB_*` settings,** so each host's choices are build defaults: `ROUTING_TABLE_DEFAULT`, `FFT_SELECT_DEFAULT` and `DGEMV_TINY_DEFAULT`.
+- **U's executables:** libvmb from `0b4ddc7` with the Mac mini's three choices, relinked on the MacBook from T's 321 objects with T's toolchain (`tools/prep09u.zsh` in the MacBook's v0.9 workspace, as v0.8's `prep08d.zsh` built T), and copied to the Mac mini unchanged.
+  - Manifests `v09-u` (`vasp_std`, `b5e0b673…`) and `v09g-u` (`vasp_gam`, `8297ebb8…`); library `f609d297…`; aggregator `aggregators/vmb_evidence-v09u.py`.
+  - The Mac mini's files are in `~/vasp-metal-gpu-v0.9/u/`, recreated at the same path on the MacBook so that the relink pins their digests.
+  - The runner's preflight passes for all 16 launches U could make (7 systems on PBE and HSE06, and both converged cases).
+
+**U's choices, beside T's (#12 step 3).** Each was derived on the idle Mac mini with no VASP running.
+
+| Choice | T (M3 Max) | U (Mac mini) | How U's was found |
+| --- | --- | --- | --- |
+| DGEMV, strided | Accelerate | Accelerate | `scripts/vmb_calibrate.py` (W2, 25 Nov; `RUNS/calib38`) |
+| DGEMV, unit stride | Accelerate up to 1 MiB | Accelerate up to 512 KiB | the same sweep: the 1 MiB bucket passes warm (4.88×) but not cold (1.01×) |
+| DGEMM | Accelerate | Accelerate | the same sweep |
+| ZGEMM rule | n≥24, m≥32, k≥56 | n≥48, m≥128, k≥56 | the same sweep; all 6 census shapes fall under both rules |
+| Fast path's mode | `kernel` | `kernel-strided` | v0.8d's replay, unchanged (`tools/tinyreplay09.zsh`): the kernel passes on strided calls (0.485× warm, 0.704× cold) and fails on unit-stride ones (1.196× warm, 0.977× cold; it needs ≤ 0.85× warm) |
+| FFT selection: problems | 6 | the same 6 | `tools/fftsel09.zsh`, T's candidates: NEON FFTW PATIENT below ArmPL in W64 and no slower in C64 (`RUNS/calib-u`) |
+| FFT selection: wisdom | planned on the M3 Max (`0ab7f93f…`) | planned on the Mac mini (`64d37a1c…`) | the same replay |
+
+- **`vasp_gam`'s tiny DGEMV calls leave the kernel on U** and go to Accelerate. `vasp_std`'s strided calls stay in it.
+- **The FFT selection lists the same problems; only the plans differ.** `select-mini-v1.txt` is `a550ec64…`.
+
+**Step 2, the MacBook check (#12 item 2).**
+- **The calibration sweep on the M3 Max,** with the Mac mini's plan: the same shapes and weights (`RUNS/calib38-m3` on the MacBook). Its table is compared with T's choices, and each difference is explained.
+- **U's library with the M3 Max's choices** (that table, `select-m3max-v1.txt` and `kernel`), relinked as `vasp_std` with `tools/prep09u.zsh`, against T (`v08d1`), on `b12` PBE and then HSE06 fixed work from `W-b12`, A B B A A B, n = 3 (A is T).
+- **It passes when U is no slower than T:** within 3% in every pair, v0.8c's definition.
+- **One detached chain on the MacBook,** about 4 h, started on the user's word when the MacBook can be left quiet. The sweep refuses rounds that start busy.
+
+**Step 4, U against T on the Mac mini, by #12's rule:** a system qualifies when its runs reach a class where U's choice differs from T's.
+- **The fast path:** every `vasp_gam` HSE06 run (`g331g`, `v331`), whose tiny calls are unit stride.
+- **The FFT wisdom:** every run whose plans come from the selection. On T these are `g331g`, `v331`, `c14` and `s221`'s HSE06 (`tools/chain09.zsh`'s serving rule).
+- **DGEMV unit stride from 512 KiB to 1 MiB:** 14 shapes, 0.2% of the census weight. Which systems reach them is found per run before the list is drawn up.
+- **ZGEMM:** no census shape lies between the two rules.
+- **The run list,** with its machine time, is presented to the user before it starts.
+
+**Step 4's run list (the user's decisions of 2 Dec 2026, before its runs).** Each census run's calls and time in the classes where U differs were measured from its rank profiles (`RUNS/calib-u/classes09.txt`). The share of T's time on calls U handles differently is an upper bound on what U can change, not a prediction.
+
+| System | PBE | HSE06 |
+| --- | --- | --- |
+| `g331g` | about 10% (FFT) | about 39% (FFT, unit-stride tiny calls) |
+| `v331` | about 10% (FFT) | about 39% (FFT, unit-stride tiny calls) |
+| `s221` | none | about 41% (FFT) |
+| `c14` | about 40% (FFT, DGEMV 512 KiB–1 MiB) | about 0.2% |
+| `b12` | about 8% (DGEMV 512 KiB–1 MiB) | about 0.01% |
+| `g331s` | none | none |
+
+- **The runs:** `g331g`, `v331`, `c14` and `b12`, PBE then HSE06 fixed work, then `s221`'s HSE06, each A B B A A B, n = 3 (A is T, `v09-t` / `v09g-t`; B is U, `v09-u` / `v09g-u`). That is 54 runs, about 25 h on the Mac mini, labels `Ue-<sys>-<pbe|hse>-<i>-<A|B>`.
+- **`c14` and `b12` HSE06 are kept as near-controls** (the user's decision): U changes almost nothing there, so they show whether U's library costs time where its choices don't matter.
+- **Not run:** `g331s` and `s221`'s PBE (no class differs), and `s331` (not in the census; on T it serves no selected FFT problem and makes only strided tiny calls).
+- **One chain with no deadline, window W7** (the user's decision), started before step 2's MacBook check (the hosts are separate).
+- **`tools/chain09.zsh`'s step `U4`** checks each U run's declaration (`accelerate true+kinds libarmpl_lp64.dylib n>=48,m>=128,k>=56 stride+small/accelerate sel:a550ec648a4b tiny:kernel-strided`) and its routing table (loaded, `b90ecd55…`, nothing overridden). U serves the same FFT problems as T. Its `vasp_gam` HSE06 runs are not required to serve tiny calls. The runner's preflight passes for all 54 launches.
+- **Converged runs (step 6)** are decided from these results: `C-v331` is the likely candidate (about 5 h), and `C-b12k884` is likely skipped.
+
+### Decisions of 3 Dec 2026, by the user
+Made after step 2's MacBook check and its process-count test (§3), with W7 at 53 of 54 runs. U's HSE06 cases then stood at T/U 0.999–1.006 (pairs 0.998–1.012), and its PBE losses at 0.95–0.96 on `b12` and `c14`.
+- **#38 is recorded as a negative result.** Per-machine calibration by replay is not adopted: its table failed step 2's gate on the M3 Max, and on the Mac mini U gained nothing on HSE06. T's rules stay the built-in defaults on every host. The routing-table loader stays, so a table can still override them.
+- **Step 6 is skipped:** no converged runs on U.
+
+### The phase model (#81; fixed 3 Dec 2026, before any of its figures were computed)
+Step 5, on the user's go of 3 Dec 2026. With no converged run on U, #81's fallback applies: the model predicts T's converged speedups from T's fixed work. Both hosts' converged results (v0.8g, §2) were known when it was written, so every figure it gives is post hoc.
+
+**The model.** A converged HSE06 run's speedup, T over A, from the phases of A's converged runs and the phase speedups of the same host's fixed work:
+
+S_pred = 1 / (w_steps / s_steps + w_after / s_after), with w_steps + w_after = 1
+
+- **The phases,** from each run's `OUTCAR` and the runner's whole-job time (`elapsed_s`, launch to exit):
+  - *the steps:* the sum of the `LOOP:` lines (the SCF steps);
+  - *after the steps:* `LOOP+` minus the steps (the forces and the rest of the ionic step);
+  - *outside `LOOP+`:* the whole job minus `LOOP+` (startup and teardown). By this rule it is folded into the steps' phase.
+- **The weights,** w, from A's three converged runs: each phase's share of their mean whole-job time.
+- **The speedups,** s, from the HSE06 fixed work on the same host (2 SCF steps and the forces, three runs per build): mean A over mean T, per phase.
+- **The observed speedup:** mean A over mean T of the converged runs' whole-job times.
+- **The error:** S_obs / S_pred − 1.
+- **Reported beside it:**
+  - #81's naive estimate, the fixed work's step speedup s_steps;
+  - the fixed work's own speedup, `LOOP+`, the figure the series reports.
+
+**The cases.** `b12` (converged at 8×8×4, fixed work at 6×6×4) and `v331` (Γ, both):
+- on the M3 Max, the back-test: v0.8g's converged runs and v0.8e's fixed work;
+- on the Mac mini: v0.9b's converged runs (`C-b12k884`, `C-v331`) and its fixed work.
+
+The model is not changed after its figures are seen. A revised model would be tested again in v0.10b, which carries the prospective test.
+
 ## 2. v0.9b: A against T on the Mac mini
 
 ### Times: the series and the converged runs
@@ -242,9 +334,9 @@ Each change below was made before any run it affects. Each window started on the
 | `b12` | HSE06 | 4,548.5 ± 25.4 | 1,635.7 ± 0.6 | **2.78×** | 2.777, 2.767, 2.798 | 2.78× | 2.82× |
 | `g331s` | PBE | 771.5 ± 14.6 | 726.1 ± 10.4 | **1.06×** | 1.076, 1.042, 1.070 | 1.06× | 1.02× |
 | `g331s` | HSE06 | 1,663.4 ± 14.9 | 944.0 ± 3.0 | **1.76×** | 1.776, 1.764, 1.746 | 1.76× | 1.86× |
-| `g331g` | PBE | 329.3 ± 0.4 | 289.6 ± 0.3 | **1.14×** | 1.137, 1.136, 1.139 | 1.14× | 1.06× |
-| `g331g` | HSE06 | 664.0 ± 2.6 | 558.6 ± 1.8 | **1.19×** | 1.188, 1.198, 1.181 | 1.19× | 1.23× |
-| `v331` | PBE | 363.3 ± 2.6 | 317.0 ± 0.4 | **1.15×** | 1.155, 1.141, 1.143 | 1.14× | 1.06× |
+| `g331g` | PBE | 329.3 ± 0.4 | 289.5 ± 0.2 | **1.14×** | 1.137, 1.136, 1.139 | 1.14× | 1.06× |
+| `g331g` | HSE06 | 664.0 ± 2.6 | 558.5 ± 1.8 | **1.19×** | 1.188, 1.198, 1.181 | 1.19× | 1.23× |
+| `v331` | PBE | 363.3 ± 2.6 | 316.9 ± 0.4 | **1.15×** | 1.155, 1.141, 1.143 | 1.14× | 1.06× |
 | `v331` | HSE06 | 655.8 ± 3.8 | 551.1 ± 1.3 | **1.19×** | 1.182, 1.196, 1.192 | 1.19× | 1.22× |
 | `c14` | PBE | 27.20 ± 0.71 | 19.84 ± 0.47 | **1.37×** | 1.378, 1.355, 1.379 | 1.35× | 1.27× |
 | `c14` | HSE06 | 2,072.3 ± 2.6 | 988.5 ± 1.4 | **2.10×** | 2.097, 2.096, 2.096 | 2.09× | 2.11× |
@@ -292,7 +384,7 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 
 | System | Functional | A: W, Wh per run | T: W, Wh per run | A/T energy | Pairs | A/T time |
 | --- | --- | --- | --- | --- | --- | --- |
-| `b12` | HSE06 | 64.4, 81.46 (n 2) | 69.1, 31.42 | **2.59×** | –, 2.582, 2.614 | 2.78× |
+| `b12` | HSE06 | 64.4, 81.46 (n 2) | 69.4, 31.56 | **2.58×** | –, 2.546, 2.614 | 2.78× |
 | `g331s` | PBE | 62.7, 13.55 | 65.9, 13.42 | **1.01×** | 0.945, 1.025, 1.056 | 1.06× |
 | `g331s` | HSE06 | 62.0, 28.79 | 65.3, 17.25 | **1.67×** | 1.732, 1.653, 1.623 | 1.76× |
 | `g331g` | PBE | 67.1, 6.20 | 62.5, 5.09 | **1.22×** | 1.240, 1.188, 1.228 | 1.14× |
@@ -308,6 +400,10 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 | `b12` at 8×8×4 | HSE06, converged (`C-b12k884`) | 62.1, 803.50 | 66.3, 343.17 | **2.34×** | 2.359, 2.317, 2.349 | 2.50× |
 
 - **Not covered:** `b12` and `c14` PBE (16–28 s runs, shorter than a few accumulator updates), and `Se-b12-hse-1-A`, which started before the logger (§1). `b12` HSE06's A mean is of runs 4 and 5.
+- **Corrected 3 Dec 2026, when the data were archived** (`docs/data/v0.9b-energy.tsv`). Each run's window is now its runner's start and end, for every run.
+  - `b12` HSE06's T figures were first computed from the chain log's times, whose window for `Se-b12-hse-3-B` took in an accumulator update from before the run: 69.1 W, 31.42 Wh and 2.59× (pair 4/3 2.582).
+  - No other figure in this table changed.
+  - Three T times in the times table were also rounded twice, and are corrected by 0.1 s each: `g331g` PBE (with its SD, now ±0.2) and HSE06, and `v331` PBE.
 - **`s221` HSE06 is adjusted (the user's decision of 27 Nov 2026).** `Se-s221-hse-6-B` ran while the Mac mini was in use (§1). Its energy is taken at the other two T runs' mean power, 61.57 W, times its elapsed time: 181.6 Wh, against 199.9 Wh measured (67.75 W). As measured, the A/T energy is 1.94× (pairs 1.962, 2.023, 1.840).
 - **The PBE figures of `g331s` and `s221` are rough.** Their runs get 9–15 and 4–5 accumulator updates. Their pair 1/2 ratios, below 1, come from the first run of a window drawing less power: `Se-g331s-pbe-1-A` (W2) at 56.3 W and `Se-s221-pbe-1-A` (W3) at 60.0 W, against 64–70 W for the runs after them.
 - **The energy gain follows the time gain.** Where the two differ, T drew less power than A (`g331g` and `v331` HSE06, `s331` PBE) or more (`b12` HSE06, `g331s`, `s331` HSE06, `C-b12k884`).
@@ -360,5 +456,168 @@ Analysed on 2 Dec 2026, after v0.9b's runs, from the `LOOP:` and `LOOP+:` lines 
 | `s331` HSE06 | +28% | +6.5% |
 | `C-v331` | +2.5% | −1.6% |
 
-- **On the Mac mini, T draws 0.5–7.3% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
-- **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.78–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
+- **On the Mac mini, T draws 0.5–7.8% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
+- **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.77–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
+
+## 3. v0.9c: calibration (#38), and U against T
+
+### Step 2: the MacBook check
+Run on the MacBook from 2 Dec 2026, 23:56 UTC, to 3 Dec, 03:41 UTC, in one detached session (`tools/stepK09.zsh` in the MacBook's v0.9 workspace; results in `~/vasp-runs/v0.9` there).
+
+**The sweep on the M3 Max** (`calib38-m3`): `scripts/vmb_calibrate.py` with the Mac mini's plan (the same shapes and weights), 8 processes; every round started quiet. Its table (`350c12b8…`) beside T's choices, with the class ratios (OpenBLAS's time over Accelerate's, warm and cold; the gate is 1.1× in both):
+
+| Choice | Ratios | The M3 Max's table | T |
+| --- | --- | --- | --- |
+| DGEMV, strided | 9.42, 9.24 | Accelerate | Accelerate |
+| DGEMV, unit stride | 0.64, 0.79 (the smallest bucket, up to 32 KiB) | OpenBLAS at every size | Accelerate up to 1 MiB |
+| DGEMM | 0.91, 0.91 | OpenBLAS | Accelerate |
+| ZGEMM | 1.17, 1.23 at T's rule, with at least one shape slower on Accelerate | off: no rule passes | n≥24, m≥32, k≥56 |
+
+**U with the M3 Max's choices (U-M3) against T.** U's library (`0b4ddc7`) with that table, `select-m3max-v1.txt` and mode `kernel`, relinked as `vasp_std` (manifest `v09m3`), against T (`v08d1`): `b12` PBE, then HSE06 fixed work from `W-b12`, A B B A A B, n = 3 (A is T; labels `Kc-b12-<pbe|hse>-<i>-<A|B>`).
+
+| `b12` | T | U-M3 | U-M3 over T | Pairs (1/2, 4/3, 5/6) |
+| --- | --- | --- | --- | --- |
+| PBE | 18.51 ± 0.04 s | 19.18 ± 0.02 s | 1.036 | 1.034, 1.038, 1.036 |
+| HSE06 | 1,854.30 ± 2.55 s | 2,041.60 ± 6.96 s | 1.101 | 1.100, 1.098, 1.106 |
+
+- **The gate fails in every pair:** U-M3 is 3.4–3.8% slower than T on PBE and 9.8–10.6% slower on HSE06. #38's M3 Max check is not met.
+- **Every pair is `CPU A/B consistent`,** with identical energies and forces and all six observables equal (`check-K.txt`).
+- **T's HSE06 times match v0.8e's** on the same machine (1,854–1,867 s).
+
+### Why the sweep chose differently: the process count (post hoc)
+Run on 3 Dec 2026, from 14:46 to 15:51 UTC, after the gate failed, on the user's request (`tools/procs09.zsh`; `calib38-m3-p1`, `calib38-m3-p8b`). The hypothesis: 8 processes calling BLAS at the same moment slow Accelerate, while VASP's ranks rarely call it at once. The tool ran unchanged, on the same plan and shapes, at 1 process and then at 8 again. No round started busy.
+
+| Class | 2 Dec, 8 processes | 3 Dec, 1 process | 3 Dec, 8 processes |
+| --- | --- | --- | --- |
+| DGEMV, strided | 9.42, 9.24 | 7.48, 9.93 | 10.12, 9.08 |
+| DGEMV, unit stride, up to 32 KiB | 0.64, 0.79 | 1.09, 1.27 | 0.59, 0.63 |
+| DGEMM | 0.91, 0.91 | **3.75, 4.01** | 0.96, 0.88 |
+| ZGEMM at T's rule | 1.17, 1.23 | **5.40, 5.53** | 1.13, 1.47 |
+
+- **At 1 process the table moves toward T's:** DGEMM on Accelerate, and ZGEMM at n≥48, m≥128, k≥56. Unit-stride DGEMV stays on OpenBLAS, because its smallest bucket is 1.09× warm, under the 1.1× gate.
+- **At 8 processes the table repeats 2 Dec's exactly.**
+- **The slowdown is Accelerate's.** From 1 process to 8, each class's weighted time per call rises:
+  - Accelerate: 4.3–5.3× on DGEMM and unit-stride DGEMV, 2.0× on ZGEMM, and 1.1× on strided DGEMV;
+  - OpenBLAS: 1.1–1.4×, except cold unit-stride DGEMV at 2.2×.
+- **So the sweep tests a worst case.** It keeps every process in BLAS at once, and VASP's ranks are not. T's rules were each kept by paired VASP runs, so they reflect VASP's own overlap. #38 cited the same effect for DGEMV from v0.5: Accelerate's gain fell from 8.3× with 1 process to 1.7–2.9× with 8.
+- **The Mac mini's 8-process sweep still favoured Accelerate** (DGEMM 1.14, 1.37; ZGEMM 1.35, 1.50 at T's rule). It was not run there at 1 process.
+- **Not known:** which shared hardware the 8 processes wait on (the M3 Max's layout was not checked), and how often VASP's ranks are in BLAS together.
+
+### Step 4: U against T on the Mac mini (W7)
+Window W7 ran from 2 Dec 2026, 16:25 UTC, to 3 Dec, 17:51 UTC (25.4 h), as one detached chain with no deadline (`tools/window09.zsh W7 U4`). All 54 runs finished. `LOOP+` is in seconds, mean ± SD of three runs per build. T/U is mean T over mean U, so above 1 U is faster, with the pair ratios (1/2, 4/3, 5/6) as its spread. The last column is §1's upper bound: the share of T's time on calls U handles differently. Extracts: `docs/data/v0.9c-runs.tsv` and `v0.9c-summary.tsv`, with the outputs in `docs/data/outputs/v0.9c`.
+
+| System | Functional | T | U | T/U | Pairs | Whole job | U differs on (§1) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `g331g` | PBE | 291.9 ± 0.5 | 293.7 ± 1.8 | **0.994** | 1.001, 0.995, 0.986 | 0.994 | about 10% |
+| `g331g` | HSE06 | 562.6 ± 1.7 | 559.5 ± 2.5 | **1.006** | 0.998, 1.012, 1.007 | 1.005 | about 39% |
+| `v331` | PBE | 322.1 ± 3.7 | 321.9 ± 0.3 | **1.001** | 1.013, 0.993, 0.995 | 1.001 | about 10% |
+| `v331` | HSE06 | 554.1 ± 2.4 | 552.2 ± 1.4 | **1.003** | 0.999, 1.002, 1.009 | 1.003 | about 39% |
+| `c14` | PBE | 20.24 ± 1.09 | 21.33 ± 0.40 | **0.949** | 0.988, 0.920, 0.937 | 0.946 | about 40% |
+| `c14` | HSE06 | 999.1 ± 1.5 | 998.1 ± 1.1 | **1.001** | 1.001, 1.002, 1.000 | 1.001 | about 0.2% |
+| `b12` | PBE | 16.59 ± 0.19 | 17.28 ± 0.05 | **0.960** | 0.970, 0.955, 0.955 | 0.963 | about 8% |
+| `b12` | HSE06 | 1,692.5 ± 0.7 | 1,693.4 ± 0.7 | **0.999** | 1.000, 1.000, 0.999 | 0.999 | about 0.01% |
+| `s221` | HSE06 | 10,763.4 ± 3.7 | 10,757.1 ± 17.2 | **1.001** | 1.002, 1.001, 0.999 | 1.001 | about 41% |
+
+- **On HSE06, U is level with T:** T/U 0.999–1.006, pairs 0.998–1.012. That holds where U's choices touch about 40% of T's time (`g331g`, `v331`, `s221`) as much as on the near-controls.
+- **The near-controls,** `c14` and `b12` HSE06, are at 1.001 and 0.999. U's library costs no time where its choices change almost nothing.
+- **On PBE, U is slower on `b12` and `c14`:** it takes 4.2% longer on `b12` (every pair 0.955–0.970) and 5.4% longer on `c14` (0.920–0.988).
+  - On `b12` the one class U handles differently is unit-stride DGEMV from 512 KiB to 1 MiB, about 8% of T's time. T sends those calls to Accelerate; U sends them to OpenBLAS, because the sweep's 1 MiB bucket passed warm (4.88×) but not cold (1.01×, §1). VASP's runs show that Accelerate pays there on the Mac mini, as T's rule has it.
+  - On `c14` U's FFT plans differ too, but on `c14`'s grid they take 0.89–0.91 of T's plans' time on the Mac mini, in the replay below. So the loss points to the DGEMV rule here as well. It was not profiled.
+- **`g331g` and `v331` PBE** are at 0.994 and 1.001, pairs 0.986–1.013.
+- **The upper bounds are far from what U changes:** about 39% of T's time on `g331g` and `v331` HSE06 is in calls U handles differently, and U is 0.3–0.6% faster there.
+- **T ran 0.5–3.5% slower in W7 than in v0.9b,** on the same host with the same executables. The largest gap is `b12` HSE06, at 1,692.5 s against 1,635.7 s. T and U alternate within each pair, so T/U is not affected. The cause wasn't found. macOS's indexing services (`mds_stores`, `mediaanalysisd`, `corespotlightd`, `fileproviderd`) were at 30% of a core or more in 34 of the 54 snapshots taken before a run, against 34 of 80 in v0.9b.
+
+**Correctness.**
+- **Every pair agrees.** All 27 pairs are `CPU A/B consistent` (`scripts/compare_runs.py`, with `--fixed-work` for HSE06), and every observable agrees (`docs/data/v0.9c-observables.tsv`). The largest |dTOTEN|/N is 1.7e-9 eV/atom (`b12` HSE06), and the largest |dF| is 1e-6 eV/Å (`g331g` HSE06).
+- **The check needs `compare_runs.py` from `0b4ddc7` or later.** Earlier versions don't read U's routing-table declaration, and they call its evidence invalid.
+- **The energies are v0.9b's.** In each case, W7's first T run and first U run end within 1e-8 eV per cell of v0.9b's T run (`Se-…-2-B`), for example at −529.05410050 eV for `s221` HSE06, all three of them.
+- **Every run passed step U4's checks (§1).** Each had COMPLETE evidence. Each U run declared its routing table, the selection `a550ec64…` with no fallback, and mode `kernel-strided`.
+
+**Energy,** measured as in §2. The T/U energy is mean T energy over mean U energy, with the pair ratios as its spread. Above the 2.07 W idle baseline, every ratio is within 0.003 of the whole-machine figure.
+
+| System | Functional | T: W, Wh per run | U: W, Wh per run | T/U energy | Pairs | T/U time |
+| --- | --- | --- | --- | --- | --- | --- |
+| `g331g` | PBE | 61.6, 5.07 | 66.6, 5.51 | **0.919** | 0.813, 0.982, 0.961 | 0.994 |
+| `g331g` | HSE06 | 62.0, 9.77 | 60.2, 9.44 | **1.035** | 1.044, 1.034, 1.026 | 1.006 |
+| `v331` | PBE | 66.3, 6.01 | 65.6, 5.94 | **1.012** | 1.065, 0.965, 1.007 | 1.001 |
+| `v331` | HSE06 | 61.9, 9.60 | 60.3, 9.33 | **1.029** | 1.033, 1.025, 1.030 | 1.003 |
+| `c14` | HSE06 | 66.2, 18.40 | 66.2, 18.40 | **1.000** | 1.003, 1.001, 0.997 | 1.001 |
+| `b12` | HSE06 | 67.7, 31.84 | 67.7, 31.90 | **0.998** | 0.998, 0.999, 0.998 | 0.999 |
+| `s221` | HSE06 | 63.5, 189.82 | 63.7, 190.49 | **0.996** | 1.001, 0.997, 0.991 | 1.001 |
+
+- **Not covered:** `b12` and `c14` PBE (17–21 s runs).
+- **On `vasp_gam` HSE06, U uses about 3% less energy than T,** at 1.035 (`g331g`) and 1.029 (`v331`), with every pair between 1.025 and 1.044. It is only 0.3–0.6% faster, but draws 2.5–2.8% less power: 60.2 W against 62.0 W, and 60.3 W against 61.9 W.
+  - U differs from T in two ways in these runs: the fast path's mode (U leaves unit-stride tiny calls to Accelerate) and the FFT plans.
+  - Which of the two lowers the power was not measured.
+- **The PBE figures of `g331g` and `v331` are rough,** with 5–6 accumulator updates per run. `g331g`'s pair 1/2, at 0.813, comes from W7's first run drawing 53.9 W against 65–67 W for the runs after it, as at the start of v0.9b's windows (§2).
+- **Elsewhere the energy follows the time.**
+
+### The FFT wisdom replay, on both hosts (not a gate)
+`tools/wisrep09.zsh`, with no VASP: the selected library (NEON FFTW) on the six selected problems, with PATIENT plans from T's wisdom (planned on the M3 Max) and from U's (planned on the Mac mini).
+- **The setup:** 8 processes at once, warm (W64) and cold (C64), with medians over 8 replicas × 3 rounds.
+- **When it ran:** on the M3 Max on 3 Dec 2026 at 03:40 UTC, after step 2, and on the Mac mini at 17:53 UTC, after W7.
+- **Its inputs:** both hosts used the same three input files, and every plan came from its wisdom file. The extract is `docs/data/v0.9c-fft-replays.tsv`.
+
+U's plans' time per call over T's, warm / cold (below 1, U's plans are faster):
+
+| Problem | Grid | M3 Max | Mac mini |
+| --- | --- | --- | --- |
+| `s221` exchange, `dft_3d` | 48×48×60 | 0.999 / 1.035 | 1.015 / 0.985 |
+| `c14` orbitals, `dft_3d` | 48×48×48 | 0.955 / 0.927 | 0.885 / 0.905 |
+| `g331g` orbitals, `dft_r2c_3d` | 90×90×80 | 1.060 / 1.062 | 1.026 / 1.010 |
+| `g331g` orbitals, `dft_c2r_3d` | 90×90×80 | 1.087 / 1.098 | 1.071 / 1.065 |
+| `g331g` exchange, `dft_r2c_3d` | 70×70×60 | 0.973 / 0.992 | 0.952 / 0.976 |
+| `g331g` exchange, `dft_c2r_3d` | 70×70×60 | 1.000 / 1.033 | 0.954 / 0.987 |
+
+- **Planning on the Mac mini doesn't make every plan faster there.** On both hosts, U's plans are faster on `c14`'s grid (0.89–0.91 on the Mac mini) and slower on `g331g`'s orbital grid (1.01–1.07 on the Mac mini), where T's plans, made on the M3 Max, win on the Mac mini too. Elsewhere the two differ by 5% or less.
+- **This fits W7.** U is 0.3–0.6% faster on `g331g` and `v331` HSE06, where slower orbital plans meet faster exchange plans, and 0.1% on `s221`. Re-planning the wisdom per host, like re-deriving the routing table, gains nothing measurable on these cases.
+
+### Step 5: the phase model (#81), post hoc
+Computed on 3 Dec 2026 by the rules fixed in §1 (committed before this computation), from the runs' `OUTCAR`s and whole-job times: on the M3 Max, `docs/data/v0.8g-converged.tsv` and `docs/data/outputs/v0.8e`; on the Mac mini, v0.9b's runs. Each figure is T over A. The error is S_obs / S − 1, positive when the converged run gained more than the figure says.
+
+| Host | Case | w_steps | s_steps | s_after | S_pred | S_obs | Error | Naive (s_steps) | Error | Fixed work (`LOOP+`) | Error |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M3 Max | `b12` | 0.878 | 2.454× | 3.437× | 2.543× | 2.585× | **+1.6%** | 2.454× | +5.3% | 2.822× | −8.4% |
+| M3 Max | `v331` | 0.940 | 1.219× | 1.227× | 1.220× | 1.226× | **+0.5%** | 1.219× | +0.5% | 1.222× | +0.3% |
+| Mac mini | `b12` | 0.880 | 2.408× | 3.408× | 2.496× | 2.499× | **+0.1%** | 2.408× | +3.8% | 2.781× | −10.1% |
+| Mac mini | `v331` | 0.940 | 1.233× | 1.114× | 1.225× | 1.216× | **−0.7%** | 1.233× | −1.3% | 1.190× | +2.2% |
+
+- **The model is within 1.6% on all four cases** (0.7% on average). The naive estimate errs by up to 5.3%, and the fixed work's own speedup by up to 10.1%.
+- **On `b12`, fixed work overstates the converged gain by 8–10%,** because the forces, which gain 3.4×, take 46% of A's fixed work but 12% of its converged run. Weighting the phases by the converged run removes that.
+- **On `v331` the two phases gain alike,** so every figure is close, on both hosts. The Mac mini's smaller gain after the steps (1.11×, §2) carries over to its converged run.
+- **The largest error, `b12` on the M3 Max,** matches a difference in the step speedup: 2.50× in the converged runs (8×8×4) against 2.45× in the fixed work (6×6×4). On the Mac mini the two are 2.42× and 2.41×. This explains the error after the fact; it is not part of the model.
+- **Startup and teardown,** outside `LOOP+`, are 0.005% of A's converged `b12` and 0.12% of `v331`, so the rule folding them into the steps changes nothing here.
+- **What the model needs:** A's converged run, for the weights. It predicts T's converged speedup without a converged T run, but not without any converged run.
+- **All of this is post hoc.** Both hosts' converged results were known before the model was written down. The prospective test is v0.10b's.
+
+## 4. Summary: what carries over to the M5 Pro
+v0.9 repeated v0.8's measurements on a second, dedicated host, a Mac mini with an M5 Pro, with T built from the same objects and every choice in it made on the M3 Max (v0.9b, §2). It then derived each per-machine choice again on the Mac mini, as U, and measured U against T (v0.9c, §3). The data behind every figure, with the `OUTCAR` and `OSZICAR` of each run, are in `docs/data` (`v0.9b-*`, `v0.9c-*`, `v0.9-power*`).
+
+### 4.1 What carries over
+- **T's gains, with no choice made again.** Converged HSE06 runs reach their solution 2.50× (`b12` at 8×8×4) and 1.22× (`v331`) faster than the OpenBLAS start on the Mac mini, against 2.58× and 1.23× on the M3 Max. They take the same SCF steps to the same energies, for 2.34× and 1.24× less energy. HSE06 fixed work is 1.19–2.78× faster and the PBE single point 1.05–1.56×.
+- **Agreement.** All 79 timed pairs on both hosts are `CPU A/B consistent`, with every observable equal: 46 in v0.9b, 27 in W7 and step 2's 6. Each final energy matches the M3 Max's runs of the same case to within 2e-8 eV/atom.
+- **The SCF steps' gain.** It is the same on both hosts within 0.04× (§2, "Predicting the Mac mini from the M3 Max").
+- **The phase model (#81).** Weighted by A's converged run, the fixed work's phase speedups give each converged speedup within 1.6% on both hosts (§3). This is post hoc; the prospective test is v0.10b's (#83).
+- **The energy follows the time** on the Mac mini, case by case.
+
+### 4.2 What does not, and why
+- **The size of the gain.** PBE gains 0.03–0.17× more on the Mac mini, and HSE06 0.01–0.12× less (§2).
+  - The HSE06 gap is in the forces of the cells of 48 atoms or more. There, T's forces take 0.97–0.98 of the M3 Max's time, against 0.86–0.91 for every other phase. So they gain 0.11–0.29× less.
+  - Why was not found: no profile of T's forces was run on both hosts.
+- **T's extra power over A.** On the M3 Max, T draws 28–33% more than A on `C-b12k884` and `s331`'s HSE06. On the Mac mini it draws 0.5–7.8% more on `vasp_std`'s HSE06, and less on `vasp_gam`'s. So the energy gain stays closer to the time gain on the Mac mini, and energy is predicted from the same host's runs, not the other host's.
+- **The M3 Max's speedup as a forecast.** Taken as the Mac mini's, it overestimates every case, by 0.063× on average. The host ratio of the other cases predicts within 0.04× on average and 0.07× at most (§2).
+
+### 4.3 Per-machine calibration isn't needed (#38)
+- **On the Mac mini, U gains nothing over T.** U is T's code with the Mac mini's own routing table, FFT selection and wisdom, and fast-path mode.
+  - It is level with T on HSE06: T/U 0.999–1.006.
+  - It is 4–5% slower on `b12` and `c14` PBE, where its DGEMV rule sends calls from 512 KiB to 1 MiB to OpenBLAS.
+- **On the M3 Max, the tool doesn't reproduce T's choices.** Its own table was 3.6% slower than T on `b12` PBE and 10.1% slower on HSE06.
+- **Why the tool misleads:** its replays keep 8 processes in BLAS at once, which makes Accelerate's DGEMM and unit-stride DGEMV calls 4.3–5.3× slower than with 1 process, against 1.1–1.4× for OpenBLAS. At 1 process its table moves toward T's.
+- **FFT plans made on the Mac mini are not uniformly faster there.** T's, made on the M3 Max, win on `g331g`'s largest grid on both hosts.
+- **So T's rules stay the built-in defaults on every host** (the user's decision of 3 Dec 2026, §1). The routing-table loader stays, so a table can still override them.
+
+### 4.4 Limits
+- **Two hosts, both Apple Silicon:** one M3 Max and one M5 Pro, with the same toolchain and VASP 6.6.1, on v0.8's series of TiO2 and Co3O4.
+- **The phase model and the host-ratio prediction are fits after the fact,** apart from `s331`'s prediction, which was stated before its result but not recorded here.
+- **The power figures** are the DC input on both hosts, not wall power.
+- **Not explained:** why T's forces on the larger cells barely gain from the M5 Pro, and which of U's two differences lowers its power on `vasp_gam` HSE06.

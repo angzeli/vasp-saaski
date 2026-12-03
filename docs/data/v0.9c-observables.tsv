@@ -1,0 +1,38 @@
+# v0.9c observables: scripts/compare_observables.py, A against B within each pair. Largest
+# absolute differences over the gaps (eV), band edges (eV), site moments (muB, n_sites
+# compared) and the total moment (muB); tolerances 1 meV and 0.001 muB.
+# Resolution: eigenvalues 1e-4 eV (vasprun.xml), moments 1e-3 muB (OUTCAR).
+host	system	functional	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
+Mac mini	g331g	pbe	Ue-g331g-pbe-1-A	Ue-g331g-pbe-2-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	g331g	pbe	Ue-g331g-pbe-4-A	Ue-g331g-pbe-3-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	g331g	pbe	Ue-g331g-pbe-5-A	Ue-g331g-pbe-6-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	g331g	hse	Ue-g331g-hse-1-A	Ue-g331g-hse-2-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	g331g	hse	Ue-g331g-hse-4-A	Ue-g331g-hse-3-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	g331g	hse	Ue-g331g-hse-5-A	Ue-g331g-hse-6-B	108	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	pbe	Ue-v331-pbe-1-A	Ue-v331-pbe-2-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	pbe	Ue-v331-pbe-4-A	Ue-v331-pbe-3-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	pbe	Ue-v331-pbe-5-A	Ue-v331-pbe-6-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	hse	Ue-v331-hse-1-A	Ue-v331-hse-2-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	hse	Ue-v331-hse-4-A	Ue-v331-hse-3-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	v331	hse	Ue-v331-hse-5-A	Ue-v331-hse-6-B	107	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	pbe	Ue-c14-pbe-1-A	Ue-c14-pbe-2-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	pbe	Ue-c14-pbe-4-A	Ue-c14-pbe-3-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	pbe	Ue-c14-pbe-5-A	Ue-c14-pbe-6-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	hse	Ue-c14-hse-1-A	Ue-c14-hse-2-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	hse	Ue-c14-hse-4-A	Ue-c14-hse-3-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	c14	hse	Ue-c14-hse-5-A	Ue-c14-hse-6-B	14	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	pbe	Ue-b12-pbe-1-A	Ue-b12-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	pbe	Ue-b12-pbe-4-A	Ue-b12-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	pbe	Ue-b12-pbe-5-A	Ue-b12-pbe-6-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	hse	Ue-b12-hse-1-A	Ue-b12-hse-2-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	hse	Ue-b12-hse-4-A	Ue-b12-hse-3-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b12	hse	Ue-b12-hse-5-A	Ue-b12-hse-6-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	s221	hse	Ue-s221-hse-1-A	Ue-s221-hse-2-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	s221	hse	Ue-s221-hse-4-A	Ue-s221-hse-3-B	0	0.0	0.0	0.0	0.0	agree
+Mac mini	s221	hse	Ue-s221-hse-5-A	Ue-s221-hse-6-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	pbe	Kc-b12-pbe-1-A	Kc-b12-pbe-2-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	pbe	Kc-b12-pbe-4-A	Kc-b12-pbe-3-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	pbe	Kc-b12-pbe-5-A	Kc-b12-pbe-6-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	hse	Kc-b12-hse-1-A	Kc-b12-hse-2-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	hse	Kc-b12-hse-4-A	Kc-b12-hse-3-B	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	b12	hse	Kc-b12-hse-5-A	Kc-b12-hse-6-B	0	0.0	0.0	0.0	0.0	agree

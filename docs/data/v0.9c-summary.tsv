@@ -1,0 +1,15 @@
+# v0.9c summary per system and functional: mean and SD of LOOP+ per condition, the
+# speedup (mean A over mean B) and the three adjacent-pair ratios (runs 1/2, 4/3, 5/6).
+# runs_done: finished runs of the six.
+host	system	atoms	kpoints	binary	functional	runs_done	mean_A_s	sd_A_s	mean_B_s	sd_B_s	speedup	pair_1	pair_2	pair_3	compare_runs	observables	max_dtoten_per_atom_eV
+Mac mini	g331g	108	Γ	gam	pbe	6	291.931	0.488	293.712	1.760	0.9939	1.0006	0.9950	0.9863	CPU A/B consistent	agree	9.3e-11
+Mac mini	g331g	108	Γ	gam	hse	6	562.627	1.696	559.529	2.455	1.0055	0.9976	1.0121	1.0070	CPU A/B consistent	agree	0.0e+00
+Mac mini	v331	107	Γ	gam	pbe	6	322.084	3.715	321.918	0.314	1.0005	1.0133	0.9934	0.9948	CPU A/B consistent	agree	0.0e+00
+Mac mini	v331	107	Γ	gam	hse	6	554.104	2.365	552.189	1.351	1.0035	0.9989	1.0024	1.0091	CPU A/B consistent	agree	0.0e+00
+Mac mini	c14	14	4×4×4	std	pbe	6	20.241	1.088	21.335	0.396	0.9487	0.9884	0.9203	0.9366	CPU A/B consistent	agree	0.0e+00
+Mac mini	c14	14	4×4×4	std	hse	6	999.113	1.528	998.074	1.082	1.0010	1.0012	1.0016	1.0003	CPU A/B consistent	agree	0.0e+00
+Mac mini	b12	12	6×6×4	std	pbe	6	16.590	0.190	17.285	0.053	0.9598	0.9695	0.9554	0.9546	CPU A/B consistent	agree	0.0e+00
+Mac mini	b12	12	6×6×4	std	hse	6	1692.521	0.736	1693.394	0.722	0.9995	0.9995	0.9998	0.9992	CPU A/B consistent	agree	1.7e-09
+Mac mini	s221	48	3×3×4	std	hse	6	10763.444	3.712	10757.118	17.221	1.0006	1.0018	1.0007	0.9993	CPU A/B consistent	agree	0.0e+00
+MacBook Pro	b12	12	6×6×4	std	pbe	6	18.513	0.044	19.182	0.018	0.9652	0.9675	0.9632	0.9648	CPU A/B consistent	agree	0.0e+00
+MacBook Pro	b12	12	6×6×4	std	hse	6	1854.299	2.551	2041.600	6.965	0.9083	0.9091	0.9111	0.9045	CPU A/B consistent	agree	0.0e+00
