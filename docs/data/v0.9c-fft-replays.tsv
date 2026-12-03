@@ -1,0 +1,96 @@
+# v0.9c FFT wisdom replay (no VASP; tools/wisrep09.zsh in the v0.9 workspaces): the M3 Max on
+# 3 Dec 2026, 03:40-03:43 UTC, after step 2 (load average 9.5 at its start, from the chain
+# that had just ended); the Mac mini on 3 Dec 2026, 17:53-17:55 UTC, after window W7 (5.8).
+# Not a gate. bench/fftw_replay at 0b4ddc7, 8 processes at once (one per replica),
+# OMP_NUM_THREADS=1, --reps 11 --calls 100, the selected library (FFTW 3.3.11 built with
+# NEON, v0.7 workspace, fftw-neon-m3/prefix/lib/libfftw3.3.dylib, 9e5c7058...) with PATIENT
+# plans from a wisdom file. Both hosts used the same three input files (inputs.sha256).
+# wisdom: M3 = T's, planned on the M3 Max (neon-patient-m3max.wis, 0ab7f93f...); MI = U's,
+#   planned on the Mac mini (neon-patient-mini.wis, 64d37a1c...).
+# Treatments: W64 --arrays 64 (refill before execution); C64 --arrays 64 --cold (refill
+#   after). Rounds M3 MI MI M3 M3 MI per treatment.
+# per_call_us: execute only, per call; median, min and max over n replica-runs (8 replicas
+#   x 3 rounds). plans_from_wisdom: the replay's wisdom column (1: the plan came from the
+#   file). max_ref_relmax: the largest error against the direct DFT.
+# Shapes: the six problems both selection files list: s221 exchange 48x48x60 and c14
+#   orbitals 48x48x48 (dft_3d, *_b sign +1, *_f sign -1); g331g's r2c and c2r at 90x90x80
+#   (orbitals) and 70x70x60 (exchange).
+# Per problem, us per call summed over its ids (medians), M3 then MI wisdom and MI/M3
+#   (below 1: the Mac mini's plans are faster), recomputed from the rows below:
+#   M3 Max   dft_3d:48x48x60   s221_fock  W64  1053.9  1052.6 0.999   C64  1073.6  1111.4 1.035
+#   M3 Max   dft_3d:48x48x48   c14_orb    W64   853.3   815.2 0.955   C64   921.1   853.5 0.927
+#   M3 Max   dft_r2c_3d:90x90x80   g331g_orb  W64  1652.5  1752.3 1.060   C64  1583.2  1681.6 1.062
+#   M3 Max   dft_c2r_3d:90x90x80   g331g_orb  W64  1618.7  1759.7 1.087   C64  1642.1  1802.7 1.098
+#   M3 Max   dft_r2c_3d:70x70x60   g331g_fock W64   669.0   651.1 0.973   C64   687.6   682.2 0.992
+#   M3 Max   dft_c2r_3d:70x70x60   g331g_fock W64   672.3   672.6 1.000   C64   709.1   732.3 1.033
+#   Mac mini dft_3d:48x48x60   s221_fock  W64   933.4   947.5 1.015   C64  1047.7  1032.1 0.985
+#   Mac mini dft_3d:48x48x48   c14_orb    W64   809.9   716.7 0.885   C64   913.1   826.0 0.905
+#   Mac mini dft_r2c_3d:90x90x80   g331g_orb  W64  1657.9  1701.7 1.026   C64  1712.6  1729.3 1.010
+#   Mac mini dft_c2r_3d:90x90x80   g331g_orb  W64  1648.8  1766.0 1.071   C64  1755.6  1870.3 1.065
+#   Mac mini dft_r2c_3d:70x70x60   g331g_fock W64   679.0   646.6 0.952   C64   727.9   710.6 0.976
+#   Mac mini dft_c2r_3d:70x70x60   g331g_fock W64   701.4   668.9 0.954   C64   775.7   765.3 0.987
+host	treatment	wisdom	id	kind	grid	sign	per_call_us_median	per_call_us_min	per_call_us_max	n	plans_from_wisdom	max_ref_relmax
+M3 Max	C64	M3	c14_orb_b	dft_3d	48x48x48	1	441.737	429.017	444.348	24	1	6.890e-16
+M3 Max	C64	M3	c14_orb_f	dft_3d	48x48x48	-1	479.371	468.255	498.464	24	1	5.167e-16
+M3 Max	C64	M3	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	709.144	701.974	729.487	24	1	0.000e+00
+M3 Max	C64	M3	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	687.596	673.110	697.576	24	1	0.000e+00
+M3 Max	C64	M3	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1642.093	1593.091	1667.999	24	1	0.000e+00
+M3 Max	C64	M3	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1583.150	1534.671	1610.326	24	1	0.000e+00
+M3 Max	C64	M3	s221_fock_b	dft_3d	48x48x60	1	559.828	527.406	579.149	24	1	4.079e-16
+M3 Max	C64	M3	s221_fock_f	dft_3d	48x48x60	-1	513.770	507.977	520.516	24	1	3.696e-16
+M3 Max	C64	MI	c14_orb_b	dft_3d	48x48x48	1	423.584	396.646	431.813	24	1	6.890e-16
+M3 Max	C64	MI	c14_orb_f	dft_3d	48x48x48	-1	429.957	400.417	438.044	24	1	5.167e-16
+M3 Max	C64	MI	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	732.300	717.697	740.485	24	1	0.000e+00
+M3 Max	C64	MI	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	682.240	667.269	700.382	24	1	0.000e+00
+M3 Max	C64	MI	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1802.652	1758.840	1812.446	24	1	0.000e+00
+M3 Max	C64	MI	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1681.581	1609.288	1757.942	24	1	0.000e+00
+M3 Max	C64	MI	s221_fock_b	dft_3d	48x48x60	1	533.657	516.518	547.662	24	1	4.589e-16
+M3 Max	C64	MI	s221_fock_f	dft_3d	48x48x60	-1	577.766	530.068	585.452	24	1	3.569e-16
+M3 Max	W64	M3	c14_orb_b	dft_3d	48x48x48	1	418.481	410.694	434.681	24	1	6.890e-16
+M3 Max	W64	M3	c14_orb_f	dft_3d	48x48x48	-1	434.866	419.325	447.633	24	1	5.167e-16
+M3 Max	W64	M3	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	672.307	664.612	679.033	24	1	0.000e+00
+M3 Max	W64	M3	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	668.980	660.968	677.171	24	1	0.000e+00
+M3 Max	W64	M3	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1618.681	1602.243	1647.540	24	1	0.000e+00
+M3 Max	W64	M3	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1652.459	1638.748	1716.931	24	1	0.000e+00
+M3 Max	W64	M3	s221_fock_b	dft_3d	48x48x60	1	558.209	514.839	584.541	24	1	4.079e-16
+M3 Max	W64	M3	s221_fock_f	dft_3d	48x48x60	-1	495.721	487.360	519.423	24	1	3.696e-16
+M3 Max	W64	MI	c14_orb_b	dft_3d	48x48x48	1	398.764	392.511	410.118	24	1	6.890e-16
+M3 Max	W64	MI	c14_orb_f	dft_3d	48x48x48	-1	416.477	408.025	434.697	24	1	5.167e-16
+M3 Max	W64	MI	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	672.568	670.483	674.884	24	1	0.000e+00
+M3 Max	W64	MI	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	651.122	647.342	654.068	24	1	0.000e+00
+M3 Max	W64	MI	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1759.742	1710.666	1809.737	24	1	0.000e+00
+M3 Max	W64	MI	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1752.269	1706.433	1804.011	24	1	0.000e+00
+M3 Max	W64	MI	s221_fock_b	dft_3d	48x48x60	1	513.359	502.423	525.195	24	1	4.589e-16
+M3 Max	W64	MI	s221_fock_f	dft_3d	48x48x60	-1	539.260	532.145	547.733	24	1	3.569e-16
+Mac mini	C64	M3	c14_orb_b	dft_3d	48x48x48	1	447.399	418.507	452.642	24	1	6.890e-16
+Mac mini	C64	M3	c14_orb_f	dft_3d	48x48x48	-1	465.656	436.027	472.986	24	1	5.167e-16
+Mac mini	C64	M3	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	775.725	746.021	802.527	24	1	0.000e+00
+Mac mini	C64	M3	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	727.860	706.970	750.915	24	1	0.000e+00
+Mac mini	C64	M3	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1755.589	1710.754	1802.767	24	1	0.000e+00
+Mac mini	C64	M3	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1712.637	1636.908	1733.530	24	1	0.000e+00
+Mac mini	C64	M3	s221_fock_b	dft_3d	48x48x60	1	523.764	495.398	531.450	24	1	4.079e-16
+Mac mini	C64	M3	s221_fock_f	dft_3d	48x48x60	-1	523.942	491.492	537.415	24	1	3.696e-16
+Mac mini	C64	MI	c14_orb_b	dft_3d	48x48x48	1	413.836	403.691	426.794	24	1	6.890e-16
+Mac mini	C64	MI	c14_orb_f	dft_3d	48x48x48	-1	412.146	401.484	427.480	24	1	5.167e-16
+Mac mini	C64	MI	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	765.300	739.786	789.819	24	1	0.000e+00
+Mac mini	C64	MI	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	710.646	691.122	749.993	24	1	0.000e+00
+Mac mini	C64	MI	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1870.347	1842.683	1938.055	24	1	0.000e+00
+Mac mini	C64	MI	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1729.343	1696.413	1786.946	24	1	0.000e+00
+Mac mini	C64	MI	s221_fock_b	dft_3d	48x48x60	1	506.990	494.075	532.015	24	1	4.589e-16
+Mac mini	C64	MI	s221_fock_f	dft_3d	48x48x60	-1	525.129	513.283	552.877	24	1	3.569e-16
+Mac mini	W64	M3	c14_orb_b	dft_3d	48x48x48	1	392.812	377.218	410.587	24	1	6.890e-16
+Mac mini	W64	M3	c14_orb_f	dft_3d	48x48x48	-1	417.125	397.983	432.253	24	1	5.167e-16
+Mac mini	W64	M3	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	701.371	655.740	738.400	24	1	0.000e+00
+Mac mini	W64	M3	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	678.974	644.033	709.876	24	1	0.000e+00
+Mac mini	W64	M3	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1648.754	1563.128	1672.338	24	1	0.000e+00
+Mac mini	W64	M3	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1657.878	1588.877	1671.234	24	1	0.000e+00
+Mac mini	W64	M3	s221_fock_b	dft_3d	48x48x60	1	472.014	448.910	485.373	24	1	4.079e-16
+Mac mini	W64	M3	s221_fock_f	dft_3d	48x48x60	-1	461.371	441.610	483.281	24	1	3.696e-16
+Mac mini	W64	MI	c14_orb_b	dft_3d	48x48x48	1	357.729	351.273	394.015	24	1	6.890e-16
+Mac mini	W64	MI	c14_orb_f	dft_3d	48x48x48	-1	358.943	351.858	396.337	24	1	5.167e-16
+Mac mini	W64	MI	g331g_fock_c2r	dft_c2r_3d	70x70x60	0	668.945	654.963	733.737	24	1	0.000e+00
+Mac mini	W64	MI	g331g_fock_r2c	dft_r2c_3d	70x70x60	0	646.647	633.306	712.517	24	1	0.000e+00
+Mac mini	W64	MI	g331g_orb_c2r	dft_c2r_3d	90x90x80	0	1766.026	1740.558	1853.154	24	1	0.000e+00
+Mac mini	W64	MI	g331g_orb_r2c	dft_r2c_3d	90x90x80	0	1701.709	1679.683	1759.960	24	1	0.000e+00
+Mac mini	W64	MI	s221_fock_b	dft_3d	48x48x60	1	461.297	449.408	495.286	24	1	4.589e-16
+Mac mini	W64	MI	s221_fock_f	dft_3d	48x48x60	-1	486.160	473.341	521.527	24	1	3.569e-16

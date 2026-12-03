@@ -6,17 +6,17 @@ Files are named `<version>-<kind>.tsv`.
 
 | Kind | What a row is | Versions |
 | --- | --- | --- |
-| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f |
-| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e |
+| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f, v0.9c |
+| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e, v0.9c |
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c, v0.8e |
-| `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d |
+| `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d, v0.9c |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
 | `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a–v0.8e |
 | `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a |
 | `samples` | one symbol in a sampler dump of a running rank | v0.4–v0.6, v0.8a |
 | `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
 | `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
-| `summary` | one system and functional (v0.8e) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f |
+| `summary` | one system and functional (v0.8e, v0.9c) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f, v0.9c |
 | `pairs` | one comparison of two runs: `compare_runs.py` and the observables | v0.8f |
 | `fold` | one PBE run against the 12-atom cell, energy per atom across cells that fold exactly | v0.8e |
 | `profiles` | one profiled run: rank 0's time by library call | v0.8f |
