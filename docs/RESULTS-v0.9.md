@@ -1,6 +1,6 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1).** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1), and step 5's phase model (#81) was written down and tested post hoc on both hosts (§1, §3).** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
 Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
@@ -498,3 +498,21 @@ Run on 3 Dec 2026, from 14:46 to 15:51 UTC, after the gate failed, on the user's
 - **So the sweep tests a worst case.** It keeps every process in BLAS at once, and VASP's ranks are not. T's rules were each kept by paired VASP runs, so they reflect VASP's own overlap. #38 cited the same effect for DGEMV from v0.5: Accelerate's gain fell from 8.3× with 1 process to 1.7–2.9× with 8.
 - **The Mac mini's 8-process sweep still favoured Accelerate** (DGEMM 1.14, 1.37; ZGEMM 1.35, 1.50 at T's rule). It was not run there at 1 process.
 - **Not known:** which shared hardware the 8 processes wait on (the M3 Max's layout was not checked), and how often VASP's ranks are in BLAS together.
+
+### Step 5: the phase model (#81), post hoc
+Computed on 3 Dec 2026 by the rules fixed in §1 (committed before this computation), from the runs' `OUTCAR`s and whole-job times: on the M3 Max, `docs/data/v0.8g-converged.tsv` and `docs/data/outputs/v0.8e`; on the Mac mini, v0.9b's runs. Each figure is T over A. The error is S_obs / S − 1, positive when the converged run gained more than the figure says.
+
+| Host | Case | w_steps | s_steps | s_after | S_pred | S_obs | Error | Naive (s_steps) | Error | Fixed work (`LOOP+`) | Error |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M3 Max | `b12` | 0.878 | 2.454× | 3.437× | 2.543× | 2.585× | **+1.6%** | 2.454× | +5.3% | 2.822× | −8.4% |
+| M3 Max | `v331` | 0.940 | 1.219× | 1.227× | 1.220× | 1.226× | **+0.5%** | 1.219× | +0.5% | 1.222× | +0.3% |
+| Mac mini | `b12` | 0.880 | 2.408× | 3.408× | 2.496× | 2.499× | **+0.1%** | 2.408× | +3.8% | 2.781× | −10.1% |
+| Mac mini | `v331` | 0.940 | 1.233× | 1.114× | 1.225× | 1.216× | **−0.7%** | 1.233× | −1.3% | 1.190× | +2.2% |
+
+- **The model is within 1.6% on all four cases** (0.7% on average). The naive estimate errs by up to 5.3%, and the fixed work's own speedup by up to 10.1%.
+- **On `b12`, fixed work overstates the converged gain by 8–10%,** because the forces, which gain 3.4×, take 46% of A's fixed work but 12% of its converged run. Weighting the phases by the converged run removes that.
+- **On `v331` the two phases gain alike,** so every figure is close, on both hosts. The Mac mini's smaller gain after the steps (1.11×, §2) carries over to its converged run.
+- **The largest error, `b12` on the M3 Max,** matches a difference in the step speedup: 2.50× in the converged runs (8×8×4) against 2.45× in the fixed work (6×6×4). On the Mac mini the two are 2.42× and 2.41×. This explains the error after the fact; it is not part of the model.
+- **Startup and teardown,** outside `LOOP+`, are 0.005% of A's converged `b12` and 0.12% of `v331`, so the rule folding them into the steps changes nothing here.
+- **What the model needs:** A's converged run, for the weights. It predicts T's converged speedup without a converged T run, but not without any converged run.
+- **All of this is post hoc.** Both hosts' converged results were known before the model was written down. The prospective test is v0.10b's.
