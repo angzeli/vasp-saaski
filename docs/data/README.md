@@ -6,24 +6,25 @@ Files are named `<version>-<kind>.tsv`.
 
 | Kind | What a row is | Versions |
 | --- | --- | --- |
-| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f, v0.9c |
-| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e, v0.9c |
+| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f, v0.9b, v0.9c |
+| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e, v0.9b, v0.9c |
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c, v0.8e |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d, v0.9c |
+| `calibration` | one class and subset of a calibration sweep: OpenBLAS's time over Accelerate's, warm and cold | v0.9c |
 | `bitwise` | one shape and entry of v0.7's byte-for-byte check | v0.7 |
 | `rank-reports` | one rank of one run: the backend's own report of what it saw and routed | v0.4–v0.7, v0.8a–v0.8e |
-| `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a |
+| `replay-hosts` | one step of a replay: the state of the host around it | v0.5–v0.7, v0.8a, v0.9c |
 | `samples` | one symbol in a sampler dump of a running rank | v0.4–v0.6, v0.8a |
 | `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
 | `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
-| `summary` | one system and functional (v0.8e, v0.9c) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f, v0.9c |
+| `summary` | one system and functional (v0.8e, v0.9b, v0.9c) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f, v0.9b, v0.9c |
 | `pairs` | one comparison of two runs: `compare_runs.py` and the observables | v0.8f |
 | `fold` | one PBE run against the 12-atom cell, energy per atom across cells that fold exactly | v0.8e |
 | `profiles` | one profiled run: rank 0's time by library call | v0.8f |
-| `converged`, `fixed-work` | one run of v0.8g: the runs to EDIFF, and `s331`'s HSE06 fixed work | v0.8g |
-| `energy` | one run's energy to solution, from the Mac's battery controller | v0.8g |
+| `converged`, `fixed-work` | one run to EDIFF (v0.8g, v0.9b), and one of `s331`'s HSE06 fixed work (v0.8g) | v0.8g, v0.9b |
+| `energy` | one run's energy, from the Mac's power telemetry | v0.8g, v0.9b, v0.9c |
 | `pbe-profile` | one sample window of `s331`'s PBE run: the time by library call | v0.8g |
-| `power` | one reading of the Mac's battery controller, every 10 s, 23–29 Nov 2026 | v0.8g |
+| `power`, `power-idle` | one reading of the Mac's power telemetry, every 10 s: during v0.8g's runs on the MacBook (23–29 Nov 2026), during v0.9's windows on the Mac mini (23 Nov–3 Dec 2026), and v0.9's idle baseline | v0.8g, v0.9 |
 | `powermetrics` | one `powermetrics` sample: CPU and GPU power, core activity, P-core frequency, thermal pressure | v0.8g |
 | `power-events`, `power-check` | one sleep, wake or power-source event of macOS's power log; one run, checked against them | v0.8 |
 

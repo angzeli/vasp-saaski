@@ -334,9 +334,9 @@ The model is not changed after its figures are seen. A revised model would be te
 | `b12` | HSE06 | 4,548.5 ± 25.4 | 1,635.7 ± 0.6 | **2.78×** | 2.777, 2.767, 2.798 | 2.78× | 2.82× |
 | `g331s` | PBE | 771.5 ± 14.6 | 726.1 ± 10.4 | **1.06×** | 1.076, 1.042, 1.070 | 1.06× | 1.02× |
 | `g331s` | HSE06 | 1,663.4 ± 14.9 | 944.0 ± 3.0 | **1.76×** | 1.776, 1.764, 1.746 | 1.76× | 1.86× |
-| `g331g` | PBE | 329.3 ± 0.4 | 289.6 ± 0.3 | **1.14×** | 1.137, 1.136, 1.139 | 1.14× | 1.06× |
-| `g331g` | HSE06 | 664.0 ± 2.6 | 558.6 ± 1.8 | **1.19×** | 1.188, 1.198, 1.181 | 1.19× | 1.23× |
-| `v331` | PBE | 363.3 ± 2.6 | 317.0 ± 0.4 | **1.15×** | 1.155, 1.141, 1.143 | 1.14× | 1.06× |
+| `g331g` | PBE | 329.3 ± 0.4 | 289.5 ± 0.2 | **1.14×** | 1.137, 1.136, 1.139 | 1.14× | 1.06× |
+| `g331g` | HSE06 | 664.0 ± 2.6 | 558.5 ± 1.8 | **1.19×** | 1.188, 1.198, 1.181 | 1.19× | 1.23× |
+| `v331` | PBE | 363.3 ± 2.6 | 316.9 ± 0.4 | **1.15×** | 1.155, 1.141, 1.143 | 1.14× | 1.06× |
 | `v331` | HSE06 | 655.8 ± 3.8 | 551.1 ± 1.3 | **1.19×** | 1.182, 1.196, 1.192 | 1.19× | 1.22× |
 | `c14` | PBE | 27.20 ± 0.71 | 19.84 ± 0.47 | **1.37×** | 1.378, 1.355, 1.379 | 1.35× | 1.27× |
 | `c14` | HSE06 | 2,072.3 ± 2.6 | 988.5 ± 1.4 | **2.10×** | 2.097, 2.096, 2.096 | 2.09× | 2.11× |
@@ -384,7 +384,7 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 
 | System | Functional | A: W, Wh per run | T: W, Wh per run | A/T energy | Pairs | A/T time |
 | --- | --- | --- | --- | --- | --- | --- |
-| `b12` | HSE06 | 64.4, 81.46 (n 2) | 69.1, 31.42 | **2.59×** | –, 2.582, 2.614 | 2.78× |
+| `b12` | HSE06 | 64.4, 81.46 (n 2) | 69.4, 31.56 | **2.58×** | –, 2.546, 2.614 | 2.78× |
 | `g331s` | PBE | 62.7, 13.55 | 65.9, 13.42 | **1.01×** | 0.945, 1.025, 1.056 | 1.06× |
 | `g331s` | HSE06 | 62.0, 28.79 | 65.3, 17.25 | **1.67×** | 1.732, 1.653, 1.623 | 1.76× |
 | `g331g` | PBE | 67.1, 6.20 | 62.5, 5.09 | **1.22×** | 1.240, 1.188, 1.228 | 1.14× |
@@ -400,6 +400,10 @@ Measured as §1 describes: mean DC input power over the accumulator updates insi
 | `b12` at 8×8×4 | HSE06, converged (`C-b12k884`) | 62.1, 803.50 | 66.3, 343.17 | **2.34×** | 2.359, 2.317, 2.349 | 2.50× |
 
 - **Not covered:** `b12` and `c14` PBE (16–28 s runs, shorter than a few accumulator updates), and `Se-b12-hse-1-A`, which started before the logger (§1). `b12` HSE06's A mean is of runs 4 and 5.
+- **Corrected 3 Dec 2026, when the data were archived** (`docs/data/v0.9b-energy.tsv`). Each run's window is now its runner's start and end, for every run.
+  - `b12` HSE06's T figures were first computed from the chain log's times, whose window for `Se-b12-hse-3-B` took in an accumulator update from before the run: 69.1 W, 31.42 Wh and 2.59× (pair 4/3 2.582).
+  - No other figure in this table changed.
+  - Three T times in the times table were also rounded twice, and are corrected by 0.1 s each: `g331g` PBE (with its SD, now ±0.2) and HSE06, and `v331` PBE.
 - **`s221` HSE06 is adjusted (the user's decision of 27 Nov 2026).** `Se-s221-hse-6-B` ran while the Mac mini was in use (§1). Its energy is taken at the other two T runs' mean power, 61.57 W, times its elapsed time: 181.6 Wh, against 199.9 Wh measured (67.75 W). As measured, the A/T energy is 1.94× (pairs 1.962, 2.023, 1.840).
 - **The PBE figures of `g331s` and `s221` are rough.** Their runs get 9–15 and 4–5 accumulator updates. Their pair 1/2 ratios, below 1, come from the first run of a window drawing less power: `Se-g331s-pbe-1-A` (W2) at 56.3 W and `Se-s221-pbe-1-A` (W3) at 60.0 W, against 64–70 W for the runs after them.
 - **The energy gain follows the time gain.** Where the two differ, T drew less power than A (`g331g` and `v331` HSE06, `s331` PBE) or more (`b12` HSE06, `g331s`, `s331` HSE06, `C-b12k884`).

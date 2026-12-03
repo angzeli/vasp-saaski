@@ -1,0 +1,18 @@
+# v0.9b summary per system and functional: mean and SD of LOOP+ per condition, the
+# speedup (mean A over mean B) and the three adjacent-pair ratios (runs 1/2, 4/3, 5/6).
+# runs_done: finished runs of the six.
+host	system	atoms	kpoints	binary	functional	runs_done	mean_A_s	sd_A_s	mean_B_s	sd_B_s	speedup	pair_1	pair_2	pair_3	compare_runs	observables	max_dtoten_per_atom_eV
+Mac mini	b12	12	6×6×4	std	pbe	6	25.593	0.130	16.405	0.113	1.5601	1.5628	1.5548	1.5627	CPU A/B consistent	agree	0.0e+00
+Mac mini	b12	12	6×6×4	std	hse	6	4548.459	25.370	1635.738	0.570	2.7807	2.7771	2.7669	2.7980	CPU A/B consistent	agree	8.3e-10
+Mac mini	g331s	108	Γ	std	pbe	6	771.536	14.558	726.084	10.408	1.0626	1.0757	1.0422	1.0701	CPU A/B consistent	agree	0.0e+00
+Mac mini	g331s	108	Γ	std	hse	6	1663.362	14.874	944.019	3.034	1.7620	1.7762	1.7640	1.7458	CPU A/B consistent	agree	0.0e+00
+Mac mini	g331g	108	Γ	gam	pbe	6	329.293	0.421	289.548	0.246	1.1373	1.1369	1.1361	1.1388	CPU A/B consistent	agree	9.3e-11
+Mac mini	g331g	108	Γ	gam	hse	6	664.012	2.578	558.545	1.784	1.1888	1.1881	1.1976	1.1808	CPU A/B consistent	agree	0.0e+00
+Mac mini	v331	107	Γ	gam	pbe	6	363.307	2.604	316.946	0.397	1.1463	1.1547	1.1413	1.1427	CPU A/B consistent	agree	0.0e+00
+Mac mini	v331	107	Γ	gam	hse	6	655.753	3.751	551.061	1.337	1.1900	1.1822	1.1960	1.1917	CPU A/B consistent	agree	0.0e+00
+Mac mini	c14	14	4×4×4	std	pbe	6	27.202	0.711	19.843	0.470	1.3709	1.3784	1.3552	1.3789	CPU A/B consistent	agree	0.0e+00
+Mac mini	c14	14	4×4×4	std	hse	6	2072.298	2.580	988.490	1.414	2.0964	2.0970	2.0961	2.0962	CPU A/B consistent	agree	0.0e+00
+Mac mini	s221	48	3×3×4	std	pbe	6	263.252	0.951	236.424	0.339	1.1135	1.1168	1.1161	1.1075	CPU A/B consistent	agree	0.0e+00
+Mac mini	s221	48	3×3×4	std	hse	6	21323.465	356.938	10606.007	9.163	2.0105	1.9721	2.0359	2.0235	CPU A/B consistent	agree	0.0e+00
+Mac mini	s331	108	2×2×4	std	pbe	6	2980.290	16.454	2833.075	12.362	1.0520	1.0533	1.0517	1.0509	CPU A/B consistent	agree	0.0e+00
+Mac mini	s331	108	2×2×4	std	hse	2	111128.806		58115.432		1.9122	1.9122			CPU A/B consistent	agree	9.3e-11

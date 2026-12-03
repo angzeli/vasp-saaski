@@ -10,7 +10,7 @@ docs/data/outputs/<patch>/<label>/OUTCAR    VASP's main output of the run with t
 docs/data/outputs/<patch>/<label>/OSZICAR   VASP's per-step summary of the same run
 ```
 
-A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8g`) or v0.9 (`v0.9c`). A label is the run's name in the `RESULTS` documents and in the `label` column of the patch's extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one group sit together.
+A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8g`) or v0.9 (`v0.9b`, `v0.9c`). A label is the run's name in the `RESULTS` documents and in the `label` column of the patch's extract, `docs/data/<patch>-runs.tsv`. Folder names sort by label, so the runs of one group sit together.
 
 | File | What it is the source of |
 | --- | --- |
@@ -38,7 +38,8 @@ A patch is a version (`v0.1` to `v0.7`) or a stage of v0.8 (`v0.8a` to `v0.8g`) 
 | [`v0.8e`](v0.8e/README.md) | 84 | the series on the final configuration (both blocks), and the two reruns of `b12` PBE | `docs/RESULTS-v0.8.md` §2.5 |
 | [`v0.8f`](v0.8f/README.md) | 62 | the GPU route on the 48- and 108-atom cells, the layout at NCORE 4, r2SCAN, the attribution ladder, and profiles | `docs/RESULTS-v0.8.md` §2.6 |
 | [`v0.8g`](v0.8g/README.md) | 23 | the converged headliners, `s331`'s PBE set and HSE06 pair, a ScaLAPACK profile, and a profiling pair under `powermetrics` | `docs/RESULTS-v0.8.md` §2.7 |
-| [`v0.9c`](v0.9c/README.md) | 54 | on the Mac mini (M5 Pro): T against U, T's code with each choice derived on the Mac mini | `docs/RESULTS-v0.9.md` §3 |
+| [`v0.9b`](v0.9b/README.md) | 96 | on the Mac mini (M5 Pro): the series, `s331` and the converged headliners on T, every choice made on the M3 Max | `docs/RESULTS-v0.9.md` §2 |
+| [`v0.9c`](v0.9c/README.md) | 74 | U against T, U's choices derived per host: on the Mac mini (with the census) and on the MacBook | `docs/RESULTS-v0.9.md` §3 |
 
 Each patch's README explains its own labels. Three things are common to all of them.
 
