@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.0 (2026-12-03)
+
+CPU-only. v0.9 repeats v0.8's measurements on a second, dedicated host, a Mac mini with an M5 Pro (#12), with every routing choice made on the M3 Max. It then tests whether making those choices again on the new host gains more (#38). The plans, fixed before the runs, the results and the summary (§4) are in [docs/RESULTS-v0.9.md](docs/RESULTS-v0.9.md). v0.9 ran in three stages, v0.9a to v0.9c, each with its own PR; only v0.9.0 is tagged.
+
+**The result.**
+- **v0.8's configuration carries over.** On the Mac mini, converged HSE06 runs reach their solution 2.50× (`b12` at 8×8×4) and 1.22× (`v331`) faster than the OpenBLAS start, against 2.58× and 1.23× on the M3 Max, for 2.34× and 1.24× less energy (n = 3 each, the same SCF steps and results).
+- **The series.** HSE06 fixed work is 1.19–2.78× faster and the PBE single point 1.05–1.56×. PBE gains more than on the M3 Max, and HSE06 slightly less, in the forces of the cells of 48 atoms or more.
+- **Per-machine calibration isn't needed.** U, with the Mac mini's own routing table, FFT selection, wisdom and fast-path mode, is level with v0.8's configuration on HSE06 (0.999–1.006) and 4–5% slower on two PBE cases. On the M3 Max, the calibration tool's own table was 3.6–10.1% slower than the VASP-validated rules: its replays keep every process in BLAS at once, which penalises Accelerate. The built-in rules stay the defaults on every host.
+- **Agreement:** all 79 timed pairs are `CPU A/B consistent`, and each final energy matches the M3 Max's runs to within 2e-8 eV/atom.
+
+**Stage v0.9a (23 Nov 2026, #68).** The Mac mini's toolchain, relinks from the same 321 objects with new manifests, the correctness tests and replays, and #41's guard run in full: 28,596 cases, none faulted. The guard is now `make test-zgemm-guard` (`tests/zgemm_guard/`).
+
+**Stage v0.9b (23 Nov–2 Dec 2026, #71).** The series, the converged headliners and `s331`'s pair, A against T on the Mac mini, in six idle windows, with the Mac mini's power telemetry. Also predicting the Mac mini's HSE06 gain from the M3 Max: the host ratio of the other cases gets within 0.04× on average, post hoc.
+
+**Stage v0.9c (2–3 Dec 2026, #12, #38, #81).**
+- **The routing table (#38):** `src/vmb_routing.c` reads a `vmb.routing_table.v1` file from `VMB_ROUTING_TABLE`, or the build default `ROUTING_TABLE_DEFAULT`, and sets the DGEMV, DGEMM and ZGEMM routes from it. A missing or malformed table leaves the built-in rules, and the rank report declares which applied (`routing_table`, `docs/CONTRACT-v0.3.md`).
+  - `scripts/vmb_calibrate.py` (`plan`, `run`, `decide`) writes a table from a host's own BLAS replays.
+  - `scripts/relink-vasp.sh --routing-table` pins the table in the relink record.
+  - Tests: `tests/test_routing_table.py`, `tests/test_vmb_calibrate.py`, `tests/routing_probe.c`.
+- **Results:** step 2 (U with the M3 Max's choices against T, on the MacBook) failed its gate; step 4 (U against T on the Mac mini, 54 runs) found U level on HSE06; the process-count test, the FFT wisdom replay on both hosts, and the phase model (#81), post hoc, within 1.6% on both hosts. Step 6 (converged runs on U) was skipped by the user's decision.
+
+**Data.** `docs/data/outputs/v0.9b` and `v0.9c` hold the `OUTCAR` and `OSZICAR` of all 170 runs, and `docs/data` their extracts (`v0.9b-*`, `v0.9c-*`): runs, observables, summaries, converged runs, energy, the replays without VASP, and the Mac mini's power log (`v0.9-power.tsv`, `v0.9-power-idle.tsv`).
+
+**Version.** The library declares 0.9.0. v0.9's measured builds were relinked before this bump and declare 0.8.0: T is v0.8.0's code, and U is `0b4ddc7`.
+
 ## 0.8.2 (2026-11-29)
 
 The power records behind v0.8's runs, archived. Data and documentation only: the code is v0.8.0's.

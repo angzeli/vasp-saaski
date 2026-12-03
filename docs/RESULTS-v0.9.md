@@ -1,8 +1,8 @@
 # v0.9 results: a second host, the M5 Pro Mac mini
 
-**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1), and step 5's phase model (#81) was written down and tested post hoc on both hosts (§1, §3). Step 4, U against T on the Mac mini (window W7, 54 runs), ended on 3 Dec 2026: U is level with T on HSE06 and 4–5% slower on two PBE cases (§3). Step 7, the summary and release, is next.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
+**Status: stage v0.9a (setup and gates, no timed run) done on 23 Nov 2026 (§1). v0.9b, the series on T, ran in the Mac mini's idle windows from 23 Nov to 2 Dec 2026, starting before the v0.8.0 release, and is done: the series, `C-v331`, `C-b12k884` and `s331`'s PBE and HSE06 (§2). v0.9c started on 2 Dec 2026: U's code, build and choices are done, and its plan is in §1. Step 2, the MacBook check, failed its gate (§3). On 3 Dec 2026 the user recorded #38 as a negative result and skipped step 6 (§1), and step 5's phase model (#81) was written down and tested post hoc on both hosts (§1, §3). Step 4, U against T on the Mac mini (window W7, 54 runs), ended on 3 Dec 2026: U is level with T on HSE06 and 4–5% slower on two PBE cases (§3). v0.9 is done, and released as v0.9.0 on 3 Dec 2026: the summary is §4.** The plan is #12's of 23 Nov 2026; each stage's detailed plan goes into §1 before any of its runs. Tracking: #12, #68 for v0.9a and #71 for v0.9b.
 
-Every result so far comes from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
+Before v0.9, every result came from one host, a MacBook Pro with an M3 Max. v0.9 repeats v0.8's measurements on a second, dedicated machine, a Mac mini with an 18-core M5 Pro. It asks whether T, v0.8's final configuration, still gains there with every choice made on the M3 Max, and whether U, with each choice derived on the Mac mini (#38), gains more.
 
 | Stage | Purpose | Tracking |
 | --- | --- | --- |
@@ -456,8 +456,8 @@ Analysed on 2 Dec 2026, after v0.9b's runs, from the `LOOP:` and `LOOP+:` lines 
 | `s331` HSE06 | +28% | +6.5% |
 | `C-v331` | +2.5% | −1.6% |
 
-- **On the Mac mini, T draws 0.5–7.3% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
-- **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.78–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
+- **On the Mac mini, T draws 0.5–7.8% more than A on `vasp_std`'s HSE06** (`b12`, `c14`, `g331s`, `s221` adjusted, `C-b12k884`), and 1.6–8.2% less on `vasp_gam`'s (`g331g`, `v331`, `C-v331`).
+- **Given its time gain of 1.91×, the `vasp_std` range puts `s331`'s HSE06 energy gain at 1.77–1.90×. It is 1.80×.** Energy can be predicted from the same host's runs, not from the other host's.
 
 ## 3. v0.9c: calibration (#38), and U against T
 
@@ -589,3 +589,35 @@ Computed on 3 Dec 2026 by the rules fixed in §1 (committed before this computat
 - **Startup and teardown,** outside `LOOP+`, are 0.005% of A's converged `b12` and 0.12% of `v331`, so the rule folding them into the steps changes nothing here.
 - **What the model needs:** A's converged run, for the weights. It predicts T's converged speedup without a converged T run, but not without any converged run.
 - **All of this is post hoc.** Both hosts' converged results were known before the model was written down. The prospective test is v0.10b's.
+
+## 4. Summary: what carries over to the M5 Pro
+v0.9 repeated v0.8's measurements on a second, dedicated host, a Mac mini with an M5 Pro, with T built from the same objects and every choice in it made on the M3 Max (v0.9b, §2). It then derived each per-machine choice again on the Mac mini, as U, and measured U against T (v0.9c, §3). The data behind every figure, with the `OUTCAR` and `OSZICAR` of each run, are in `docs/data` (`v0.9b-*`, `v0.9c-*`, `v0.9-power*`).
+
+### 4.1 What carries over
+- **T's gains, with no choice made again.** Converged HSE06 runs reach their solution 2.50× (`b12` at 8×8×4) and 1.22× (`v331`) faster than the OpenBLAS start on the Mac mini, against 2.58× and 1.23× on the M3 Max. They take the same SCF steps to the same energies, for 2.34× and 1.24× less energy. HSE06 fixed work is 1.19–2.78× faster and the PBE single point 1.05–1.56×.
+- **Agreement.** All 79 timed pairs on both hosts are `CPU A/B consistent`, with every observable equal: 46 in v0.9b, 27 in W7 and step 2's 6. Each final energy matches the M3 Max's runs of the same case to within 2e-8 eV/atom.
+- **The SCF steps' gain.** It is the same on both hosts within 0.04× (§2, "Predicting the Mac mini from the M3 Max").
+- **The phase model (#81).** Weighted by A's converged run, the fixed work's phase speedups give each converged speedup within 1.6% on both hosts (§3). This is post hoc; the prospective test is v0.10b's (#83).
+- **The energy follows the time** on the Mac mini, case by case.
+
+### 4.2 What does not, and why
+- **The size of the gain.** PBE gains 0.03–0.17× more on the Mac mini, and HSE06 0.01–0.12× less (§2).
+  - The HSE06 gap is in the forces of the cells of 48 atoms or more. There, T's forces take 0.97–0.98 of the M3 Max's time, against 0.86–0.91 for every other phase. So they gain 0.11–0.29× less.
+  - Why was not found: no profile of T's forces was run on both hosts.
+- **T's extra power over A.** On the M3 Max, T draws 28–33% more than A on `C-b12k884` and `s331`'s HSE06. On the Mac mini it draws 0.5–7.8% more on `vasp_std`'s HSE06, and less on `vasp_gam`'s. So the energy gain stays closer to the time gain on the Mac mini, and energy is predicted from the same host's runs, not the other host's.
+- **The M3 Max's speedup as a forecast.** Taken as the Mac mini's, it overestimates every case, by 0.063× on average. The host ratio of the other cases predicts within 0.04× on average and 0.07× at most (§2).
+
+### 4.3 Per-machine calibration isn't needed (#38)
+- **On the Mac mini, U gains nothing over T.** U is T's code with the Mac mini's own routing table, FFT selection and wisdom, and fast-path mode.
+  - It is level with T on HSE06: T/U 0.999–1.006.
+  - It is 4–5% slower on `b12` and `c14` PBE, where its DGEMV rule sends calls from 512 KiB to 1 MiB to OpenBLAS.
+- **On the M3 Max, the tool doesn't reproduce T's choices.** Its own table was 3.6% slower than T on `b12` PBE and 10.1% slower on HSE06.
+- **Why the tool misleads:** its replays keep 8 processes in BLAS at once, which makes Accelerate's DGEMM and unit-stride DGEMV calls 4.3–5.3× slower than with 1 process, against 1.1–1.4× for OpenBLAS. At 1 process its table moves toward T's.
+- **FFT plans made on the Mac mini are not uniformly faster there.** T's, made on the M3 Max, win on `g331g`'s largest grid on both hosts.
+- **So T's rules stay the built-in defaults on every host** (the user's decision of 3 Dec 2026, §1). The routing-table loader stays, so a table can still override them.
+
+### 4.4 Limits
+- **Two hosts, both Apple Silicon:** one M3 Max and one M5 Pro, with the same toolchain and VASP 6.6.1, on v0.8's series of TiO2 and Co3O4.
+- **The phase model and the host-ratio prediction are fits after the fact,** apart from `s331`'s prediction, which was stated before its result but not recorded here.
+- **The power figures** are the DC input on both hosts, not wall power.
+- **Not explained:** why T's forces on the larger cells barely gain from the M5 Pro, and which of U's two differences lowers its power on `vasp_gam` HSE06.
