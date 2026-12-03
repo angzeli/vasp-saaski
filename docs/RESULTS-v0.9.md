@@ -298,6 +298,31 @@ Made after step 2's MacBook check and its process-count test (§3), with W7 at 5
 - **#38 is recorded as a negative result.** Per-machine calibration by replay is not adopted: its table failed step 2's gate on the M3 Max, and on the Mac mini U gained nothing on HSE06. T's rules stay the built-in defaults on every host. The routing-table loader stays, so a table can still override them.
 - **Step 6 is skipped:** no converged runs on U.
 
+### The phase model (#81; fixed 3 Dec 2026, before any of its figures were computed)
+Step 5, on the user's go of 3 Dec 2026. With no converged run on U, #81's fallback applies: the model predicts T's converged speedups from T's fixed work. Both hosts' converged results (v0.8g, §2) were known when it was written, so every figure it gives is post hoc.
+
+**The model.** A converged HSE06 run's speedup, T over A, from the phases of A's converged runs and the phase speedups of the same host's fixed work:
+
+S_pred = 1 / (w_steps / s_steps + w_after / s_after), with w_steps + w_after = 1
+
+- **The phases,** from each run's `OUTCAR` and the runner's whole-job time (`elapsed_s`, launch to exit):
+  - *the steps:* the sum of the `LOOP:` lines (the SCF steps);
+  - *after the steps:* `LOOP+` minus the steps (the forces and the rest of the ionic step);
+  - *outside `LOOP+`:* the whole job minus `LOOP+` (startup and teardown). By this rule it is folded into the steps' phase.
+- **The weights,** w, from A's three converged runs: each phase's share of their mean whole-job time.
+- **The speedups,** s, from the HSE06 fixed work on the same host (2 SCF steps and the forces, three runs per build): mean A over mean T, per phase.
+- **The observed speedup:** mean A over mean T of the converged runs' whole-job times.
+- **The error:** S_obs / S_pred − 1.
+- **Reported beside it:**
+  - #81's naive estimate, the fixed work's step speedup s_steps;
+  - the fixed work's own speedup, `LOOP+`, the figure the series reports.
+
+**The cases.** `b12` (converged at 8×8×4, fixed work at 6×6×4) and `v331` (Γ, both):
+- on the M3 Max, the back-test: v0.8g's converged runs and v0.8e's fixed work;
+- on the Mac mini: v0.9b's converged runs (`C-b12k884`, `C-v331`) and its fixed work.
+
+The model is not changed after its figures are seen. A revised model would be tested again in v0.10b, which carries the prospective test.
+
 ## 2. v0.9b: A against T on the Mac mini
 
 ### Times: the series and the converged runs
