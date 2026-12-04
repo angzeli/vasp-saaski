@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step started on the Mac mini at 11:04 UTC that day.** Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3).** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -170,15 +170,26 @@ Written on 4 Dec 2026, before any GaN run. #83's plan, agreed on 30 Nov 2026, ho
 
 ### b1–b5 (the Mac mini)
 - **b1** (`G1-<size>-A`): A converged from `W-<size>`, untimed. It must reach EDIFF.
-- **The check after b1:** b1's phase weights, combined with v0.9b's Mac mini `b12` phase speedups (s_steps 2.408, s_after 3.408), must give weighted and naive figures at least 5% apart. Otherwise the chain stops, and the fallback, wurtzite ZnO, goes back to the user.
+- **The check after b1:** b1's phase weights, combined with v0.9b's Mac mini `b12` phase speedups (s_steps 2.408, s_after 3.408), should give weighted and naive figures at least 5% apart.
   - **The speedups used:** #83 named v0.8's, the M3 Max's 2.454 and 3.437. Every GaN run is on the Mac mini, so its own figures are used instead.
   - **What passing needs:** the forces must take at least 16% of b1's whole job (17% with the M3 Max's figures). `b12`'s converged runs had 12%.
+  - **GaN is kept whatever the check gives (the user's decision, 4 Dec 2026, before b1).** The check is reported, not a stop, and the wurtzite ZnO fallback is dropped.
+    - **What the decision followed:** the sizing probes, before b1. The 4-atom cell's probes on the Mac mini, and both sizes' untimed probes on the MacBook, put the forces at about 13% of a converged run, if it takes `b12`'s 12 SCF steps. That would leave the two figures about 4% apart with `b12`'s speedups, or about 5% with the 4-atom probes' own (2.24× on the steps, 3.54× on the forces).
+    - **Why ZnO was dropped:** it has the same structure and similar chemistry, so its forces would likely take a similar share, at about 6 h more of the Mac mini.
+    - **Why a gap under 5% still tests the model:** repeat runs on the Mac mini agree within about 1%.
+    - **What the report says:** the actual gap, as the resolution of the success rule's second part, and plainly when it is below the 5% the plan asked for.
 - **Timeouts after b1,** written to `tools/timeouts10b.txt` by the chain, each 3× and rounded up to 100 s:
   - fixed work: 3× (the A probe's whole job + one step);
   - converged runs: 3× b1's whole job.
 - **b2** (`Ge-<size>-hse-<i>-<A|S>`): HSE06 fixed work from `W-<size>`, A S S A A S, n = 3. S's checks are v0.9's.
 - **b3** (`Gc-<size>-<1–3>-A`): A converged, n = 3, whole job; each run must reach EDIFF. b1–b3 run as one chain (`chain10b.zsh B`).
-- **b4:** S_pred and the naive figure (s_steps) from b2 and b3 (`phase10b.py predict`), posted on #83 with a timestamp before b5.
+- **b4:** S_pred and the naive figure (s_steps) from b2 and b3 (`phase10b.py predict`), and the range figure below, posted on #83 with a timestamp before b5.
+- **The range figure (secondary; the user's decision, 4 Dec 2026, before b1):** the converged speedup from b2's fixed work alone, with no converged run.
+  - **Why:** #81's model needs A's converged run for its weights. A user predicting their own calculation hasn't got one, and no one can know a run's SCF steps in advance.
+  - **How:** per build, from b2's means: the time per SCF step, the time after the steps and the time outside `LOOP+`. A converged run of N steps then takes T(N) = N × step + after + outside, and S(N) = T_A(N) / T_S(N) (`phase10b.py range`).
+  - **The reported figure:** its smallest and largest value for N = 8–20, a span around the suite's converged runs (12 and 16 steps), and whether S_obs falls inside.
+  - **It doesn't count toward the success rule.**
+  - **Back-tested after the fact on v0.9's `b12`:** the fixed work alone gives 2.46–2.54× (2.498× at 12 steps), and the observed 2.499× falls inside.
 - **b5** (`Gc-<size>-<4–6>-S`, then `Gc-<size>-7-A`): S converged, n = 3, then one more A converged run to measure drift (`chain10b.zsh B5`).
 - **Success, fixed before b1 (the user's rule):** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. The result is reported whatever it is, with the phase weights and speedups and the drift.
 - **The limitation:** A's and S's converged runs can't be interleaved, because the prediction must come first. The drift run measures how far the host moved.
@@ -261,3 +272,28 @@ Each completed with no backend, passed the library check, and was `CPU A/B consi
   - the rule ran the pair on `g331s`, where the two are within 2%;
   - this runs against §1's note that the overlap with the evaluation cases favours F. a2 reports its `b12` figures with `ac-armpl`'s selection run beside them.
 - **A cross-check:** `ob-brew` is A's libraries without libvmb. Its runs are within 2.6% of v0.9b's A means: 4,664.5 against 4,548.5 s on `b12`, 1,667.5 against 1,663.4 s on `g331s`, and 680.2 against 664.0 s on `g331g`.
+
+## 3. v0.10b: the sizing step (Z, the Mac mini, 4 Dec 2026, 11:04–12:26 UTC)
+Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5. Its projected A converged run is 3.80 h, inside 2–5 h; `gan4-k885`'s is 0.72 h.
+
+| Run | One SCF step (s) | After the step (s) | Whole job (s) | Projected A converged run at 12 steps |
+| --- | --- | --- | --- | --- |
+| `Gp-gan4-k885-A` | 186.5 | 336.4 | 524.3 | 2,576 s (0.72 h), forces 13.1% |
+| `Gp-gan4-k885-S` | 83.1 | 95.0 | 179.6 | |
+| `Gp-gan16-k445-A` | 986.9 | 1,833.8 | 2,822.6 | 13,678 s (3.80 h), forces 13.4% |
+| `Gp-gan16-k445-S` | 578.0 | 772.1 | 1,352.0 | |
+
+- **The precursors** reached EDIFF in 14 SCF steps (`W-gan4-k885`) and 16 (`W-gan16-k445`).
+- **Every run** declared its build's configuration: A everything off, S v0.8's final configuration.
+- **S's expectations for b2 and b5** come from `Gp-gan16-k445-S`, which is how the rule sets them:
+  - the selected FFT library served no requests (`none`; GaN's grids aren't in its list), with no fallbacks;
+  - the small DGEMV fast path served 1,504,051,200 calls over the ranks (`some`).
+
+  These are in `gan-frozen.txt` with the size.
+- **b1's timeout** is 41,100 s, 3× the projection.
+- **The probes' own speedups** (one SCF step from the PBE start, not b2's measure):
+  - `gan16-k445`: 1.71× on the step, 2.38× after it, 2.09× on `LOOP+`;
+  - `gan4-k885`: 2.24×, 3.54× and 2.94×.
+
+  With `gan16-k445`'s probes, the range figure would be 1.75–1.80× for 8–20 SCF steps. It is a preview from single steps, not b4's figure.
+- **The tools on the Mac mini** were updated after Z ended, before any b1 run: `chain10b.zsh` (the check is reported, not a stop) and `phase10b.py` (the range figure). A dry run of b1–b3 passed the runner's preflight against `W-gan16-k445`. The timeouts for the short and converged runs are written after b1.
