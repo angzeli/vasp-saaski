@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3).** Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work.** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -297,3 +297,23 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
 
   With `gan16-k445`'s probes, the range figure would be 1.75–1.80× for 8–20 SCF steps. It is a preview from single steps, not b4's figure.
 - **The tools on the Mac mini** were updated after Z ended, before any b1 run: `chain10b.zsh` (the check is reported, not a stop) and `phase10b.py` (the range figure). A dry run of b1–b3 passed the runner's preflight against `W-gan16-k445`. The timeouts for the short and converged runs are written after b1.
+
+## 4. v0.10a: the MacBook check (a5, M2, 4 Dec 2026, 13:45–17:40 UTC)
+- **The check run** (`Xm-ac-neon-b12-pbe`, untimed and sampled):
+  - F_std (`ac-neon`, frozen on the Mac mini) completed with no backend and passed the library check: 867 samples in Accelerate's libBLAS and 260 in the NEON FFTW, the only FFTW loaded;
+  - it was `CPU A/B consistent` with v0.8e's A run (`Se-b12-pbe-1-A`), with no difference in energy or forces.
+- **Six timed runs in 3.9 h** (14,097 s), F T T F F T, `b12` HSE06 fixed work. Every run completed the first time.
+
+  | Pair | F (`ac-neon`), `LOOP+` (s) | T (`v08d1`), `LOOP+` (s) | F ÷ T |
+  | --- | --- | --- | --- |
+  | runs 1, 2 | 2,788.7 | 1,895.1 | 1.472 |
+  | runs 4, 3 | 2,778.8 | 1,889.2 | 1.471 |
+  | runs 5, 6 | 2,810.9 | 1,879.1 | 1.496 |
+  | mean | 2,792.8 ± 16.5 | 1,887.8 ± 8.1 | **1.48×** |
+
+- **Agreement:** every pair is `CPU A/B consistent` (`compare_runs.py --fixed-work`, with F's run declared as having no backend, as the chain's own check does), and all six observables agree. The largest energy difference is 1.7e-9 eV/atom; the forces are identical.
+- **T served as in v0.8:** no requests to the selected FFT library, and 2,426,941,440 small-DGEMV calls in each run, v0.8's count for `b12` HSE06.
+- **Against v0.8e,** combined across stages as §1's a4 sets out:
+  - T's mean is 1.5% above v0.8e's (1,859.5 s);
+  - A→S on `b12` HSE06 was 2.82× in v0.8e, so **A→F = 2.82 ÷ 1.48 = 1.91×**;
+  - F against v0.8e's A mean (5,247.5 s) directly is 1.88×.
