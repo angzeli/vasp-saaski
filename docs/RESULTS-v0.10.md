@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. The MacBook's part of a0 is done: the six candidates are built for both executables (§1). Nothing has run on the Mac mini.** v0.10b's plan (#83) goes into §1 before any of its runs. Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step started on the Mac mini at 11:04 UTC that day.** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -41,7 +41,7 @@ Six builds, {OpenBLAS, Accelerate} × {Homebrew FFTW, NEON FFTW, ArmPL}, each fo
 - **ScaLAPACK is the same in every build, A and T included.** Homebrew's ScaLAPACK binds its own BLAS and LAPACK calls to OpenBLAS directly, whatever VASP links. This corrects #82's plan of 30 Nov 2026, which had ScaLAPACK's BLAS going to the candidate's BLAS. F's libraries are those VASP's own code calls.
 - **What F doesn't have:** no shape rules, no fast path, no plan cache and no wisdom file. Each library plans and runs as VASP asks it to.
 - **Where:** built on the MacBook (3 Dec 2026), and copied byte for byte to the Mac mini, as v0.9 copied T.
-- **Manifests:** `v10-<candidate>` and `v10g-<candidate>` on each host, with the backend fields nominal (no libvmb is linked), as v0.6's direct build.
+- **Manifests:** `v10-<candidate>` and `v10g-<candidate>` on each host, with the backend fields nominal (no libvmb is linked), as v0.6's direct build. They pin the aggregator at `340db50` (`7f30c238…`). The first set, written on 3 Dec 2026, pinned a wrong copy of it and was replaced before any run.
 
 ### Stages and hosts
 
@@ -67,7 +67,8 @@ A candidate that fails any of these is excluded, with the reason recorded.
 - **The FFT replay** of the series' 16 complex grids, for the three FFT libraries.
 - **One check run per executable** (`chain10.zsh X-<candidate>`): `b12` PBE on `vasp_std` and `g331g` PBE on `vasp_gam`. Each must:
   - complete, with no backend (evidence `INCOMPLETE`, no rank report);
-  - pass the library check: `sample` of one rank shows VASP's BLAS and LAPACK calls running only in the candidate's BLAS and its FFTW calls only in libfftw3, and `lsof` shows that libfftw3 mapped from the candidate's FFT library (`tools/libcheck10.py`);
+  - pass the library check: `sample` of one rank shows VASP's BLAS and LAPACK calls running only in the candidate's BLAS and its FFTW calls only in the candidate's FFT library, and `lsof` shows that libfftw3 mapped from the candidate's FFT library (`tools/libcheck10.py`);
+    - **Corrected on 4 Dec 2026, after the first `armpl` check run and before any timed run.** The first rule accepted VASP's FFTW calls only in a `libfftw3` image. The shim's entry points are tail jumps into ArmPL, so ArmPL's own frame is the one VASP calls, and both `armpl` candidates failed on that alone. Every saved sample was judged again with the corrected tool, and both `armpl` checks were rerun. The first runs are kept in `superseded/`.
   - be `CPU A/B consistent` with v0.9b's archived A run (`compare_runs.py`, F as the run without a backend).
 
 ### a1: the selection (the Mac mini)
@@ -113,4 +114,150 @@ Every pair must be `CPU A/B consistent`, with observables within 1 meV and 0.001
   - `tools/prep10f.zsh` builds the candidates;
   - `tools/chain10.zsh` runs every step: `X-<candidate>`, `SEL`, `DRIFT`, `S-<sys>`, `C-<sys>` and `M-b12`;
   - `tools/libcheck10.py` is the library check;
-  - `tools/launch.sh` is v0.9's launcher, unchanged.
+  - `tools/launch.sh` is v0.9's launcher, with one line added for v0.10b (below).
+
+### v0.10b: the held-out prediction (#83)
+Written on 4 Dec 2026, before any GaN run. #83's plan, agreed on 30 Nov 2026, holds; this records the choices it left open.
+- **The test:** #81's phase model predicts S's converged HSE06 speedup over A on a workload outside the suite. It uses A's converged runs and both builds' fixed work, before any converged run on S.
+- **The builds:** A is v0.9's A (`v09-off`) and S is T (`v09-t`). U made no difference on HSE06 (v0.9 §3), so v0.9 left T. Nothing is tuned for GaN.
+- **The model:** #81's, unchanged (RESULTS-v0.9 §1), computed as v0.9 computed its figures:
+  - w comes from A's converged runs, with the time outside `LOOP+` folded into the steps;
+  - s comes from the fixed work, where the steps are the sum of the `LOOP:` lines.
+
+  `tools/phase10b.py` reproduces v0.9's Mac mini `b12` row from the archived runs: w_steps 0.880, s_steps 2.408, s_after 3.408, S_pred 2.496, S_obs 2.499.
+
+### b0: the workload
+- **Wurtzite GaN,** the user's choice: no oxygen, no transition metal, non-magnetic, gapped, k-point sampled, run on `vasp_std`.
+- **The structure:** from Paszkowicz, Podsiadło and Minikayev, *J. Alloys Compd.* 382, 100–106 (2004), doi:10.1016/j.jallcom.2004.05.036.
+  - **Parameters,** from the article's Table 4: a = 3.18940(1) Å, c = 5.18614(2) Å, u = 0.3789(5). They come from powder X-ray diffraction at 298 K, refined with the pseudo-Voigt profile, the authors' better fit (Rwp 9.70, against 11.42 for Pearson VII). Ga is at (1/3, 2/3, 0) and N at (1/3, 2/3, u), as in the article.
+  - **Not relaxed further,** like v0.4's Co3O4 (a = 8.065 Å, u = 0.388).
+  - **A cross-check:** Leszczynski et al., *J. Appl. Phys.* 76, 4909 (1994), give a = 3.1880 Å and c = 5.18561 Å for bulk GaN at 294 K, within 0.04%.
+  - **The abstract's misprint:** the article's abstract gives a as 3.28940(1) Å. Its Table 4, its text and its conclusions all give 3.18940(1) Å, which matches its c/a of 1.62606. Checked against the article on 4 Dec 2026.
+- **The inputs follow v0.8's conventions.** `tools/build_inputs10b.py` imports v0.8's `build_inputs08.py` (`43692ec2…`) unchanged for its settings and roles, so these match by construction:
+  - **The common settings:** PBE, ENCUT 600, PREC Accurate, LREAL .FALSE., LASPH, LMAXMIX 4, ALGO Normal, EDIFF 1e-6, ISMEAR 0, SIGMA 0.05;
+  - **The HSE06 keys:** HFSCREEN 0.2, AEXX 0.25, PRECFOCK Normal, LFOCKACE;
+  - **The roles and meshes:** `pbe-wave`, `pbe-sp`, `hse-probe`, `hse-fw`, `hse-conv`, with Γ-centred meshes.
+
+  An `hse-fw` INCAR differs from `b12`'s only in NBANDS and the grids `b12` sets for TiO2's folding.
+  - **Potentials:** PAW_PBE Ga_d and N, VASP's recommended ones, from the same potpaw_PBE set as Ti_pv, Co and O.
+  - **Spin, symmetry and grids:** ISPIN 1, symmetry on, and VASP's own FFT grids, as `c14`.
+  - **NBANDS:** VASP's own default for these runs, written out as `b12`'s 56 and `c14`'s 64 are. A short run without it gave 24 and 88.
+  - **The file list:** `cases/INPUTS.sha256` in the v0.10 workspace, 40 files.
+- **Two sizes with the same sampling:**
+
+  | Size | Cell | Atoms | k-points | Irreducible | NBANDS |
+  | --- | --- | --- | --- | --- | --- |
+  | `gan4-k885` | primitive | 4 | 8×8×5 | 30 | 24 |
+  | `gan16-k445` | 2×2×1 | 16 | 4×4×5 | 12 | 88 |
+
+  The supercell's mesh folds from the primitive's. Their PBE energies per atom agree (−6.0765 eV, a short MacBook run).
+
+### Z: the sizing step (untimed, the Mac mini)
+- **The runs, for each size:**
+  - the PBE precursor `W-<size>` on A, which must reach EDIFF;
+  - then the HSE06 probe from it (one SCF step and the forces) on A and on S, `Gp-<size>-<A|S>`.
+- **The projection:** the probe's step × 12 (`C-b12k884`'s SCF steps on both hosts), plus its time after the step and outside `LOOP+` (`phase10b.py size`). It sizes the workload and is not a measurement.
+- **The rule:**
+  - take the size whose projected A converged run is 2–5 h;
+  - if both are, the one nearer 3.2 h on a log scale;
+  - if neither is, it goes back to the user with a proposal before b1.
+- **S's expectations** for b2 and b5 come from S's probe on the chosen size:
+  - the selected FFT library serves requests (`some`) or none (`none`);
+  - the small DGEMV fast path serves calls (`some`), or isn't checked (`skip`).
+
+  They are written to `gan-frozen.txt` with the size, before b1.
+- **b1's timeout:** 3× the projection, rounded up to 100 s.
+
+### b1–b5 (the Mac mini)
+- **b1** (`G1-<size>-A`): A converged from `W-<size>`, untimed. It must reach EDIFF.
+- **The check after b1:** b1's phase weights, combined with v0.9b's Mac mini `b12` phase speedups (s_steps 2.408, s_after 3.408), must give weighted and naive figures at least 5% apart. Otherwise the chain stops, and the fallback, wurtzite ZnO, goes back to the user.
+  - **The speedups used:** #83 named v0.8's, the M3 Max's 2.454 and 3.437. Every GaN run is on the Mac mini, so its own figures are used instead.
+  - **What passing needs:** the forces must take at least 16% of b1's whole job (17% with the M3 Max's figures). `b12`'s converged runs had 12%.
+- **Timeouts after b1,** written to `tools/timeouts10b.txt` by the chain, each 3× and rounded up to 100 s:
+  - fixed work: 3× (the A probe's whole job + one step);
+  - converged runs: 3× b1's whole job.
+- **b2** (`Ge-<size>-hse-<i>-<A|S>`): HSE06 fixed work from `W-<size>`, A S S A A S, n = 3. S's checks are v0.9's.
+- **b3** (`Gc-<size>-<1–3>-A`): A converged, n = 3, whole job; each run must reach EDIFF. b1–b3 run as one chain (`chain10b.zsh B`).
+- **b4:** S_pred and the naive figure (s_steps) from b2 and b3 (`phase10b.py predict`), posted on #83 with a timestamp before b5.
+- **b5** (`Gc-<size>-<4–6>-S`, then `Gc-<size>-7-A`): S converged, n = 3, then one more A converged run to measure drift (`chain10b.zsh B5`).
+- **Success, fixed before b1 (the user's rule):** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. The result is reported whatever it is, with the phase weights and speedups and the drift.
+- **The limitation:** A's and S's converged runs can't be interleaved, because the prediction must come first. The drift run measures how far the host moved.
+- **Agreement:**
+  - every fixed-work pair must be `CPU A/B consistent` (`compare_runs.py --fixed-work`), and so must each converged S run against A's;
+  - observables must agree within 1 meV and 0.001 μB, as in v0.9.
+- **The crash rule:** v0.10a's.
+- **The tools:**
+  - `tools/chain10b.zsh` uses `chain10.zsh`'s launcher, checks and crash rule;
+  - `tools/phase10b.py` is the phase model;
+  - `tools/build_inputs10b.py` writes the inputs;
+  - `tools/timeouts10b.txt` holds the timeouts;
+  - `tools/launch.sh` gained one line, `CASES_10B`, so v0.10b's cases come from the v0.10 workspace.
+- **Mac mini time:** Z about 1–3 h; b1–b3 and b5 about 15–24 h.
+
+## 2. v0.10a: the checks and the selection (the Mac mini, 3–4 Dec 2026)
+- **a0, the checks:** all six candidates passed, for both executables. None is excluded.
+- **a1, the selection:** F_std = F_gam = `ac-neon`, Accelerate with the NEON FFTW.
+
+### The copy (N0)
+- **The executables and the workspace** were copied from the MacBook byte for byte (every file's digest compared). The twelve executables' digests are those in §1's builds.
+- **Every library F loads is the same on both hosts:**
+  - OpenBLAS `aeb5f40d…`, ScaLAPACK `f3a50c13…`, Homebrew FFTW `2eda1ef2…`, the NEON FFTW `9e5c7058…`, the ArmPL shim `0837f0b6…`, ArmPL `2af76452…` (at `/opt/arm` on the Mac mini);
+  - the manifests' runtime dependencies are the same on both hosts.
+- **Accelerate isn't:** libBLAS `7BA53698…` on the Mac mini (macOS 26B123), `1006FBFE…` on the MacBook (26B5091g).
+
+### The guard and the FFT replay (no VASP)
+- **#41's guard** (`make test-zgemm-guard` at `340db50`, full pass): the self-check caught 3 of 3 deliberate over-reads, and none of the 28,596 cases faulted. libBLAS `7BA53698…`, as above.
+- **The FFT replay** (`tools/replay10.zsh`, ESTIMATE, one thread): the series' 16 complex grids on each of the three libraries, 48 results, all within the criterion (≤ 1e-12).
+
+  | Library | Largest error against the reference |
+  | --- | --- |
+  | Homebrew FFTW | 8.6e-16 |
+  | The NEON FFTW | 8.6e-16 |
+  | ArmPL (its own library: the shim exports only the Fortran entry points) | 7.4e-16 |
+
+### The check runs (N1, untimed and sampled)
+Each completed with no backend, passed the library check, and was `CPU A/B consistent` with v0.9b's A run. The largest differences from A over the twelve runs are |ΔE| 9.3e-11 eV/atom, |ΔF| 1e-6 eV/Å and |Δstress| 1e-5 kB.
+
+| Candidate | `b12` (`vasp_std`): BLAS samples / FFT samples | `g331g` (`vasp_gam`): BLAS samples / FFT samples |
+| --- | --- | --- |
+| `ob-brew` | OpenBLAS 918 / Homebrew FFTW 106 | OpenBLAS 2,340 / Homebrew FFTW 10 |
+| `ob-neon` | OpenBLAS 990 / NEON FFTW 183 | OpenBLAS 2,565 / NEON FFTW 21 |
+| `ob-armpl` | OpenBLAS 1,022 / ArmPL 368 | OpenBLAS 2,324 / ArmPL 79 |
+| `ac-brew` | Accelerate 317 / Homebrew FFTW 120 | Accelerate 190 / Homebrew FFTW 16 |
+| `ac-neon` | Accelerate 371 / NEON FFTW 173 | Accelerate 170 / NEON FFTW 30 |
+| `ac-armpl` | Accelerate 387 / ArmPL 332 | Accelerate 212 / ArmPL 47 |
+
+- The samples count calls out of VASP's own code: 5 s of one rank, on the library each call ran in.
+- **The two `armpl` rows are from their second runs.** Their first `b12` runs failed only the first library rule, which §1 corrects. Their samples showed the same libraries, and they pass under the corrected rule, as do all ten samples taken before it.
+
+### The selection (N2, a1: 4 Dec 2026, 00:22–11:03 UTC)
+- **30 timed runs in 10.7 h** (38,454 s). Every run completed the first time with no backend, so there were no reruns and no exclusions.
+- **The selection runs,** `LOOP+` in seconds, one run per candidate:
+
+  | Candidate | `b12` | `g331s` | `vasp_std` geometric mean | `g331g` (`vasp_gam`) |
+  | --- | --- | --- | --- | --- |
+  | `ob-brew` | 4,664.5 | 1,667.5 | 2,788.9 | 680.2 |
+  | `ob-neon` | 4,263.9 | 1,516.9 | 2,543.2 | 603.2 |
+  | `ob-armpl` | 3,975.0 | 1,538.7 | 2,473.1 | 688.6 |
+  | `ac-brew` | 2,755.3 | 1,128.7 | 1,763.5 | 636.6 |
+  | `ac-neon` | 2,409.8 | 991.6 | 1,545.8 | **574.7** |
+  | `ac-armpl` | **2,172.5** | 1,009.6 | **1,481.0** | 651.6 |
+
+- **The pairs,** A B B A, with the first-ranked candidate as A:
+  - **`vasp_std`, on `g331s`** (the case whose two selection runs sum lowest):
+    - `ac-armpl` took 1,008.9 and 1,009.4 s, and `ac-neon` 988.5 and 991.2 s;
+    - the means, 1,009.2 and 989.9 s, are 1.95% apart, inside 2%, so the simpler build wins: **F_std = `ac-neon`**;
+    - `ac-neon` was also the faster in all four runs.
+  - **`vasp_gam`, on `g331g`:**
+    - `ac-neon` took 567.0 and 569.5 s, and `ob-neon` 613.4 and 603.6 s;
+    - the means, 568.2 and 608.5 s, are 7.08% apart, so the faster wins: **F_gam = `ac-neon`**.
+  - **Frozen** in `f-frozen.txt` at 09:18:57 and 11:03:07 UTC, with every candidate's figure.
+- **Accelerate against OpenBLAS,** with the same FFT library:
+  - 1.69–1.83× on `b12` and 1.48–1.53× on `g331s` (`vasp_std`);
+  - only 1.05–1.07× on `g331g` (`vasp_gam`).
+- **FFT libraries:** the NEON FFTW was the fastest on `g331s` and `g331g` with either BLAS. ArmPL was the fastest on `b12`, and the slowest on `g331g`.
+- **F_std isn't the fastest build on `b12`:**
+  - `ac-armpl`'s selection run took 10% less time there than `ac-neon`'s (2,172.5 against 2,409.8 s);
+  - the rule ran the pair on `g331s`, where the two are within 2%;
+  - this runs against §1's note that the overlap with the evaluation cases favours F. a2 reports its `b12` figures with `ac-armpl`'s selection run beside them.
+- **A cross-check:** `ob-brew` is A's libraries without libvmb. Its runs are within 2.6% of v0.9b's A means: 4,664.5 against 4,548.5 s on `b12`, 1,667.5 against 1,663.4 s on `g331s`, and 680.2 against 664.0 s on `g331g`.
