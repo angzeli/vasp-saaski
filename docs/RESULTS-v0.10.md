@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work.** Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work. a2 ran on 5–6 Dec 2026, and a3 is running (§5): T is 1.42× faster than F on `b12` HSE06 and 1.01–1.16× on the other HSE06 cases, and F is faster on three PBE cases. v0.10b's runs ended on 5 Dec 2026 (§6): S's converged runs gave 1.753× against the 1.759× posted on #83 before them (−0.37%), so #81's model passed its prospective test.** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -317,3 +317,97 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
   - T's mean is 1.5% above v0.8e's (1,859.5 s);
   - A→S on `b12` HSE06 was 2.82× in v0.8e, so **A→F = 2.82 ÷ 1.48 = 1.91×**;
   - F against v0.8e's A mean (5,247.5 s) directly is 1.88×.
+
+## 5. v0.10a: the series and the converged runs (a2 and a3, the Mac mini, from 5 Dec 2026)
+
+### a2: the series (5–6 Dec 2026, 21:06–09:16 UTC)
+- **61 timed runs in 12.2 h** (43,777 s), after v0.10b's runs. Every run completed the first time, so there were no reruns.
+- **The drift run** (`Dr-b12-hse-A`): `LOOP+` 4,654.8 s against v0.9b's A mean of 4,548.5 s, **+2.34%**, outside the 2% §1 allows. It is reported, and the chain went on. T's own times moved by −4.6% to +3.0% against v0.9b's (the last column below).
+- **F against T,** `LOOP+` in seconds, mean ± SD of three runs per build:
+  - F→S is mean F over mean T, with the pair ratios (1/2, 4/3, 5/6) as its spread;
+  - A→S is v0.9b's (RESULTS-v0.9 §2), so A→F = A→S ÷ F→S is combined across stages;
+  - SAASKI's share of the gain over A is ln(F→S) / ln(A→S) (§1, a4).
+
+  | System | Functional | F (`ac-neon`) | T | F→S | Pairs | A→S (v0.9b) | A→F | SAASKI's share | T against v0.9b |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `b12` | PBE | 20.89 ± 0.16 | 16.48 ± 0.07 | **1.267×** | 1.263, 1.275, 1.264 | 1.56× | 1.23× | 53% | +0.5% |
+  | `b12` | HSE06 | 2,395.8 ± 42.7 | 1,684.2 ± 3.6 | **1.423×** | 1.411, 1.404, 1.452 | 2.78× | 1.95× | 34% | +3.0% |
+  | `c14` | PBE | 21.93 ± 0.07 | 19.48 ± 0.03 | **1.126×** | 1.124, 1.129, 1.124 | 1.37× | 1.22× | 37% | −1.8% |
+  | `c14` | HSE06 | 1,157.6 ± 6.2 | 996.3 ± 0.8 | **1.162×** | 1.155, 1.167, 1.163 | 2.10× | 1.80× | 20% | +0.8% |
+  | `g331s` | PBE | 680.2 ± 1.3 | 692.4 ± 1.3 | **0.982×** | 0.984, 0.983, 0.980 | 1.06× | 1.08× | — (F faster) | −4.6% |
+  | `g331s` | HSE06 | 990.2 ± 6.9 | 933.4 ± 1.7 | **1.061×** | 1.067, 1.066, 1.050 | 1.76× | 1.66× | 10% | −1.1% |
+  | `g331g` | PBE | 220.8 ± 0.6 | 291.5 ± 1.0 | **0.758×** | 0.755, 0.758, 0.760 | 1.14× | 1.50× | — (F faster) | +0.7% |
+  | `g331g` | HSE06 | 568.2 ± 5.0 | 560.3 ± 1.2 | **1.014×** | 1.006, 1.017, 1.019 | 1.19× | 1.17× | 8% | +0.3% |
+  | `v331` | PBE | 243.4 ± 2.4 | 319.8 ± 0.7 | **0.761×** | 0.769, 0.761, 0.754 | 1.15× | 1.51× | — (F faster) | +0.9% |
+  | `v331` | HSE06 | 562.0 ± 3.9 | 553.5 ± 0.7 | **1.015×** | 1.009, 1.020, 1.018 | 1.19× | 1.17× | 9% | +0.4% |
+
+- **Agreement:** all 30 pairs are `CPU A/B consistent` (`compare_runs.py`, with `--fixed-work` on HSE06 and F's run declared as having no backend), and every observable agrees. The largest differences are 8.3e-10 eV/atom, 1e-6 eV/Å and 1e-5 kB.
+- **T's checks passed on every run:**
+  - its declaration;
+  - the selected FFT library served requests on `c14`, `g331g` and `v331`, and none on `b12` and `g331s`, with no fallbacks;
+  - the small-DGEMV fast path served calls on every HSE06 run;
+  - on `vasp_gam`, the plan cache served real-to-complex plans.
+- **SAASKI gains most over F where it gained most over A:** 1.42× on `b12` HSE06 and 1.16× on `c14` HSE06, a third and a fifth of the gain over A. On `g331s`, `g331g` and `v331` HSE06 it adds 1.01–1.06×, a tenth of the gain or less; F alone gives most of it there.
+- **F is faster than T on three PBE cases** (reported as they are, §1):
+  - `g331g` and `v331` (`vasp_gam`): by 1.32×;
+  - `g331s`: by 1.8%.
+  - **A likely cause, not tested:** T sends every FFT problem outside its selection's list to ArmPL, while F sends them all to the NEON FFTW. a1 found ArmPL the slowest FFT library on `g331g` and the NEON FFTW the fastest (§2).
+
+### a3: the converged runs (from 6 Dec 2026, 09:16 UTC)
+- **`C-v331`** (F_gam against T, 6 runs in 5.1 h, 18,343 s): every run reached EDIFF in 16 SCF steps.
+
+  | System | F (`ac-neon`) | T | F→S | Pairs | Whole job | A→S (v0.9b) | A→F | SAASKI's share | T against v0.9b |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `v331` HSE06, converged | 3,088.2 ± 2.6 | 3,013.4 ± 2.5 | **1.025×** | 1.025, 1.026, 1.024 | 1.024× | 1.22× | 1.19× | 12% | −0.7% |
+
+  The three pairs are `CPU A/B consistent`, with identical energies and forces.
+- **`C-b12k884`** started at 14:21 UTC on 6 Dec. Its six runs end about 05:00 UTC on 8 Dec, and its results and a4's report follow here.
+
+## 6. v0.10b: the held-out prediction (b1–b5, the Mac mini, 4–5 Dec 2026)
+**#81's model passed its prospective test.** S's converged runs gave **1.753×** against the **1.759×** posted on #83 before them (−0.37%). The naive figure, 1.696×, was 3.34% off.
+
+### b1 and the check (4 Dec 2026, 12:56–17:03 UTC)
+- **`G1-gan16-k445-A`** reached EDIFF in 13 SCF steps, whole job 14,809.0 s. Z projected 13,678 s for 12 steps; with 13, the probe gives 14,664 s.
+- **The check:** b1's forces took 12.4% of its job (w_after 0.124). With v0.9b's `b12` speedups (2.408 and 3.408), the weighted figure is 2.499× and the naive 2.408×, **+3.79%: under 5%.** It is reported, and GaN was kept (§1).
+- **The timeouts** written after b1: 11,500 s for fixed work, 44,500 s for converged runs.
+
+### b2: fixed work (4 Dec 2026, 17:03–21:51 UTC)
+A S S A A S, mean ± SD of three runs per build, in seconds. The steps are ΣLOOP, as #81's model takes them.
+
+| | `LOOP+` | The steps (ΣLOOP) | After the steps |
+| --- | --- | --- | --- |
+| A (`v09-off`) | 3,808.7 ± 11.8 | 1,975.1 | 1,833.6 |
+| S (`v09-t`) | 1,936.0 ± 3.8 | 1,164.5 | 771.4 |
+| Speedup | **1.967×** (pairs 1.969, 1.969, 1.965) | **1.696×** (s_steps) | **2.377×** (s_after) |
+
+- **The probes predicted these:** Z's single-step probes gave 1.71× on the step and 2.38× after it (§3).
+- **S's checks:** its declaration, no requests to the selected FFT library and no fallbacks (`none`, as Z set), and 1,893,335,040 small-DGEMV calls in each run.
+- **Agreement:** all three pairs are `CPU A/B consistent` (`compare_runs.py --fixed-work`), with identical energies, forces and stress, and all six observables agree.
+
+### b3: A converged (4–5 Dec 2026, 21:51–10:01 UTC)
+- **Three runs,** each reaching EDIFF in 13 SCF steps: whole job 14,658.8, 14,594.0 and 14,569.5 s (14,607.4 ± 46.1 s).
+- **The weights:** the forces took 12.5% of each run, so w_steps 0.8747 and w_after 0.1253.
+- **b1–b3 took 21.1 h** (75,897 s).
+
+### b4: the prediction (5 Dec 2026, 10:02 UTC)
+- **Posted on #83** at 10:02:21 UTC ([comment](https://github.com/angzeli/vasp-saaski/issues/83#issuecomment-7436150980)), with the prediction file's sha256 (`ff5ccb28…`). S's first converged run started after it.
+- **S_pred = 1 / (w_steps / s_steps + w_after / s_after) = 1.7592×.**
+- **The naive figure** (s_steps) is 1.6961×, so the two are **3.72%** apart. That is below the 5% the plan asked for (§1), so the success rule's second part decides over a narrower band: S_obs had to exceed 1.728× for S_pred to be the closer.
+- **The range figure:** 1.7383–1.7925× for 8–20 SCF steps (1.7636× at 12).
+
+### b5: S converged and the drift run (5 Dec 2026, 10:02–21:05 UTC)
+- **Three S runs,** each reaching EDIFF in 13 SCF steps, as A's did: whole job 8,335.5, 8,338.9 and 8,327.8 s (8,334.1 ± 5.7 s).
+- **S_obs** = 14,607.4 ÷ 8,334.1 = **1.7527×** (whole job, b3 against b5).
+
+  | Figure | Value | S_obs against it |
+  | --- | --- | --- |
+  | S_pred, posted before b5 | 1.7592× | **−0.37%** |
+  | The naive figure (s_steps) | 1.6961× | +3.34% |
+  | The range figure | 1.7383–1.7925× | inside |
+
+- **Both parts of the success rule pass:** |S_obs / S_pred − 1| = 0.37%, inside 5%, and S_pred is closer to S_obs than the naive figure is.
+- **Why it held:** the converged runs' own phase speedups match the fixed work's: 1.690× on the steps (fixed work 1.696×) and 2.373× after them (2.377×). The −0.37% comes almost entirely from the steps.
+- **The drift run** (`Gc-gan16-k445-7-A`, after S's runs): 13 SCF steps, whole job 14,766.1 s, +1.09% against b3's mean. A's five converged runs (b1, b3 and the drift run) span 14,569.5–14,809.0 s, 1.6%. With the drift run counted in A's mean, S_obs is 1.7575× (−0.10%).
+- **S's checks** as in b2, with 6,175,457,280 small-DGEMV calls in each run.
+- **Agreement:** each S run is `CPU A/B consistent` with each of A's three, with identical energies, forces and stress, and every observable agrees.
+- **Mac mini time:** b5 took 11.0 h (39,776 s), so b1–b5 took 32.1 h, more than §1's 15–24 h.
