@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work. a2 ran on 5–6 Dec 2026 and a3 on 6–8 Dec 2026, which ends v0.10a's runs (§5): T is 1.42× faster than F on `b12` HSE06 fixed work and 1.46× converged, 1.01–1.16× on the other HSE06 cases, and F is faster on three PBE cases. a4's report is in §5. a6 and a7, two follow-up tests, ran on 8 Dec 2026 (§5): T is 1.28× faster than `ac-armpl`, the fastest fixed build on `b12`, on HSE06 fixed work, and T with every DGEMV on Accelerate is 1.34× faster on the two `vasp_gam` PBE cases where F led. v0.10b's runs ended on 5 Dec 2026 (§6): S's converged runs gave 1.753× against the 1.759× posted on #83 before them (−0.37%), so #81's model passed its prospective test.** Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work. a2 ran on 5–6 Dec 2026 and a3 on 6–8 Dec 2026, which ends v0.10a's runs (§5): T is 1.42× faster than F on `b12` HSE06 fixed work and 1.46× converged, 1.01–1.16× on the other HSE06 cases, and F is faster on three PBE cases. a4's report is in §5. a6 and a7, two follow-up tests, ran on 8 Dec 2026 (§5): T is 1.28× faster than `ac-armpl`, the fastest fixed build on `b12`, on HSE06 fixed work, and T with every DGEMV on Accelerate is 1.34× faster on the two `vasp_gam` PBE cases where F led. v0.10b's runs ended on 5 Dec 2026 (§6): S's converged runs gave 1.753× against the 1.759× posted on #83 before them (−0.37%), so #81's model passed its prospective test. §7 is the summary.** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -459,7 +459,7 @@ a4's report, above, stands as written before a6 and a7. With them:
 - **Three runs are deferred to v0.11** (the note of 8 Dec 2026 on #86): T_d against T on the M3 Max, every DGEMV on Accelerate against T on `g331s` on the Mac mini, and `ac-armpl` against T on `b12` converged.
 
 ## 6. v0.10b: the held-out prediction (b1–b5, the Mac mini, 4–5 Dec 2026)
-**#81's model passed its prospective test.** S's converged runs gave **1.753×** against the **1.759×** posted on #83 before them (−0.37%). The naive figure, 1.696×, was 3.34% off.
+**#81's model passed its prospective test.** S's converged runs gave **1.753×** against the **1.759×** posted on #83 before them (−0.37%). The naive figure, 1.696×, was 3.34% off. The data are the rows of stages b0–b5 in `docs/data/v0.10-runs.tsv`, `-summary.tsv` and `-observables.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.10`.
 
 ### b1 and the check (4 Dec 2026, 12:56–17:03 UTC)
 - **`G1-gan16-k445-A`** reached EDIFF in 13 SCF steps, whole job 14,809.0 s. Z projected 13,678 s for 12 steps; with 13, the probe gives 14,664 s.
@@ -506,3 +506,50 @@ A S S A A S, mean ± SD of three runs per build, in seconds. The steps are ΣLOO
 - **S's checks** as in b2, with 6,175,457,280 small-DGEMV calls in each run.
 - **Agreement:** each S run is `CPU A/B consistent` with each of A's three, with identical energies, forces and stress, and every observable agrees.
 - **Mac mini time:** b5 took 11.0 h (39,776 s), so b1–b5 took 32.1 h, more than §1's 15–24 h.
+
+## 7. Summary: what the libraries give, and what SAASKI adds
+v0.10 put two questions to v0.9's configuration, T, on the Mac mini (M5 Pro). v0.10a asked how much of T's gain over the OpenBLAS start a fixed choice of libraries gives without SAASKI (§2, §4, §5). v0.10b asked whether #81's model predicts a converged speedup on a workload it hasn't seen (§3, §6). The data behind every figure, with the `OUTCAR` and `OSZICAR` of each run, are in `docs/data` (`v0.10-runs.tsv`, `v0.10-summary.tsv`, `v0.10-observables.tsv` and `outputs/v0.10`).
+
+### 7.1 The split of the gain
+- **F is `ac-neon`:** VASP linked directly against Accelerate and the NEON FFTW, for both executables, chosen by §1's rule from six fixed builds (§2).
+- **A→S splits into A→F, the libraries' part, and F→S, SAASKI's own:** per-call routing, plan reuse and the small-DGEMV kernel. F→S is measured in pairs. A→F is v0.9b's A→S ÷ F→S, combined across stages.
+
+  | System | PBE, F→S | HSE06 fixed work, A→F | HSE06 fixed work, F→S | SAASKI's share | HSE06 converged, F→S |
+  | --- | --- | --- | --- | --- | --- |
+  | `b12` | 1.267× | 1.95× | **1.423×** | 34% | **1.456×** (at 8×8×4) |
+  | `c14` | 1.126× | 1.80× | **1.162×** | 20% | |
+  | `g331s` | 0.982× | 1.66× | **1.061×** | 10% | |
+  | `g331g` | 0.758× | 1.17× | **1.014×** | 8% | |
+  | `v331` | 0.761× | 1.17× | **1.015×** | 9% | **1.025×** |
+
+- **Converged HSE06,** the figure a user sees: on `b12` at 8×8×4, v0.9b's 2.50× is 1.72× from F's libraries and 1.46× from SAASKI. On `v331`, 1.22× is 1.19× and 1.025×. F→S on the converged runs is close to the same system's fixed work, inside the converged pairs' spread.
+- **Against the fastest fixed build on `b12`,** `ac-armpl`, SAASKI's own gain is 1.28× on HSE06 fixed work and 1.22× on PBE (a6), a quarter and under half of the gain over A. `ac-armpl` has no converged run.
+- **On the M3 Max,** F→S on `b12` HSE06 fixed work is 1.48× (a5), against 1.42× on the Mac mini.
+- **Every pair agrees:** all 57 timed pairs of a2, a3, a5, a6 and a7 are `CPU A/B consistent`, and every observable agrees.
+
+### 7.2 Where a fixed build is faster, and why
+- **F is faster than T on three PBE cases:** `g331g` and `v331` (`vasp_gam`) by 1.32× and 1.31×, and `g331s` by 1.8%.
+- **On `vasp_gam` the cause is T's DGEMV route** (a7). T sends unit-stride DGEMV on matrices above 1 MiB to OpenBLAS, a rule set in v0.8a on `g331s` (`vasp_std`) on the M3 Max. With every DGEMV on Accelerate, T is 1.34× faster on both PBE cases, level with F, and 1.4–1.5% faster on HSE06.
+- **T is unchanged.** T_d was built after a2's results, for the cases it was then run on, so it is a diagnosis and not a configuration. `g331s` and the M3 Max weren't tested.
+- **No fixed build is the fastest on every case.** `ac-armpl` leads `ac-neon` on `b12` by 4% on PBE and 11% on HSE06, across sessions. `ac-neon` leads `ac-armpl` on `g331s` HSE06 by 1.95% (a1's pairs).
+
+### 7.3 The held-out prediction (#83)
+- **The workload,** `gan16-k445`, is 16-atom wurtzite GaN, a material outside the suite. Nothing was tuned for it (§1).
+- **The prediction, 1.7592×,** was posted on #83 before any converged run on S. It comes from A's converged runs and both builds' fixed work, by #81's model as v0.9 fixed it.
+- **S's converged runs gave 1.7527×,** −0.37% from it. Both parts of the success rule pass: the difference is inside 5%, and the prediction is closer than the naive figure (1.6961×, +3.34%).
+- **So the model, fitted after the fact in v0.9, holds on one workload it hadn't seen.**
+
+### 7.4 Read with v0.9's §4.3
+- **v0.9 found that per-machine calibration isn't needed:** U, with the Mac mini's own routing table, gained nothing over T. That measurement stands.
+- **a7 found a route that neither T nor U uses,** 1.34× faster on `vasp_gam` PBE on the Mac mini. v0.9c's calibration sweep pointed the other way: it lowered the unit-stride bound from 1 MiB to 512 KiB.
+- **So §4.3 shows that the calibration tool's table doesn't help. It doesn't show that T's rules are the best available on the M5 Pro.** Whether the faster route belongs to `vasp_gam` or to the M5 Pro isn't known (§7.2).
+
+### 7.5 Limits
+- **One host** for everything but a5: the Mac mini. The MacBook ran one case, `b12` HSE06 fixed work.
+- **F was chosen by rule on three HSE06 cases.** The fastest fixed build differs by case (§7.2), and `ac-armpl` was timed against T on `b12` only, with no converged run.
+- **A→F is combined across stages,** so it carries their drift: a2's drift run was 2.34% above v0.9b's A, and T's times moved by −4.6% to +3.0%.
+- **F's times on `C-b12k884` spread by 6%,** with no cause found. The pairs span 1.409–1.514×.
+- **T_d is post hoc** (§7.2).
+- **The prediction is one workload on one host.**
+- **The hosts weren't silent.** The snapshots before and after each run flag a process other than VASP at 30% of a core or more around 107 of the Mac mini's 167 runs and 5 of the MacBook's 7, mostly Photos' analysis and Spotlight's indexer. No run was excluded for it.
+- **Three runs are deferred to v0.11** (the note of 8 Dec 2026 on #86): T_d against T on the M3 Max, every DGEMV on Accelerate against T on `g331s` on the Mac mini, and `ac-armpl` against T on `b12` converged.
