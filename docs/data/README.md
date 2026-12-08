@@ -6,8 +6,8 @@ Files are named `<version>-<kind>.tsv`.
 
 | Kind | What a row is | Versions |
 | --- | --- | --- |
-| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f, v0.9b, v0.9c |
-| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e, v0.9b, v0.9c |
+| `runs` | one VASP run | v0.1–v0.7, v0.8a–v0.8f, v0.9b, v0.9c, v0.10 |
+| `observables` | one pair of runs, with the largest differences in band edges, gaps and moments | v0.8b–v0.8e, v0.9b, v0.9c, v0.10 |
 | `census` | one operation, shape or call site in a profiled run | v0.4, v0.5, v0.8c, v0.8e |
 | `fft-replays`, `replays` | one treatment of a replay without VASP | v0.5–v0.7, v0.8a–v0.8d, v0.9c |
 | `calibration` | one class and subset of a calibration sweep: OpenBLAS's time over Accelerate's, warm and cold | v0.9c |
@@ -17,7 +17,7 @@ Files are named `<version>-<kind>.tsv`.
 | `samples` | one symbol in a sampler dump of a running rank | v0.4–v0.6, v0.8a |
 | `bench-summary`, `bench-raw` | one shape of the CPU-against-Metal benchmark, and one repetition of it | v0.2 |
 | `zgemm-shapes` | one ZGEMM call shape VASP issued in a run | v0.2 |
-| `summary` | one system and functional (v0.8e, v0.9b, v0.9c) or one step (v0.8f): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f, v0.9b, v0.9c |
+| `summary` | one system and functional (v0.8e, v0.9b, v0.9c), one step (v0.8f) or one rotation (v0.10): the mean of each build, the speedup and the pair ratios | v0.8e, v0.8f, v0.9b, v0.9c, v0.10 |
 | `pairs` | one comparison of two runs: `compare_runs.py` and the observables | v0.8f |
 | `fold` | one PBE run against the 12-atom cell, energy per atom across cells that fold exactly | v0.8e |
 | `profiles` | one profiled run: rank 0's time by library call | v0.8f |
@@ -124,3 +124,4 @@ v0.1 to v0.3 are the Metal ZGEMM versions: complex matrix products sent to the G
 
 - **v0.8a** is the part of v0.8 before v0.8b's first run (17–18 Nov 2026): the precursors, the first series and the DGEMV gates of `RESULTS-v0.8.md` §2.1.
 - **The files of v0.8b–v0.8g** were made with their stages. Their `runs` files carry more columns (pairs, comparisons, what each run declares), and their replay files have their own layouts. Their headers define them.
+- **v0.10's three files** hold both of its stages, v0.10a and v0.10b, and both hosts: the Mac mini's rows first, in launch order, then the MacBook Pro's (a5). The `stage` column follows `RESULTS-v0.10.md` §1, and `outputs/v0.10` holds each finished run's `OUTCAR` and `OSZICAR`.
