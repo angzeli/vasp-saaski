@@ -1,0 +1,68 @@
+# v0.10 observables: scripts/compare_observables.py, first run against second within each
+# pair. Largest absolute differences over the gaps (eV), band edges (eV), site moments (muB,
+# n_sites compared) and the total moment (muB); tolerances 1 meV and 0.001 muB.
+host	stage	group	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
+Mac mini	a1	Ft-g331s	Ft-g331s-1-ac-armpl	Ft-g331s-2-ac-neon	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a1	Ft-g331s	Ft-g331s-4-ac-armpl	Ft-g331s-3-ac-neon	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a1	Ft-g331g	Ft-g331g-1-ac-neon	Ft-g331g-2-ob-neon	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a1	Ft-g331g	Ft-g331g-4-ac-neon	Ft-g331g-3-ob-neon	108	0.0	0.0	0.0	0.0	agree
+Mac mini	b2	Ge-gan16-k445-hse	Ge-gan16-k445-hse-1-A	Ge-gan16-k445-hse-2-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b2	Ge-gan16-k445-hse	Ge-gan16-k445-hse-4-A	Ge-gan16-k445-hse-3-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b2	Ge-gan16-k445-hse	Ge-gan16-k445-hse-5-A	Ge-gan16-k445-hse-6-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b3, b5	Gc-gan16-k445	Gc-gan16-k445-1-A	Gc-gan16-k445-4-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b3, b5	Gc-gan16-k445	Gc-gan16-k445-2-A	Gc-gan16-k445-5-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	b3, b5	Gc-gan16-k445	Gc-gan16-k445-3-A	Gc-gan16-k445-6-S	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-pbe	Fe-b12-pbe-1-F	Fe-b12-pbe-2-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-pbe	Fe-b12-pbe-4-F	Fe-b12-pbe-3-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-pbe	Fe-b12-pbe-5-F	Fe-b12-pbe-6-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-hse	Fe-b12-hse-1-F	Fe-b12-hse-2-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-hse	Fe-b12-hse-4-F	Fe-b12-hse-3-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-b12-hse	Fe-b12-hse-5-F	Fe-b12-hse-6-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-pbe	Fe-c14-pbe-1-F	Fe-c14-pbe-2-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-pbe	Fe-c14-pbe-4-F	Fe-c14-pbe-3-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-pbe	Fe-c14-pbe-5-F	Fe-c14-pbe-6-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-hse	Fe-c14-hse-1-F	Fe-c14-hse-2-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-hse	Fe-c14-hse-4-F	Fe-c14-hse-3-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-c14-hse	Fe-c14-hse-5-F	Fe-c14-hse-6-T	14	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-pbe	Fe-g331s-pbe-1-F	Fe-g331s-pbe-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-pbe	Fe-g331s-pbe-4-F	Fe-g331s-pbe-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-pbe	Fe-g331s-pbe-5-F	Fe-g331s-pbe-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-hse	Fe-g331s-hse-1-F	Fe-g331s-hse-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-hse	Fe-g331s-hse-4-F	Fe-g331s-hse-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331s-hse	Fe-g331s-hse-5-F	Fe-g331s-hse-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-pbe	Fe-g331g-pbe-1-F	Fe-g331g-pbe-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-pbe	Fe-g331g-pbe-4-F	Fe-g331g-pbe-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-pbe	Fe-g331g-pbe-5-F	Fe-g331g-pbe-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-hse	Fe-g331g-hse-1-F	Fe-g331g-hse-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-hse	Fe-g331g-hse-4-F	Fe-g331g-hse-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-g331g-hse	Fe-g331g-hse-5-F	Fe-g331g-hse-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-pbe	Fe-v331-pbe-1-F	Fe-v331-pbe-2-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-pbe	Fe-v331-pbe-4-F	Fe-v331-pbe-3-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-pbe	Fe-v331-pbe-5-F	Fe-v331-pbe-6-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-hse	Fe-v331-hse-1-F	Fe-v331-hse-2-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-hse	Fe-v331-hse-4-F	Fe-v331-hse-3-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a2	Fe-v331-hse	Fe-v331-hse-5-F	Fe-v331-hse-6-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-v331	Fc-v331-1-F	Fc-v331-2-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-v331	Fc-v331-4-F	Fc-v331-3-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-v331	Fc-v331-5-F	Fc-v331-6-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-b12k884	Fc-b12k884-1-F	Fc-b12k884-2-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-b12k884	Fc-b12k884-4-F	Fc-b12k884-3-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a3	Fc-b12k884	Fc-b12k884-5-F	Fc-b12k884-6-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-pbe	Fa-b12-pbe-1-F	Fa-b12-pbe-2-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-pbe	Fa-b12-pbe-4-F	Fa-b12-pbe-3-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-pbe	Fa-b12-pbe-5-F	Fa-b12-pbe-6-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-hse	Fa-b12-hse-1-F	Fa-b12-hse-2-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-hse	Fa-b12-hse-4-F	Fa-b12-hse-3-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a6	Fa-b12-hse	Fa-b12-hse-5-F	Fa-b12-hse-6-T	0	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-pbe	Fd-g331g-pbe-1-D	Fd-g331g-pbe-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-pbe	Fd-g331g-pbe-4-D	Fd-g331g-pbe-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-pbe	Fd-g331g-pbe-5-D	Fd-g331g-pbe-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-hse	Fd-g331g-hse-1-D	Fd-g331g-hse-2-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-hse	Fd-g331g-hse-4-D	Fd-g331g-hse-3-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-g331g-hse	Fd-g331g-hse-5-D	Fd-g331g-hse-6-T	108	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-pbe	Fd-v331-pbe-1-D	Fd-v331-pbe-2-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-pbe	Fd-v331-pbe-4-D	Fd-v331-pbe-3-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-pbe	Fd-v331-pbe-5-D	Fd-v331-pbe-6-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-hse	Fd-v331-hse-1-D	Fd-v331-hse-2-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-hse	Fd-v331-hse-4-D	Fd-v331-hse-3-T	107	0.0	0.0	0.0	0.0	agree
+Mac mini	a7	Fd-v331-hse	Fd-v331-hse-5-D	Fd-v331-hse-6-T	107	0.0	0.0	0.0	0.0	agree
