@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.10.0 (2026-12-08)
+
+CPU-only, with no change to what the library does. v0.10 puts two tests to v0.9's configuration, T, on the Mac mini (M5 Pro). v0.10a asks how much of T's gain a fixed choice of libraries gives without SAASKI (#82). v0.10b asks whether the phase model (#81) predicts a converged speedup on a workload it hasn't seen (#83). The plans, fixed before the runs, the results and the summary (§7) are in [docs/RESULTS-v0.10.md](docs/RESULTS-v0.10.md). Both stages came in one PR (#90), and only v0.10.0 is tagged.
+
+**The result.**
+- **Against the best fixed-library build.** F is VASP linked directly against Accelerate and a NEON FFTW (`ac-neon`), chosen from six fixed builds by a rule fixed beforehand. On converged HSE06, T reaches its solution 1.46× faster than F on `b12` at 8×8×4 and 1.025× on `v331` (n = 3 each). So v0.9's 2.50× and 1.22× over the OpenBLAS start are 1.72× and 1.19× from F's libraries, and the rest from SAASKI. On HSE06 fixed work T is 1.01–1.42× faster than F over five systems, and 1.48× on `b12` on the M3 Max.
+- **Where the fixed build is faster.** F is faster than T on three PBE cases: by 1.32× and 1.31× on the two `vasp_gam` cases, and by 1.8% on `g331s`. A follow-up test (a7) traced the `vasp_gam` cases to T's DGEMV route: with every DGEMV on Accelerate, T is 1.34× faster there and level with F. That route was tested after the fact, on those cases and that host only, and T's defaults are unchanged.
+- **The fastest fixed build differs by case.** On `b12`, Accelerate with ArmPL's FFT (`ac-armpl`) is faster than F. A second follow-up test (a6) found T 1.28× faster than it on HSE06 fixed work and 1.22× on PBE.
+- **The held-out prediction.** For 16-atom wurtzite GaN, a material outside the series, the model's converged HSE06 speedup was posted on #83 before any converged run on T: 1.7592×. The runs gave 1.7527× (−0.37%), against 1.6961× for the naive figure.
+- **Agreement:** all 63 timed pairs that include a SAASKI build are `CPU A/B consistent`, and every observable agrees.
+
+**Stage v0.10a (3–8 Dec 2026, #82).** The checks and the selection among six fixed builds (a0, a1), the series of ten cases (a2), the two converged cases (a3), the MacBook check on `b12` (a5), the report (a4), and the two follow-up tests (a6, a7). `scripts/relink-vasp.sh --direct-openblas` links VASP against OpenBLAS with no `libvmb.a`, for the fixed builds.
+
+**Stage v0.10b (4–5 Dec 2026, #83).** The sizing step chose `gan16-k445`; then A's fixed work and converged runs, the prediction, and T's converged runs.
+
+**Deferred to v0.11 (#86).** The DGEMV route on the M3 Max and on `vasp_std`, and `ac-armpl` against T on converged `b12`.
+
+**Data.** `docs/data/outputs/v0.10` holds the `OUTCAR` and `OSZICAR` of all 174 runs, 167 on the Mac mini and 7 on the MacBook, and `docs/data` their extracts (`v0.10-runs.tsv`, `v0.10-summary.tsv`, `v0.10-observables.tsv`).
+
+**Version.** The library declares 0.10.0. Its code is v0.9.0's; only the relink script gained an option. v0.10's measured builds are v0.9's T (libvmb at `2f0136d`), T_d from the same commit with one build default changed, and the fixed builds, which carry no libvmb.
+
 ## 0.9.0 (2026-12-03)
 
 CPU-only. v0.9 repeats v0.8's measurements on a second, dedicated host, a Mac mini with an M5 Pro (#12), with every routing choice made on the M3 Max. It then tests whether making those choices again on the new host gains more (#38). The plans, fixed before the runs, the results and the summary (§4) are in [docs/RESULTS-v0.9.md](docs/RESULTS-v0.9.md). v0.9 ran in three stages, v0.9a to v0.9c, each with its own PR; only v0.9.0 is tagged.
