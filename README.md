@@ -11,13 +11,19 @@ SAASKI (Source-Unmodified Acceleration on Apple Silicon via Kernel-Library Inter
 
 ## Status
 
-**Current release: v0.9.0** (CPU only). On a series of materials (TiO2 at 12, 48 and 108 atoms, the 108-atom cell at the Γ point with and without an oxygen vacancy, and Co3O4), **converged HSE06 runs reach their solution 1.23× to 2.58× faster** than the OpenBLAS starting point on a MacBook Pro (M3 Max), for 1.20–1.94× less energy, and **1.22× to 2.50× faster on a Mac mini (M5 Pro)**, for 1.24–2.34× less (n = 3 each, the same SCF steps and results). HSE06 fixed work is 1.22–2.82× faster on the M3 Max and 1.19–2.78× on the M5 Pro, and the PBE single point 1.02–1.39× and 1.05–1.56×, with every pair `CPU A/B consistent`. Every routing choice was made on the M3 Max: making them again on the M5 Pro gains nothing, so the built-in rules serve both. Summaries: [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md) §3 and [docs/RESULTS-v0.9.md](docs/RESULTS-v0.9.md) §4.
+**Current release: v0.10.0** (CPU only). On a series of materials (TiO2 at 12, 48 and 108 atoms, the 108-atom cell at the Γ point with and without an oxygen vacancy, and Co3O4), **converged HSE06 runs reach their solution 1.23× to 2.58× faster** than the OpenBLAS starting point on a MacBook Pro (M3 Max), for 1.20–1.94× less energy, and **1.22× to 2.50× faster on a Mac mini (M5 Pro)**, for 1.24–2.34× less (n = 3 each, the same SCF steps and results). HSE06 fixed work is 1.22–2.82× faster on the M3 Max and 1.19–2.78× on the M5 Pro, and the PBE single point 1.02–1.39× and 1.05–1.56×, with every pair `CPU A/B consistent`. Every routing choice was made on the M3 Max: making them again on the M5 Pro gains nothing, so the built-in rules serve both. Summaries: [docs/RESULTS-v0.8.md](docs/RESULTS-v0.8.md) §3 and [docs/RESULTS-v0.9.md](docs/RESULTS-v0.9.md) §4.
 
-**Next: v0.10** (#82, #83): SAASKI against the best fixed-library build, and a converged speedup predicted before its runs.
+v0.10 put two tests to that configuration on the M5 Pro ([docs/RESULTS-v0.10.md](docs/RESULTS-v0.10.md) §7):
+- **Against the best fixed-library build,** VASP linked directly against Accelerate and a NEON FFTW with no SAASKI, **SAASKI's own gain on converged HSE06 is 1.46× on 12-atom TiO2 and 1.025× on the vacancy cell.** On HSE06 fixed work it is 1.01–1.42×, and 1.28× on 12-atom TiO2 against the fastest fixed build there.
+- **The fixed build is faster on three PBE cases,** by up to 1.32×. Two of them are traced to the default DGEMV route on `vasp_gam`; the defaults are unchanged.
+- **A converged HSE06 speedup on a held-out material, GaN, was predicted before its runs:** 1.759× predicted, 1.753× observed.
+
+**Next: v0.11** (#45, #86): `vasp_ncl`, and three runs deferred from v0.10.
 
 | Release | Focus | Main result | Results |
 | --- | --- | --- | --- |
-| **v0.9.0** | A second host, the M5 Pro Mac mini; per-machine calibration tested | Converged HSE06 **1.22–2.50×** vs OpenBLAS with the M3 Max's choices; the Mac mini's own choices gain nothing | [v0.9](docs/RESULTS-v0.9.md) |
+| **v0.10.0** | SAASKI against the best fixed-library build; a held-out prediction | Converged HSE06 **1.025–1.46×** over the fixed build; a GaN speedup predicted within 0.4% | [v0.10](docs/RESULTS-v0.10.md) |
+| v0.9.0 | A second host, the M5 Pro Mac mini; per-machine calibration tested | Converged HSE06 1.22–2.50× vs OpenBLAS with the M3 Max's choices; the Mac mini's own choices gain nothing | [v0.9](docs/RESULTS-v0.9.md) |
 | v0.8.0 | The configuration on a series of materials, in seven stages | Converged HSE06 1.23–2.58× vs OpenBLAS; fixed work 1.22–2.82×; PBE 1.02–1.39× | [v0.8](docs/RESULTS-v0.8.md) |
 | v0.7.0 | ArmPL FFT; ZGEMM routed by shape | HSE06 fixed work ≈2.7× vs OpenBLAS; PBE 1.40× | [v0.7](docs/RESULTS-v0.7.md) |
 | v0.6.0 | CPU routes on by default; NEON FFTW | HSE06 fixed work ≈2.2×; PBE ≈1.3× | [v0.6](docs/RESULTS-v0.6.md) |
@@ -42,7 +48,7 @@ Each release's changes are in [CHANGELOG.md](CHANGELOG.md), and each results doc
 - **Interposition.** `libvmb.a` defines `zgemm_`, `dgemv_`, `dgemm_` and the FFTW entry points VASP uses (LP64 integers, gfortran hidden string lengths). Linked ahead of OpenBLAS and FFTW, it receives every such call made by VASP's own objects. Calls made inside ScaLAPACK or OpenBLAS stay inside those libraries.
 - **The CPU routes, on by default.** DGEMM goes to Accelerate. DGEMV goes to Accelerate when it is strided or its matrix is at most 1 MiB, and to OpenBLAS otherwise. ZGEMM calls with n ≥ 24, m ≥ 32 and k ≥ 56 go to Accelerate and the rest to OpenBLAS. Repeated `FFTW_ESTIMATE` plans are cached, and ArmPL's FFT can be linked behind a `libfftw3` shim. Results may differ from OpenBLAS's in the last bits.
 - **Two opt-in additions,** on in the measured configuration: an FFT library chosen per transform kind and grid (`VMB_FFT_SELECT`), and a fast path for tiny DGEMV calls (`VMB_DGEMV_TINY`).
-- **A routing table (v0.9), off by default.** A `vmb.routing_table.v1` file (`VMB_ROUTING_TABLE`) replaces the four BLAS routing decisions above, and `scripts/vmb_calibrate.py` writes one from a host's own replays. The built-in rules, set on the M3 Max, did as well on the M5 Pro as a table made there (#38), so none is needed on these hosts.
+- **A routing table (v0.9), off by default.** A `vmb.routing_table.v1` file (`VMB_ROUTING_TABLE`) replaces the four BLAS routing decisions above, and `scripts/vmb_calibrate.py` writes one from a host's own replays. The built-in rules, set on the M3 Max, did as well on the M5 Pro as a table made there (#38). v0.10 then found one DGEMV route that neither uses, `all`, 1.34× faster on two `vasp_gam` PBE cases on the M5 Pro ([docs/RESULTS-v0.10.md](docs/RESULTS-v0.10.md) §7.4); the defaults are unchanged.
 - **The GPU path.** `VMB_MODE` selects `off` (default), `auto` or `force`. `auto` uses the GPU only inside a measured region, empty by default, so it serves every call on the CPU; `force` sends every eligible call to the GPU, for validation. An eligible call is computed by `src/zgemm_df64.metal` in float-float arithmetic (about 48-bit significands; Apple GPUs have no FP64), compiled at run time in IEEE-safe math mode. Outside the exponent-range envelope, a call is a counted `range` fallback. Any other declined call, and any GPU failure, goes to the original OpenBLAS `zgemm_`, resolved from the loaded OpenBLAS image itself: Metal pulls in Accelerate, so plain `RTLD_NEXT` would pick the wrong BLAS. C is written only after the whole GPU result has been validated.
 - **Evidence.** Each rank's report declares its routes, libraries and call counts, and `scripts/vmb_evidence.py` checks them across ranks. The contract is [docs/CONTRACT-v0.3.md](docs/CONTRACT-v0.3.md).
 
@@ -56,7 +62,7 @@ make -j1 test                   # numerical, Fortran ABI, per-rank report, censu
 python3 -B tests/test_compare_runs.py
 ```
 
-`make test` passes on v0.9.0. `make test-armpl ARMPL=PATH ARMPL_PREFIX=DIR` checks the ArmPL shim.
+`make test` passes on v0.10.0. `make test-armpl ARMPL=PATH ARMPL_PREFIX=DIR` checks the ArmPL shim.
 
 ## Use with a private VASP build
 
@@ -110,6 +116,7 @@ Findings from v0.6 and v0.7 for anyone building VASP on Apple Silicon with Homeb
   - Open MPI's `mpifort` links with `-flat_namespace`, and Homebrew's ScaLAPACK loads OpenBLAS. With `-framework Accelerate` in the usual place, VASP silently runs OpenBLAS. Pass `-Wl,-framework,Accelerate` ahead of the objects so Accelerate loads first, and check a running rank with `sample`.
   - `scripts/relink-vasp.sh --direct-accelerate OBJECT_DIR NEW_DIR` does both and records the load order.
   - **The interposer route is faster.** A direct link is equivalent to it on HSE06 and 9% slower on PBE. It moves ZGEMM to Accelerate, which is 1.3–1.5× slower than OpenBLAS on TiO2's thin band blocks. It also cannot carry the plan cache.
+  - **Measured again in v0.10, on the M5 Pro, against the full configuration:** a direct link against Accelerate and the NEON FFTW is 1.01–1.42× slower than the interposer on HSE06 fixed work and 1.025–1.46× slower on converged HSE06. It is faster on three PBE cases: by 1.32× on two `vasp_gam` cases, where the interposer's default sends large unit-stride DGEMV to OpenBLAS, and by 1.8% on one `vasp_std` case ([docs/RESULTS-v0.10.md](docs/RESULTS-v0.10.md) §7.2).
 - **Homebrew's FFTW has no SIMD on Apple Silicon.** Its formula enables SIMD only on Intel. FFTW 3.3.11 configured with `--enable-neon` (otherwise as Homebrew) makes TiO2 HSE06 1.11× faster end to end and the PBE single point 1.15× faster, with results unchanged. Build it into a private prefix and relink with `scripts/relink-vasp.sh --fftw-prefix PREFIX`.
 - **Arm Performance Libraries' FFT is faster still (v0.7).** In VASP it is 1.24× faster than the NEON FFTW on HSE06 fixed work and 1.11× on PBE, with results `CPU A/B consistent`.
   - ArmPL (a separate download under Arm's licence) exports the FFTW interface, including the legacy Fortran `dfftw_*` symbols. It also exports BLAS and LAPACK, which must not bind in VASP.
@@ -132,7 +139,8 @@ Out-of-envelope operands, non-finite input, quick returns, invalid lda, calls be
 
 ## Limitations
 
-- One GPU operation (ZGEMM), with no measured VASP win. The CPU-side routes have been measured on two hosts, an M3 Max (v0.8) and an M5 Pro (v0.9), on TiO2 and Co3O4.
+- One GPU operation (ZGEMM), with no measured VASP win. The CPU-side routes have been measured on two hosts, an M3 Max (v0.8) and an M5 Pro (v0.9), on TiO2 and Co3O4, and on GaN on the M5 Pro (v0.10).
+- **The default DGEMV route on `vasp_gam` (v0.10).** On the M5 Pro, the route `all` (`VMB_DGEMV_ROUTE`) is 1.34× faster than the default on two 108-atom PBE cases, and 1.01× on their HSE06 fixed work. It was tested after the fact, on those cases only, and not on `vasp_std` or the M3 Max, where the default was set. The default is unchanged (#86).
 - The per-rank route supports Open MPI launches. Under a bare `prterun`, which sets no world size, `VMB_EXPECT_WORLD_SIZE` gives it. Other launchers are not yet scoped. The literal `VMB_REPORT` and `VMB_TELEMETRY` paths remain single-process only. A rank that dies on a signal leaves a crash record with the ZGEMM call it was in (docs/CONTRACT-v0.3.md).
 - **Accelerate's ZGEMM under memory pressure (#41).**
   - **The crash:** one 16-rank run of a 320-atom slab, at about 3.4 GB per rank on a 64 GB Mac mini, died with SIGSEGV inside Accelerate's ZGEMM, on the shape route. The fault was a store into the buffer Accelerate allocates on each call, which libmalloc had handed back partly unmapped. It is attributed to libmalloc's reuse of freed large blocks under memory pressure, not to an operand or the route's shapes.

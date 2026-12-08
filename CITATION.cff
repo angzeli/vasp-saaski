@@ -7,9 +7,9 @@ authors:
     given-names: Angze
     affiliation: Imperial College London
     orcid: "https://orcid.org/0009-0007-9274-1613"
-version: 0.9.0
+version: 0.10.0
 doi: "10.5281/zenodo.24648969"
-date-released: 2026-12-03
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/angzeli/vasp-saaski"
 abstract: >-
@@ -17,7 +17,9 @@ abstract: >-
   and FFTW calls to a library chosen per call by fixed rules, without changing
   VASP. On a MacBook Pro (M3 Max), converged HSE06 calculations reach their
   solution 1.23x to 2.58x faster than an OpenBLAS and FFTW starting point, and
-  1.22x to 2.50x faster on a Mac mini (M5 Pro) with the same rules. The
+  1.22x to 2.50x faster on a Mac mini (M5 Pro) with the same rules. Against the
+  best fixed-library build without it, its own gain there is 1.025x to 1.46x,
+  and a converged speedup on a held-out material was predicted within 0.4%. The
   repository also holds the results documents, the extracted data and the output
   files of every run behind them. Not affiliated with or endorsed by the VASP
   Software GmbH; it contains no VASP source code or PAW/POTCAR datasets.
