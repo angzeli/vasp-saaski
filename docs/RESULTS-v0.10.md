@@ -326,6 +326,8 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
 
 - **Agreement:** every pair is `CPU A/B consistent` (`compare_runs.py --fixed-work`, with F's run declared as having no backend, as the chain's own check does), and all six observables agree. The largest energy difference is 1.7e-9 eV/atom; the forces are identical.
 - **T served as in v0.8:** no requests to the selected FFT library, and 2,426,941,440 small-DGEMV calls in each run, v0.8's count for `b12` HSE06.
+- **The host snapshots** (added 8 Dec 2026, with the data) flag a process other than VASP at 30% of a core or more around the check run and timed runs 1–4, and none around runs 5 and 6: one open app at 30–108% of a core each time and, between the check run and run 1, also Photos' analysis (`mediaanalysisd`, at 105–109%) and other processes. Every run is kept.
+- **The data:** the rows of host `MacBook Pro`, stage a5, in `docs/data/v0.10-runs.tsv`, `-summary.tsv` and `-observables.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.10`.
 - **Against v0.8e,** combined across stages as §1's a4 sets out:
   - T's mean is 1.5% above v0.8e's (1,859.5 s);
   - A→S on `b12` HSE06 was 2.82× in v0.8e, so **A→F = 2.82 ÷ 1.48 = 1.91×**;

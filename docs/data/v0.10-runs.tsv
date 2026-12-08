@@ -16,6 +16,10 @@
 # pair against the second; both runs of a pair carry its result. a0: the chain's comparison
 # with v0.9b's archived A run. Pairs of two builds without a backend (a1) aren't compared by
 # compare_runs: dtoten is |dTOTEN|/N from the two OUTCARs.
+# Appended: MacBook Pro, a5 (4 Dec 2026), from its ~/vasp-runs/v0.10 by the same tool:
+# Xm-ac-neon-b12-pbe (the untimed check, compared by the chain with v0.8e's archived A run)
+# and Fm-b12-hse-<i>-<F|T> (F against T, F T T F F T; T is the manifest v08d1). Its rows
+# follow the Mac mini's; the host column separates them.
 host	stage	group	label	case	binary	condition	manifest	position	loop_plus_s	elapsed_s	loop_s	scf_steps	converged	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	tiny_calls_all_ranks	dgemv_route	zgemm_routed_all_ranks	pair_partner	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
 Mac mini	a0	X-ob-brew-b12-pbe	X-ob-brew-b12-pbe	b12-k664-pbe-sp	std	ob-brew	v10-ob-brew		26.0528	26.888	24.6582	16	yes	-107.30667679	1.50	3.80										v0.9b A (archived)	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
 Mac mini	a0	X-ob-brew-g331g-pbe	X-ob-brew-g331g-pbe	g331-pbe-sp	gam	ob-brew	v10g-ob-brew		334.3711	338.405	313.0067	20	yes	-966.00198171	3.80	9.01	runningboardd 53.5%; PerfPowerServices 44.4%									v0.9b A (archived)	CPU A/B consistent		0.000e+00	0.000e+00	1.000e-05
@@ -184,3 +188,10 @@ Mac mini	a7	Fd-v331-hse	Fd-v331-hse-3-T	v331-hse-fw	gam	T	v09g-t	3	554.4575	559.
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-4-D	v331-hse-fw	gam	D	v10g-td	4	548.5973	552.904	348.6486	2	no	-1179.02856515	8.75	8.54			670a6eea9354	2243782	0	kernel	401718660	all/accelerate	0	Fd-v331-hse-3-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-5-D	v331-hse-fw	gam	D	v10g-td	5	547.6452	551.781	350.4993	2	no	-1179.02856516	8.54	8.73			670a6eea9354	2243782	0	kernel	401718660	all/accelerate	0	Fd-v331-hse-6-T	CPU A/B consistent		9.346e-11	0.000e+00	nan
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-6-T	v331-hse-fw	gam	T	v09g-t	6	555.7588	560.539	357.1798	2	no	-1179.02856515	8.73	9.21			670a6eea9354	2243782	0	kernel	401718660	stride+small/accelerate	0	Fd-v331-hse-5-D	CPU A/B consistent		9.346e-11	0.000e+00	nan
+MacBook Pro	a5	Xm-ac-neon-b12-pbe	Xm-ac-neon-b12-pbe	b12-k664-pbe-sp	std	ac-neon	v10-ac-neon		25.5716	26.305	24.0362	16	yes	-107.30667679	17.27	13.76	Passwords 58.5%; com.apple.WebKit.WebContent 40.4%	mediaanalysisd 104.7%; Passwords 51.2%; imagent 37.2%; IMDPersistenceAgent 32.2%								v0.8e A (archived)	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-1-F	b12-k664-hse-fw	std	F	v10-ac-neon	1	2788.6683	2790.609	1796.2319	2	no	-132.25896793	13.76	13.15	mediaanalysisd 108.7%; sysmond 36.1%; imagent 35.8%; IMDPersistenceAgent 35.0%; Passwords 30.1%	Passwords 36.7%								Fm-b12-hse-2-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-2-T	b12-k664-hse-fw	std	T	v08d1	2	1895.0772	1897.210	1180.2708	2	no	-132.25896793	13.15	11.82	Passwords 32.9%		670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Fm-b12-hse-1-F	CPU A/B consistent		0.000e+00	0.000e+00	nan
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-3-T	b12-k664-hse-fw	std	T	v08d1	3	1889.2274	1891.255	1174.6577	2	no	-132.25896793	11.82	12.67	Passwords 57.0%	Passwords 70.5%	670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Fm-b12-hse-4-F	CPU A/B consistent		1.667e-09	0.000e+00	nan
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-4-F	b12-k664-hse-fw	std	F	v10-ac-neon	4	2778.7771	2780.687	1789.7766	2	no	-132.25896795	12.67	9.24	Passwords 107.6%									Fm-b12-hse-3-T	CPU A/B consistent		1.667e-09	0.000e+00	nan
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-5-F	b12-k664-hse-fw	std	F	v10-ac-neon	5	2810.9241	2812.904	1812.5259	2	no	-132.25896794	9.24	9.69										Fm-b12-hse-6-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-6-T	b12-k664-hse-fw	std	T	v08d1	6	1879.1125	1881.252	1169.2905	2	no	-132.25896794	9.69	9.72			670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Fm-b12-hse-5-F	CPU A/B consistent		0.000e+00	0.000e+00	nan

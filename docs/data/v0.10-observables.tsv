@@ -1,6 +1,7 @@
 # v0.10 observables: scripts/compare_observables.py, first run against second within each
 # pair. Largest absolute differences over the gaps (eV), band edges (eV), site moments (muB,
 # n_sites compared) and the total moment (muB); tolerances 1 meV and 0.001 muB.
+# Appended: MacBook Pro, a5 (Fm-b12-hse), after the Mac mini's rows.
 host	stage	group	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	dtotal_muB	verdict
 Mac mini	a1	Ft-g331s	Ft-g331s-1-ac-armpl	Ft-g331s-2-ac-neon	108	0.0	0.0	0.0	0.0	agree
 Mac mini	a1	Ft-g331s	Ft-g331s-4-ac-armpl	Ft-g331s-3-ac-neon	108	0.0	0.0	0.0	0.0	agree
@@ -66,3 +67,6 @@ Mac mini	a7	Fd-v331-pbe	Fd-v331-pbe-5-D	Fd-v331-pbe-6-T	107	0.0	0.0	0.0	0.0	agre
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-1-D	Fd-v331-hse-2-T	107	0.0	0.0	0.0	0.0	agree
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-4-D	Fd-v331-hse-3-T	107	0.0	0.0	0.0	0.0	agree
 Mac mini	a7	Fd-v331-hse	Fd-v331-hse-5-D	Fd-v331-hse-6-T	107	0.0	0.0	0.0	0.0	agree
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-1-F	Fm-b12-hse-2-T	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-4-F	Fm-b12-hse-3-T	0	0.0	0.0	0.0	0.0	agree
+MacBook Pro	a5	Fm-b12-hse	Fm-b12-hse-5-F	Fm-b12-hse-6-T	0	0.0	0.0	0.0	0.0	agree
