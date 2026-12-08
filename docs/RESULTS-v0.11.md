@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`, and three runs carried over from v0.10a
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The builds are made and checked (no VASP run). The structures of F1 and W1 are fixed (below). Their other inputs are not: the user fixes them before the preflight, and they are recorded here before it starts.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The builds are made and checked (no VASP run). The inputs of F1 and W1 were fixed by the user on 8 Dec 2026, before the preflight (below); each system's mesh is chosen after it.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks. Three runs deferred from v0.10a (#86's note of 8 Dec 2026) are also v0.11's; they are outside the gate.
 
@@ -58,7 +58,13 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 - **The structures (the user, 8 Dec 2026)** are read from two CIF files of the Crystallography Open Database and are not relaxed, as the series' other cells:
   - **F1, bcc Fe:** COD 9006587, from Zhang and Guyot, *Phys. Chem. Minerals* 26, 206–211 (1999), doi:10.1007/s002690050178: the sample at 0 GPa and 298 K, a = 2.8654 Å. One atom, in the primitive cell.
   - **W1, monolayer 1H-WSe₂:** cut from bulk 2H-WSe₂, COD 9012193, from Schutte, de Boer and Jellinek, *J. Solid State Chem.* 70, 207–209 (1987), doi:10.1016/0022-4596(87)90057-0: a = 3.282 Å, c = 12.96 Å, Se at z = 0.6211. The layer keeps the bulk's in-plane positions and its Se heights (Se–Se 3.341 Å, W–Se 2.526 Å).
-- **Still to be fixed by the user before the preflight,** and recorded here then: W1's cell height (the vacuum), the potentials, the families of Γ-centred meshes for the k-point convergence (W1's must contain K), `MAGMOM` and `SAXIS`, and the k-points whose eigenvalues are compared.
+- **The other inputs (the user, 8 Dec 2026, before the preflight):**
+  - **W1's cell height** is 20 Å, which leaves 16.66 Å of vacuum.
+  - **Potentials:** PAW_PBE `Fe_pv` (02Aug2007), `W_sv` (04Sep2015) and `Se` (06Sep2000).
+  - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1; 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight.
+  - **Moments:** `SAXIS = 0 0 1`. F1 starts from 2.5 μB along it; W1 starts non-magnetic.
+  - **The k-point whose eigenvalues are compared:** Γ for F1, and K for W1, with the valence-band splitting there.
+  - **Left at VASP's defaults:** `ISYM`, `GGA_COMPAT` and `NBANDS`. The smearing is the series' (Gaussian, 0.05 eV) for both systems.
 - **What every case has:** v0.8's common settings and its `pbe-sp` role (RESULTS-v0.8 §1), `LSORBIT`, and `LORBIT = 11`, which the site-moment check needs. Each run is a single point from scratch, run to convergence.
 - **A, B and C read the same case directory,** so every setting is identical across them.
 - **Layout:** the series' 8 ranks, NCORE 1 and KPAR 1 (2 ranks for the fixture, as the port ran it).
