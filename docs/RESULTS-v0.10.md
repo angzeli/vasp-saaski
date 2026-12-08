@@ -1,6 +1,6 @@
 # v0.10 results: a strong baseline and a prospective prediction
 
-**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work. a2 ran on 5–6 Dec 2026 and a3 on 6–8 Dec 2026, which ends v0.10a's runs (§5): T is 1.42× faster than F on `b12` HSE06 fixed work and 1.46× converged, 1.01–1.16× on the other HSE06 cases, and F is faster on three PBE cases. a4's report ends §5. v0.10b's runs ended on 5 Dec 2026 (§6): S's converged runs gave 1.753× against the 1.759× posted on #83 before them (−0.37%), so #81's model passed its prospective test.** Tracking: #82 (v0.10a), #83 (v0.10b).
+**Status: v0.10a's plan and setup (§1) were written on 3 Dec 2026, before any of its runs. a0 and a1 are done (§2): all six candidates passed the checks, and the selection chose `ac-neon` (Accelerate with the NEON FFTW) for both executables. v0.10b's plan (#83) was written into §1 on 4 Dec 2026, before any of its runs, and its sizing step chose `gan16-k445` the same day (§3). a5, the MacBook check, ran on 4 Dec 2026 (§4): T is 1.48× faster than F_std on `b12` HSE06 fixed work. a2 ran on 5–6 Dec 2026 and a3 on 6–8 Dec 2026, which ends v0.10a's runs (§5): T is 1.42× faster than F on `b12` HSE06 fixed work and 1.46× converged, 1.01–1.16× on the other HSE06 cases, and F is faster on three PBE cases. a4's report is in §5. a6 and a7, two follow-up tests, ran on 8 Dec 2026 (§5): T is 1.28× faster than `ac-armpl`, the fastest fixed build on `b12`, on HSE06 fixed work, and T with every DGEMV on Accelerate is 1.34× faster on the two `vasp_gam` PBE cases where F led. v0.10b's runs ended on 5 Dec 2026 (§6): S's converged runs gave 1.753× against the 1.759× posted on #83 before them (−0.37%), so #81's model passed its prospective test.** Tracking: #82 (v0.10a), #83 (v0.10b).
 
 Every comparison up to v0.9 is against A, the v0.5 OpenBLAS start: what a user gains by installing SAASKI over the package defaults. v0.10a asks how much of that gain needs SAASKI itself (per-call routing, plan reuse, the small DGEMV kernel), rather than just linking the best fixed libraries. Its comparator is F, VASP linked against the best fixed BLAS/LAPACK and FFT combination tested, with no per-call routing.
 
@@ -331,7 +331,8 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
   - A→S on `b12` HSE06 was 2.82× in v0.8e, so **A→F = 2.82 ÷ 1.48 = 1.91×**;
   - F against v0.8e's A mean (5,247.5 s) directly is 1.88×.
 
-## 5. v0.10a: the series, the converged runs and the report (a2–a4, the Mac mini, 5–8 Dec 2026)
+## 5. v0.10a: the series, the converged runs, the report and two follow-up tests (a2–a4, a6 and a7, the Mac mini, 5–8 Dec 2026)
+The data are the Mac mini's rows of stages a2, a3, a6 and a7 in `docs/data/v0.10-runs.tsv`, `-summary.tsv` and `-observables.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.10`. There, a6's `ac-armpl` runs carry the condition F with the manifest `v10-ac-armpl`, and a7's T_d runs the condition D.
 
 ### a2: the series (5–6 Dec 2026, 21:06–09:16 UTC)
 - **61 timed runs in 12.2 h** (43,777 s), after v0.10b's runs. Every run completed the first time, so there were no reruns.
@@ -360,12 +361,13 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
   - the selected FFT library served requests on `c14`, `g331g` and `v331`, and none on `b12` and `g331s`, with no fallbacks;
   - the small-DGEMV fast path served calls on every HSE06 run;
   - on `vasp_gam`, the plan cache served real-to-complex plans.
+- **The host snapshots** (added 8 Dec 2026, with the data) flag a process other than VASP at 30% of a core or more at the opening of 43 of the 61 runs: mostly Photos' analysis (`mediaanalysisd`, 32 times, at 31–116% of a core) and Spotlight's indexer (`mds_stores`, 17 times, at 34–112%). A snapshot is one moment, not the run. Every run is kept.
 - **SAASKI adds most over F on `b12` and `c14`:** 1.42× and 1.16× on HSE06, a third and a fifth of the gain over A, and 1.27× and 1.13× on PBE. On `g331s`, `g331g` and `v331` HSE06 it adds 1.01–1.06×, about a tenth of the gain or less; F alone gives most of it there.
-- **`ac-armpl` beside F on `b12`** (§2): its selection run on `b12` HSE06 took 2,172.5 s (a1, one run), against F's 2,395.8 s here. T's mean is 1.29× faster than that run, across sessions, against 1.42× over F. So F isn't the fastest fixed build tested on `b12`, and against `ac-armpl`'s run SAASKI's share would be a quarter (25%), not a third. `ac-armpl` has no timed PBE or converged run on `b12`.
+- **`ac-armpl` beside F on `b12`** (§2): its selection run on `b12` HSE06 took 2,172.5 s (a1, one run), against F's 2,395.8 s here. T's mean is 1.29× faster than that run, across sessions, against 1.42× over F. So F isn't the fastest fixed build tested on `b12`, and against `ac-armpl`'s run SAASKI's share would be a quarter (25%), not a third. `ac-armpl` has no timed PBE or converged run on `b12`. (a6, below, then timed it in pairs on PBE and HSE06 fixed work.)
 - **F is faster than T on three PBE cases** (reported as they are, §1):
   - `g331g` and `v331` (`vasp_gam`): by 1.32× and 1.31×;
   - `g331s`: by 1.8%.
-- **Why F is faster there wasn't investigated.** What the runs show:
+- **Why F is faster there wasn't investigated.** (a7, below, then tested T's DGEMV route on `vasp_gam`.) What the runs show:
   - **The FFT library isn't the difference on `vasp_gam`.** T's reports show its selected library, the NEON FFTW that F links, serving every FFT plan on `g331g` and `v331`, and ArmPL none.
   - **The BLAS library separates the fixed builds on `g331g` PBE.** a0's check runs (one per candidate, untimed and sampled) took 235–248 s on the three Accelerate builds and 322–342 s on the three OpenBLAS ones. F's own took 235.2 s, against its 220.8 s here, and T's 291.5 s lies between the two groups.
   - **T keeps part of its BLAS on OpenBLAS there:** every DGEMV call (unit stride on tables above 1 MiB, v0.8a's rule: 27.2 million a run on `g331g` PBE) and the routines it doesn't route. F sends them all to Accelerate. In `ob-neon`'s sample, `dgemv_` took 2,016 of the main thread's 3,730 samples.
@@ -386,7 +388,7 @@ Untimed runs only. **The rule chose `gan16-k445`,** the 2×2×1 cell at 4×4×5.
 - **F's times on `C-b12k884` spread by 6%,** T's by 1.1%:
   - F's mean SCF step fell from run to run: 2,139 s (run 1), 2,036 s (run 4) and 2,007 s (run 5). T's stayed within 1.2% (1,401–1,417 s).
   - Within each run the steps varied by 1.4% at most, so the change came between runs, not from a burst within one.
-  - The host snapshots before and after each run show nothing that explains it, and the cause wasn't investigated. F's largest spread in a2 was also on `b12` HSE06 (an SD of 1.8%, against T's 0.2%).
+  - The host snapshots don't separate run 1 from the others, and the cause wasn't investigated. They flag a background process at 55–221% of a core at the opening of runs 1, 2, 5 and 6: Spotlight's indexer (`mds_stores`) on runs 1, 2 and 5, with the highest figure on run 5, F's fastest. A snapshot is one moment of a run of five to eight hours. F's largest spread in a2 was also on `b12` HSE06 (an SD of 1.8%, against T's 0.2%).
   - All three runs are kept, with no reason found to exclude one. The two later pairs (1.445× and 1.409×) bracket a2's fixed-work figure for `b12` HSE06 (1.423×, at 6×6×4).
 
 ### a4: the report (8 Dec 2026)
@@ -402,6 +404,57 @@ v0.10a's runs are done: a2's ten cases, a3's two converged cases and a5's MacBoo
   - `b12` at 8×8×4: 2.50× = 1.72× from F's libraries × 1.46× from SAASKI;
   - `v331`: 1.22× = 1.19× × 1.025×.
 - **Converged against fixed work:** F→S on the converged runs is close to the same system's fixed work, 1.025× against 1.015× on `v331` and 1.456× against 1.423× on `b12` (fixed work at 6×6×4), inside the converged pairs' spread. A against T gains less on `b12` converged than on fixed work (2.50× against 2.78×, v0.9b). By the combined figures the drop is in A→F (1.72× against 1.95×), and F→S doesn't fall.
+
+### a6: `ac-armpl` against T on `b12` (8 Dec 2026, 13:33–16:48 UTC)
+- **12 timed runs in 3.2 h** (11,687 s). Every run completed the first time.
+- **`ac-armpl` against T,** `LOOP+` in seconds, mean ± SD of three runs per build, with a2's columns and a2's F→S beside them:
+
+  | Functional | `ac-armpl` | T | `ac-armpl`→S | Pairs | A→S (v0.9b) | A→`ac-armpl` | SAASKI's share | F→S in a2 | T against v0.9b |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | PBE | 20.03 ± 0.11 | 16.40 ± 0.20 | **1.221×** | 1.226, 1.229, 1.208 | 1.56× | 1.28× | 45% | 1.267× | +0.0% |
+  | HSE06 | 2,156.1 ± 7.3 | 1,689.7 ± 1.6 | **1.276×** | 1.272, 1.282, 1.274 | 2.78× | 2.18× | 24% | 1.423× | +3.3% |
+
+- **Agreement:** all six pairs are `CPU A/B consistent` (as in a2, with `ac-armpl`'s run declared as having no backend), and every observable agrees. The forces are identical, and the energies differ by at most 8.3e-10 eV/atom.
+- **T's checks passed on every run,** as in a2: its declaration, no requests to the selected FFT library, and 2,426,941,440 small-DGEMV calls in each HSE06 run.
+- **The host snapshots** flag Photos' analysis (`mediaanalysisd`, at 75–99% of a core) at the opening of three runs: PBE runs 2 and 3 (T) and HSE06 run 4 (`ac-armpl`). Every run is kept.
+- **`ac-armpl` is the fastest fixed build tested on `b12`.** `ac-neon` took 4% longer on PBE and 11% longer on HSE06 in a2 (20.89 and 2,395.8 s), across sessions. T's own means moved by −0.5% and +0.3% between a2 and a6.
+- **a1's single run is confirmed.** It took 2,172.5 s (§2), against a mean of 2,156.1 s here, and a2's figure from it, 1.29×, is 1.276× with three pairs.
+- **Against the fastest fixed build, SAASKI's own gain on `b12` is smaller than against F:** 1.28× on HSE06 fixed work, against 1.42×, and 1.22× on PBE, against 1.27×. Its share of the gain over A is a quarter on HSE06 (24%, against 34%) and under half on PBE (45%, against 53%). A→`ac-armpl` is combined across stages, as A→F is.
+- **What a6 doesn't cover:** `ac-armpl` has no converged run and no MacBook run, so a3's and a5's `b12` figures are against `ac-neon` only. F doesn't change (§1).
+
+### a7: T_d against T on `vasp_gam` (8 Dec 2026, 16:48–19:35 UTC)
+- **24 timed runs in 2.8 h** (10,015 s: 4,960 s on `g331g` and 5,055 s on `v331`). Every run completed the first time.
+- **T_d against T,** `LOOP+` in seconds, mean ± SD of three runs per build. T_d is T with every DGEMV on Accelerate (§1):
+  - T→T_d is mean T over mean T_d, with the pair ratios (2/1, 3/4, 6/5) as its spread;
+  - F's times are a2's, so F ÷ T_d is across sessions;
+  - A→T_d = A→S (v0.9b) × T→T_d, combined across stages.
+
+  | System | Functional | T_d | T | T→T_d | Pairs | F in a2 | F ÷ T_d | A→S (v0.9b) | A→T_d | T against a2 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `g331g` | PBE | 218.4 ± 0.9 | 293.5 ± 0.4 | **1.344×** | 1.350, 1.336, 1.345 | 220.8 | 1.011 | 1.14× | 1.53× | +0.7% |
+  | `g331g` | HSE06 | 554.3 ± 2.4 | 561.9 ± 1.1 | **1.014×** | 1.018, 1.012, 1.011 | 568.2 | 1.025 | 1.19× | 1.21× | +0.3% |
+  | `v331` | PBE | 238.9 ± 2.5 | 319.5 ± 0.6 | **1.337×** | 1.324, 1.340, 1.348 | 243.4 | 1.019 | 1.15× | 1.53× | −0.1% |
+  | `v331` | HSE06 | 546.6 ± 2.7 | 554.7 ± 1.0 | **1.015×** | 1.019, 1.011, 1.015 | 562.0 | 1.028 | 1.19× | 1.21× | +0.2% |
+
+- **Agreement:** all 12 pairs are `CPU A/B consistent` (with `--fixed-work` on HSE06; both builds carry the backend), and every observable agrees. The largest differences are 9.3e-11 eV/atom, 1e-6 eV/Å and 1e-5 kB.
+- **The checks passed on every run:**
+  - T_d declared the route `all` and T `stride+small`, each with the rest of T's configuration;
+  - the selected FFT library served the same requests in both builds, with no fallbacks: 148,512 a run on `g331g` PBE and 2,262,088 on HSE06, and 164,601 and 2,243,782 on `v331`;
+  - the small-DGEMV fast path served the same calls in both builds on HSE06 (409,546,368 a run on `g331g` and 401,718,660 on `v331`).
+- **The host snapshots** flag a process other than VASP at 30% of a core or more around 18 of the 24 runs, of both builds: Photos' analysis (`mediaanalysisd`, at 41–103% of a core) and Spotlight's indexer (`mds_stores`, at 41–139%), with `fileproviderd` twice and `contactsd` and Mail once. Every run is kept.
+- **The DGEMV route accounts for F's lead on `vasp_gam` PBE.** With every DGEMV on Accelerate, T is 1.34× faster on both cases. That is F's lead in a2 (1.32× and 1.31×), and T_d is level with F: F ÷ T_d is 1.011 and 1.019, across sessions.
+- **On HSE06 the route matters little:** 1.014× and 1.015×. F ÷ T_d is 1.025 and 1.028 there, across sessions.
+- **What a7 doesn't show:**
+  - **`vasp_std`.** `g331s`, where F leads T by 1.8% on PBE, wasn't run. T's rule was set there in v0.8a, on the M3 Max, where every DGEMV on Accelerate was 1.34–1.41× slower than the rule (RESULTS-v0.8 §2.1). On the Mac mini, F sends every DGEMV to Accelerate and isn't slower than T on `g331s` PBE (a2), so the rule's gain isn't established on this host.
+  - **The M3 Max.** T_d wasn't run there. Its only `vasp_gam` runs with every DGEMV on Accelerate are v0.8a's first night (0.99× and 1.02× against A on PBE), before the plan cache served `vasp_gam` (RESULTS-v0.8 §2.1).
+  - **A new configuration.** T_d was built after a2's results, for the cases it was then run on. T and its defaults are unchanged (§1), and every reported gain stays T's.
+
+### What a6 and a7 change in a4's report (8 Dec 2026)
+a4's report, above, stands as written before a6 and a7. With them:
+- **The fastest fixed build on `b12` is `ac-armpl`, not F.** Against it, SAASKI's own gain is 1.22× on PBE and 1.28× on HSE06 fixed work (45% and 24% of the gain over A), against 1.27× and 1.42× over F (53% and 34%). The converged figure (1.46×) and the MacBook's (1.48×) are against `ac-neon` only.
+- **No fixed build is the fastest on every case.** `ac-armpl` leads on `b12`. On `g331s` HSE06, a1's pairs put `ac-neon` 1.95% ahead of it (§2).
+- **Two of the three PBE cases where F is faster have a measured cause:** T's DGEMV route on `vasp_gam`. The third, `g331s` (1.8%), wasn't tested.
+- **Three runs are deferred to v0.11** (the note of 8 Dec 2026 on #86): T_d against T on the M3 Max, every DGEMV on Accelerate against T on `g331s` on the Mac mini, and `ac-armpl` against T on `b12` converged.
 
 ## 6. v0.10b: the held-out prediction (b1–b5, the Mac mini, 4–5 Dec 2026)
 **#81's model passed its prospective test.** S's converged runs gave **1.753×** against the **1.759×** posted on #83 before them (−0.37%). The naive figure, 1.696×, was 3.34% off.
