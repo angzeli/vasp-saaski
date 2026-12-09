@@ -12,9 +12,12 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 | v0.11d | An SOC size series, and a metal on `vasp_std` | Mac mini | #94 |
 | v0.11e | Hybrids beyond HSE06: PBE0 on `vasp_std`, HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
 | v0.11f | A second held-out converged HSE06 prediction | Mac mini | #96 |
-| v0.11g | The summary, the data export and the v0.11.0 release | — | #97 |
+| v0.11g | What a referee will ask: the strided DGEMV signature, concurrency, T's parts over a direct link, each build's best KPAR, and VASP's fftlib | both (replays); Mac mini (VASP) | #98 |
+| v0.11h | The summary, the data export and the v0.11.0 release | — | #97 |
 
-The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11d–f were added to strengthen the manuscript: SOC at realistic sizes and a metal on `vasp_std`, a second hybrid, and a second prospective test of #81's model. Each stage's detailed plan is written here before its runs.
+The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11d–f were added to strengthen the manuscript: SOC at realistic sizes and a metal on `vasp_std`, a second hybrid, and a second prospective test of #81's model. v0.11g, added the same day, takes the questions the manuscript leaves open: what in the strided DGEMV signature makes OpenBLAS slow, why Accelerate slows when eight processes call it at once, how T's gain over a direct link divides among its parts, whether the comparison holds at each build's best KPAR, and how SAASKI's plan cache compares with VASP's own, fftlib. Each stage's detailed plan is written here before its runs.
+
+**Renamed 9 Dec 2026, by the user:** the summary and release were v0.11g until now, so earlier commit messages and issue comments that say "v0.11g" mean the release, now v0.11h (#97). The new v0.11g is #98.
 
 ## 1. Plan and setup
 
@@ -174,6 +177,22 @@ The MacBook's runs (D1, and #92's repeat on the M3 Max) are not part of either.
   - **The rest is #83's, unchanged:** #81's model, and T unretuned. The 5% separation check is reported, not a stop.
 
 **C is T for every Part 2 run.** Timeouts are 3× each case's sizing or preflight run, at least 600 s; D2's and D3's are v0.10's. The checks are §1's and Phase A's.
+
+### v0.11g: the questions the manuscript leaves open (#98; the plan's outline, 9 Dec 2026, before its runs)
+Four questions a referee will ask, which none of v0.11a–f measures, and a fifth: VASP ships its own FFTW plan cache, fftlib (Wende, Marsman and Steinke, CUG 2016), which no build here has used. #98 holds each part's full plan.
+
+| Part | Question | Hosts | Runs | Decision rule, fixed before the runs |
+| --- | --- | --- | --- | --- |
+| g1 | What in the strided DGEMV signature makes OpenBLAS slow | both | Replay, no VASP. The augmentation DGEMVs (324×9 and 324×25, trans N and T), `incx` and `incy` 1 or 2 and `beta` zero or one, on OpenBLAS, Accelerate and libvmb's kernel, at 1 and 8 processes, in cache | A factor is the cause if changing it alone from `vasp_gam`'s signature gives at least 80% of the log-ratio between the two signatures on OpenBLAS |
+| g2 | Why Accelerate slows when eight processes call it at once | both | Replay, no VASP. v0.9c's calibration classes at 1, 2, 4, 6 and 8 processes, warm and cold | Aggregate throughput "plateaus" or "grows", by thresholds the user fixes before the runs (#98 proposes them) |
+| g3 | How T's gain over `ac-armpl` divides among its parts | Mac mini | `b12` HSE06 fixed work: rungs `ac-armpl`, libvmb with the plan cache and the tiny-DGEMV path off, the same with the cache on, and T. Each adjacent pair A B B A A B | The three steps' product must reproduce a6's 1.276× within 2% (v0.10's drift bound), or the division is reported as not closed |
+| g4 | Whether the comparison holds at each build's best KPAR | Mac mini | `b12` HSE06 fixed work, KPAR 1, 2, 4 and 8 for A, `ac-armpl` and T; then T against each, A B B A A B, at each build's fastest KPAR | None: the KPAR = 1 comparison stays as it is, and best-against-best is reported beside it |
+| g5 | How SAASKI's plan cache compares with VASP's fftlib | MacBook (build), Mac mini (runs) | A bounded feasibility step (build with fftlib, changing only `makefile.include`; show plan reuse; agreement with A); then that build against its twin and against T, on `b12` and `g331g` HSE06 fixed work | Step 1 passes or stops with its reason; the fftlib build is a reference only |
+
+- **g3's R1/R0 is not the interposer alone.** Below the ZGEMM shape rule, and for every BLAS or LAPACK routine libvmb doesn't interpose, the libvmb rungs call OpenBLAS where `ac-armpl` calls Accelerate (§1 of RESULTS-v0.10). That step is reported with those counts.
+- **No replay runs on a host while a timed chain runs there.** g1 and g2 run on the Mac mini after Part 2, or on the MacBook when it is idle. g3–g5 follow Part 2 on the Mac mini.
+- **The rest as everywhere:** none of it is part of #86's gate; T's defaults don't change; pairs are A B B A A B, n = 3, one VASP run at a time, nothing rerun, with every agreement check of §1.
+- **Machine time on the Mac mini after Part 2:** about 1.5–2 days. The estimates and their sources are in #98.
 
 ## 2. The smoke tests and the preflight (8–9 Dec 2026)
 The data are each run's `OUTCAR`, `OSZICAR` and `vasprun.xml`, kept outside the repository. These runs are untimed, and their times are not reported: the MacBook was busy with other work during its runs.
