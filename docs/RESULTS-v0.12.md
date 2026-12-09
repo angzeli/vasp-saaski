@@ -1,6 +1,6 @@
 # v0.12 results: what v0.11 held beyond `vasp_ncl`
 
-**Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (47c801e for the chain's stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. No result is reported yet.**
+**Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. No result is reported yet.**
 
 v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 

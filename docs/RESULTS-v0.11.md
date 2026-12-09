@@ -26,7 +26,7 @@ The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.1
 | v0.11g from a1ef77e on (what a referee will ask) | v0.12d | #98 |
 | v0.11g before a1ef77e, then v0.11h (the summary and release) | v0.11e | #97 |
 
-The labels inside a stage are unchanged: D1–D3, e1 and e2, b1–b5 and g1–g5. The plans that moved were first committed here before their runs, at 47c801e (Part 2) and a1ef77e (the referee questions), and the chain that runs them was started on the Mac mini on 9 Dec 2026.
+The labels inside a stage are unchanged: D1–D3, e1 and e2, b1–b5 and g1–g5. The plans that moved were first committed here before their runs, at 9455517 (D1–D3), 47c801e (Part 2) and a1ef77e (the referee questions), and the chain that runs them was started on the Mac mini on 9 Dec 2026.
 
 ## 1. Plan and setup
 
