@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`, and three runs carried over from v0.10a
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A, the gate, is next, on the Mac mini.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks. Three runs deferred from v0.10a (#86's note of 8 Dec 2026) are also v0.11's; they are outside the gate.
 
@@ -167,3 +167,36 @@ A, B and C on the port's Si SOC fixture, on the MacBook (8 Dec, 22:50 UTC) and t
 ### The choice and the freeze
 - **The user chose 24×24×24 for F1 and 12×12×1 for W1** on 9 Dec 2026, from these tables.
 - `tools/freeze11.zsh` recorded them on the Mac mini at 14:27 UTC, with `cases/INPUTS.sha256` at `7f8d20df…`, the same file on both hosts.
+
+## 3. Phase A, the gate (the Mac mini, 9 Dec 2026)
+The data are each run's `OUTCAR`, `OSZICAR`, `vasprun.xml`, rank reports, sample and `lsof` listing, and the tables `check11-fe1.txt` and `check11-wse2.txt`, kept outside the repository. The runs are untimed.
+
+### The runs
+- **A first attempt (14:28 UTC) stopped after each system's A run,** because of a fault in the tools, not in the runs: the library check read a helper from a MacBook path the mini doesn't have. The helper now sits beside the check. The two A runs completed and passed every check, and were set aside unused: Fe's matched its preflight run within 1.3e-6 eV/atom (45 steps against 46), and W1's matched the MacBook's preflight run exactly.
+- **The restart (14:36–14:52 UTC) ran all six runs.** Each completed and reached `EDIFF`. A shows no backend. B and C give complete per-rank evidence and declare their configurations (§1).
+- **The step stopped after C's library check failed** (below), before writing the agreement tables. They were then written by hand with the same command (`tools/check11.py`).
+
+### Agreement (#45 §6): every check passes, for A–B, A–C and B–C on both systems
+
+| | F1, 24×24×24 | W1, 12×12×1 |
+| --- | --- | --- |
+| SCF steps, A / B / C | 46 / 46 / 47 | 24 / 24 / 24 |
+| Energy, worst pair | 5.7e-7 eV/atom (B–C) | identical to the printed digits |
+| Forces | zero in every run (one atom) | identical |
+| Stress, worst pair | 0.025 kB (B–C) | identical |
+| Moments, per Cartesian component | ≤ 8e-7 μB | 0.0000 μB in every run: non-magnetic |
+| Eigenvalues | at Γ, worst 0.1 meV | at K, identical; the splitting is 0.4599 eV in all three |
+
+- **F1's band-edge rows were checked, not marked `info`:** its 0.5-occupation "gap" is 3.1 meV in every run, so the parser's metal rule (no gap in either run) did not apply. They agree exactly.
+
+### Libraries (#45 §3.2)
+- **A and B pass:** the executable's BLAS calls ran only in OpenBLAS, and its FFTW calls only in Homebrew's FFTW, the only one mapped.
+- **C failed the check as first written, on both systems, and passes the corrected rule.**
+  - The first rule required a frame named `dfftw_*` or `fftw_*` called from the executable, as v0.10's check did for builds without libvmb. In C, libvmb is linked into the executable and calls ArmPL through function pointers, so the frames under VASP's FFT routines are ArmPL's own (`armpl::fft::…::execute`), and no FFTW-named frame was sampled.
+  - **The user decided on 9 Dec 2026, after seeing this, to correct the rule for C:** the executable's FFT work must be sampled in ArmPL or the selected NEON FFTW, whatever the frame's name, and in no other FFT library. The rest of C's rule, and A's and B's, is unchanged. The saved samples were checked again; nothing was rerun.
+  - **Under it:** F1's C sample has 640 samples of FFT work in ArmPL, and W1's 1,586. BLAS ran only in OpenBLAS and Accelerate. ArmPL is mapped, and Homebrew's FFTW isn't.
+- **C's rank reports, over all 8 ranks:**
+  - the FFT library is ArmPL; the plan cache served `dft_3d` plans 27,120,588 times on F1 (16 misses) and 419,296 times on W1 (16 misses);
+  - the selected NEON FFTW served no plans: `vasp_ncl`'s grids are not among the selection's problems, as for `b12` in v0.10;
+  - **Accelerate's ZGEMM route served 248 calls on W1, without a fault** (none on F1), the route #41 is about;
+  - the tiny DGEMV path served 43,350,272 calls on F1 and none on W1.
