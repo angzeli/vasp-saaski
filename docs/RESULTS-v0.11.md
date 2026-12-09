@@ -138,6 +138,43 @@ They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's 
 - **Inputs and restart files:** v0.8's cases (checked against its `INPUTS.sha256`) and its WAVECAR donors.
 - **Not decided:** whether any default changes. T_d was built after a2's results, on the cases it was then tested on. A changed default would need a test fixed in advance on cases it wasn't found on.
 
+### The Mac mini's remaining runs: Part 1 and Part 2 (the user, 9 Dec 2026, before their runs)
+Every remaining Mac mini run of v0.11 goes in two starts.
+- **Part 1** is #92's Phase B profile and #41's guard.
+- **Then the user decides Phase C.**
+- **Part 2** is everything else, in one detached chain (`tools/run11all.zsh`).
+
+The MacBook's runs (D1, and #92's repeat on the M3 Max) are not part of either.
+
+**Part 2's stages, in order.** Each stage is independent: one that stops is recorded, and the next starts.
+
+| Stage | Issue | Runs | Rule within the stage |
+| --- | --- | --- | --- |
+| 1 | #92 | F1, W1: A C C A A C (the gain) and A B B A A B (the interposer's cost), n = 3 each | — |
+| 2 | #93 D2 | T_d-std against T, `g331s`, PBE then HSE06 fixed work, n = 3 each | — |
+| 3 | #94 | Sizing: one stock and one C run per case, untimed; then #41's guard on their shapes; then A C C A A C per kept case | a case whose stock run exceeds 3 h is dropped; a guard fault stops the timed runs |
+| 4 | #95 e1 | PBE0 on `b12`, the series' A against T, fixed work from `W-b12`, n = 3 | — |
+| 5 | #95 e2 | The validity runs, then A C C A A C on `vasp_ncl` | the timed runs need the validity check's PASS |
+| 6 | #96 | NiO: sizing, b1–b3, the prediction posted on #96, b5 | the T converged runs need the post confirmed on #96 within 24 h |
+| 7 | #93 D3 | `ac-armpl` against T, `b12` at 8×8×4, converged, n = 3 | — |
+
+**The cases of stages 3–6,** built by `tools/build_inputs11.py` and `tools/build_inputs11f.py`:
+- **#94, with #45's settings:**
+  - WSe₂ supercells of W1: 2×2×1 (12 atoms, 6×6×1), 3×3×1 (27 atoms, 4×4×1) and 4×4×1 (48 atoms, 3×3×1). Their meshes fold W1's exactly; K folds to K′, Γ and K. The "splitting" checked there is between the two highest occupied bands at that k-point, an agreement check rather than the K splitting itself.
+  - Fe: 16 atoms, 2×2×2 conventional cells, at 9×9×9, PBE+SOC on `vasp_ncl`; and the same cell collinear on `vasp_std`, the series' A against T.
+- **#95:**
+  - **e1:** `b12-k664-hse-fw` with `HFSCREEN = 0`.
+  - **e2:** Co₃O₄ (`c14`, antiferromagnetic) at Γ-centred 2×2×2, HSE06 from scratch (`NELM` 200; the runner refuses noncollinear restarts). It runs on `vasp_ncl` without SOC (`LNONCOLLINEAR`, moments along z, `NBANDS` 128) and on `vasp_std` (`ISPIN` 2, `NBANDS` 64).
+  - **e2's validity limits:** energy 1 meV per atom, each site's moment 0.01 μB, gap 10 meV. If they aren't met, or the `vasp_ncl` run exceeds 5 h, e2 makes no timed run.
+  - **Why the check:** VASP's known issue 116 (open since 6.6.0) concerns `vasp_ncl` hybrids with `LSORBIT`, or with k-point sets not closed under k → −k. e2 uses neither, which is why the check comes first.
+- **#96:** NiO, rock salt from COD 4329325 (Malingowski et al., *Inorg. Chem.* 51, 6096 (2012), doi:10.1021/ic202715c; a = 4.1771 Å), in its antiferromagnetic AFM-II rhombohedral 4-atom cell.
+  - **Starting moments:** Ni ±2 μB.
+  - **Settings:** v0.8's settings and roles, with the `Ni_pv` and `O` potentials.
+  - **Mesh:** Γ-centred 4×4×4 or 6×6×6, chosen by v0.10b's rule (the larger whose projected A converged run is 2–5 h).
+  - **The rest is #83's, unchanged:** #81's model, and T unretuned. The 5% separation check is reported, not a stop.
+
+**C is T for every Part 2 run.** Timeouts are 3× each case's sizing or preflight run, at least 600 s; D2's and D3's are v0.10's. The checks are §1's and Phase A's.
+
 ## 2. The smoke tests and the preflight (8–9 Dec 2026)
 The data are each run's `OUTCAR`, `OSZICAR` and `vasprun.xml`, kept outside the repository. These runs are untimed, and their times are not reported: the MacBook was busy with other work during its runs.
 
@@ -206,3 +243,31 @@ The data are each run's `OUTCAR`, `OSZICAR`, `vasprun.xml`, rank reports, sample
   - the selected NEON FFTW served no plans: `vasp_ncl`'s grids are not among the selection's problems, as for `b12` in v0.10;
   - **Accelerate's ZGEMM route served 248 calls on W1, without a fault** (none on F1), the route #41 is about;
   - the tiny DGEMV path served 43,350,272 calls on F1 and none on W1.
+
+## 4. Phase B: the profile (Part 1, the Mac mini, 9 Dec 2026)
+C-p, T's library with the profiling build default on, ran once on F1 and once on W1, untimed, each sampled for 20 s (`chain11.zsh B-fe1 B-wse2`). The profiling itself cost about 1–2% on `LOOP+` against C's Phase A runs. These are shares of a profile, not timings.
+
+| Share of each rank's time | F1, 24×24×24 | W1, 12×12×1 |
+| --- | --- | --- |
+| FFT execution (ArmPL) | 19% | 38% |
+| FFT planning | 0.05% (the plan cache served 27.2 million `dft_3d` plans, 16 misses) | 0.25% |
+| ZGEMM | 6.4% | 9.1% |
+| DGEMV | 1.5% | 3.5% |
+
+| Share of busy samples | F1 | W1 |
+| --- | --- | --- |
+| MPI and runtime | 64% | 14% |
+| VASP's own code | 18% | 55% |
+| BLAS `gemm` | 0.3% | 22% |
+
+#45 §4's questions:
+- **Time in the accelerated kernels:** mostly FFT execution, which already runs in ArmPL with the plan cache. ZGEMM and DGEMV together are 8–13%.
+- **The spinor BLAS shapes:** almost all small. Of 671 distinct ZGEMM shapes over the two systems, 20 reach the shape rule's Accelerate route, all on W1. F1 sends none.
+- **The plan cache:** it covers the transforms; 16 misses per run.
+- **The ranks:** wall times are even. On F1, two ranks make fewer ZGEMM calls than the others (3.45 million against 5.62 million).
+- **What isn't handled:**
+  - On F1, MPI dominates the busy samples: a 1-atom cell with 24 bands over 8 ranks.
+  - On W1, the samples' 22% in `gemm` is more than the 9% the interposer counts. The rest is most likely ScaLAPACK's own matrix products, which bind to OpenBLAS directly and don't pass through libvmb.
+- **#41's guard** (`tools/guard11.zsh`, the repository's `zgemm_guard.c`, one thread), on every ZGEMM shape of Phase A's C runs and of these runs:
+  - the self-check caught 3 of 3 deliberate over-reads;
+  - 2,724 cases ran (operand guards on all 671 shapes, Guard Malloc on the 20 routed ones), and none faulted.
