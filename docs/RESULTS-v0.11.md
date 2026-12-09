@@ -13,7 +13,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 ## 1. Plan and setup
 
 ### Decisions (the user, 8 Dec 2026)
-- **The host is the MacBook** (M3 Max, 36 GB, 14 cores), recorded on #86.
+- **The host was the MacBook** (M3 Max, 36 GB, 14 cores), recorded on #86. **On 9 Dec 2026 the user moved the gate's runs to the Mac mini** (M5 Pro, 18 cores, 64 GB), as the MacBook is in use: the MacBook ran the smoke test and the k-mesh preflight, and the mini runs the rest of the preflight and Phase A (#86, #45, amended).
 - **The gate has no date.** It is decided when Phase A ends (#86, amended).
 - **C is T's library:** libvmb at T's commit (`2f0136d`) with T's build defaults, so one library serves `vasp_std`, `vasp_gam` and `vasp_ncl`. v0.11 changes nothing under `src/`, `include/` or the `Makefile`.
 - **T's Accelerate ZGEMM route stays on for `vasp_ncl`,** as v0.9 ran T on the Mac mini (RESULTS-v0.9 §1). This replaces the #41 lines of #45's §1 and §7. `vasp_ncl`'s ZGEMM shapes from Phase B go into #41's guard.
@@ -69,12 +69,12 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 - **A, B and C read the same case directory,** so every setting is identical across them.
 - **Layout:** the series' 8 ranks, NCORE 1 and KPAR 1 (2 ranks for the fixture, as the port ran it).
 
-### Steps (`tools/chain11.zsh`; the MacBook; untimed up to the gate)
+### Steps (`tools/chain11.zsh`; untimed up to the gate)
 
 | Step | What | Runs |
 | --- | --- | --- |
 | `S-si` | The smoke test: A, B and C on the fixture, then the checks | 3 |
-| `K-fe1`, `K-wse2` | The preflight: A on each mesh. Its energies, moments and times are the basis of the user's choice of mesh | one per mesh |
+| `K-fe1`, `K-wse2` | The preflight: A on each mesh. Its energies and moments (and W1's gap and splitting at K) are the basis of the user's choice of mesh. `K_CASES` limits a step to named meshes | one per mesh |
 | the freeze | `tools/freeze11.zsh` records the two chosen cases and the digest of `cases/INPUTS.sha256` (#45 §2). The later steps refuse to run without it | — |
 | `A-fe1`, `A-wse2` | Phase A: A, B and C to convergence, each sampled once for 5 s, then the checks. This is the gate | 6 |
 | `B-<sys>` | Phase B: C-p, sampled for 20 s; the per-rank census, the profile and the phase times | after the gate |
@@ -82,7 +82,8 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 
 - **One VASP run at a time,** through the launcher's gates (memory pressure, free memory, no other VASP, disk space).
 - **A run that does not complete, or fails a check, stops its step.** Nothing is rerun.
-- **Timeouts only stop a hung run:** 2 h for a preflight run, and afterwards 3× the chosen case's preflight time, at least 600 s.
+- **Timeouts only stop a hung run:** 2 h for a preflight run (more where a mesh needs it), and afterwards 3× the chosen case's preflight time, at least 600 s.
+- **The times of these untimed runs are not reported.** They set timeouts and estimates only.
 
 ### Checks (#45 §6; fixed before any run)
 - **Every run** completes and reaches `EDIFF`.
@@ -108,7 +109,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 - When Phase A ends, each check's result is recorded on #86 with its evidence.
 - **If Phase A passes,** v0.11 goes on to Phases B and C and the timed pairs, and v0.11.0 is the release behind ChemRxiv version 3 (#85).
 - **If it doesn't,** v0.11 stops there and #45 moves to a follow-up (#86's rule).
-- **The host of the timed pairs is decided at the gate.** On the Mac mini they would need the executables copied there and Phase A repeated.
+- **The timed pairs follow on the gate's host,** the Mac mini, once Phase C has settled C.
 
 ### D1–D3: the three runs deferred from v0.10a (`tools/chain11d.zsh`)
 They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's note of 8 Dec 2026. They are separate from #45 and from the gate. T is unchanged.
