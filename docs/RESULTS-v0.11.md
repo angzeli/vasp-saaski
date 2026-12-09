@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`, and three runs carried over from v0.10a
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The builds are made and checked (no VASP run). The inputs of F1 and W1 were fixed by the user on 8 Dec 2026, before the preflight (below); each system's mesh is chosen after it.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A, the gate, is next, on the Mac mini.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks. Three runs deferred from v0.10a (#86's note of 8 Dec 2026) are also v0.11's; they are outside the gate.
 
@@ -62,7 +62,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 - **The other inputs (the user, 8 Dec 2026, before the preflight):**
   - **W1's cell height** is 20 Å, which leaves 16.66 Å of vacuum.
   - **Potentials:** PAW_PBE `Fe_pv` (02Aug2007), `W_sv` (04Sep2015) and `Se` (06Sep2000).
-  - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1 (24×24×24 and 28×28×28 added by the user on 9 Dec 2026, when the first three did not settle the energy and moment); 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight.
+  - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1 (24×24×24 and 28×28×28 added by the user on 9 Dec 2026, when the first three did not settle the energy and moment); 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight: 24×24×24 for F1 and 12×12×1 for W1 (9 Dec 2026, §2).
   - **Moments:** `SAXIS = 0 0 1`. F1 starts from 2.5 μB along it; W1 starts non-magnetic.
   - **The k-point whose eigenvalues are compared:** Γ for F1, and K for W1, with the valence-band splitting there.
   - **F1's `NELM` is 400 (the user, 9 Dec 2026),** in place of the common 120. With 120, the 16×16×16 mesh did not reach `EDIFF`: on the Mac mini its energy wandered by about 1 meV over the 120 steps. Only the step limit changes. The earlier F1 runs (12×12×12 on the MacBook, 16×16×16 on the mini) are kept aside and not used; F1's preflight is rerun on the mini with the new inputs.
@@ -131,3 +131,39 @@ They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's 
 - **The chain is v0.10's** (`tools/chain10.zsh`, a7's edition), with its checks, its crash rule (RESULTS-v0.10 §1) and its timeouts. A step runs only on its own host. After each step, each pair's `compare_runs.py` verdict is printed.
 - **Inputs and restart files:** v0.8's cases (checked against its `INPUTS.sha256`) and its WAVECAR donors.
 - **Not decided:** whether any default changes. T_d was built after a2's results, on the cases it was then tested on. A changed default would need a test fixed in advance on cases it wasn't found on.
+
+## 2. The smoke tests and the preflight (8–9 Dec 2026)
+The data are each run's `OUTCAR`, `OSZICAR` and `vasprun.xml`, kept outside the repository. These runs are untimed, and their times are not reported: the MacBook was busy with other work during its runs.
+
+### The smoke tests (`S-si`)
+A, B and C on the port's Si SOC fixture, on the MacBook (8 Dec, 22:50 UTC) and then on the Mac mini (9 Dec, 10:11 UTC), the copied executables' first run there:
+- every run completed, reaching `EDIFF` in 12 steps;
+- A shows no backend; B and C give complete per-rank evidence and declare their configurations (§1);
+- A–B, A–C and B–C are CPU A/B consistent (`compare_runs.py --force-tol 1e-4 --stress-tol 0.1`), and their observables agree: band edges, eigenvalues at Γ, and every moment component zero.
+
+### The preflight (`K-fe1`, `K-wse2`): A on each mesh
+**W1** (the MacBook, 9 Dec): every run reached `EDIFF` in 24 steps and stayed non-magnetic (every moment component 0.0000 μB). The gap is direct, at K.
+
+| Mesh | k-points | Energy per atom (eV) | Δ from 15×15×1 (eV/atom) | Gap at K (eV) | Splitting at K (eV) |
+| --- | --- | --- | --- | --- | --- |
+| 9×9×1 | 19 | −7.471883717 | +6.9e-5 | 1.3545 | 0.4600 |
+| 12×12×1 | 31 | −7.471947567 | +4.7e-6 | 1.3547 | 0.4599 |
+| 15×15×1 | 46 | −7.471952267 | 0 | 1.3547 | 0.4600 |
+
+**F1** (the Mac mini, 9 Dec, `NELM` 400): every run reached `EDIFF`; the x and y moments are zero.
+
+| Mesh | k-points | SCF steps | Energy per atom (eV) | Δ from the mesh before (meV) | Moment along z (μB) | Δ from the mesh before (μB) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12×12×12 | 242 | 45 | −8.282713 | — | 2.2853 | — |
+| 16×16×16 | 554 | 124 | −8.280508 | +2.21 | 2.2685 | −0.0168 |
+| 20×20×20 | 1,062 | 45 | −8.281781 | −1.27 | 2.2428 | −0.0257 |
+| 24×24×24 | 1,814 | 46 | −8.280498 | +1.28 | 2.2413 | −0.0015 |
+| 28×28×28 | 2,858 | 125 | −8.281319 | −0.82 | 2.2324 | −0.0089 |
+
+- **With `NELM` 120,** the 16×16×16 run did not reach `EDIFF`; the user raised it to 400 (§1). The 12×12×12 run with 120, on the MacBook, gives the same steps, energy and moment as the mini's with 400 (moment within 2e-7 μB).
+- **F1 converges slowly with the mesh.** The energy alternates, with a swing that shrinks from 2.2 to 0.8 meV, and the moment falls by less each time. The series' Gaussian smearing (0.05 eV) is narrow for a metal.
+- **24×24×24 is the first mesh within 1 meV per atom and 0.01 μB of the next denser one** (28×28×28: 0.82 meV, 0.0089 μB), narrowly.
+
+### The choice and the freeze
+- **The user chose 24×24×24 for F1 and 12×12×1 for W1** on 9 Dec 2026, from these tables.
+- `tools/freeze11.zsh` recorded them on the Mac mini at 14:27 UTC, with `cases/INPUTS.sha256` at `7f8d20df…`, the same file on both hosts.
