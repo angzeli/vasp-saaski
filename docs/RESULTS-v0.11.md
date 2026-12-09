@@ -65,6 +65,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
   - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1; 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight.
   - **Moments:** `SAXIS = 0 0 1`. F1 starts from 2.5 μB along it; W1 starts non-magnetic.
   - **The k-point whose eigenvalues are compared:** Γ for F1, and K for W1, with the valence-band splitting there.
+  - **F1's `NELM` is 400 (the user, 9 Dec 2026),** in place of the common 120. With 120, the 16×16×16 mesh did not reach `EDIFF`: on the Mac mini its energy wandered by about 1 meV over the 120 steps. Only the step limit changes. The earlier F1 runs (12×12×12 on the MacBook, 16×16×16 on the mini) are kept aside and not used; F1's preflight is rerun on the mini with the new inputs.
   - **Left at VASP's defaults:** `ISYM`, `GGA_COMPAT` and `NBANDS`. The smearing is the series' (Gaussian, 0.05 eV) for both systems.
 - **What every case has:** v0.8's common settings and its `pbe-sp` role (RESULTS-v0.8 §1), `LSORBIT`, and `LORBIT = 11`, which the site-moment check needs. Each run is a single point from scratch, run to convergence.
 - **A, B and C read the same case directory,** so every setting is identical across them.
