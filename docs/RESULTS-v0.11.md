@@ -1,23 +1,32 @@
-# v0.11 results: `vasp_ncl`, and three runs carried over from v0.10a
+# v0.11 results: `vasp_ncl`
 
 **Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision.**
 
-v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks. Three runs deferred from v0.10a (#86's note of 8 Dec 2026) are also v0.11's; they are outside the gate.
+v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks.
 
 | Stage | Purpose | Host | Tracking |
 | --- | --- | --- | --- |
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
 | v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 | Mac mini; MacBook repeat | #92 |
-| v0.11c | Three runs deferred from v0.10a (D1–D3) | MacBook (D1), Mac mini (D2, D3) | #93 |
-| v0.11d | An SOC size series, and a metal on `vasp_std` | Mac mini | #94 |
-| v0.11e | Hybrids beyond HSE06: PBE0 on `vasp_std`, HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
-| v0.11f | A second held-out converged HSE06 prediction | Mac mini | #96 |
-| v0.11g | What a referee will ask: the strided DGEMV signature, concurrency, T's parts over a direct link, each build's best KPAR, and VASP's fftlib | both (replays); Mac mini (VASP) | #98 |
-| v0.11h | The summary, the data export and the v0.11.0 release | — | #97 |
+| v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` | Mac mini | #94 |
+| v0.11d | HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
+| v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
 
-The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11d–f were added to strengthen the manuscript: SOC at realistic sizes and a metal on `vasp_std`, a second hybrid, and a second prospective test of #81's model. v0.11g, added the same day, takes the questions the manuscript leaves open: what in the strided DGEMV signature makes OpenBLAS slow, why Accelerate slows when eight processes call it at once, how T's gain over a direct link divides among its parts, whether the comparison holds at each build's best KPAR, and how SAASKI's plan cache compares with VASP's own, fftlib. Each stage's detailed plan is written here before its runs.
+The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11c and v0.11d were added to strengthen the manuscript: SOC at realistic sizes, and a hybrid on the spinor code path where VASP allows one. Each stage's detailed plan is written here before its runs.
 
-**Renamed 9 Dec 2026, by the user:** the summary and release were v0.11g until now, so earlier commit messages and issue comments that say "v0.11g" mean the release, now v0.11h (#97). The new v0.11g is #98.
+**Split and relettered 9 Dec 2026, by the user:** v0.11 keeps the `vasp_ncl` work, and its other stages became v0.12 (`RESULTS-v0.12.md`). ChemRxiv version 3 and the submission follow v0.12.0 (#85). The letters above are the only ones in use. Commit messages before this one, and run names, tools and logs on the Mac mini, keep the old letters:
+
+| Old name | Now | Tracking |
+| --- | --- | --- |
+| v0.11c (D1–D3) | v0.12a | #93 |
+| v0.11d (the SOC size series) | v0.11c | #94 |
+| v0.11e, its e1 (PBE0 on `vasp_std`) | v0.12b | #99 |
+| v0.11e, its e2 (HSE06 on `vasp_ncl`) | v0.11d | #95 |
+| v0.11f (the second held-out prediction) | v0.12c | #96 |
+| v0.11g from a1ef77e on (what a referee will ask) | v0.12d | #98 |
+| v0.11g before a1ef77e, then v0.11h (the summary and release) | v0.11e | #97 |
+
+The labels inside a stage are unchanged: D1–D3, e1 and e2, b1–b5 and g1–g5. The plans that moved were first committed here before their runs, at 47c801e (Part 2) and a1ef77e (the referee questions), and the chain that runs them was started on the Mac mini on 9 Dec 2026.
 
 ## 1. Plan and setup
 
@@ -119,80 +128,48 @@ The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.1
 ### The gate (#86)
 - When Phase A ends, each check's result is recorded on #86 with its evidence.
 - **If Phase A passes,** v0.11 goes on to Phases B and C and the timed pairs, and v0.11.0 is the release behind ChemRxiv version 3 (#85).
+  - **Changed 9 Dec 2026, by the user:** version 3 follows v0.12.0, and v0.11.0 is the `vasp_ncl` release before it.
 - **If it doesn't,** v0.11 stops there and #45 moves to a follow-up (#86's rule).
 - **The timed pairs follow on the gate's host,** the Mac mini, once Phase C has settled C.
 
-### D1–D3: the three runs deferred from v0.10a (`tools/chain11d.zsh`)
-They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's note of 8 Dec 2026. They are separate from #45 and from the gate. T is unchanged.
-
-| | Question | Host | Builds | Runs | Estimate |
-| --- | --- | --- | --- | --- | --- |
-| **D1** | Does a7's gain hold on the M3 Max? | MacBook | T_d against T, `vasp_gam` | `g331g` and `v331`: PBE single point, then HSE06 fixed work; A B B A A B each (A = T_d) | about 3.5 h |
-| **D2** | Does v0.8a's DGEMV rule still help on the M5 Pro? | Mac mini | T_d-std against T, `vasp_std` | `g331s`: PBE, then HSE06 fixed work; A B B A A B each | about 2.7 h |
-| **D3** | The converged gain over the fastest fixed build on `b12` | Mac mini | `ac-armpl` against T, `vasp_std` | `b12` at 8×8×4, converged HSE06, the whole job; A B B A A B (A = `ac-armpl`) | about 36 h |
-
-- **T_d** is T with every DGEMV on Accelerate: libvmb at T's commit with T's build defaults and `DGEMV_ROUTE_DEFAULT=0`.
-  - **For `vasp_gam` (D1)** it is a7's executable (`7128728e…`), used as it is: manifest `v11g-td` on the MacBook. The library rebuilt for D2, relinked into `vasp_gam`, reproduces it byte for byte.
-  - **For `vasp_std` (D2)** it is new (`tools/prep11d.zsh`, `51c5e113…`, manifest `v11-td`), linked by T's route with the macOS 27.0 SDK. It differs from T's `vasp_std` in 349 bytes.
-  - a7's `vasp_gam` executable records the macOS 26 SDK's library versions and T's records 27.0's, as in a7. That is header data, not code.
-- **D3 needs no build:** the Mac mini has `v10-ac-armpl` and `v09-t`.
-- **Labels:** `D1-<sys>-<pbe|hse>-<i>-<D|T>`, `D2-g331s-<pbe|hse>-<i>-<D|T>` and `D3-b12k884-<i>-<F|T>` (F is `ac-armpl`, as in a6's rows).
-- **The chain is v0.10's** (`tools/chain10.zsh`, a7's edition), with its checks, its crash rule (RESULTS-v0.10 §1) and its timeouts. A step runs only on its own host. After each step, each pair's `compare_runs.py` verdict is printed.
-- **Inputs and restart files:** v0.8's cases (checked against its `INPUTS.sha256`) and its WAVECAR donors.
-- **Not decided:** whether any default changes. T_d was built after a2's results, on the cases it was then tested on. A changed default would need a test fixed in advance on cases it wasn't found on.
+### D1–D3
+The three runs deferred from v0.10a are v0.12a's (#93). Their plan is in `RESULTS-v0.12.md` §1.
 
 ### The Mac mini's remaining runs: Part 1 and Part 2 (the user, 9 Dec 2026, before their runs)
-Every remaining Mac mini run of v0.11 goes in two starts.
+Every remaining Mac mini run of v0.11, as v0.11 then stood, goes in two starts. Since the split of 9 Dec 2026 the chain serves two versions: stages 1, 3 and 5 are v0.11's, and stages 2, 4, 6 and 7 are v0.12's (`RESULTS-v0.12.md`). The chain itself is unchanged.
 - **Part 1** is #92's Phase B profile and #41's guard.
 - **Then the user decides Phase C.**
 - **Part 2** is everything else, in one detached chain (`tools/run11all.zsh`).
 
-The MacBook's runs (D1, and #92's repeat on the M3 Max) are not part of either.
+The MacBook's runs (v0.12a's D1, and #92's repeat on the M3 Max) are not part of either.
 
 **Part 2's stages, in order.** Each stage is independent: one that stops is recorded, and the next starts.
 
-| Stage | Issue | Runs | Rule within the stage |
-| --- | --- | --- | --- |
-| 1 | #92 | F1, W1: A C C A A C (the gain) and A B B A A B (the interposer's cost), n = 3 each | — |
-| 2 | #93 D2 | T_d-std against T, `g331s`, PBE then HSE06 fixed work, n = 3 each | — |
-| 3 | #94 | Sizing: one stock and one C run per case, untimed; then #41's guard on their shapes; then A C C A A C per kept case | a case whose stock run exceeds 3 h is dropped; a guard fault stops the timed runs |
-| 4 | #95 e1 | PBE0 on `b12`, the series' A against T, fixed work from `W-b12`, n = 3 | — |
-| 5 | #95 e2 | The validity runs, then A C C A A C on `vasp_ncl` | the timed runs need the validity check's PASS |
-| 6 | #96 | NiO: sizing, b1–b3, the prediction posted on #96, b5 | the T converged runs need the post confirmed on #96 within 24 h |
-| 7 | #93 D3 | `ac-armpl` against T, `b12` at 8×8×4, converged, n = 3 | — |
+| Stage | Issue | Runs | Rule within the stage | Stage since the split |
+| --- | --- | --- | --- | --- |
+| 1 | #92 | F1, W1: A C C A A C (the gain) and A B B A A B (the interposer's cost), n = 3 each | — | v0.11b |
+| 2 | #93 D2 | T_d-std against T, `g331s`, PBE then HSE06 fixed work, n = 3 each | — | v0.12a |
+| 3 | #94 | Sizing: one stock and one C run per case, untimed; then #41's guard on their shapes; then A C C A A C per kept case | a case whose stock run exceeds 3 h is dropped; a guard fault stops the timed runs | v0.11c |
+| 4 | #95 e1 | PBE0 on `b12`, the series' A against T, fixed work from `W-b12`, n = 3 | — | v0.12b (#99) |
+| 5 | #95 e2 | The validity runs, then A C C A A C on `vasp_ncl` | the timed runs need the validity check's PASS | v0.11d |
+| 6 | #96 | NiO: sizing, b1–b3, the prediction posted on #96, b5 | the T converged runs need the post confirmed on #96 within 24 h | v0.12c |
+| 7 | #93 D3 | `ac-armpl` against T, `b12` at 8×8×4, converged, n = 3 | — | v0.12a |
 
 **The cases of stages 3–6,** built by `tools/build_inputs11.py` and `tools/build_inputs11f.py`:
 - **#94, with #45's settings:**
   - WSe₂ supercells of W1: 2×2×1 (12 atoms, 6×6×1), 3×3×1 (27 atoms, 4×4×1) and 4×4×1 (48 atoms, 3×3×1). Their meshes fold W1's exactly; K folds to K′, Γ and K. The "splitting" checked there is between the two highest occupied bands at that k-point, an agreement check rather than the K splitting itself.
   - Fe: 16 atoms, 2×2×2 conventional cells, at 9×9×9, PBE+SOC on `vasp_ncl`; and the same cell collinear on `vasp_std`, the series' A against T.
 - **#95:**
-  - **e1:** `b12-k664-hse-fw` with `HFSCREEN = 0`.
+  - **e1** is v0.12b's (#99): its case is in `RESULTS-v0.12.md` §1.
   - **e2:** Co₃O₄ (`c14`, antiferromagnetic) at Γ-centred 2×2×2, HSE06 from scratch (`NELM` 200; the runner refuses noncollinear restarts). It runs on `vasp_ncl` without SOC (`LNONCOLLINEAR`, moments along z, `NBANDS` 128) and on `vasp_std` (`ISPIN` 2, `NBANDS` 64).
   - **e2's validity limits:** energy 1 meV per atom, each site's moment 0.01 μB, gap 10 meV. If they aren't met, or the `vasp_ncl` run exceeds 5 h, e2 makes no timed run.
   - **Why the check:** VASP's known issue 116 (open since 6.6.0) concerns `vasp_ncl` hybrids with `LSORBIT`, or with k-point sets not closed under k → −k. e2 uses neither, which is why the check comes first.
-- **#96:** NiO, rock salt from COD 4329325 (Malingowski et al., *Inorg. Chem.* 51, 6096 (2012), doi:10.1021/ic202715c; a = 4.1771 Å), in its antiferromagnetic AFM-II rhombohedral 4-atom cell.
-  - **Starting moments:** Ni ±2 μB.
-  - **Settings:** v0.8's settings and roles, with the `Ni_pv` and `O` potentials.
-  - **Mesh:** Γ-centred 4×4×4 or 6×6×6, chosen by v0.10b's rule (the larger whose projected A converged run is 2–5 h).
-  - **The rest is #83's, unchanged:** #81's model, and T unretuned. The 5% separation check is reported, not a stop.
+- **#96** is v0.12c's: the NiO case and its rules are in `RESULTS-v0.12.md` §1.
 
 **C is T for every Part 2 run.** Timeouts are 3× each case's sizing or preflight run, at least 600 s; D2's and D3's are v0.10's. The checks are §1's and Phase A's.
 
-### v0.11g: the questions the manuscript leaves open (#98; the plan's outline, 9 Dec 2026, before its runs)
-Four questions a referee will ask, which none of v0.11a–f measures, and a fifth: VASP ships its own FFTW plan cache, fftlib (Wende, Marsman and Steinke, CUG 2016), which no build here has used. #98 holds each part's full plan.
-
-| Part | Question | Hosts | Runs | Decision rule, fixed before the runs |
-| --- | --- | --- | --- | --- |
-| g1 | What in the strided DGEMV signature makes OpenBLAS slow | both | Replay, no VASP. The augmentation DGEMVs (324×9 and 324×25, trans N and T), `incx` and `incy` 1 or 2 and `beta` zero or one, on OpenBLAS, Accelerate and libvmb's kernel, at 1 and 8 processes, in cache | A factor is the cause if changing it alone from `vasp_gam`'s signature gives at least 80% of the log-ratio between the two signatures on OpenBLAS |
-| g2 | Why Accelerate slows when eight processes call it at once | both | Replay, no VASP. v0.9c's calibration classes at 1, 2, 4, 6 and 8 processes, warm and cold | Aggregate throughput "plateaus" or "grows", by thresholds the user fixes before the runs (#98 proposes them) |
-| g3 | How T's gain over `ac-armpl` divides among its parts | Mac mini | `b12` HSE06 fixed work: rungs `ac-armpl`, libvmb with the plan cache and the tiny-DGEMV path off, the same with the cache on, and T. Each adjacent pair A B B A A B | The three steps' product must reproduce a6's 1.276× within 2% (v0.10's drift bound), or the division is reported as not closed |
-| g4 | Whether the comparison holds at each build's best KPAR | Mac mini | `b12` HSE06 fixed work, KPAR 1, 2, 4 and 8 for A, `ac-armpl` and T; then T against each, A B B A A B, at each build's fastest KPAR | None: the KPAR = 1 comparison stays as it is, and best-against-best is reported beside it |
-| g5 | How SAASKI's plan cache compares with VASP's fftlib | MacBook (build), Mac mini (runs) | A bounded feasibility step (build with fftlib, changing only `makefile.include`; show plan reuse; agreement with A); then that build against its twin and against T, on `b12` and `g331g` HSE06 fixed work | Step 1 passes or stops with its reason; the fftlib build is a reference only |
-
-- **g3's R1/R0 is not the interposer alone.** Below the ZGEMM shape rule, and for every BLAS or LAPACK routine libvmb doesn't interpose, the libvmb rungs call OpenBLAS where `ac-armpl` calls Accelerate (§1 of RESULTS-v0.10). That step is reported with those counts.
-- **No replay runs on a host while a timed chain runs there.** g1 and g2 run on the Mac mini after Part 2, or on the MacBook when it is idle. g3–g5 follow Part 2 on the Mac mini.
-- **The rest as everywhere:** none of it is part of #86's gate; T's defaults don't change; pairs are A B B A A B, n = 3, one VASP run at a time, nothing rerun, with every agreement check of §1.
-- **Machine time on the Mac mini after Part 2:** about 1.5–2 days. The estimates and their sources are in #98.
+### The questions the manuscript leaves open
+They are v0.12d's (#98). The plan's outline is in `RESULTS-v0.12.md` §1.
 
 ## 2. The smoke tests and the preflight (8–9 Dec 2026)
 The data are each run's `OUTCAR`, `OSZICAR` and `vasprun.xml`, kept outside the repository. These runs are untimed, and their times are not reported: the MacBook was busy with other work during its runs.
