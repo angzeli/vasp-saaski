@@ -4,11 +4,17 @@
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks. Three runs deferred from v0.10a (#86's note of 8 Dec 2026) are also v0.11's; they are outside the gate.
 
-| Part | Purpose | Tracking |
-| --- | --- | --- |
-| Phase A | `vasp_ncl` linked with the backend gives the stock results | #45 §3 and §6; the gate, #86 |
-| Phases B and C, the timed pairs | Where the spinor workloads spend their time, and what the backend gains | #45 §4–§6, after the gate |
-| D1–D3 | Three runs deferred from v0.10a | #86's note |
+| Stage | Purpose | Host | Tracking |
+| --- | --- | --- | --- |
+| v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
+| v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 | Mac mini; MacBook repeat | #92 |
+| v0.11c | Three runs deferred from v0.10a (D1–D3) | MacBook (D1), Mac mini (D2, D3) | #93 |
+| v0.11d | An SOC size series, and a metal on `vasp_std` | Mac mini | #94 |
+| v0.11e | Hybrids beyond HSE06: PBE0 on `vasp_std`, HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
+| v0.11f | A second held-out converged HSE06 prediction | Mac mini | #96 |
+| v0.11g | The summary, the data export and the v0.11.0 release | — | #97 |
+
+The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11d–f were added to strengthen the manuscript: SOC at realistic sizes and a metal on `vasp_std`, a second hybrid, and a second prospective test of #81's model. Each stage's detailed plan is written here before its runs.
 
 ## 1. Plan and setup
 
