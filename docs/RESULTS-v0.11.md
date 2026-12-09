@@ -62,7 +62,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 - **The other inputs (the user, 8 Dec 2026, before the preflight):**
   - **W1's cell height** is 20 Å, which leaves 16.66 Å of vacuum.
   - **Potentials:** PAW_PBE `Fe_pv` (02Aug2007), `W_sv` (04Sep2015) and `Se` (06Sep2000).
-  - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1; 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight.
+  - **Γ-centred meshes for the k-point convergence:** 12×12×12, 16×16×16 and 20×20×20 for F1 (24×24×24 and 28×28×28 added by the user on 9 Dec 2026, when the first three did not settle the energy and moment); 9×9×1, 12×12×1 and 15×15×1 for W1, each of which contains K. The user picks one per system after the preflight.
   - **Moments:** `SAXIS = 0 0 1`. F1 starts from 2.5 μB along it; W1 starts non-magnetic.
   - **The k-point whose eigenvalues are compared:** Γ for F1, and K for W1, with the valence-band splitting there.
   - **F1's `NELM` is 400 (the user, 9 Dec 2026),** in place of the common 120. With 120, the 16×16×16 mesh did not reach `EDIFF`: on the Mac mini its energy wandered by about 1 meV over the 120 steps. Only the step limit changes. The earlier F1 runs (12×12×12 on the MacBook, 16×16×16 on the mini) are kept aside and not used; F1's preflight is rerun on the mini with the new inputs.
