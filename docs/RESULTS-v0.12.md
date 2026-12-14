@@ -75,6 +75,51 @@ Questions a referee will ask about where the gain comes from, which no earlier s
 - **The rest as everywhere:** none of it is part of #86's gate; T's defaults don't change; pairs are A B B A A B, n = 3, one VASP run at a time, nothing rerun, with every agreement check of RESULTS-v0.11 §1.
 - **Machine time after Part 2:** about 2 days on the Mac mini, and about 12 h on the MacBook. The estimates and their sources are in #98.
 
+### g6, s1 and the first line of s2 on the Mac mini: runs, labels and timeouts (14 Dec 2026, before the runs)
+These three parts need no new input and no new build, so they run first, in one chain: g6, then s1, then the first line of s2. Their outlines are in the tables of v0.12d and v0.12e in this section.
+
+- **Tool:** `tools/chain12.zsh` in the v0.12 workspace, ported from v0.11's `chain11d.zsh`. Each run's checks are unchanged: completion, the declared configuration, T's serving rules, and no backend for a fixed-library build. The rank count and KPAR are now set per run.
+- **Every run** is HSE06 fixed work from the series' precursor (`W-<sys>`, v0.9's), `NCORE = 1`, on the series' inputs.
+- **Builds:**
+
+  | Letter | Build | `vasp_std` | `vasp_gam` |
+  | --- | --- | --- | --- |
+  | A | the stock link, libvmb declaring everything off | `v09-off` | `v09g-off` |
+  | F | `ac-neon`, v0.10a's fixed build | `v10-ac-neon` | `v10g-ac-neon` |
+  | R | `ac-armpl`, the fastest fixed build on `b12` | `v10-ac-armpl` | — |
+  | T | SAASKI's shipped configuration | `v09-t` | `v09g-t` |
+
+- **g6,** eight ranks, KPAR 1:
+  - **Cases, in this order:** `b12`, `c14`, `g331s` (`vasp_std`), `g331g` (`vasp_gam`).
+  - **Labels:** `g6-<sys>-<i>-<A|F|T>`, i = 1–9, in the order A F T, F T A, T A F. A's runs are 1, 6 and 8, F's 2, 4 and 9, and T's 3, 5 and 7.
+  - **Figures:** each build's mean `LOOP+` over its three runs; A→F, F→T and A→T from those means; and the same three ratios within each round as the spread.
+  - **The figures combined across stages,** for the 2% rule, are RESULTS-v0.10 §7.1's HSE06 fixed-work A→F and F→S for the same case.
+- **s1,** KPAR 1:
+  - **Cases:** `b12` with A, R and T, then `g331g` with A and T.
+  - **Order:** the rank counts 4, 6, 8, 12 and 16, and at each rank count the builds in the order A, R, T. One run each.
+  - **Labels:** `s1-<sys>-n<ranks>-<A|R|T>`.
+- **s2, first line,** eight ranks:
+  - **Case:** `b12` with A, R and T.
+  - **Order:** KPAR 1, 2, 4 and 8, and at each KPAR the builds in the order A, R, T. One run each.
+  - **Labels:** `s2-b12-k<KPAR>-<A|R|T>`.
+- **Reports after each step, which stop nothing:**
+  - g6: `compare_runs.py --fixed-work` for A against F, A against T and F against T in each round;
+  - s1 and s2: each run's energy and step count against the same build's eight-rank or KPAR = 1 run of the same scan.
+- **The crash rule** is v0.10's (RESULTS-v0.10 §1). A rerun follows its step's last run in g6, and the last run at its own rank count or KPAR in s1 and s2.
+- **Timeouts (s), which only stop a hung run:**
+
+  | Runs | Timeout | Basis |
+  | --- | --- | --- |
+  | g6 `b12`, `c14`, `g331s`, `g331g` | 15,800, 7,200, 5,800, 2,300 | v0.10's lines |
+  | s1 `b12` at 4, 6 ranks | 27,300, 18,200 | 3 × the eight-rank A run × 8 / ranks |
+  | s1 `b12` at 8, 12, 16 ranks | 15,800 | v0.10's line |
+  | s1 `g331g` at 4, 6 ranks | 4,000, 2,700 | as `b12`'s |
+  | s1 `g331g` at 8, 12, 16 ranks | 2,300 | v0.10's line |
+  | s2 `b12` | 15,800 | v0.10's line |
+
+- **Size:** 73 runs, 36 in g6, 25 in s1 and 12 in s2. At most about 42 h: g6 about 15 h from the builds' times in RESULTS-v0.9 §2 and RESULTS-v0.10 §5, and s1 and s2 by #101's bounds.
+- **Still to record before their runs:** the second line of s2 and s3, which depend on these scans, and s4, s5, g3, g5 and g7.
+
 ### v0.12e: the comparison under other run settings (#101; the plan's outline, 14 Dec 2026, before its runs)
 The manuscript's limitations name one parallel layout (eight unbound ranks, `NCORE = 1`, `KPAR = 1`) and one set of projection and exchange settings (`LREAL = .FALSE.`, `PRECFOCK = Normal`, the exchange on the full k-point mesh). v0.12e asks whether the comparison holds at other settings a user would choose. It is a robustness check of the comparison, not a recommended layout or setting: the manuscript's comparison stays as it is, no setting is counted as a gain of SAASKI, and nothing in SAASKI changes. #101 holds each part's full plan.
 
