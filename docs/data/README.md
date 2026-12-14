@@ -22,6 +22,7 @@ Files are named `<version>-<kind>.tsv`.
 | `fold` | one PBE run against the 12-atom cell, energy per atom across cells that fold exactly | v0.8e |
 | `profiles` | one profiled run: rank 0's time by library call | v0.8f |
 | `converged`, `fixed-work` | one run to EDIFF (v0.8g, v0.9b), and one of `s331`'s HSE06 fixed work (v0.8g) | v0.8g, v0.9b |
+| `validity`, `validity-steps` | one run of v0.11d's validity step at its last SCF step, and one SCF step of one of those runs | v0.11d |
 | `energy` | one run's energy, from the Mac's power telemetry | v0.8g, v0.9b, v0.9c |
 | `pbe-profile` | one sample window of `s331`'s PBE run: the time by library call | v0.8g |
 | `power`, `power-idle` | one reading of the Mac's power telemetry, every 10 s: during v0.8g's runs on the MacBook (23–29 Nov 2026), during v0.9's windows on the Mac mini (23 Nov–3 Dec 2026), and v0.9's idle baseline | v0.8g, v0.9 |
@@ -127,3 +128,4 @@ v0.1 to v0.3 are the Metal ZGEMM versions: complex matrix products sent to the G
 - **v0.10's three files** hold both of its stages, v0.10a and v0.10b, and both hosts: the Mac mini's rows first, in launch order, then the MacBook Pro's (a5). The `stage` column follows `RESULTS-v0.10.md` §1, and `outputs/v0.10` holds each finished run's `OUTCAR` and `OSZICAR`.
 - **v0.11b's three files** hold the timed pairs on `vasp_ncl` (`RESULTS-v0.11.md` §5), with a host column: so far the Mac mini's 24 runs. Each pair's comparison is the chain's own, made when the pair ended and read from its check file; nothing is compared again. `outputs/v0.11b` holds each run's `OUTCAR` and `OSZICAR`. The untimed runs of v0.11a and of Phase B are not exported.
 - **v0.11c's three files** hold the size series' timed pairs (`RESULTS-v0.11.md` §6), with a host column: so far the Mac mini's 30 runs, on `vasp_ncl` except F16s's six on `vasp_std`. They are read as v0.11b's are, from the chain's check files. `outputs/v0.11c` holds each timed run's `OUTCAR` and `OSZICAR`. The sizing runs and the profile of W3 are untimed and are not exported.
+- **v0.11d's two files** hold the validity step of HSE06 on `vasp_ncl` (`RESULTS-v0.11.md` §7): the last state of its two runs, and every SCF step of both as `OSZICAR` prints it. The runs are untimed, so the files hold no time, and the runs' `OUTCAR` and `OSZICAR` are not exported. v0.11d has no timed run.
