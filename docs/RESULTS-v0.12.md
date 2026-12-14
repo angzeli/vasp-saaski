@@ -2,7 +2,7 @@
 
 **Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs. No result is reported yet.**
 
-v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and two more prospective tests on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
+v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and three more held-out workloads for the prospective test, each on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 
 | Stage | Purpose | Host | Tracking | Name before the split |
 | --- | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs de
 | v0.12c | A second held-out converged HSE06 prediction | Mac mini | #96 | v0.11f |
 | v0.12d | What a referee will ask about the gain's origin: the strided DGEMV signature, concurrency, T's parts over a direct link, VASP's fftlib, three builds in one session, and the larger cells' profiles | both (replays, profiles); Mac mini (timed VASP) | #98 | v0.11g |
 | v0.12e | Run settings: rank count, KPAR, real-space projection and coarser exchange settings | both (rank count); Mac mini (the rest) | #101 | — (its KPAR part was v0.12d's g4) |
-| v0.12f | Two more held-out converged HSE06 predictions, on both machines | both | #102 | — |
+| v0.12f | Three more held-out converged HSE06 predictions, on both machines: BiVO₄, CuGaS₂ and a molecule in a box | both | #102 | — |
 | v0.12g | The summary, the data export and the v0.12.0 release | — | #100 | — (v0.12e until 14 Dec 2026) |
 
 - **The plans below are word for word those of `RESULTS-v0.11.md`,** apart from the stage names and the cross-references the move needs. The additions of 14 Dec 2026 are marked with that date.
@@ -97,16 +97,19 @@ The manuscript's limitations name one parallel layout (eight unbound ranks, `NCO
 - **Each part's cases, labels and timeouts are recorded here before its runs.**
 - **Machine time:** at most about 58 h on the Mac mini, and about 21 h on the MacBook (a guess). The estimates and their sources are in #101.
 
-### v0.12f: two more held-out predictions, on both machines (#102; the plan's outline, 14 Dec 2026, before its runs)
-#81's model has had two prospective tests, GaN (#83) and NiO (v0.12c), both on the Mac mini, on `vasp_std` and on binary compounds. v0.12f adds two held-out workloads and runs each on both machines: four more tests, with the first on the M3 Max and the first on `vasp_gam`.
+### v0.12f: three more held-out predictions, on both machines (#102; the plan's outline, 14 Dec 2026, before its runs)
+#81's model has had two prospective tests, GaN (#83) and NiO (v0.12c), both on the Mac mini, on `vasp_std` and on binary compounds. v0.12f adds three held-out workloads and runs each on both machines: six more tests, with the first on the M3 Max, the first on `vasp_gam`, the first on ternary compounds and the first on a molecule.
 
-- **The workloads are the user's choice and are not yet chosen.** They are recorded here, with their structures' sources and potentials, before the first run. Neither may be a system of the series, of #83 or of #96.
-  - **Proposed roles, for the user to fix with the compounds:** P3, a ternary compound in a small cell with a k-point mesh, on `vasp_std`; P4, a ternary compound in a supercell at Γ, on `vasp_gam`.
-  - **Open, for the user:** whether a molecule in a vacuum region is added, as a third prediction or as timed pairs without one.
+- **The workloads are the user's choice (14 Dec 2026).** None is a system of the series, of #83 or of #96.
+  - **P3, `vasp_std`: BiVO₄,** monoclinic scheelite, in its 12-atom primitive cell with a k-point mesh.
+  - **P4, `vasp_gam`: CuGaS₂,** chalcopyrite, in a supercell at Γ: 64 atoms (2×2×1 of the 16-atom tetragonal cell) or 128 atoms (2×2×2).
+  - **P5, `vasp_gam`: a small molecule in a cubic box,** at Γ. The molecule is proposed, for the user to fix: guanine (C₅H₅N₅O, 16 atoms), with the geometry of the GW100 benchmark set, used as published.
+- **The crystals' structures are experimental and unrelaxed,** as GaN's and NiO's were. Each structure's source, the potentials and the candidate sizes are recorded here before the first run.
 - **The rest is #83's, unchanged,** as in v0.12c: #81's model, T unretuned, HSE06 converged from a PBE precursor, and v0.8's settings and roles.
-- **One prediction per machine, from that machine's own runs,** posted on #102 before that machine's T converged runs: four posts. A machine's T converged runs need its post confirmed on #102 within 24 h. A posted prediction is never edited.
-- **Size:** chosen on the Mac mini by v0.10b's rule, the larger candidate whose projected A converged run is 2–5 h: the k-point mesh for P3, the supercell for P4. The MacBook runs the same case.
+- **One prediction per machine, from that machine's own runs,** posted on #102 before that machine's T converged runs: six posts. A machine's T converged runs need its post confirmed on #102 within 24 h. A posted prediction is never edited.
+- **Size of P3 and P4:** chosen on the Mac mini by v0.10b's rule, the larger candidate whose projected A converged run is 2–5 h: the k-point mesh for P3, the supercell for P4. The MacBook runs the same case.
+- **Size of P5:** the box edge, 20, 25 or 30 Å. Proposed, for the user to fix: the largest box whose projected A converged run on the Mac mini is at most 1 h, or the 20 Å box if none is.
 - **The 5% separation check is reported, not a stop.**
 - **Success, per test, as #83's:** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. Every test is reported whatever it gives.
 - **Runs, per workload and machine:** sizing, b1–b3, the prediction posted on #102, b5.
-- **Machine time:** about 60 h on the Mac mini and about 72 h on the MacBook. Both are guesses; #102 has their basis.
+- **Machine time:** about 70 h on the Mac mini and about 84 h on the MacBook. Both are guesses; #102 has their basis.
