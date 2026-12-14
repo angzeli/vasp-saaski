@@ -1,0 +1,19 @@
+# v0.12b on the Mac mini (M5 Pro), 11 Dec 2026: PBE0 on b12 (e1; RESULTS-v0.12 §3), the six launches
+# of tools/chain11.zsh E1 in launch order, from the fetched run directory by the v0.12 workspace
+# tool tools/ex12.py. The runs are stage 4 of the chain that v0.11 started on 9 Dec 2026
+# (RESULTS-v0.11 §1), under its names. The case is b12-k664-hse-fw with HFSCREEN = 0, fixed work
+# (NELM = 2) from W-b12. Conditions: A = the port's stock build (v09-off), T = T (v09-t).
+# loop_plus_s: VASP LOOP+ as OUTCAR prints it (the timed measure); elapsed_s: runner launch to
+# exit; loop_s: the SCF steps' total; converged: no, by design (fixed work stops at NELM).
+# busy_*: non-VASP processes at >= 30% CPU in the host snapshot before/after. select_*, tiny_*,
+# dgemv_route, zgemm_*: the rank reports' declarations. compare_runs and the differences: the
+# chain's check of the pair on the Mac mini (check11-e1-pair<n>.txt; scripts/compare_runs.py
+# --fixed-work), read by the tool after it checks that the file's energies and step counts are
+# the pair's.
+host	stage	group	label	launch_utc	case	binary	condition	manifest	position	loop_plus_s	elapsed_s	loop_s	scf_steps	converged	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	tiny_calls_all_ranks	dgemv_route	zgemm_routed_all_ranks	pair_partner	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
+Mac mini	b	Ne1-b12	Ne1-b12-1-A	2026-12-11T09:57:06Z	b12-k664-pbe0-fw	std	A	v09-off	1	4642.3686	4643.343	2547.5169	2	no	-140.50904972	8.70	8.58	mediaanalysisd 119.7%	corespotlightd 87.3%	off						0	Ne1-b12-2-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+Mac mini	b	Ne1-b12	Ne1-b12-2-T	2026-12-11T11:14:31Z	b12-k664-pbe0-fw	std	T	v09-t	2	1687.2443	1688.262	1061.5199	2	no	-140.50904972	8.58	10.53	corespotlightd 167.6%		670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Ne1-b12-1-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+Mac mini	b	Ne1-b12	Ne1-b12-3-T	2026-12-11T11:42:41Z	b12-k664-pbe0-fw	std	T	v09-t	3	1692.4385	1693.404	1068.6864	2	no	-140.50904972	10.53	8.23			670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Ne1-b12-4-A	CPU A/B consistent		0.000e+00	0.000e+00	nan
+Mac mini	b	Ne1-b12	Ne1-b12-4-A	2026-12-11T12:10:57Z	b12-k664-pbe0-fw	std	A	v09-off	4	4659.4157	4660.418	2561.5522	2	no	-140.50904972	8.23	8.29	mediaanalysisd 92.2%		off						0	Ne1-b12-3-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+Mac mini	b	Ne1-b12	Ne1-b12-5-A	2026-12-11T13:28:39Z	b12-k664-pbe0-fw	std	A	v09-off	5	4649.6414	4650.603	2553.9198	2	no	-140.50904972	8.29	8.35			off						0	Ne1-b12-6-T	CPU A/B consistent		0.000e+00	0.000e+00	nan
+Mac mini	b	Ne1-b12	Ne1-b12-6-T	2026-12-11T14:46:12Z	b12-k664-pbe0-fw	std	T	v09-t	6	1686.7469	1687.777	1062.1236	2	no	-140.50904972	8.35	8.42	mediaanalysisd 93.7%		670a6eea9354	0	0	kernel	2426941440	stride+small/accelerate	2866	Ne1-b12-5-A	CPU A/B consistent		0.000e+00	0.000e+00	nan

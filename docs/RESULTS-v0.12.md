@@ -1,13 +1,13 @@
 # v0.12 results: what v0.11 held beyond `vasp_ncl`
 
-**Status: v0.12a's D2 and D3 are measured on the Mac mini (§2): on `g331s`, T with every DGEMV on Accelerate is 1.039× faster than T on PBE and level with it on HSE06 fixed work, and T's converged gain over `ac-armpl` on `b12` is 1.294×. D1 has not run. The other stages are plans. The plans were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs.**
+**Status: v0.12a's D2 and D3 are measured on the Mac mini (§2): on `g331s`, T with every DGEMV on Accelerate is 1.039× faster than T on PBE and level with it on HSE06 fixed work, and T's converged gain over `ac-armpl` on `b12` is 1.294×. D1 has not run. v0.12b's PBE0 on `b12` is measured there too (§3): A→T is 2.754× on fixed work, and its repeat on the M3 Max has not run. The other stages are plans. The plans were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs.**
 
 v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and three more held-out workloads for the prospective test, each on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 
 | Stage | Purpose | Host | Tracking | Name before the split |
 | --- | --- | --- | --- | --- |
 | v0.12a | Three runs deferred from v0.10a (D1–D3; D2 and D3 are done, §2, and D1 has not run) | MacBook (D1), Mac mini (D2, D3) | #93 | v0.11c |
-| v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1), with its repeat on the M3 Max | Mac mini; MacBook repeat | #99 | v0.11e, its e1 |
+| v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1; done on the Mac mini, §3), with its repeat on the M3 Max (not run) | Mac mini; MacBook repeat | #99 | v0.11e, its e1 |
 | v0.12c | A second held-out converged HSE06 prediction | Mac mini | #96 | v0.11f |
 | v0.12d | What a referee will ask about the gain's origin: the strided DGEMV signature, concurrency, T's parts over a direct link, VASP's fftlib, three builds in one session, and the larger cells' profiles | both (replays, profiles); Mac mini (timed VASP) | #98 | v0.11g |
 | v0.12e | Run settings: rank count, KPAR, real-space projection and coarser exchange settings | both (rank count); Mac mini (the rest) | #101 | — (its KPAR part was v0.12d's g4) |
@@ -239,3 +239,52 @@ The data are `docs/data/v0.12a-runs.tsv` and `-summary.tsv`, with each run's `OU
 - **D1 has not run.** It is T_d against T on `vasp_gam`, on the MacBook, and needs a quiet MacBook in a window the user chooses.
 - **The observables check is owed** for these nine pairs. It needs the runs' `vasprun.xml` from the Mac mini.
 - **Whether a test of the DGEMV route is proposed for a later version is not decided.** The choice is the user's. Such a test would be fixed in advance, on cases the route was not found on (#93). T and its defaults are unchanged, and every reported gain stays T's.
+
+## 3. v0.12b: PBE0 on `b12`, the Mac mini (11 Dec 2026)
+The data are `docs/data/v0.12b-runs.tsv`, `-summary.tsv` and `-observables.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.12b`. This is e1, stage 4 of the chain that v0.11 started on 9 Dec 2026 (RESULTS-v0.11 §1). Its repeat on the M3 Max has not run.
+
+### In short
+- **On PBE0, T is 2.754× faster than the stock build on `b12`.** The comparison is A against T on `vasp_std`, fixed work (two SCF steps and the forces, from `W-b12`), `LOOP+`, n = 3: 4,650.5 ± 8.6 → 1,688.8 ± 3.2 s (pairs 2.751, 2.753, 2.757). The whole job gives 2.753×.
+- **That is the HSE06 series' gain on the same cell, within what sessions differ by.** v0.9b's HSE06 figure there is 2.781×, from another session.
+- **It is one 12-atom cell on one machine, at fixed work.** No PBE0 run goes to convergence, and no other cell was run.
+- **The case is the series' HSE06 case with `HFSCREEN = 0`,** and nothing else changed. T is unchanged.
+
+### The plan's rules, as met
+| Rule (§1, #99) | Outcome |
+| --- | --- |
+| The series' fixed-work design with `HFSCREEN = 0`, from `W-b12` | Met: `b12-k664-pbe0-fw`, two SCF steps in every run. |
+| A B B A A B, n = 3 | Met. Every run completed the first time. |
+| Every pair `CPU A/B consistent` (`--fixed-work`) | Met: 3 of 3 (the chain's check files). |
+| Observables within 1 meV and 0.001 μB | Met: every observable agrees in all three pairs. |
+| The repeat on the M3 Max | Not run. |
+
+### A against T (09:57–15:14 UTC)
+- **6 timed runs in 5.3 h** (19,037 s), against #99's estimate of about 5 h.
+- **`LOOP+` in seconds,** mean ± SD of three runs per build, with the HSE06 series' figure on the same cell beside it:
+
+  | Functional | A | T | A→T | Pairs | Whole job | Session |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | PBE0 | 4,650.5 ± 8.6 | 1,688.8 ± 3.2 | **2.754×** | 2.751, 2.753, 2.757 | 2.753× | this one |
+  | HSE06 | 4,548.5 ± 25.4 | 1,635.7 ± 0.6 | 2.781× | 2.777, 2.767, 2.798 | — | v0.9b (RESULTS-v0.9 §2) |
+
+- **The two functionals' gains are 1.0% apart,** and the HSE06 row is from another session. T's own HSE06 time on this cell moved by 3% between v0.9b and v0.10 (1,684.2 s in a2 and 1,689.7 s in a6, RESULTS-v0.10 §5). So v0.12b does not show that the PBE0 gain is smaller than the HSE06 one: the two were not measured in one session.
+- **T takes the same time on PBE0 as on HSE06:** its PBE0 mean is within 0.3% of its HSE06 means in a2 and a6, across sessions. A has no HSE06 run later than v0.9b's to compare.
+- **T serves PBE0 as it serves HSE06** (the rank reports, all eight ranks):
+  - 2,426,941,440 strided DGEMV calls go to the small-DGEMV fast path in each run. That is the count of a6's HSE06 runs;
+  - 527,232 small unit-stride DGEMV calls go to Accelerate, and no DGEMV goes to OpenBLAS;
+  - 2,866 ZGEMM calls are routed to Accelerate;
+  - no request reaches the selected FFT library, and there are no fallbacks.
+
+### Agreement
+- **All three pairs are `CPU A/B consistent`** (`compare_runs.py --fixed-work`), with identical energies and forces.
+- **Every observable agrees** (`compare_observables.py`): the band edges and the gap are identical in each pair. The cell is non-magnetic, so no moments are compared.
+- **The chain's own check passed on every pair** (`e1: every check passed`).
+
+### The host
+- **A background process at 30% of a core or more is flagged in 4 of 6 runs,** at a run's opening or close: Photos' analysis (`mediaanalysisd`) and Spotlight (`corespotlightd`). Every run is kept.
+- **The load before and after each run** was 8.2–10.5, with eight ranks.
+- **The builds' SDs are 0.2%.**
+
+### Still open in v0.12b
+- **The repeat on the M3 Max has not run** (§1, #99). Until it does, PBE0 has one machine.
+- **No PBE0 run to convergence is planned.**

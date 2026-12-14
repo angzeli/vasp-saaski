@@ -1,0 +1,8 @@
+# v0.12b observables: scripts/compare_observables.py in the chain's check files, first run
+# against second within each pair. Largest absolute differences over the gaps (eV), band edges
+# (eV), site moments (muB, n_sites compared) and the total moment (muB); tolerances 1 meV and
+# 0.001 muB. max_deig_eV, dsplitting_eV and nonmagnetic belong to vasp_ncl runs and are empty.
+host	stage	group	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	max_dtotal_muB	max_deig_eV	dsplitting_eV	nonmagnetic	verdict
+Mac mini	b	Ne1-b12	Ne1-b12-1-A	Ne1-b12-2-T	0	0.00e+00	0.00e+00						agree
+Mac mini	b	Ne1-b12	Ne1-b12-4-A	Ne1-b12-3-T	0	0.00e+00	0.00e+00						agree
+Mac mini	b	Ne1-b12	Ne1-b12-5-A	Ne1-b12-6-T	0	0.00e+00	0.00e+00						agree

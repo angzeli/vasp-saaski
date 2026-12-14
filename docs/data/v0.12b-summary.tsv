@@ -1,0 +1,5 @@
+# v0.12b summary (v0.12b-runs.tsv): mean and SD of LOOP+ per build, their ratio (mean A over
+# mean T) and the pair ratios (runs 1/2, 4/3, 5/6); other_*: the whole job, beside it.
+# compare_runs, observables and chain_checks: the three check files' verdicts.
+host	stage	group	system	functional	measure	runs_done	condition_A	mean_A_s	sd_A_s	condition_B	mean_B_s	sd_B_s	ratio_A_over_B	pair_1	pair_2	pair_3	scf_steps_A	scf_steps_B	other_measure	other_mean_A_s	other_mean_B_s	other_ratio_A_over_B	other_pair_1	other_pair_2	other_pair_3	compare_runs	observables	chain_checks	max_dtoten_per_atom_eV
+Mac mini	b	Ne1-b12	b12	pbe0	LOOP+	6	A	4650.475	8.554	T	1688.810	3.152	2.7537	2.7515	2.7531	2.7566	2 2 2	2 2 2	whole job	4651.454	1689.814	2.7526	2.7504	2.7521	2.7555	CPU A/B consistent	agree	e1: every check passed	0.0e+00
