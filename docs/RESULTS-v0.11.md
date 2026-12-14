@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. v0.11c's size series ran there from 9 to 11 Dec 2026 (§6): Fe keeps its gain at 16 atoms (1.35×, with and without spin-orbit coupling), and WSe₂'s falls with the size of the cell, to 1.13×, 1.01× and 1.06× at 12, 27 and 48 atoms. Neither stage's repeat on the M3 Max has run. v0.11d's validity step ran there on 11 Dec 2026 (§7) and failed: the stock `vasp_ncl` did not converge the HSE06 case in 200 SCF steps, where `vasp_std` took 21. So v0.11d has no timed run and makes no timing claim.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. v0.11c's size series ran there from 9 to 11 Dec 2026 (§6): Fe keeps its gain at 16 atoms (1.35×, with and without spin-orbit coupling), and WSe₂'s falls with the size of the cell, to 1.13×, 1.01× and 1.06× at 12, 27 and 48 atoms. Neither stage's repeat on the M3 Max has run. v0.11d's validity step ran there on 11 Dec 2026 (§7) and failed: the stock `vasp_ncl` did not converge the HSE06 case in 200 SCF steps, where `vasp_std` took 21. So v0.11d has no timed run and makes no timing claim; #95 is closed, and a retry is v0.12's (#109).**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks.
 
@@ -9,7 +9,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
 | v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 (done on the Mac mini, §4–§5; the MacBook repeat has not run) | Mac mini; MacBook repeat | #92 |
 | v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` (done on the Mac mini, §6; the MacBook repeat has not run) | Mac mini; MacBook repeat | #94 |
-| v0.11d | HSE06 on `vasp_ncl` without SOC (the validity step failed on the Mac mini, §7: no timed run; open for a retry) | Mac mini | #95 |
+| v0.11d | HSE06 on `vasp_ncl` without SOC (the validity step failed on the Mac mini, §7: no timed run; closed, and a retry is v0.12's, #109) | Mac mini | #95 |
 | v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
 
 The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11c and v0.11d were added to strengthen the manuscript: SOC at realistic sizes, and a hybrid on the spinor code path where VASP allows one. Each stage's detailed plan is written here before its runs.
@@ -29,6 +29,11 @@ The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.1
 The labels inside a stage are unchanged: D1–D3, e1 and e2, b1–b5 and g1–g5. The plans that moved were first committed here before their runs, at 9455517 (D1–D3), 47c801e (Part 2) and a1ef77e (the referee questions), and the chain that runs them was started on the Mac mini on 9 Dec 2026.
 
 **Added 14 Dec 2026, by the user, before its runs:** v0.11c's size series is repeated on the M3 Max (#94; its outline is in §1). On the same day v0.12 gained two stages, and its release stage became v0.12g (`RESULTS-v0.12.md`).
+
+**Decided 14 Dec 2026, by the user, on closing v0.11:**
+- **v0.11.0 waits for the repeats on the M3 Max** (#92's b4 and #94's). v0.11 is not released on the Mac mini's results alone.
+- **New v0.12 runs wait until v0.11 is closed.** The Mac mini's chain that was already running that day (v0.12d's g6 and v0.12e's s1 and s2, started at 14:02 UTC) runs on.
+- **#95 is closed.** e2 is not measured in v0.11 (§7), and a retry is v0.12's (#109).
 
 ## 1. Plan and setup
 
@@ -578,7 +583,7 @@ The data are `docs/data/v0.11d-validity.tsv` and `v0.11d-validity-steps.tsv`. Th
 - **The `vasp_ncl` column is read after the run, at its last step.** It lies inside all three limits. That is not a pass:
   - the limits were set for two converged runs, and the chain compared nothing once one of them had not converged;
   - e2's timed measure is the whole job to convergence, and on this input the stock `vasp_ncl` does not get there.
-- **What stays unexamined:** a hybrid on the spinor code path. #95 stays open.
+- **What stays unexamined:** a hybrid on the spinor code path. #95 was closed on 14 Dec 2026 with e2 not measured, and a retry is v0.12's (#109).
 
 ### The plan's rules, as applied
 - **The validity step ran before any timed run** (`chain11.zsh E2V`, 11 Dec 2026): the case once on `vasp_std` and once on the stock `vasp_ncl`, each from scratch. Both runs are untimed, and no time of theirs is recorded.
@@ -633,6 +638,6 @@ The data are `docs/data/v0.11d-validity.tsv` and `v0.11d-validity-steps.tsv`. Th
 - **Whether another input would converge.** The port's runner refuses noncollinear restarts, so a run cannot start from `vasp_std`'s orbitals.
 - **Anything about libvmb on a `vasp_ncl` hybrid.** C did not run on this case.
 
-### Still open in v0.11d
-- **#95 stays open for a retry.** It needs an input on which the stock `vasp_ncl` converges. That choice is the user's and is not made here.
-- **Without a retry,** v0.11's summary (v0.11e) reports e2 as not measured, with this section as the reason.
+### After v0.11d
+- **A retry is v0.12's (#109; the user, 14 Dec 2026), and #95 is closed.** It needs an input on which the stock `vasp_ncl` converges. That choice is the user's and has not been made, and no run is planned.
+- **v0.11's summary (v0.11e) reports e2 as not measured,** with this section as the reason.
