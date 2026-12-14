@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. v0.11c's size series ran there from 9 to 11 Dec 2026 (§6): Fe keeps its gain at 16 atoms (1.35×, with and without spin-orbit coupling), and WSe₂'s falls with the size of the cell, to 1.13×, 1.01× and 1.06× at 12, 27 and 48 atoms. Neither stage's repeat on the M3 Max has run.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. v0.11c's size series ran there from 9 to 11 Dec 2026 (§6): Fe keeps its gain at 16 atoms (1.35×, with and without spin-orbit coupling), and WSe₂'s falls with the size of the cell, to 1.13×, 1.01× and 1.06× at 12, 27 and 48 atoms. Neither stage's repeat on the M3 Max has run. v0.11d's validity step ran there on 11 Dec 2026 (§7) and failed: the stock `vasp_ncl` did not converge the HSE06 case in 200 SCF steps, where `vasp_std` took 21. So v0.11d has no timed run and makes no timing claim.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks.
 
@@ -9,7 +9,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
 | v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 (done on the Mac mini, §4–§5; the MacBook repeat has not run) | Mac mini; MacBook repeat | #92 |
 | v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` (done on the Mac mini, §6; the MacBook repeat has not run) | Mac mini; MacBook repeat | #94 |
-| v0.11d | HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
+| v0.11d | HSE06 on `vasp_ncl` without SOC (the validity step failed on the Mac mini, §7: no timed run; open for a retry) | Mac mini | #95 |
 | v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
 
 The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.11c and v0.11d were added to strengthen the manuscript: SOC at realistic sizes, and a hybrid on the spinor code path where VASP allows one. Each stage's detailed plan is written here before its runs.
@@ -559,3 +559,80 @@ All 15 pairs are `CPU A/B consistent`, and their observables agree:
 - **Why the larger WSe₂ cells gain less is not tested.** The counters and W3's profile point at DGEMV left on OpenBLAS. A run of one of these cells with another DGEMV route would test it, and none has been made or planned here.
 - **Only W3 has a profile,** and it is of C alone.
 - **F16's two extra SCF steps on C** are seen in three runs of each build and are not explained.
+
+## 7. v0.11d: HSE06 on `vasp_ncl` without SOC, the validity step (the Mac mini, 11 Dec 2026)
+The data are `docs/data/v0.11d-validity.tsv` and `v0.11d-validity-steps.tsv`. This is stage 5 of Part 2 (§1, #95's e2). It was to put a hybrid on the spinor code path, after a check that such a run is valid. The check failed, so there is no timing result.
+
+### In short
+- **No timed run was made, and v0.11d makes no timing claim.** #95's rule was that the timed pairs need the validity check to pass, and it did not.
+- **Why it failed:** the stock `vasp_ncl` did not reach `EDIFF` on the case within the 200 SCF steps allowed. The same case on `vasp_std` converged in 21.
+- **This is stock VASP, not the interposer.** Both validity runs are A. The stock `vasp_ncl` has no libvmb linked, and `vasp_std`'s A has every route off. C never ran on this case.
+
+| | `vasp_std` (`ISPIN = 2`) | `vasp_ncl` (`LNONCOLLINEAR`, no SOC) | Difference | #95's limit |
+| --- | --- | --- | --- | --- |
+| SCF steps | 21, converged | 200, not converged | | |
+| Energy | −132.764781 eV | −132.765237 eV | 0.033 meV per atom | 1 meV per atom |
+| Moments of the two tetrahedral Co | +2.648 and −2.648 μB | +2.649 and −2.649 μB, along z | 0.001 μB | 0.01 μB per site |
+| Gap | 3.2128 eV | 3.2059 eV | 6.9 meV | 10 meV |
+
+- **The `vasp_ncl` column is read after the run, at its last step.** It lies inside all three limits. That is not a pass:
+  - the limits were set for two converged runs, and the chain compared nothing once one of them had not converged;
+  - e2's timed measure is the whole job to convergence, and on this input the stock `vasp_ncl` does not get there.
+- **What stays unexamined:** a hybrid on the spinor code path. #95 stays open.
+
+### The plan's rules, as applied
+- **The validity step ran before any timed run** (`chain11.zsh E2V`, 11 Dec 2026): the case once on `vasp_std` and once on the stock `vasp_ncl`, each from scratch. Both runs are untimed, and no time of theirs is recorded.
+- **The case is §1's:** Co₃O₄ (`c14`, 14 atoms, antiferromagnetic on its two tetrahedral Co) at a Γ-centred 2×2×2 mesh, HSE06, `NELM = 200`.
+  - `vasp_ncl` runs it with `LNONCOLLINEAR`, no `LSORBIT`, the starting moments along z and 128 bands.
+  - `vasp_std` runs it with `ISPIN = 2` and 64 bands.
+- **§1's limits were three numbers and a time:** 1 meV per atom in the energy, 0.01 μB in each site's moment, 10 meV in the gap, and 5 h for the `vasp_ncl` run.
+  - **§1 did not say what happens if a validity run does not converge.** The chain's step treats that as a fail and compares nothing. That reading is kept here: a run that has not converged meets no limit.
+  - **The 5 h limit is not what stopped the run.** It ended at `NELM`.
+- **The chain then skipped the timed pairs** (`E2T`), as its rule says, and went on to stage 6.
+- **This record is written after the step,** on 14 Dec 2026. #95 asked for the validity check to be recorded before any timed e2 run, and no timed e2 run exists.
+
+### What the `vasp_ncl` run did
+
+| SCF step | `vasp_std`: energy (eV) | `dE` | `d eps` | `rms` | `vasp_ncl`: energy (eV) | `dE` | `d eps` | `rms` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | −155.360025 | 2.4e3 | −4.5e0 | 8.8e0 | −155.164564 | 2.4e3 | −5.0e0 | 8.9e0 |
+| 8 | −132.758952 | 4.9e-1 | −3.8e-1 | 3.0e0 | −132.738868 | 5.2e-1 | −3.7e-1 | 3.1e0 |
+| 10 | −132.769760 | −7.6e-3 | −2.3e-2 | 8.7e-1 | −132.769333 | −7.4e-3 | −2.5e-2 | 9.1e-1 |
+| 12 | −132.764678 | −2.2e-4 | −1.4e-3 | 1.9e-1 | −132.765092 | −4.0e-4 | −3.4e-3 | 2.2e-1 |
+| 13 | −132.764652 | 2.5e-5 | −1.6e-4 | 4.6e-2 | −132.765232 | −1.4e-4 | −2.0e-3 | 8.3e-2 |
+| 16 | −132.764754 | −2.9e-5 | −4.2e-6 | 6.6e-3 | −132.765246 | −1.6e-5 | −2.0e-3 | 7.0e-2 |
+| 21, `vasp_std`'s last | −132.764781 | −9.5e-7 | −7.4e-8 | 7.9e-4 | −132.765270 | −1.5e-6 | −2.0e-3 | 6.9e-2 |
+| 50 | — | — | — | — | −132.765266 | 6.0e-7 | −2.0e-3 | 6.9e-2 |
+| 100 | — | — | — | — | −132.765245 | 3.2e-7 | −2.0e-3 | 6.9e-2 |
+| 150 | — | — | — | — | −132.765237 | −4.5e-7 | −2.0e-3 | 6.9e-2 |
+| 200, `vasp_ncl`'s last | — | — | — | — | −132.765237 | −1.0e-6 | −2.0e-3 | 6.9e-2 |
+
+`dE` is the energy's change from the step before, `d eps` the change of the band-structure energy and `rms` the eigensolver's residual, as `OSZICAR` prints them (energies in eV). Every step of both runs is in `v0.11d-validity-steps.tsv`.
+
+- **The two runs go together for about 12 steps.** Then `vasp_std` converges: its residual falls from 0.19 at step 12 to 7.9e-4 at step 21.
+- **`vasp_ncl` stalls from step 13:**
+  - `d eps` stays between −2.10e-3 and −1.97e-3 eV at every step from 13 to 200. `EDIFF` is 1e-6 eV.
+  - The residual stays at 0.069–0.070 from step 16.
+  - The eigensolver does the same work at each step, 1,024 Hamiltonian applications at every step from 16.
+  - The charge-density residual stays at 0.010 from step 22.
+- **The energy itself is nearly still.**
+  - From step 22 its change is below 1e-6 eV at 177 of the 179 steps, and never above 1.1e-6 eV.
+  - It rose by 34 μeV between step 21 and the last ten steps, and stayed within 1.1 μeV over steps 150 to 200.
+- **VASP ends the SCF loop when both changes are below `EDIFF`.** The energy's is. The band-structure energy's stays three orders of magnitude above it.
+- **VASP printed no warning,** in `OUTCAR` or on its standard output and error.
+
+### The last state against `vasp_std` (read after the run; not the planned check)
+- **Energy:** `vasp_ncl` is 0.46 meV lower in all, 0.033 meV per atom. The offset is not something that grew over the 200 steps: it was 0.58 meV at step 13 and 0.49 meV from step 16 to step 21.
+- **Moments:** the same pattern in both. The four octahedral Co are at 0.000 μB, the two tetrahedral Co at ±2.648 μB (`vasp_std`) and ±2.649 μB (`vasp_ncl`), and the O at ±0.031 μB. On `vasp_ncl` every site's x and y components are 0.000 μB, so the moments stay along z.
+- **Band edges:** the highest occupied level is 2.1 meV higher on `vasp_ncl` (5.0081 against 5.0060 eV) and the lowest empty one 4.8 meV lower (8.2140 against 8.2188 eV), so the gap is 6.9 meV smaller.
+- **k-points:** `vasp_std` reduces the mesh to 3 k-points and `vasp_ncl` to 4.
+
+### What is not known
+- **Why the run stalls.** Nothing was done to find out. No second `vasp_ncl` run was made, with another algorithm, mixing, start or number of steps.
+- **Whether VASP's known issue 116 plays a part.** §1 chose this case to be outside its two stated conditions: there is no `LSORBIT`, and every k-point of a Γ-centred 2×2×2 mesh is its own inverse. The run gives no evidence either way.
+- **Whether another input would converge.** The port's runner refuses noncollinear restarts, so a run cannot start from `vasp_std`'s orbitals.
+- **Anything about libvmb on a `vasp_ncl` hybrid.** C did not run on this case.
+
+### Still open in v0.11d
+- **#95 stays open for a retry.** It needs an input on which the stock `vasp_ncl` converges. That choice is the user's and is not made here.
+- **Without a retry,** v0.11's summary (v0.11e) reports e2 as not measured, with this section as the reason.
