@@ -175,6 +175,7 @@ The size series ran on the Mac mini only (stage 3 of Part 2), and #92's repeat o
 - **Cases:** W2, W3, W4, F16 and F16s, with the Mac mini's inputs.
 - **Runs, as on the Mac mini:** the sizing step (one stock and one C run per case, untimed), then #41's guard on the C runs' shapes with the MacBook's Accelerate, then A C C A A C per case (F16s: A against T), n = 3.
 - **A case is dropped** if its stock sizing run takes more than 4 h on the MacBook, and the drop is recorded (the user, 14 Dec 2026). The Mac mini's limit was 3 h. A sizing run is capped at 5 h there.
+- **The MacBook is busy with the user's other work during the sizing step** (six other processes held six cores when it started, on 14 Dec 2026), so a sizing run's time there is disturbed. A drop by time is therefore provisional: a case dropped for its time, or stopped by the cap, is sized again on a quiet host before the timed pairs, and only that second run can drop it. The sizing runs are untimed, and their times are not reported.
 - **Checks:** §1's and Phase A's, as on the Mac mini.
 - **Order:** after #92's repeat on the M3 Max.
 - **Estimate:** about two days, a guess.
