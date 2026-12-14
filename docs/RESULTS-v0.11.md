@@ -1,13 +1,13 @@
 # v0.11 results: `vasp_ncl`
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. Their repeat on the M3 Max has not run.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks.
 
 | Stage | Purpose | Host | Tracking |
 | --- | --- | --- | --- |
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
-| v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 | Mac mini; MacBook repeat | #92 |
+| v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 (done on the Mac mini, §4–§5; the MacBook repeat has not run) | Mac mini; MacBook repeat | #92 |
 | v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` | Mac mini; MacBook repeat | #94 |
 | v0.11d | HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
 | v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
@@ -279,3 +279,96 @@ C-p, T's library with the profiling build default on, ran once on F1 and once on
 - **#41's guard** (`tools/guard11.zsh`, the repository's `zgemm_guard.c`, one thread), on every ZGEMM shape of Phase A's C runs and of these runs:
   - the self-check caught 3 of 3 deliberate over-reads;
   - 2,724 cases ran (operand guards on all 671 shapes, Guard Malloc on the 20 routed ones), and none faulted.
+
+## 5. v0.11b: Phase C's decision and the timed pairs (the Mac mini, 9 Dec 2026, 17:47–18:52 UTC)
+The data are `docs/data/v0.11b-runs.tsv`, `v0.11b-summary.tsv` and `v0.11b-observables.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.11b`. These are v0.11's first timed runs: 24 runs on `vasp_ncl`, PBE with spin-orbit coupling, each the whole job to `EDIFF`, with nothing sampled.
+
+### In short
+
+| | F1: bcc Fe, 1 atom, 24×24×24 | W1: monolayer WSe₂, 3 atoms, 12×12×1 |
+| --- | --- | --- |
+| **A→C, the whole job** | **1.318×** (265.6 s to 201.5 s) | **1.385×** (76.0 s to 54.9 s) |
+| Its three pairs | 1.314, 1.320, 1.321 | 1.389, 1.387, 1.379 |
+| **A→B, the interposer alone** | B is 0.8% slower | no cost measured: B is 0.4% faster, inside A's own spread |
+| Agreement with the stock results | all six pairs | all six pairs |
+
+- **The builds are §1's:** A is the port's stock `vasp_ncl`, B has the same libraries behind libvmb with every route off, and C is linked with T's libvmb.
+- **What the gain is measured against:** the port's stock link, OpenBLAS and Homebrew's FFTW. It is not a gain over the best fixed-library build. `vasp_ncl` has no such build here (§1's decision of 8 Dec 2026), and on `vasp_std` fixed libraries alone give part of A→T (RESULTS-v0.10 §7).
+- **What it covers:** two small cells whose jobs take one to five minutes, on one machine, with three runs per build. Larger SOC cells are v0.11c's, and the repeat on the M3 Max (b4) has not run.
+
+### Phase C's decision (b2)
+- **C stays T, with no new route.** Phase B (§4) found no bottleneck that a route in libvmb would address. The time in the accelerated kernels is mostly FFT execution, which T already sends to ArmPL with the plan cache. The largest shares left over are not calls libvmb interposes: MPI on F1, and on W1 most likely ScaLAPACK's own matrix products.
+- **No candidate route was proposed, so no replay was made.** #92's rule asks for one only of a new route.
+- **It was recorded before b3.** §1's "C is T for every Part 2 run" was committed at 47c801e (17:45 UTC), and b3's first run started at 17:47 UTC, on the user's go.
+- **#41's guard had run on `vasp_ncl`'s ZGEMM shapes** (§4): none faulted.
+
+### The runs (`tools/chain11.zsh T-fe1 O-fe1 T-wse2 O-wse2`, stage 1 of Part 2)
+- **Per system, two rotations of six runs:** A C C A A C for the gain (`Nt-<sys>-<i>-<A|C>`) and A B B A A B for the interposer's cost (`No-<sys>-<i>-<A|B>`). The pairs are runs 1 and 2, 4 and 3, 5 and 6.
+- **All 24 runs completed the first time and reached `EDIFF`.** A shows no backend. B and C gave complete evidence on every rank and declared their configurations (§1).
+- **The measure is the whole job,** from the runner's launch to its exit, as #92 fixed it. `LOOP+` and the time per SCF step are given beside it. The time per SCF step is the sum of a run's `LOOP` lines over its step count (`loop_s` over `scf_steps` in the runs file).
+- **The energy logger, #92's optional step, was not run.**
+
+### A→C: the gain
+
+| System | A (s) | C (s) | A→C, the whole job | Pairs | On `LOOP+` | Per SCF step | SCF steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | 265.6 ± 0.9 | 201.5 ± 0.1 | **1.318×** | 1.314, 1.320, 1.321 | 1.323× | 1.325× | 47 in all six runs |
+| W1 | 76.0 ± 0.5 | 54.9 ± 0.3 | **1.385×** | 1.389, 1.387, 1.379 | 1.396× | 1.404× | 24 in all six runs |
+
+Times are the mean ± SD of three whole jobs.
+
+- **#92's rule is met:** C is at least 3% faster in both run orders. The second pair of each rotation runs C first.
+- **The three measures agree within 1.4%.** The whole job is the lowest, because it includes the time outside `LOOP+`, where C needs about 0.2 s more than A: 2.6 s against 2.4 s on F1, and 1.1 s against 0.9 s on W1.
+- **Where the saving lands, by VASP's own timers** (each phase summed over a run's SCF steps, mean of three runs):
+
+  | Phase | F1: A (s) | C (s) | A/C | Share of the saving | W1: A (s) | C (s) | A/C | Share of the saving |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `EDDAV`, the eigensolver | 245.4 | 186.5 | 1.32 | 92% | 64.6 | 45.5 | 1.42 | 91% |
+  | `CHARGE`, the charge density | 13.6 | 8.3 | 1.63 | 8% | 5.6 | 3.9 | 1.45 | 8% |
+  | The rest of the loop | 2.3 | 2.4 | — | 0% | 3.1 | 2.9 | — | 1% |
+  | The SCF loop | 261.3 | 197.2 | 1.325 | | 73.3 | 52.2 | 1.404 | |
+
+  These are VASP's phases, not library calls. Which calls give the saving inside `EDDAV` was not measured: §4's profile is of C alone, and no profile of A was taken.
+- **C's rank reports, per run:** on F1 the tiny DGEMV path served 43,350,272 calls and Accelerate's ZGEMM route none. On W1 the ZGEMM route served 248 calls and the tiny path none. The selected NEON FFTW served no plans on either system, with no fallbacks, as in Phase A.
+
+### A→B: what the interposer costs
+B passes every interposed call on to the library A uses, so A→B is the cost of the interposer itself.
+
+| System | A (s) | B (s) | A/B, the whole job | Pairs | A/B per SCF step | Pairs, per step | SCF steps, A and B |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | 258.7 ± 6.9 | 260.8 ± 8.2 | 0.992 | 0.970, 1.012, 0.994 | 0.992 | 0.992, 0.990, 0.994 | 45, 45, 47 and 46, 44, 47 |
+| W1 | 75.4 ± 0.5 | 75.0 ± 0.1 | 1.004 | 1.011, 1.001, 1.002 | 1.005 | 1.011, 1.002, 1.001 | 24 in all six runs |
+
+A ratio below 1 means B is the slower one.
+
+- **F1: B is 0.8% slower.**
+  - **The whole-job pairs spread from 0.970 to 1.012 because the runs took different numbers of SCF steps,** 44 to 47, and not because of the interposer: A's own three runs took 45, 45 and 47. The SDs of 6.9 s and 8.2 s are the same effect.
+  - **Per SCF step the three pairs agree:** B is 0.9%, 1.0% and 0.6% slower (5.617 ± 0.011 s against 5.572 ± 0.012 s per step). This reading was not in the plan. It is added because the step counts differ.
+  - **The mean of the whole job is still a fair figure here,** because each build happened to run 137 steps in all.
+  - **By VASP's timers,** of B's extra 2.1 s per run, 1.3 s is in `CHARGE` (10% more than A's) and 0.7 s in `EDDAV` (0.3% more).
+  - **A likely reason, not tested:** a cost per call. B's own reports count about 40 million ZGEMM calls in an F1 run and 0.7 million in a W1 run, and C's reports add 43 million small DGEMV calls and 27 million FFT plan requests on F1 (§3).
+- **W1: no cost measured.** B is 0.4% faster on the mean and ahead in all three pairs. That is inside A's own spread (an SD of 0.6%), most of which is A's first run.
+- **#92's rule, within 1%, is met on the means and F1 sits at its limit.** The rule did not say whether the mean or each pair must meet it. Both systems' means do. F1's whole-job pairs do not (0.970 and 1.012), for the step counts above; per step its largest pair is 1.02% slower. The figure to carry forward is about 1% on a cell that makes tens of millions of small calls, and nothing measurable on W1.
+- **Derived across the two rotations:** per SCF step C is 1.34× faster than B on F1 (5.617 s against 4.196 s), and A→C's 1.325× per step is that less the interposer's cost. A's own time per step agrees between its two rotations within 0.2% on F1 and 0.9% on W1.
+
+### Agreement (`tools/check11.py`, §1's limits)
+All 12 pairs are `CPU A/B consistent`, and their observables agree:
+
+| | F1 | W1 | Limit |
+| --- | --- | --- | --- |
+| Energy, worst pair | 5.1e-7 eV/atom | identical to the printed digits | 1e-5 eV/atom |
+| Forces | no difference (one atom) | identical | 1e-4 eV/Å |
+| Stress, worst pair | 0.013 kB | identical | 0.1 kB |
+| Moments, per Cartesian component | ≤ 2.1e-6 μB | 0.0000 μB in every run: non-magnetic | 0.001 μB |
+| Eigenvalues | at Γ, worst 0.3 meV | at K, identical; the splitting is 0.4599 eV in every pair | 1 meV |
+
+- **F1's SCF step count is not fixed.** It was 44 to 47 over the six runs of the overhead rotation and 47 in all six of the gain rotation. The converged results agree within the limits whatever the count.
+- **The comparisons are the chain's own,** made on the Mac mini when each pair ended. The extracts read them from its check files and compare nothing again.
+
+### The host
+- **The Mac mini was not idle.** The snapshots at each run's start and end flag a background process above 30% of one core in 18 of the 24 runs: Spotlight's indexer (`mds_stores`), `mediaanalysisd`, `fileproviderd`, `cloudd` and `searchpartyd`, at 32–146% of one core.
+- **They fall on both builds of every rotation.** Each build's three whole jobs still agree within an SD of 0.7% wherever the step count is the same. That is small beside A→C. It is the size of A→B, which is one more reason to read the interposer's cost as "about 1% or less" and not to a decimal.
+
+### Still open in v0.11b
+- **b4, the repeat on the M3 Max, has not run.** The figures above have one host until it does.
+- **For the Mac mini, #92's list is otherwise done:** the profile (§4), the decision before b3, the guard on `vasp_ncl`'s ZGEMM shapes, and six timed pairs per system, every pair consistent.

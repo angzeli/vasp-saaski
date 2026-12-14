@@ -1,0 +1,41 @@
+# v0.11b, the timed pairs (b3) on the Mac mini: every launch of tools/chain11.zsh's steps
+# T-<sys> and O-<sys> in launch order (stage 1 of Part 2, RESULTS-v0.11 §1), from a copy of
+# the host's ~/vasp-runs/v0.11 by the v0.12 workspace tool tools/ex11.py (v0.10's
+# tools/ex10.py, adapted). vasp_ncl, PBE with spin-orbit coupling, the whole job to EDIFF.
+# Labels: Nt-<sys>-<i>-<A|C> (the gain, A C C A A C) and No-<sys>-<i>-<A|B> (the
+# interposer's cost, A B B A A B); fe1 = F1 (bcc Fe, 24x24x24), wse2 = W1 (monolayer
+# WSe2, 12x12x1). Conditions: A = the stock vasp_ncl, no libvmb; B = linked with libvmb,
+# every default off (v11n-off); C = linked with T's libvmb (v11n-t). Pairs are runs 1/2,
+# 4/3 and 5/6.
+# launch_utc: the launch ledger's time. elapsed_s: runner launch to exit, the timed
+# measure; loop_plus_s: VASP LOOP+ as OUTCAR prints it; loop_s: the SCF steps' total;
+# converged: the run reached EDIFF. busy_*: non-VASP processes at >= 30% CPU in the host
+# snapshot before/after. select_*, tiny_*, dgemv_route, zgemm_*: the rank reports'
+# declarations (empty for A). compare_runs and the three differences: the chain's own check
+# of the pair at run time (tools/check11.py: scripts/compare_runs.py, first run of the pair
+# against the second), read from its check file; both runs of a pair carry its result.
+host	stage	group	label	launch_utc	case	binary	condition	manifest	position	loop_plus_s	elapsed_s	loop_s	scf_steps	converged	toten_eV	load1_before	load1_after	busy_before	busy_after	select_sha12	select_plans_all_ranks	select_fallbacks_all_ranks	tiny_mode	tiny_calls_all_ranks	dgemv_route	zgemm_routed_all_ranks	pair_partner	compare_runs	compare_runs_problems	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB
+Mac mini	b	Nt-fe1	Nt-fe1-1-A	2026-12-09T17:47:44Z	fe1-k242424-soc-sp	ncl	A	none	1	262.2257	264.641	260.3311	47	yes	-8.28049796	1.56	7.82										Nt-fe1-2-C	CPU A/B consistent		2.000e-08	0.000e+00	5.000e-03
+Mac mini	b	Nt-fe1	Nt-fe1-2-C	2026-12-09T17:52:11Z	fe1-k242424-soc-sp	ncl	C	v11n-t	2	198.8070	201.389	197.0895	47	yes	-8.28049798	7.82	8.55	mediaanalysisd 92.9%		670a6eea9354	0	0	kernel	43350272	stride+small/accelerate	0	Nt-fe1-1-A	CPU A/B consistent		2.000e-08	0.000e+00	5.000e-03
+Mac mini	b	Nt-fe1	Nt-fe1-3-C	2026-12-09T17:55:35Z	fe1-k242424-soc-sp	ncl	C	v11n-t	3	198.8648	201.399	197.1650	47	yes	-8.28049798	8.55	7.83			670a6eea9354	0	0	kernel	43350272	stride+small/accelerate	0	Nt-fe1-4-A	CPU A/B consistent		3.000e-08	0.000e+00	4.220e-03
+Mac mini	b	Nt-fe1	Nt-fe1-4-A	2026-12-09T17:58:58Z	fe1-k242424-soc-sp	ncl	A	none	4	263.3536	265.767	261.4445	47	yes	-8.28049795	7.83	8.38	mediaanalysisd 76.2%									Nt-fe1-3-C	CPU A/B consistent		3.000e-08	0.000e+00	4.220e-03
+Mac mini	b	Nt-fe1	Nt-fe1-5-A	2026-12-09T18:03:26Z	fe1-k242424-soc-sp	ncl	A	none	5	263.9752	266.400	262.0814	47	yes	-8.28049785	8.38	8.36	mds_stores 102.3%									Nt-fe1-6-C	CPU A/B consistent		1.300e-07	0.000e+00	7.690e-03
+Mac mini	b	Nt-fe1	Nt-fe1-6-C	2026-12-09T18:07:55Z	fe1-k242424-soc-sp	ncl	C	v11n-t	6	199.0198	201.634	197.3051	47	yes	-8.28049798	8.36	8.24	mds_stores 98.7%; mediaanalysisd 49.7%		670a6eea9354	0	0	kernel	43350272	stride+small/accelerate	0	Nt-fe1-5-A	CPU A/B consistent		1.300e-07	0.000e+00	7.690e-03
+Mac mini	b	No-fe1	No-fe1-1-A	2026-12-09T18:11:21Z	fe1-k242424-soc-sp	ncl	A	none	1	252.0919	254.442	250.2001	45	yes	-8.28049845	7.74	8.71	mediaanalysisd 61.4%									No-fe1-2-B	CPU A/B consistent		9.000e-08	0.000e+00	9.730e-03
+Mac mini	b	No-fe1	No-fe1-2-B	2026-12-09T18:15:38Z	fe1-k242424-soc-sp	ncl	B	v11n-off	2	259.8609	262.199	257.9512	46	yes	-8.28049854	8.71	8.58			off			off	0	off/off	0	No-fe1-1-A	CPU A/B consistent		9.000e-08	0.000e+00	9.730e-03
+Mac mini	b	No-fe1	No-fe1-3-B	2026-12-09T18:20:03Z	fe1-k242424-soc-sp	ncl	B	v11n-off	3	249.5854	251.889	247.6619	44	yes	-8.28049802	8.58	8.67	mediaanalysisd 75.6%		off			off	0	off/off	0	No-fe1-4-A	CPU A/B consistent		5.100e-07	0.000e+00	1.297e-02
+Mac mini	b	No-fe1	No-fe1-4-A	2026-12-09T18:24:17Z	fe1-k242424-soc-sp	ncl	A	none	4	252.6151	254.991	250.7272	45	yes	-8.28049853	8.67	8.62										No-fe1-3-B	CPU A/B consistent		5.100e-07	0.000e+00	1.297e-02
+Mac mini	b	No-fe1	No-fe1-5-A	2026-12-09T18:28:34Z	fe1-k242424-soc-sp	ncl	A	none	5	264.3553	266.663	262.4330	47	yes	-8.28049801	8.62	9.07	mds_stores 91.9%; mediaanalysisd 57.4%	fileproviderd 145.9%								No-fe1-6-B	CPU A/B consistent		3.000e-08	0.000e+00	1.760e-03
+Mac mini	b	No-fe1	No-fe1-6-B	2026-12-09T18:33:03Z	fe1-k242424-soc-sp	ncl	B	v11n-off	6	265.8114	268.194	263.9047	47	yes	-8.28049798	9.07	8.90	fileproviderd 47.5%		off			off	0	off/off	0	No-fe1-5-A	CPU A/B consistent		3.000e-08	0.000e+00	1.760e-03
+Mac mini	b	Nt-wse2	Nt-wse2-1-A	2026-12-09T18:37:36Z	wse2-k12121-soc-sp	ncl	A	none	1	75.0176	75.938	73.2882	24	yes	-22.41584270	8.59	8.56	mediaanalysisd 108.7%	fileproviderd 99.6%								Nt-wse2-2-C	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	Nt-wse2	Nt-wse2-2-C	2026-12-09T18:38:54Z	wse2-k12121-soc-sp	ncl	C	v11n-t	2	53.5730	54.669	52.0606	24	yes	-22.41584270	8.56	8.58	fileproviderd 98.8%; mediaanalysisd 87.0%; mds_stores 69.5%; cloudd 42.7%	fileproviderd 66.8%	670a6eea9354	0	0	kernel	0	stride+small/accelerate	248	Nt-wse2-1-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	Nt-wse2	Nt-wse2-3-C	2026-12-09T18:39:50Z	wse2-k12121-soc-sp	ncl	C	v11n-t	3	54.0578	55.198	52.5370	24	yes	-22.41584270	8.58	9.04			670a6eea9354	0	0	kernel	0	stride+small/accelerate	248	Nt-wse2-4-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	Nt-wse2	Nt-wse2-4-A	2026-12-09T18:40:48Z	wse2-k12121-soc-sp	ncl	A	none	4	75.5824	76.538	73.8676	24	yes	-22.41584270	9.04	9.05										Nt-wse2-3-C	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	Nt-wse2	Nt-wse2-5-A	2026-12-09T18:42:06Z	wse2-k12121-soc-sp	ncl	A	none	5	74.5829	75.506	72.8675	24	yes	-22.41584270	9.05	8.54	mds_stores 99.5%									Nt-wse2-6-C	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	Nt-wse2	Nt-wse2-6-C	2026-12-09T18:43:24Z	wse2-k12121-soc-sp	ncl	C	v11n-t	6	53.6275	54.762	52.1028	24	yes	-22.41584270	8.54	8.71	mds_stores 80.3%; mediaanalysisd 74.9%; searchpartyd 32.1%		670a6eea9354	0	0	kernel	0	stride+small/accelerate	248	Nt-wse2-5-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-1-A	2026-12-09T18:44:21Z	wse2-k12121-soc-sp	ncl	A	none	1	74.9725	75.918	73.2585	24	yes	-22.41584270	8.71	8.22	mediaanalysisd 104.5%									No-wse2-2-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-2-B	2026-12-09T18:45:39Z	wse2-k12121-soc-sp	ncl	B	v11n-off	2	74.1725	75.125	72.4474	24	yes	-22.41584270	8.22	8.42	mediaanalysisd 81.9%		off			off	0	off/off	0	No-wse2-1-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-3-B	2026-12-09T18:46:56Z	wse2-k12121-soc-sp	ncl	B	v11n-off	3	73.9661	74.957	72.2660	24	yes	-22.41584270	8.42	8.29	mds_stores 56.0%		off			off	0	off/off	0	No-wse2-4-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-4-A	2026-12-09T18:48:13Z	wse2-k12121-soc-sp	ncl	A	none	4	74.1231	75.051	72.4004	24	yes	-22.41584270	8.29	9.49	fileproviderd 89.0%; mediaanalysisd 34.4%	mediaanalysisd 39.1%								No-wse2-3-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-5-A	2026-12-09T18:49:30Z	wse2-k12121-soc-sp	ncl	A	none	5	74.1581	75.114	72.4410	24	yes	-22.41584270	9.49	8.79	mediaanalysisd 73.8%									No-wse2-6-B	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00
+Mac mini	b	No-wse2	No-wse2-6-B	2026-12-09T18:50:47Z	wse2-k12121-soc-sp	ncl	B	v11n-off	6	74.0534	75.001	72.3378	24	yes	-22.41584270	8.79	8.78	mediaanalysisd 78.7%		off			off	0	off/off	0	No-wse2-5-A	CPU A/B consistent		0.000e+00	0.000e+00	0.000e+00

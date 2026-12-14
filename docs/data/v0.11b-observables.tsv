@@ -1,0 +1,20 @@
+# v0.11b observables: scripts/compare_observables.py at run time (tools/check11.py), first
+# run against second within each pair, read from the chain's check files. Largest absolute
+# differences over the spinor gap (eV), the band edges (eV), the site moments and the total
+# moment (muB, per Cartesian component; n_sites compared), the eigenvalues at the system's
+# k-point (eV: Gamma for F1, K for W1) and W1's valence-band splitting at K (eV);
+# tolerances 1 meV and 0.001 muB. nonmagnetic: W1's own check, every moment component of
+# each run within 0.001 muB.
+host	stage	group	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	max_dtotal_muB	max_deig_eV	dsplitting_eV	nonmagnetic	verdict
+Mac mini	b	Nt-fe1	Nt-fe1-1-A	Nt-fe1-2-C	1	0.00e+00	0.00e+00	0.00e+00	0.00e+00	1.00e-04			agree
+Mac mini	b	Nt-fe1	Nt-fe1-4-A	Nt-fe1-3-C	1	0.00e+00	0.00e+00	0.00e+00	0.00e+00	1.00e-04			agree
+Mac mini	b	Nt-fe1	Nt-fe1-5-A	Nt-fe1-6-C	1	0.00e+00	0.00e+00	0.00e+00	2.10e-06	2.00e-04			agree
+Mac mini	b	No-fe1	No-fe1-1-A	No-fe1-2-B	1	0.00e+00	0.00e+00	0.00e+00	1.50e-06	3.00e-04			agree
+Mac mini	b	No-fe1	No-fe1-4-A	No-fe1-3-B	1	0.00e+00	0.00e+00	0.00e+00	1.30e-06	3.00e-04			agree
+Mac mini	b	No-fe1	No-fe1-5-A	No-fe1-6-B	1	0.00e+00	0.00e+00	0.00e+00	1.60e-06	1.00e-04			agree
+Mac mini	b	Nt-wse2	Nt-wse2-1-A	Nt-wse2-2-C	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	b	Nt-wse2	Nt-wse2-4-A	Nt-wse2-3-C	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	b	Nt-wse2	Nt-wse2-5-A	Nt-wse2-6-C	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	b	No-wse2	No-wse2-1-A	No-wse2-2-B	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	b	No-wse2	No-wse2-4-A	No-wse2-3-B	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	b	No-wse2	No-wse2-5-A	No-wse2-6-B	3	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
