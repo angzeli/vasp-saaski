@@ -174,7 +174,7 @@ The MacBook's runs (v0.12a's D1, and #92's repeat on the M3 Max) are not part of
 The size series ran on the Mac mini only (stage 3 of Part 2), and #92's repeat on the M3 Max covers F1 and W1. The cases the Mac mini kept are repeated on the MacBook (#94):
 - **Cases:** W2, W3, W4, F16 and F16s, with the Mac mini's inputs.
 - **Runs, as on the Mac mini:** the sizing step (one stock and one C run per case, untimed), then #41's guard on the C runs' shapes with the MacBook's Accelerate, then A C C A A C per case (F16s: A against T), n = 3.
-- **A case is dropped** if its stock sizing run takes more than about 4 h on the MacBook, and the drop is recorded. The Mac mini's limit was 3 h; 4 h is proposed, for the user to fix.
+- **A case is dropped** if its stock sizing run takes more than 4 h on the MacBook, and the drop is recorded (the user, 14 Dec 2026). The Mac mini's limit was 3 h. A sizing run is capped at 5 h there.
 - **Checks:** §1's and Phase A's, as on the Mac mini.
 - **Order:** after #92's repeat on the M3 Max.
 - **Estimate:** about two days, a guess.
