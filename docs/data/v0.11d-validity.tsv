@@ -1,0 +1,15 @@
+# v0.11d, the validity step of #95's e2 on the Mac mini (tools/chain11.zsh E2V, stage 5 of Part 2,
+# RESULTS-v0.11 §1 and §7), from a copy of the host's ~/vasp-runs/v0.11 by the v0.12 workspace
+# tool tools/ex11d.py. One row per run, its state at its last SCF step. The case is Co3O4 (c14,
+# antiferromagnetic, 14 atoms) at Gamma-centred 2x2x2, HSE06 from scratch: Nv-c14-std-A on
+# vasp_std (ISPIN = 2; the series' A, libvmb with every route off) and Nv-c14-ncl-A on the stock
+# vasp_ncl (LNONCOLLINEAR, no LSORBIT, moments along z; no libvmb).
+# The runs are untimed: this file holds no time, and their OUTCAR and OSZICAR are not exported.
+# converged: the run reached EDIFF within NELM. vbm_eV, cbm_eV: the highest occupied and lowest
+# empty eigenvalue over all k-points (and both spins on vasp_std). site_moments_muB: LORBIT's
+# moment of each site in POSCAR order (4 octahedral Co, 2 tetrahedral Co, 8 O); on vasp_ncl the
+# z component, with the largest |x| or |y| component of any site in max_abs_mx_my_muB.
+# total_moment_muB: the cell's moment (z on vasp_ncl).
+host	stage	label	launch_utc	case	binary	condition	manifest	nelm	scf_steps	converged	toten_eV	toten_per_atom_eV	kpoints_irreducible	nbands	vbm_eV	cbm_eV	gap_eV	site_moments_muB	max_abs_mx_my_muB	total_moment_muB
+Mac mini	d	Nv-c14-std-A	2026-12-11T15:14:22Z	c14std-k222-hse-conv	std	A	v09-off	200	21	yes	-132.76478092	-9.48319864	3	64	5.0060	8.2188	3.2128	0.000 0.000 0.000 0.000 2.648 -2.648 -0.031 -0.031 -0.031 -0.031 0.031 0.031 0.031 0.031		0.0000145
+Mac mini	d	Nv-c14-ncl-A	2026-12-11T15:23:07Z	c14ncl-k222-hse-conv	ncl	A	none	200	200	no	-132.76523705	-9.48323122	4	128	5.0081	8.2140	3.2059	0.000 -0.000 -0.000 -0.000 2.649 -2.649 -0.031 -0.031 -0.031 -0.031 0.031 0.031 0.031 0.031	0.000	-0.0000004
