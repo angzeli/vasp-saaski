@@ -1,0 +1,9 @@
+# v0.12a summary per rotation (v0.12a-runs.tsv): mean and SD of the timed measure per
+# condition (A: the condition of the first run, B: the other), their ratio (mean A over mean
+# B) and the pair ratios (first over second: runs 1/2, 4/3, 5/6). other_*: the measure that
+# was not the planned one, beside it. compare_runs and the differences: as in the runs file,
+# the largest over the three pairs.
+host	stage	group	system	functional	measure	runs_done	condition_A	mean_A_s	sd_A_s	condition_B	mean_B_s	sd_B_s	ratio_A_over_B	pair_1	pair_2	pair_3	scf_steps_A	scf_steps_B	other_measure	other_mean_A_s	other_mean_B_s	other_ratio_A_over_B	compare_runs	max_dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB	max_deigenvalue_eV
+Mac mini	a	D2-g331s-pbe	g331s	pbe	LOOP+	6	D	671.552	1.548	T	698.017	1.430	0.9621	0.9629	0.9654	0.9579	19 19 19	19 19 19	whole job	678.227	704.873	0.9622	CPU A/B consistent	0.0e+00	0.0e+00	1.0e-05	0.0e+00
+Mac mini	a	D2-g331s-hse	g331s	hse	LOOP+	6	D	939.246	3.739	T	940.361	1.446	0.9988	1.0017	0.9979	0.9969	2 2 2	2 2 2	whole job	946.026	947.294	0.9987	CPU A/B consistent	0.0e+00	1.0e-06	nan	0.0e+00
+Mac mini	a	D3-b12k884	b12k884	hse	whole job	6	F	24125.408	103.018	T	18642.822	38.503	1.2941	1.3004	1.2861	1.2958	12 12 12	12 12 12	LOOP+	24122.630	18640.242	1.2941	CPU A/B consistent	1.2e-08	0.0e+00	nan	1.0e-06
