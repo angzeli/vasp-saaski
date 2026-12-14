@@ -1,0 +1,23 @@
+# v0.12c pairs: one comparison of an A run with an S run (b2's three pairs; each of S's
+# converged runs against each of A's three) and of A's first converged run with the drift run.
+# chain_verdict: the chain's own check of b2's pairs on the Mac mini, as the posted
+# prediction lists it; empty where the fetched logs hold no verdict. dtoten, max_dforce,
+# max_dstress: scripts/compare_runs.py on the fetched copies (--fixed-work for b2), where its
+# only problem is the POTCAR the copies lack. max_deigenvalue_eV: over every band line of the
+# two EIGENVAL files (band_lines of them, both spins). max_dsite_muB, dtotal_muB: OUTCAR's
+# last magnetization table, n_sites of them. scripts/compare_observables.py has not been run
+# on b3 and b5's pairs: it needs vasprun.xml, which the fetched copies lack.
+host	stage	run_A	run_B	chain_verdict	dtoten_per_atom_eV	max_dforce_eV_per_A	max_dstress_kB	max_deigenvalue_eV	band_lines	n_sites	max_dsite_muB	dtotal_muB
+Mac mini	b2	Ge-nio-k666-hse-1-A	Ge-nio-k666-hse-2-S	CPU A/B consistent; 14 observables agree	0.000e+00	0.000e+00	nan	0.0e+00	1024	4	0.0e+00	0.0e+00
+Mac mini	b2	Ge-nio-k666-hse-4-A	Ge-nio-k666-hse-3-S	CPU A/B consistent; 14 observables agree	0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b2	Ge-nio-k666-hse-5-A	Ge-nio-k666-hse-6-S	CPU A/B consistent; 14 observables agree	0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-1-A	Gc-nio-k666-4-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-2-A	Gc-nio-k666-4-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-3-A	Gc-nio-k666-4-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-1-A	Gc-nio-k666-5-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-2-A	Gc-nio-k666-5-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-3-A	Gc-nio-k666-5-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-1-A	Gc-nio-k666-6-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-2-A	Gc-nio-k666-6-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b3, b5	Gc-nio-k666-3-A	Gc-nio-k666-6-S		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00
+Mac mini	b5 (drift)	Gc-nio-k666-1-A	Gc-nio-k666-7-A		0.000e+00	0.000e+00	nan	1.0e-06	1024	4	0.0e+00	0.0e+00

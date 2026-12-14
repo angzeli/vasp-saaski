@@ -1,0 +1,26 @@
+# v0.12c prediction: #81's model on NiO, recomputed from v0.12c-runs.tsv's runs as v0.10's
+# tools/phase10b.py computes it, beside the figures posted on #96 before S's converged runs.
+# The tool exits unless the recomputed figures equal the posted ones at four decimals, the
+# prediction file has the sha256 posted with it, and the post precedes S's first launch.
+quantity	value	from
+w_steps	0.9050	b3: (sum of LOOP + time outside LOOP+) over the whole job, means of A's three converged runs
+w_after	0.0950	b3: 1 - w_steps
+s_steps	0.9489	b2: mean A over mean S of the sum of LOOP; the naive figure
+s_after	1.4121	b2: mean A over mean S of LOOP+ minus the sum of LOOP
+fixed_work_loop_plus	1.0862	b2: mean A over mean S of LOOP+
+S_pred	0.9794	1 / (w_steps / s_steps + w_after / s_after), recomputed; equal to the posted figure at four decimals
+S_pred_posted	0.9794	the comment on #96, 2026-12-12T13:13:58Z; file sha256 c1e955e9c83c
+naive	0.9489	s_steps
+pred_minus_naive_percent	+3.22	S_pred against the naive figure
+range_low	0.9676	the fixed work alone, 8-20 SCF steps (secondary)
+range_high	0.9930	the fixed work alone, 8-20 SCF steps (secondary)
+range_at_12	0.9793	the fixed work alone, 12 SCF steps
+first_S_converged_launch	2026-12-12T13:14:00Z	the launch ledger; after the post
+S_obs	0.9671	whole job, mean of A's runs 1-3 over mean of S's runs 4-6
+S_obs_against_S_pred_percent	-1.26	the success rule's first part: within 5
+S_obs_against_naive_percent	+1.92	the success rule's second part: S_pred must be the closer
+S_obs_with_drift_run	0.9653	A's mean over runs 1-3 and 7
+S_obs_with_drift_run_against_S_pred_percent	-1.44	
+S_obs_with_drift_run_against_naive_percent	+1.73	
+converged_steps_speedup	0.9367	b3 over b5, the sum of LOOP
+converged_after_speedup	1.3992	b3 over b5, LOOP+ minus the sum of LOOP
