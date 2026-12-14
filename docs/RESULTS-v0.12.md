@@ -1,6 +1,6 @@
 # v0.12 results: what v0.11 held beyond `vasp_ncl`
 
-**Status: v0.12a's D2 and D3 are measured on the Mac mini (§2): on `g331s`, T with every DGEMV on Accelerate is 1.039× faster than T on PBE and level with it on HSE06 fixed work, and T's converged gain over `ac-armpl` on `b12` is 1.294×. D1 has not run. v0.12b's PBE0 on `b12` is measured there too (§3): A→T is 2.754× on fixed work, and its repeat on the M3 Max has not run. The other stages are plans. The plans were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs.**
+**Status: v0.12a's D2 and D3 are measured on the Mac mini (§2): on `g331s`, T with every DGEMV on Accelerate is 1.039× faster than T on PBE and level with it on HSE06 fixed work, and T's converged gain over `ac-armpl` on `b12` is 1.294×. D1 has not run. v0.12b's PBE0 on `b12` is measured there too (§3): A→T is 2.754× on fixed work, and its repeat on the M3 Max has not run. v0.12c's NiO prediction is done (§4): S's converged runs gave 0.967× against the 0.979× posted before them (−1.26%), so T is slower than the stock build there, and the test did not separate #81's model from the naive figure. The other stages are plans. The plans were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs.**
 
 v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and three more held-out workloads for the prospective test, each on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 
@@ -8,7 +8,7 @@ v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs de
 | --- | --- | --- | --- | --- |
 | v0.12a | Three runs deferred from v0.10a (D1–D3; D2 and D3 are done, §2, and D1 has not run) | MacBook (D1), Mac mini (D2, D3) | #93 | v0.11c |
 | v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1; done on the Mac mini, §3), with its repeat on the M3 Max (not run) | Mac mini; MacBook repeat | #99 | v0.11e, its e1 |
-| v0.12c | A second held-out converged HSE06 prediction | Mac mini | #96 | v0.11f |
+| v0.12c | A second held-out converged HSE06 prediction (NiO; done, §4) | Mac mini | #96 | v0.11f |
 | v0.12d | What a referee will ask about the gain's origin: the strided DGEMV signature, concurrency, T's parts over a direct link, VASP's fftlib, three builds in one session, and the larger cells' profiles | both (replays, profiles); Mac mini (timed VASP) | #98 | v0.11g |
 | v0.12e | Run settings: rank count, KPAR, real-space projection and coarser exchange settings | both (rank count); Mac mini (the rest) | #101 | — (its KPAR part was v0.12d's g4) |
 | v0.12f | Three more held-out converged HSE06 predictions, on both machines: BiVO₄, CuGaS₂ and a molecule in a box | both | #102 | — |
@@ -286,3 +286,113 @@ The data are `docs/data/v0.12b-runs.tsv`, `-summary.tsv` and `-observables.tsv`,
 ### Still open in v0.12b
 - **The repeat on the M3 Max has not run** (§1, #99). Until it does, PBE0 has one machine.
 - **No PBE0 run to convergence is planned.**
+
+## 4. v0.12c: the second held-out prediction, NiO on the Mac mini (11–13 Dec 2026)
+**The posted prediction was 1.3% from the observation, and both say that T is slower than the stock build on this workload.** S's converged runs gave **0.967×** against the **0.979×** posted on #96 before them (−1.26%). The naive figure, 0.949×, was 1.92% off. By the rule fixed in advance the test passes. It could not separate the model from the naive figure, though (b5, below).
+
+The data are `docs/data/v0.12c-runs.tsv`, `-summary.tsv`, `-pairs.tsv` and `-prediction.tsv`, with each timed run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.12c`. This is stage 6 of the chain that v0.11 started on 9 Dec 2026 (RESULTS-v0.11 §1). S is T (`v09-t`), and A is the stock build (`v09-off`).
+
+### In short
+- **On NiO, converged HSE06 takes T 3.4% longer than the stock build.** The whole job, n = 3 per build, 12 SCF steps in every run: 10,524.7 ± 93.6 s (A) against 10,883.3 ± 15.3 s (S), or 0.967×.
+- **#81's model said so before S's converged runs:** S_pred 0.9794×, posted at 13:13:58 UTC on 12 Dec 2026, against S_obs 0.9671×.
+- **The fixed work alone points the other way.** Its `LOOP+` is 1.086× faster with T. T gains 1.41× on the forces and loses on the SCF steps (0.949×), and the forces are 39% of the fixed work but 9.5% of a converged run.
+- **The success rule passes in both parts, by the comparison fixed in advance.** Its second part, that S_pred is closer than the naive figure, does not hold up when A's runs are varied: it rests on A's first converged run. That reading was made after the result.
+- **It is one workload on one machine.** Why T's SCF steps are slower here was not investigated.
+- **One check is missing:** the nine converged pairs have no `compare_runs.py` verdict and no observables check yet (Agreement, below).
+
+### The plan's rules, as met
+| Rule (§1, #96) | Outcome |
+| --- | --- |
+| The workload and inputs are recorded before any timed run | Met for the case and the mesh rule (§1). The mesh the rule chose, 6×6×6, was fixed on 11 Dec 2026 at 21:22 UTC, before b1, in the run directory. It reaches this document only now. |
+| #81's model unchanged, T not retuned | Met. |
+| The naive and weighted estimates differ by at least 5% | **Not met:** 2.88% at b1's check and 3.22% at the prediction. §1 makes this check a report and not a stop, so NiO was kept. #96's own text says the fallback is used instead; the two texts differ, and the runs followed §1. |
+| The prediction is posted before the first S converged run | Met: posted at 13:13:58 UTC, and S's first converged run was launched at 13:14:00 UTC. |
+| n = 3 converged runs per build, each to `EDIFF` | Met: 12 SCF steps in every run. |
+| Every pair `CPU A/B consistent` | Met for b2's three pairs. **Not shown yet for the nine converged pairs** (Agreement). |
+| Observables within 1 meV and 0.001 μB | Met for b2's three pairs. **Not applied yet to the converged pairs.** |
+| Success, part 1: \|S_obs / S_pred − 1\| ≤ 5% | Met: 1.26%. |
+| Success, part 2: S_pred closer to S_obs than the naive figure | Met by the comparison fixed in advance (1.26% against 1.92%). It is not robust to A's runs (b5). |
+
+### The sizing step and b1 (11–12 Dec 2026, 20:19–00:16 UTC): untimed
+- **The sizing step chose the Γ-centred 6×6×6 mesh** by v0.10b's rule (§1), at 21:22 UTC on 11 Dec 2026, before b1.
+- **Its runs and b1 are untimed** (RESULTS-v0.10 §1, #96). Their times are not reported here, and their outputs are not exported.
+- **The rule's 2–5 h is met by the timed runs:** A's converged runs took 2.91–2.95 h each.
+- **b1** (`G1-nio-k666-A`) reached `EDIFF` in 12 SCF steps, with the energy and moments of b3's runs.
+- **The separation check, from b1:** with v0.9b's `b12` speedups (2.408 and 3.408), the weighted figure is 2.477× and the naive 2.408×, **+2.88%: under 5%.** It is reported, and NiO was kept (§1).
+
+### b2: fixed work (12 Dec 2026, 00:16–04:27 UTC)
+A S S A A S, mean ± SD of three runs per build, in seconds. The steps are ΣLOOP, as #81's model takes them.
+
+| | `LOOP+` | The steps (ΣLOOP) | After the steps |
+| --- | --- | --- | --- |
+| A (`v09-off`) | 2,608.7 ± 1.0 | 1,603.0 | 1,005.7 |
+| S (`v09-t`) | 2,401.6 ± 1.7 | 1,689.4 | 712.2 |
+| Speedup | **1.086×** (pairs 1.087, 1.086, 1.086) | **0.949×** (s_steps) | **1.412×** (s_after) |
+
+- **T's SCF steps are slower than the stock build's:** two steps take 86 s more (5.4%). The time after the steps, mostly the forces, falls by 293 s.
+- **S's checks:** its declaration, no requests to the selected FFT library and no fallbacks, and 686,240,832 small-DGEMV calls in each run. No DGEMV goes to OpenBLAS, and 1,536 ZGEMM calls are routed to Accelerate.
+- **Agreement:** all three pairs are `CPU A/B consistent` (`compare_runs.py --fixed-work`) with all 14 observables agreeing, by the chain's check on the Mac mini. The energies and forces are identical.
+
+### b3: A converged (12 Dec 2026, 04:27–13:13 UTC)
+- **Three runs,** each reaching `EDIFF` in 12 SCF steps: whole job 10,632.8, 10,472.8 and 10,468.6 s (10,524.7 ± 93.6 s). The first is 1.5% above the other two.
+- **The weights:** the time after the steps is 9.5% of each run, so w_steps 0.9050 and w_after 0.0950.
+- **b1–b3 took 15.9 h** (57,067 s).
+
+### b4: the prediction (12 Dec 2026, 13:13 UTC)
+- **Posted on #96** at 13:13:58 UTC ([comment](https://github.com/angzeli/vasp-saaski/issues/96#issuecomment-7652209429)), with the prediction file's sha256 (`c1e955e9…`). S's first converged run was launched after it, at 13:14:00 UTC.
+- **S_pred = 1 / (w_steps / s_steps + w_after / s_after) = 0.9794×.**
+- **The naive figure** (s_steps) is 0.9489×, so the two are **3.22%** apart. That is below the 5% of the plan's check, so the success rule's second part decides over a narrow band: S_obs had to exceed 0.9642× for S_pred to be the closer.
+- **The range figure:** 0.9676–0.9930× for 8–20 SCF steps (0.9793× at 12).
+- **Recomputed here from the exported runs,** every figure of the post is reproduced to four decimals.
+
+### b5: S converged and the drift run (12–13 Dec 2026, 13:14–01:12 UTC)
+- **Three S runs,** each reaching `EDIFF` in 12 SCF steps, as A's did: whole job 10,865.8, 10,890.0 and 10,894.1 s (10,883.3 ± 15.3 s).
+- **S_obs** = 10,524.7 ÷ 10,883.3 = **0.9671×** (whole job, b3 against b5).
+
+  | Figure | Value | S_obs against it |
+  | --- | --- | --- |
+  | S_pred, posted before b5 | 0.9794× | **−1.26%** |
+  | The naive figure (s_steps) | 0.9489× | +1.92% |
+  | The range figure | 0.9676–0.9930× | just below it |
+
+- **Both parts of the success rule pass, by the comparison fixed in advance:** |S_obs / S_pred − 1| = 1.26%, inside 5%, and S_pred is closer to S_obs than the naive figure is.
+- **Where the 1.26% comes from:** the converged runs' own speedup on the steps is 0.937×, below the fixed work's 0.949×. After the steps it is 1.399× (fixed work 1.412×).
+- **The drift run** (`Gc-nio-k666-7-A`, after S's runs): 12 SCF steps, whole job 10,448.2 s, −0.73% against b3's mean. A's four timed converged runs span 10,448.2–10,632.8 s, 1.8%. With the drift run counted in A's mean, S_obs is 0.9653× (−1.44%, and +1.73% from the naive figure).
+- **Added after the result: the rule's second part rests on A's first converged run.**
+  - That run is 1.5% above A's runs 2 and 3, and the drift run is below both.
+  - Without it, S_obs is 0.9621× (runs 2 and 3) or 0.9614× (with the drift run): 1.8% from S_pred and 1.3–1.4% from the naive figure. The naive figure is then the closer.
+  - The standard error of A's mean is 0.5%, and S_obs is 0.3% above the midpoint of the two figures.
+  - So these runs do not settle which figure is the closer. The first part holds in every variant, and so does the sign: T is slower.
+- **S's checks** as in b2, with 2,243,872,064 small-DGEMV calls and 6,656 routed ZGEMM calls in each run.
+- **Mac mini time:** b5 took 12.0 h (43,107 s), and the stage 28.9 h from the sizing step on.
+
+### Agreement
+- **b2's three pairs:** `CPU A/B consistent`, with all 14 observables agreeing (the chain's check, as the post lists it).
+- **The nine converged pairs** (each S run against each of A's three) have no verdict in the fetched logs, and `compare_observables.py` needs each run's `vasprun.xml`, which is still on the Mac mini. On the fetched copies, `compare_runs.py` complains only of the `POTCAR` they lack, and gives:
+  - identical energies and forces in all nine pairs, and between A's first run and the drift run;
+  - eigenvalues within 1e-6 eV over every band, k-point and spin (`EIGENVAL`, 1,024 band lines), the file's last printed digit;
+  - identical moments: ±1.684 μB on the two Ni and 0 on the O, total 0, the antiferromagnetic state in every run.
+- **This is less than the plan asked for** on the converged pairs, and the planned checks are owed.
+
+### The host
+- **A background process at 30% of a core or more is flagged in 8 of 13 timed runs,** at a run's opening or close: Photos' analysis (`mediaanalysisd`), Spotlight (`mds_stores`) and `fileproviderd`.
+  - **b2:** S's three runs, and none of A's.
+  - **b3 and b5:** A's three converged runs and the drift run, and one of S's three (run 4).
+- **The flags do not explain A's slow first run:** all four of A's converged runs are flagged, the fastest among them.
+- **The load before and after each run** was 7.9–9.1, with eight ranks.
+
+### Beside GaN
+| Workload | S_pred | The naive figure | S_obs | S_obs against S_pred | S_obs against the naive figure |
+| --- | --- | --- | --- | --- | --- |
+| GaN, `gan16-k445` (v0.10b, RESULTS-v0.10 §6) | 1.7592× | 1.6961× | 1.7527× | −0.37% | +3.34% |
+| NiO, `nio-k666` | 0.9794× | 0.9489× | 0.9671× | −1.26% | +1.92% |
+
+- **Both predictions are inside 5%,** and in both S_obs lies between the naive figure and S_pred.
+- **On GaN the model was clearly the closer. On NiO it is not clearly so** (b5).
+- **NiO is the first converged HSE06 comparison with A in which T loses.** The earlier ones were gains: 2.58× and 1.23× on the M3 Max (RESULTS-v0.8 §3), 2.50× and 1.22× on the Mac mini (RESULTS-v0.9 §2) and 1.753× on GaN.
+- **The fixed work would have given the wrong sign here** (1.086×). The model's weighting of the phases is what turns it into a loss.
+
+### Still open in v0.12c
+- **The planned checks of the nine converged pairs,** which need the runs' files from the Mac mini.
+- **Why T's SCF steps are slower on NiO.** No profile was taken. Every DGEMV went to Accelerate, and the selected FFT library served no plan; nothing more is known.
+- **T is unchanged,** and nothing was retuned on this workload.
