@@ -18,6 +18,8 @@ v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs de
 - **The Mac mini's runs of v0.12a–c are part of one chain,** started on 9 Dec 2026 as v0.11's Part 2 (`tools/run11all.zsh`; RESULTS-v0.11 §1 has its order and rules). They are its stages 2 (D2), 4 (e1), 6 (NiO) and 7 (D3).
 - **Names made before the split are kept:** the run labels, the logs, the tools (`chain11d.zsh`, `chain11f.zsh`) and the run directory (`~/vasp-runs/v0.11`). Text written by those tools says "v0.11f" for v0.12c.
 - **The labels inside a stage are unchanged:** D1–D3, e1, b1–b5 and g1–g5. Since 14 Dec 2026 g4 is retired (it is v0.12e's s2 and s3), v0.12d has g6 and g7, and v0.12e's parts are s1–s5.
+- **Added 14 Dec 2026, by the user: the retry of v0.11d's e2,** HSE06 on `vasp_ncl` without SOC (#109). Its validity step failed in v0.11 (RESULTS-v0.11 §7). It has no stage letter yet, its input is not chosen, and nothing is planned or run.
+- **Decided 14 Dec 2026, by the user: new v0.12 runs wait until v0.11 is closed,** which needs v0.11's repeats on the M3 Max (#92, #94). The Mac mini's chain that was already running that day (g6, s1 and the first line of s2, started at 14:02 UTC) runs on.
 
 ## 1. Plan and setup
 
