@@ -1,12 +1,12 @@
 # v0.12 results: what v0.11 held beyond `vasp_ncl`
 
-**Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs. No result is reported yet.**
+**Status: v0.12a's D2 and D3 are measured on the Mac mini (§2): on `g331s`, T with every DGEMV on Accelerate is 1.039× faster than T on PBE and level with it on HSE06 fixed work, and T's converged gain over `ac-armpl` on `b12` is 1.294×. D1 has not run. The other stages are plans. The plans were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs.**
 
 v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and three more held-out workloads for the prospective test, each on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 
 | Stage | Purpose | Host | Tracking | Name before the split |
 | --- | --- | --- | --- | --- |
-| v0.12a | Three runs deferred from v0.10a (D1–D3) | MacBook (D1), Mac mini (D2, D3) | #93 | v0.11c |
+| v0.12a | Three runs deferred from v0.10a (D1–D3; D2 and D3 are done, §2, and D1 has not run) | MacBook (D1), Mac mini (D2, D3) | #93 | v0.11c |
 | v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1), with its repeat on the M3 Max | Mac mini; MacBook repeat | #99 | v0.11e, its e1 |
 | v0.12c | A second held-out converged HSE06 prediction | Mac mini | #96 | v0.11f |
 | v0.12d | What a referee will ask about the gain's origin: the strided DGEMV signature, concurrency, T's parts over a direct link, VASP's fftlib, three builds in one session, and the larger cells' profiles | both (replays, profiles); Mac mini (timed VASP) | #98 | v0.11g |
@@ -158,3 +158,82 @@ The manuscript's limitations name one parallel layout (eight unbound ranks, `NCO
 - **Success, per test, as #83's:** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. Every test is reported whatever it gives.
 - **Runs, per workload and machine:** sizing, b1–b3, the prediction posted on #102, b5.
 - **Machine time:** about 70 h on the Mac mini and about 84 h on the MacBook. Both are guesses; #102 has their basis.
+
+## 2. v0.12a: D2 and D3 on the Mac mini (9–14 Dec 2026)
+The data are `docs/data/v0.12a-runs.tsv` and `-summary.tsv`, with each run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.12a`. D2 and D3 are stages 2 and 7 of the chain that v0.11 started on 9 Dec 2026 (RESULTS-v0.11 §1). D1 is the MacBook's and has not run.
+
+### In short
+- **D2: on `g331s`, v0.8a's DGEMV rule doesn't help on the M5 Pro.** The comparison is T_d against T on `vasp_std`, `LOOP+`, n = 3, on the 108-atom TiO₂ cell. T_d is T with every DGEMV on Accelerate (§1).
+  - **PBE:** T_d is 1.039× faster than T (698.0 ± 1.4 → 671.6 ± 1.5 s; pairs 1.038, 1.036, 1.044).
+  - **HSE06 fixed work:** no difference is measured (1.001×; pairs 0.998, 1.002, 1.003).
+  - **On the M3 Max the rule gained 1.34–1.41× on this PBE case** (v0.8a's G1, with that stage's builds; RESULTS-v0.8 §1).
+- **D3: against the fastest fixed build tested on `b12`, T's converged gain is 1.294×.** The comparison is `ac-armpl` against T at 8×8×4, HSE06 to `EDIFF`, the whole job, n = 3: 24,125 ± 103 → 18,643 ± 39 s (pairs 1.300, 1.286, 1.296). Against `ac-neon` the same job gave 1.456× (a3, RESULTS-v0.10 §5).
+- **Each figure is one case on one machine.** D2 covers one cell on `vasp_std`, and D3 one cell.
+- **T is unchanged, and no default changes** (#93's rule). T_d is a diagnosis, built after a2's results.
+- **Two things are missing:** D1, and the observables check of #93's agreement rule (see the rules below).
+
+### The plan's rules, as met
+| Rule (§1, #93) | Outcome |
+| --- | --- |
+| A B B A A B, n = 3, per case and functional | Met: three rotations of six runs. Every run completed the first time. |
+| T is unchanged | Met: T's runs are `v09-t`, and they declare T's configuration. |
+| T_d declares the route `all` and otherwise T's configuration | Met in all six T_d runs (the chain's check of each run). |
+| D3's runs reach `EDIFF` | Met: 12 SCF steps in every run, for both builds. |
+| Every pair `CPU A/B consistent` | Met: 9 of 9, by the chain's own `compare_runs.py` on the Mac mini. |
+| Observables within 1 meV and 0.001 μB, as in v0.10 | **Not applied yet.** `compare_observables.py` needs each run's `vasprun.xml`, which is still on the Mac mini. In its place, for now, the pairs' `EIGENVAL` files are compared (Agreement, below). |
+| D1 on a quiet MacBook | Not run. |
+| The decision on a follow-up test is recorded | Not made (Still open, below). |
+
+### D2: T_d against T on `g331s` (9 Dec 2026, 18:52–21:36 UTC)
+- **12 timed runs in 2.7 h** (9,857 s), as estimated.
+- **T_d against T,** `LOOP+` in seconds, mean ± SD of three runs per build, in a7's form:
+  - T→T_d is mean T over mean T_d, with the pair ratios (2/1, 3/4, 6/5) as its spread;
+  - F's times are a2's, so F ÷ T_d is across sessions;
+  - A→T_d = A→S (v0.9b) × T→T_d, combined across stages.
+
+  | Functional | T_d | T | T→T_d | Pairs | Whole job | F in a2 | F ÷ T_d | A→S (v0.9b) | A→T_d | T against a2 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | PBE | 671.6 ± 1.5 | 698.0 ± 1.4 | **1.039×** | 1.038, 1.036, 1.044 | 1.039× | 680.2 | 1.013 | 1.063× | 1.104× | +0.8% |
+  | HSE06 fixed work | 939.2 ± 3.7 | 940.4 ± 1.4 | **1.001×** | 0.998, 1.002, 1.003 | 1.001× | 990.2 | 1.054 | 1.762× | 1.764× | +0.7% |
+
+- **What the route moves** (the rank reports, all eight ranks):
+  - **PBE:** T sends 26,562,816 unit-stride DGEMV calls to OpenBLAS. All of them are above the rule's 1 MiB bound, and the run has no strided or small ones. T_d sends them to Accelerate.
+  - **HSE06 fixed work:** T sends 2,968,704 such calls to OpenBLAS. The 819,092,736 strided calls go to the small-DGEMV fast path in both builds.
+- **On PBE T takes 3.9% longer than T_d** (26.5 s). The builds' SDs are 0.2%, and the three pair ratios lie within 0.8% of each other.
+- **On HSE06 fixed work the pairs straddle 1,** within T_d's SD of 0.4%.
+- **Beside a7** (`vasp_gam`, RESULTS-v0.10 §5): there T_d was 1.34× faster than T on PBE, on both cases, and 1.014× and 1.015× on HSE06. On `vasp_std` the PBE effect has the same sign and is far smaller.
+- **Beside a2:** T was 1.8% slower than F on this PBE case (F→S 0.982×). T_d's mean is 1.3% below F's a2 time, across sessions.
+- **Beside v0.8a on the M3 Max:** sending these calls to OpenBLAS made `g331s` PBE 1.34–1.41× faster there (B′ against `v07r`, G1). Here the reverse route is the faster one, by 3.9%. D2 does not show why the machines differ, and T_d against T was not run on the M3 Max.
+
+### D3: `ac-armpl` against T on `b12`, converged (13–14 Dec 2026, 01:12–12:51 UTC)
+- **6 timed runs in 35.6 h** (128,316 s), against an estimate of about 36 h. Every run reached `EDIFF` in 12 SCF steps.
+- **`ac-armpl` against T,** the whole job in seconds, mean ± SD of three runs per build, with a3's columns beside them:
+
+  | `ac-armpl` | T | `ac-armpl`→S | Pairs | `LOOP+` | A→S (v0.9b) | A→`ac-armpl` | SAASKI's share | `ac-neon` in a3 | T against a3 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 24,125 ± 103 | 18,643 ± 39 | **1.294×** | 1.300, 1.286, 1.296 | 1.294× | 2.50× | 1.93× | 28% | 27,004 ± 873 | +0.5% |
+
+  - A→`ac-armpl` = A→S ÷ 1.294, combined across stages, as a6's was. The share is ln 1.294 ÷ ln 2.50.
+- **The builds' times spread little:** `ac-armpl`'s three runs span 0.9% and T's 0.4%.
+- **The converged figure is close to a6's on fixed work:** 1.294× against 1.276×.
+- **Against the fastest fixed build tested, SAASKI's own converged gain on `b12` is smaller than against F:** 1.29× against 1.46×, and 28% of the gain over A against 41%.
+- **`ac-neon` beside `ac-armpl`,** across sessions: a3's `ac-neon` mean is 11.9% above `ac-armpl`'s here. That mean includes a3's slow first run. Without it the figure is 9.9%.
+- **What D3 doesn't cover:** `ac-armpl` has no run on the MacBook, so a5's `b12` figure (1.48×) is against `ac-neon` only.
+
+### Agreement
+- **All nine pairs are `CPU A/B consistent`.** The verdict is the chain's, made on the Mac mini with `--fixed-work` on HSE06 fixed work and with `ac-armpl`'s runs declared as having no backend.
+- **Recomputed on the fetched copies,** `compare_runs.py` gives the same differences and one complaint, the `POTCAR` that the copies lack:
+  - **D2:** the energies are identical in all six pairs, and the forces differ by at most 1e-6 eV/Å.
+  - **D3:** the energies differ by at most 1.3e-8 eV/atom, and the forces are identical.
+- **Eigenvalues, in place of the observables check for now:** each pair's two `EIGENVAL` files agree on every band at every k-point. D2's are identical (504 band lines per file), and D3's differ by at most 1e-6 eV (2,520 band lines), the file's last printed digit. This comparison is not the planned one, and it has no moments (the cells are non-magnetic, as in a6 and a7).
+- **T's checks passed on every run:** its declaration, no requests to the selected FFT library, and the same small-DGEMV counts in every run of a rotation (819,092,736 on `g331s` HSE06 for both builds, and 20,096,778,240 on `b12` for T).
+
+### The host
+- **A background process at 30% of a core or more is flagged in 15 of 18 runs,** at a run's opening or close: all 12 of D2's and 3 of D3's (runs 3, 4 and 5). They are Photos' analysis (`mediaanalysisd`), Spotlight (`mds_stores`), `fileproviderd`, `cloudd`, `launchd` and `stickersd`. Every run is kept.
+- **The load before and after each run** was 8.0–9.5, with eight ranks.
+- **T's own means moved little between sessions:** +0.8% and +0.7% against a2 on `g331s`, and +0.5% against a3 on `b12`.
+
+### Still open in v0.12a
+- **D1 has not run.** It is T_d against T on `vasp_gam`, on the MacBook, and needs a quiet MacBook in a window the user chooses.
+- **The observables check is owed** for these nine pairs. It needs the runs' `vasprun.xml` from the Mac mini.
+- **Whether a test of the DGEMV route is proposed for a later version is not decided.** The choice is the user's. Such a test would be fixed in advance, on cases the route was not found on (#93). T and its defaults are unchanged, and every reported gain stays T's.
