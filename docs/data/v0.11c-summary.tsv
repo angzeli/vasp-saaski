@@ -1,0 +1,11 @@
+# v0.11c summary per case (v0.11c-runs.tsv): mean and SD of the whole job (elapsed_s) per
+# condition (A: the stock build; B: the other build, C or T), their ratio (mean A over mean
+# B) and the pair ratios (A over the other build; pairs 1/2, 4/3, 5/6). scf_steps_*: each
+# run's SCF step count, in run order. loop_plus_*: the same means and ratio on VASP's
+# LOOP+. chain_checks: the last line of the chain's check file for each pair.
+host	stage	group	system	functional	comparison	measure	runs_done	condition_A	mean_A_s	sd_A_s	condition_B	mean_B_s	sd_B_s	ratio_A_over_B	pair_1	pair_2	pair_3	scf_steps_A	scf_steps_B	loop_plus_mean_A_s	loop_plus_mean_B_s	loop_plus_ratio_A_over_B	compare_runs	observables	chain_checks	max_dtoten_per_atom_eV
+Mac mini	c	Nx-wse2x2	W2	pbe+soc	gain	whole job	6	A	452.434	5.713	C	399.208	0.581	1.1333	1.1480	1.1226	1.1293	25 25 25	25 25 25	448.764	395.444	1.1348	CPU A/B consistent	agree	wse2x2: every check passed	0.0e+00
+Mac mini	c	Nx-wse2x3	W3	pbe+soc	gain	whole job	6	A	1832.096	17.337	C	1818.392	7.661	1.0075	1.0227	1.0016	0.9985	26 26 26	26 26 26	1820.279	1806.605	1.0076	CPU A/B consistent	agree	wse2x3: every check passed	0.0e+00
+Mac mini	c	Nx-wse2x4	W4	pbe+soc	gain	whole job	6	A	7076.467	42.240	C	6654.665	41.600	1.0634	1.0648	1.0598	1.0656	27 27 27	27 27 27	7034.012	6612.287	1.0638	CPU A/B consistent	agree	wse2x4: every check passed	0.0e+00
+Mac mini	c	Nx-fe16	F16	pbe+soc	gain	whole job	6	A	8016.844	29.383	C	5936.757	5.727	1.3504	1.3503	1.3554	1.3454	68 68 68	70 70 70	7991.701	5913.878	1.3513	CPU A/B consistent	agree	fe16: every check passed	5.1e-07
+Mac mini	c	Nx-fe16s	F16s	pbe	gain	whole job	6	A	279.056	0.851	T	206.507	0.229	1.3513	1.3464	1.3564	1.3512	16 16 16	16 16 16	275.369	202.928	1.3570	CPU A/B consistent	agree	fe16s: every check passed	0.0e+00
