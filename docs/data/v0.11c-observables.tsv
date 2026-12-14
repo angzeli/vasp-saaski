@@ -1,0 +1,24 @@
+# v0.11c observables: scripts/compare_observables.py at run time (tools/check11.py), first
+# run against second within each pair, read from the chain's check files. Largest absolute
+# differences over the gaps (eV), the band edges (eV), the site moments and the total moment
+# (muB; per Cartesian component on vasp_ncl; n_sites compared), and on vasp_ncl the
+# eigenvalues at the case's k-point (eV) and, for W2-W4, the energy between the two highest
+# occupied bands at the k-point the primitive cell's K folds to (eV); tolerances 1 meV and
+# 0.001 muB. nonmagnetic: W2-W4's own check, every moment component of each run within
+# 0.001 muB.
+host	stage	group	run_A	run_B	n_sites	max_dgap_eV	max_dedge_eV	max_dsite_muB	max_dtotal_muB	max_deig_eV	dsplitting_eV	nonmagnetic	verdict
+Mac mini	c	Nx-wse2x2	Nx-wse2x2-1-A	Nx-wse2x2-2-C	12	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x2	Nx-wse2x2-4-A	Nx-wse2x2-3-C	12	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x2	Nx-wse2x2-5-A	Nx-wse2x2-6-C	12	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x3	Nx-wse2x3-1-A	Nx-wse2x3-2-C	27	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x3	Nx-wse2x3-4-A	Nx-wse2x3-3-C	27	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x3	Nx-wse2x3-5-A	Nx-wse2x3-6-C	27	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x4	Nx-wse2x4-1-A	Nx-wse2x4-2-C	48	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x4	Nx-wse2x4-4-A	Nx-wse2x4-3-C	48	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-wse2x4	Nx-wse2x4-5-A	Nx-wse2x4-6-C	48	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	0.00e+00	pass	agree
+Mac mini	c	Nx-fe16	Nx-fe16-1-A	Nx-fe16-2-C	16	0.00e+00	0.00e+00	0.00e+00	6.00e-06	1.00e-04			agree
+Mac mini	c	Nx-fe16	Nx-fe16-4-A	Nx-fe16-3-C	16	0.00e+00	0.00e+00	0.00e+00	7.90e-06	1.00e-04			agree
+Mac mini	c	Nx-fe16	Nx-fe16-5-A	Nx-fe16-6-C	16	0.00e+00	0.00e+00	0.00e+00	8.00e-06	1.00e-04			agree
+Mac mini	c	Nx-fe16s	Nx-fe16s-1-A	Nx-fe16s-2-T	16	0.00e+00	0.00e+00	0.00e+00	0.00e+00				agree
+Mac mini	c	Nx-fe16s	Nx-fe16s-4-A	Nx-fe16s-3-T	16	0.00e+00	0.00e+00	0.00e+00	0.00e+00				agree
+Mac mini	c	Nx-fe16s	Nx-fe16s-5-A	Nx-fe16s-6-T	16	0.00e+00	0.00e+00	0.00e+00	0.00e+00				agree
