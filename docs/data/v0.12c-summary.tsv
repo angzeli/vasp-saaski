@@ -1,0 +1,12 @@
+# v0.12c summary (v0.12c-runs.tsv): per stage and measure, mean and SD of A's and of S's runs
+# and their ratio (mean A over mean S). b2: fixed work, runs 1, 4, 5 (A) and 2, 3, 6 (S), with
+# the pair ratios (1/2, 4/3, 5/6). b3, b5: converged, A's runs 1-3 against S's runs 4-6 (the
+# drift run is not in A's mean); the whole job's ratio is S_obs.
+host	stage	group	system	functional	measure	n_A	mean_A_s	sd_A_s	n_S	mean_S_s	sd_S_s	ratio_A_over_S	pair_1	pair_2	pair_3	scf_steps_A	scf_steps_S
+Mac mini	b2	Ge-nio-k666-hse	nio-k666	hse	LOOP+	3	2608.671	1.032	3	2401.574	1.683	1.0862	1.0865	1.0865	1.0857	2 2 2	2 2 2
+Mac mini	b2	Ge-nio-k666-hse	nio-k666	hse	the steps (sum of LOOP)	3	1602.969	0.882	3	1689.358	1.457	0.9489	0.9491	0.9492	0.9483	2 2 2	2 2 2
+Mac mini	b2	Ge-nio-k666-hse	nio-k666	hse	after the steps	3	1005.702	0.274	3	712.216	0.435	1.4121	1.4127	1.4118	1.4116	2 2 2	2 2 2
+Mac mini	b3, b5	Gc-nio-k666	nio-k666	hse	whole job	3	10524.732	93.612	3	10883.309	15.284	0.9671				12 12 12	12 12 12
+Mac mini	b3, b5	Gc-nio-k666	nio-k666	hse	LOOP+	3	10522.815	93.574	3	10881.418	15.272	0.9670				12 12 12	12 12 12
+Mac mini	b3, b5	Gc-nio-k666	nio-k666	hse	the steps (sum of LOOP)	3	9522.543	88.463	3	10166.545	13.962	0.9367				12 12 12	12 12 12
+Mac mini	b3, b5	Gc-nio-k666	nio-k666	hse	after the steps	3	1000.272	5.112	3	714.872	1.467	1.3992				12 12 12	12 12 12
