@@ -8,7 +8,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 | --- | --- | --- | --- |
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
 | v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 | Mac mini; MacBook repeat | #92 |
-| v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` | Mac mini | #94 |
+| v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` | Mac mini; MacBook repeat | #94 |
 | v0.11d | HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
 | v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
 
@@ -27,6 +27,8 @@ The stages after v0.11a were set by the user on 9 Dec 2026, after the gate. v0.1
 | v0.11g before a1ef77e, then v0.11h (the summary and release) | v0.11e | #97 |
 
 The labels inside a stage are unchanged: D1–D3, e1 and e2, b1–b5 and g1–g5. The plans that moved were first committed here before their runs, at 9455517 (D1–D3), 47c801e (Part 2) and a1ef77e (the referee questions), and the chain that runs them was started on the Mac mini on 9 Dec 2026.
+
+**Added 14 Dec 2026, by the user, before its runs:** v0.11c's size series is repeated on the M3 Max (#94; its outline is in §1). On the same day v0.12 gained two stages, and its release stage became v0.12g (`RESULTS-v0.12.md`).
 
 ## 1. Plan and setup
 
@@ -167,6 +169,15 @@ The MacBook's runs (v0.12a's D1, and #92's repeat on the M3 Max) are not part of
 - **#96** is v0.12c's: the NiO case and its rules are in `RESULTS-v0.12.md` §1.
 
 **C is T for every Part 2 run.** Timeouts are 3× each case's sizing or preflight run, at least 600 s; D2's and D3's are v0.10's. The checks are §1's and Phase A's.
+
+### v0.11c's repeat on the M3 Max (the user, 14 Dec 2026, before its runs)
+The size series ran on the Mac mini only (stage 3 of Part 2), and #92's repeat on the M3 Max covers F1 and W1. The cases the Mac mini kept are repeated on the MacBook (#94):
+- **Cases:** W2, W3, W4, F16 and F16s, with the Mac mini's inputs.
+- **Runs, as on the Mac mini:** the sizing step (one stock and one C run per case, untimed), then #41's guard on the C runs' shapes with the MacBook's Accelerate, then A C C A A C per case (F16s: A against T), n = 3.
+- **A case is dropped** if its stock sizing run takes more than about 4 h on the MacBook, and the drop is recorded. The Mac mini's limit was 3 h; 4 h is proposed, for the user to fix.
+- **Checks:** §1's and Phase A's, as on the Mac mini.
+- **Order:** after #92's repeat on the M3 Max.
+- **Estimate:** about two days, a guess.
 
 ### The questions the manuscript leaves open
 They are v0.12d's (#98). The plan's outline is in `RESULTS-v0.12.md` §1.
