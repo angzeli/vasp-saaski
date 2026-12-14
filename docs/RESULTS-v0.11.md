@@ -1,6 +1,6 @@
 # v0.11 results: `vasp_ncl`
 
-**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. Their repeat on the M3 Max has not run.**
+**Status: the plan and setup (§1) were written on 8 Dec 2026, before any run. The smoke tests passed on both hosts, and the preflight is done (§2): the user chose F1's 24×24×24 and W1's 12×12×1 meshes on 9 Dec 2026, and the inputs are frozen. Phase A ran on the Mac mini on 9 Dec 2026 (§3): every check passes, after a correction to the library check's rule for C made on the user's decision. v0.11b's profile (§4) and timed pairs (§5) ran there the same day: on the whole job C is 1.32× faster than the stock `vasp_ncl` on F1 and 1.39× on W1, and the interposer alone costs 0.8% on F1 and nothing measurable on W1. v0.11c's size series ran there from 9 to 11 Dec 2026 (§6): Fe keeps its gain at 16 atoms (1.35×, with and without spin-orbit coupling), and WSe₂'s falls with the size of the cell, to 1.13×, 1.01× and 1.06× at 12, 27 and 48 atoms. Neither stage's repeat on the M3 Max has run.**
 
 v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE with spin-orbit coupling on ferromagnetic bcc Fe (F1) and monolayer 1H-WSe₂ (W1). Its exit gate (#86) is #45's Phase A, the correctness checks.
 
@@ -8,7 +8,7 @@ v0.11 qualifies the third executable, `vasp_ncl`, with the backend (#45): PBE wi
 | --- | --- | --- | --- |
 | v0.11a | Phase A: `vasp_ncl` linked with the backend gives the stock results (done, §2–§3) | both, then the Mac mini | #45 §3 and §6; the gate, #86 |
 | v0.11b | Phases B and C, the timed pairs and the interposer's overhead on F1 and W1 (done on the Mac mini, §4–§5; the MacBook repeat has not run) | Mac mini; MacBook repeat | #92 |
-| v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` | Mac mini; MacBook repeat | #94 |
+| v0.11c | An SOC size series, with its collinear Fe partner on `vasp_std` (done on the Mac mini, §6; the MacBook repeat has not run) | Mac mini; MacBook repeat | #94 |
 | v0.11d | HSE06 on `vasp_ncl` without SOC | Mac mini | #95 |
 | v0.11e | The summary, the data export and the v0.11.0 release | — | #97 |
 
@@ -372,3 +372,190 @@ All 12 pairs are `CPU A/B consistent`, and their observables agree:
 ### Still open in v0.11b
 - **b4, the repeat on the M3 Max, has not run.** The figures above have one host until it does.
 - **For the Mac mini, #92's list is otherwise done:** the profile (§4), the decision before b3, the guard on `vasp_ncl`'s ZGEMM shapes, and six timed pairs per system, every pair consistent.
+
+## 6. v0.11c: the SOC size series (the Mac mini, 9–11 Dec 2026)
+The data are `docs/data/v0.11c-runs.tsv`, `v0.11c-summary.tsv` and `v0.11c-observables.tsv`, with each timed run's `OUTCAR` and `OSZICAR` in `docs/data/outputs/v0.11c`. This is stage 3 of Part 2 (§1, #94): 30 timed runs, each the whole job to `EDIFF`, with nothing sampled. It asks whether §5's gain on a 1-atom and a 3-atom cell holds at larger sizes.
+
+### In short
+
+| Case | Atoms | k-mesh | A→C, the whole job | Its three pairs |
+| --- | --- | --- | --- | --- |
+| W1, monolayer WSe₂ (§5) | 3 | 12×12×1 | 1.385× | 1.389, 1.387, 1.379 |
+| W2, 2×2×1 | 12 | 6×6×1 | **1.133×** (452.4 s to 399.2 s) | 1.148, 1.123, 1.129 |
+| W3, 3×3×1 | 27 | 4×4×1 | **1.008×** (1832.1 s to 1818.4 s) | 1.023, 1.002, 0.998 |
+| W4, 4×4×1 | 48 | 3×3×1 | **1.063×** (7076.5 s to 6654.7 s) | 1.065, 1.060, 1.066 |
+| F1, bcc Fe (§5) | 1 | 24×24×24 | 1.318× | 1.314, 1.320, 1.321 |
+| F16, Fe with SOC | 16 | 9×9×9 | **1.350×** (8016.8 s to 5936.8 s) | 1.350, 1.355, 1.345 |
+| F16s, the same cell collinear on `vasp_std`, A→T | 16 | 9×9×9 | **1.351×** (279.1 s to 206.5 s) | 1.346, 1.356, 1.351 |
+
+- **Fe keeps its gain at 16 atoms:** 1.350× with spin-orbit coupling on `vasp_ncl` and 1.351× collinear on `vasp_std`, against 1.318× on the 1-atom cell.
+- **WSe₂'s gain falls with the size of the cell:** from 1.385× at 3 atoms to 1.133× at 12, 1.008× at 27 and 1.063× at 48.
+  - On W3 no gain is measured: two of its three pairs are within 0.2% of 1, and one of them is below 1.
+  - The fall is not monotonic. W4 gains more than W3, and these runs do not say why.
+- **Every pair agrees with the stock results:** all 15 pairs, within §1's limits.
+- **The builds are §1's:** A is the port's stock `vasp_ncl` and C is linked with T's libvmb, as in §5. F16s runs on `vasp_std`: the series' A, which has libvmb with every route off, against T.
+- **What the gain is measured against:** the port's stock link, OpenBLAS and Homebrew's FFTW, as in §5. It is not a gain over the best fixed-library build.
+- **What it covers:** PBE only, with spin-orbit coupling on four of the five cases; one machine; three runs per build. The repeat on the M3 Max has not run.
+- **#94 set no pass rule for the gain.** It asked for the gain against size, which is the table above.
+
+### The plan's rules, as met (§1, stage 3 of Part 2)
+- **The sizing step ran first** (`chain11.zsh DZ`, from 21:36 UTC on 9 Dec 2026): one stock run and one C run per case, untimed; for F16s, one A and one T run.
+  - No stock run passed the 3 h limit, so all five cases were kept, W4 included.
+  - Their times set the timeouts and are not recorded here.
+  - The outcome is written here after the timed runs, and not between the two steps: the chain went from one to the other in the same start.
+- **#41's guard passed on the sizing runs' shapes before any timed run** (`tools/guard11.zsh`, one thread):
+  - 3,509 distinct ZGEMM shapes, of which 652 reach Accelerate's route;
+  - the self-check caught 3 of 3 deliberate over-reads;
+  - 15,340 cases ran (operand guards on every shape, Guard Malloc on the routed ones), and none faulted.
+- **The timed runs followed** (`chain11.zsh DT`, 06:42 UTC on 10 Dec to 09:57 UTC on 11 Dec 2026), in the order W2, W3, W4, F16, F16s: A C C A A C per case, with the pairs runs 1 and 2, 4 and 3, 5 and 6.
+  - All 30 runs completed the first time and reached `EDIFF`. None was stopped by its timeout, and none was repeated.
+  - The stock `vasp_ncl` shows no backend. C, T and F16s's A gave complete evidence on every rank and declared their configurations (§1).
+
+### The runs
+
+| Case | Cell | k-points | Bands | Plane waves at the largest k-point | FFT grid |
+| --- | --- | --- | --- | --- | --- |
+| W1 (§5) | 1×1×1, 3 atoms | 31 | 40 | 12,614 | 28×28×160 |
+| W2 | 2×2×1, 12 atoms | 10 | 128 | 49,912 | 54×54×160 |
+| W3 | 3×3×1, 27 atoms | 5 | 280 | 112,310 | 80×80×160 |
+| W4 | 4×4×1, 48 atoms | 4 | 504 | 199,236 | 108×108×160 |
+| F1 (§5) | primitive bcc, 1 atom | 1,814 | 24 | 840 | 20×20×20 |
+| F16 | 2×2×2 conventional cells, 16 atoms | 105 | 312 | 12,710 | 48×48×48 |
+| F16s | the same cell, collinear | 35 | 160 | 6,355 | 48×48×48 |
+
+`vasp_ncl` counts both spinor components in its plane waves, so F16's 12,710 is twice F16s's 6,355. The settings are #45's in every case (PBE, 600 eV, `PREC = Accurate`, `ALGO = Normal`, `EDIFF = 1E-6`), and nothing is tuned per case.
+
+### A→C: the gain against size
+
+| Case | A (s) | C (s) | A→C, the whole job | Pairs | On `LOOP+` | Per SCF step | SCF steps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| W2 | 452.4 ± 5.7 | 399.2 ± 0.6 | **1.133×** | 1.148, 1.123, 1.129 | 1.135× | 1.139× | 25 in all six runs |
+| W3 | 1832.1 ± 17.3 | 1818.4 ± 7.7 | **1.008×** | 1.023, 1.002, 0.998 | 1.008× | 1.008× | 26 in all six runs |
+| W4 | 7076.5 ± 42.2 | 6654.7 ± 41.6 | **1.063×** | 1.065, 1.060, 1.066 | 1.064× | 1.067× | 27 in all six runs |
+| F16 | 8016.8 ± 29.4 | 5936.8 ± 5.7 | **1.350×** | 1.350, 1.355, 1.345 | 1.351× | 1.391× | 68 in A's three runs, 70 in C's |
+| F16s (C is T) | 279.1 ± 0.9 | 206.5 ± 0.2 | **1.351×** | 1.346, 1.356, 1.351 | 1.357× | 1.355× | 16 in all six runs |
+
+Times are the mean ± SD of three whole jobs. The whole job is the planned measure; `LOOP+` and the time per SCF step are beside it, as in §5.
+
+- **The three measures agree within 0.6% on every case but F16.** The time outside `LOOP+` runs from 4 s on W2 and F16s to 42 s on W4. It is the same for both builds within 0.1 s, except on F16, where C needs 2.3 s less.
+- **F16: C took two more SCF steps than A in every run,** 70 against 68.
+  - So the whole job gains 1.350× while each step gains 1.391×.
+  - The count is not fixed per build: the sizing runs took 69 steps on A and 68 on C. Three runs of each cannot say whether the two extra steps are C's or chance.
+  - The whole job stays the headline, because that is what a user waits for. The energies agree to 5.1e-7 eV per atom whatever the count.
+- **W3: no gain is measured.**
+  - Its pairs are 1.023, 1.002 and 0.998, and the mean is 1.008×.
+  - Added after the runs: in each WSe₂ case A's first run is the slowest of A's three, by 2.2% on W2, 1.6% on W3 and 1.0% on W4 over the mean of the other two. That lifts the first pair of each case. W3's second and third pairs together give 1.000.
+  - The first pair is not dropped: the mean of all three is the figure. With a gain this small, the honest reading is "between nothing and 2%".
+  - Why A's first run is slower was not measured. On Fe it is not (0.2% and 0.4% faster than the other two).
+- **Where the saving lands, by VASP's own timers** (each phase summed over a run's SCF steps, mean of three runs):
+
+  | Case | `EDDAV`: A (s) | C (s) | A/C | `CHARGE`: A (s) | C (s) | A/C | The SCF loop, A/C |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | W1 (§5) | 64.6 | 45.5 | 1.42 | 5.6 | 3.9 | 1.45 | 1.404 |
+  | W2 | 394.6 | 346.2 | 1.14 | 27.2 | 23.1 | 1.18 | 1.139 |
+  | W3 | 1637.1 | 1628.5 | 1.01 | 83.3 | 77.1 | 1.08 | 1.008 |
+  | W4 | 6469.7 | 6085.6 | 1.06 | 202.2 | 168.9 | 1.20 | 1.067 |
+  | F16 | 7566.1 | 5575.4 | 1.36 | 324.0 | 261.4 | 1.24 | 1.351 |
+  | F16s | 249.5 | 184.1 | 1.36 | 9.1 | 6.2 | 1.47 | 1.355 |
+
+  - `EDDAV`, the eigensolver, is 91–96% of A's SCF loop in the five new cases, so the whole follows it. `CHARGE` keeps a gain of 8–20% on the WSe₂ cells even where `EDDAV` keeps none.
+  - F16's sums cover 68 steps on A and 70 on C.
+  - These are VASP's phases, not library calls.
+
+### Why WSe₂'s gain falls: what the runs show, and what they do not
+None of this was a planned measure. It is read after the runs from C's rank reports, and from one profile that was not in §1's plan.
+
+- **What C's rank reports count** (all 8 ranks, the second run of each case; T's reports for F16s):
+
+  | Case | A→C | DGEMV calls | Sent to Accelerate | Left on OpenBLAS | ZGEMM calls | Sent to Accelerate |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | W1 (§5) | 1.385× | 2,114,112 | all | none | 725,288 | 248 (0.03%) |
+  | W2 | 1.133× | 8,805,120 | none | all | 761,680 | 52,120 (6.8%) |
+  | W3 | 1.008× | 22,488,192 | none | all | 866,040 | 58,856 (6.8%) |
+  | W4 | 1.063× | 59,068,416 | none | all | 1,283,280 | 86,533 (6.7%) |
+  | F1 (§5) | 1.318× | 43,350,272 | all | none | 40,629,913 | none |
+  | F16 | 1.350× | 751,688,704 | all | none | 48,467,496 | 479,920 (1.0%) |
+  | F16s | 1.351× | 31,570,432 | all | none | 3,737,528 | 38,640 (1.0%) |
+
+  - **T's DGEMV route is v0.8's:** a unit-stride DGEMV goes to Accelerate if its matrix is at most 1 MiB, and stays on OpenBLAS if it is larger. OpenBLAS is the library A uses.
+  - **The cases divide on that line.** In the four that gain 1.32–1.39×, every DGEMV is under it. In W2, W3 and W4, every DGEMV is over it, so C runs them in the same library as A.
+  - **The FFT library differs too.** T's selected NEON FFTW served every FFT plan on F16 and F16s (about 30.6 million and 1.15 million per run, no fallbacks). On W2–W4, as on W1 and F1, it served none, and the transforms went to ArmPL.
+- **One profile of W3 on C** (`Np-wse2x3-Cp`, untimed, 14 Dec 2026):
+  - **It was not in §1's plan.** It was agreed with the user on 10 Dec 2026, while Part 2 ran, queued to follow it, and not written into this file before it ran.
+  - **How:** C-p once on W3, as §4's profiles, with one rank sampled for 240 s during the SCF steps. The profiling cost 1.6% on `LOOP+` against C's timed run. These are shares of a profile, not timings.
+
+  | Share of each rank's time (libvmb's timers, the whole run) | W3 | W1 (§4) |
+  | --- | --- | --- |
+  | DGEMV | 30.0% | 3.5% |
+  | FFT execution | 27.1% | 38% |
+  | ZGEMM | 14.6% | 9.1% |
+  | FFT planning | 0.01% | 0.25% |
+
+  | Share of the sampled rank's busy samples (a 240 s window) | W3 |
+  | --- | --- |
+  | OpenBLAS `gemv` | 47% |
+  | OpenBLAS `gemm` | 24% |
+  | VASP's own code | 22.5% |
+
+  - Of the sampled BLAS calls, 90,526 were in OpenBLAS and 202 in Accelerate.
+  - The two tables differ because the sample is one rank over one window, and the timers cover every rank over the whole run.
+- **A likely reading, not tested:** on the larger WSe₂ cells most of C's time is in calls that T leaves in the library A uses. On W3, DGEMV is 30% of each rank's time and all of it is on OpenBLAS, as are 93% of the ZGEMM calls. What C still changes there is the FFT library and the plan cache.
+- **What the runs do not show:**
+  - **That the DGEMV route is the cause.** No run used another route. The cases on the two sides of the line also differ in their plane-wave basis (W2–W4's are 4 to 16 times F16's and W1's), their k-points and their FFT library.
+  - **Whether Accelerate would be faster for these calls on this machine.** The 1 MiB boundary was set on the M3 Max in v0.8, where large unit-stride DGEMVs on Accelerate were held back by their slowest rank (RESULTS-v0.8).
+  - **Why W3 gains less than W4.** Only W3 has a profile, and A carries no timers, so A's shares are not known for any case.
+- **§5's decision to keep C as T was made on F1 and W1,** where DGEMV is 1.5% and 3.5% of a rank's time (§4). At W3's size it is 30%. Phase B did not look at a cell this large.
+
+### Beside the collinear size series
+#94 asked for the gain against the number of atoms, beside v0.8's TiO₂ size series (PBE on `vasp_std`, A→T). All figures here are on `LOOP+`, the measure those series used.
+
+| Series | Host | Gain on `LOOP+`, by atoms in the cell |
+| --- | --- | --- |
+| WSe₂, PBE with SOC, `vasp_ncl` (§5 and this section) | Mac mini | 3: 1.396×; 12: 1.135×; 27: 1.008×; 48: 1.064× |
+| TiO₂, PBE, `vasp_std` (v0.9b, `docs/data/v0.9b-summary.tsv`) | Mac mini | 12: 1.560×; 48: 1.113×; 108: 1.052× |
+| TiO₂, PBE, `vasp_std` (v0.8e, `docs/data/v0.8e-summary.tsv`) | M3 Max | 12: 1.393×; 48: 1.059× |
+| Fe, PBE with SOC, `vasp_ncl` (§5 and this section) | Mac mini | 1: 1.323×; 16: 1.351× |
+
+- **Both semiconductor series lose most of their PBE gain by a few tens of atoms,** on either executable. At 48 atoms the two are close, 1.064× with SOC and 1.113× for TiO₂, on different materials and cells. At 27 atoms the SOC series is lower than at either neighbouring size.
+- **Fe does not follow the atom count.** Its 16-atom cell keeps the gain of the 1-atom cell.
+- **A reading added after the runs:** the plane-wave basis orders the cases better than the atom count does. F16's basis is the size of W1's (12,710 and 12,614 plane waves), and both gain about 1.35–1.39×. W2–W4's are 4 to 16 times larger, and they gain 1.01–1.13×. This is seven cases of two materials, not a fit.
+
+### Consistency across sizes (#94's checks; reported, not a gate)
+- **Energy per atom, WSe₂:** −7.471948 eV (W1), −7.471962 (W2), −7.471974 (W3) and −7.471991 (W4).
+  - The supercells lie 14, 26 and 43 μeV per atom below W1.
+  - They are not identical, though the k-meshes fold W1's exactly. A likely reason, not tested: the FFT grids are VASP's defaults for each cell, 54, 80 and 108 points along the in-plane axes, and not 2, 3 and 4 times W1's 28. v0.8's TiO₂ series fixed its grids as multiples.
+- **Band edges, WSe₂:** the same in all four cells to the printed 0.1 meV. The highest occupied level is −1.2500 eV, the lowest empty one 0.1047 eV and the gap 1.3547 eV.
+- **The splitting row, WSe₂** (the energy between the two highest occupied bands at the k-point that K folds to; §1 called it an agreement check and not the K splitting itself):
+  - A and C agree on it to the printed digits in all nine pairs, which is what #94 required.
+  - Its value is 0.4599 eV on W2, as on W1; 0.0000 eV on W3, where K and K′ both fold to Γ and the two highest bands are the two valleys' maxima; and 0.4287 eV on W4, where other folded bands lie between the spin-split pair.
+  - Added after the runs: W1's lower spin-split level at K, −1.7099 eV, which is 0.4599 eV below the band maximum, is present at that k-point in each supercell (band 103 on W2, bands 231 and 232 on W3, band 412 on W4). So the K splitting itself is reproduced at every size.
+- **Fe:** F16 gives −8.281527 eV and 2.2327 μB per atom (A's runs), against F1's −8.280498 eV and 2.2413 μB.
+  - That is 1.0 meV and 0.009 μB per atom apart.
+  - It is not an exact check: F16's 9×9×9 mesh is near F1's k-point density but does not fold F1's 24×24×24.
+  - F16s, without spin-orbit coupling, gives −8.263209 eV and 2.2336 μB per atom.
+
+### Agreement (`tools/check11.py`, §1's limits)
+All 15 pairs are `CPU A/B consistent`, and their observables agree:
+
+| | W2, W3, W4 | F16 | F16s | Limit |
+| --- | --- | --- | --- | --- |
+| Energy, worst pair | identical to the printed digits | 5.1e-7 eV/atom | identical | 1e-5 eV/atom |
+| Forces, worst pair | 1e-6 eV/Å on W2; identical on W3 and W4 | identical | identical | 1e-4 eV/Å |
+| Stress, worst pair | identical | 0.0077 kB | 2e-5 kB | 0.1 kB |
+| Moments | 0.0000 μB in every run: non-magnetic | each site identical; the total within 8.0e-6 μB | identical | 0.001 μB |
+| Gaps and band edges | identical | identical | identical | 1 meV |
+| Eigenvalues at the case's k-point | identical | at Γ, worst 0.1 meV | not compared (the collinear path) | 1 meV |
+
+- **The comparisons are the chain's own,** made on the Mac mini when each pair ended. The extracts read them from its check files and compare nothing again.
+- **F16s uses the collinear path** of `compare_observables.py`: the gaps and edges per spin channel, the total moment and each site's moment.
+
+### The host
+- **The Mac mini was not idle,** as in §5. The snapshots at each run's start and end flag a background process above 30% of one core in 21 of the 30 runs: Spotlight (`mds_stores`, `corespotlightd`), `mediaanalysisd`, `cloudd` and `fileproviderd`, at 32–163% of one core.
+- **They fall on both builds of every case.** Each build's three whole jobs agree within an SD of 1.3% for A on W2 and 0.9% for A on W3, most of it A's first run, and about 0.6% or less elsewhere.
+- **That spread is small beside the gains on W2, W4 and Fe, and it is the size of W3's.** W3's figure should be read as no measurable gain, and not to a decimal.
+
+### Still open in v0.11c
+- **The repeat on the M3 Max has not run** (§1; its sizing step began there on 14 Dec 2026). The figures above have one host until it does, and #94 stays open for it.
+- **Why the larger WSe₂ cells gain less is not tested.** The counters and W3's profile point at DGEMV left on OpenBLAS. A run of one of these cells with another DGEMV route would test it, and none has been made or planned here.
+- **Only W3 has a profile,** and it is of C alone.
+- **F16's two extra SCF steps on C** are seen in three runs of each build and are not explained.
