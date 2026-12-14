@@ -1,21 +1,23 @@
 # v0.12 results: what v0.11 held beyond `vasp_ncl`
 
-**Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. No result is reported yet.**
+**Status: plans only. They were written on 8 and 9 Dec 2026, before their runs, and first committed in `RESULTS-v0.11.md` (9455517 for D1–D3, 47c801e for the chain's other stages, a1ef77e for the referee questions). They moved here on 9 Dec 2026, when the user narrowed v0.11 to `vasp_ncl`. On 14 Dec 2026 the user added v0.12e and v0.12f, extended v0.12b and v0.12d, and moved v0.12d's g4 into v0.12e: those outlines are below, marked with that date and written before their runs. No result is reported yet.**
 
-v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
+v0.12 takes the stages of v0.11 that don't concern `vasp_ncl`: the three runs deferred from v0.10a, a second hybrid on `vasp_std`, a second prospective test of #81's model, and the questions the manuscript leaves open. Two stages were added on 14 Dec 2026: the comparison under other run settings, and three more held-out workloads for the prospective test, each on both machines. v0.12.0 is the release behind ChemRxiv version 3 and the journal submission (#85).
 
 | Stage | Purpose | Host | Tracking | Name before the split |
 | --- | --- | --- | --- | --- |
 | v0.12a | Three runs deferred from v0.10a (D1–D3) | MacBook (D1), Mac mini (D2, D3) | #93 | v0.11c |
-| v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1) | Mac mini | #99 | v0.11e, its e1 |
+| v0.12b | A second hybrid on `vasp_std`: PBE0 on `b12` (e1), with its repeat on the M3 Max | Mac mini; MacBook repeat | #99 | v0.11e, its e1 |
 | v0.12c | A second held-out converged HSE06 prediction | Mac mini | #96 | v0.11f |
-| v0.12d | What a referee will ask: the strided DGEMV signature, concurrency, T's parts over a direct link, each build's best KPAR, and VASP's fftlib | both (replays); Mac mini (VASP) | #98 | v0.11g |
-| v0.12e | The summary, the data export and the v0.12.0 release | — | #100 | — |
+| v0.12d | What a referee will ask about the gain's origin: the strided DGEMV signature, concurrency, T's parts over a direct link, VASP's fftlib, three builds in one session, and the larger cells' profiles | both (replays, profiles); Mac mini (timed VASP) | #98 | v0.11g |
+| v0.12e | Run settings: rank count, KPAR, real-space projection and coarser exchange settings | both (rank count); Mac mini (the rest) | #101 | — (its KPAR part was v0.12d's g4) |
+| v0.12f | Three more held-out converged HSE06 predictions, on both machines: BiVO₄, CuGaS₂ and a molecule in a box | both | #102 | — |
+| v0.12g | The summary, the data export and the v0.12.0 release | — | #100 | — (v0.12e until 14 Dec 2026) |
 
-- **The plans below are word for word those of `RESULTS-v0.11.md`,** apart from the stage names and the cross-references the move needs.
+- **The plans below are word for word those of `RESULTS-v0.11.md`,** apart from the stage names and the cross-references the move needs. The additions of 14 Dec 2026 are marked with that date.
 - **The Mac mini's runs of v0.12a–c are part of one chain,** started on 9 Dec 2026 as v0.11's Part 2 (`tools/run11all.zsh`; RESULTS-v0.11 §1 has its order and rules). They are its stages 2 (D2), 4 (e1), 6 (NiO) and 7 (D3).
 - **Names made before the split are kept:** the run labels, the logs, the tools (`chain11d.zsh`, `chain11f.zsh`) and the run directory (`~/vasp-runs/v0.11`). Text written by those tools says "v0.11f" for v0.12c.
-- **The labels inside a stage are unchanged:** D1–D3, e1, b1–b5 and g1–g5.
+- **The labels inside a stage are unchanged:** D1–D3, e1, b1–b5 and g1–g5. Since 14 Dec 2026 g4 is retired (it is v0.12e's s2 and s3), v0.12d has g6 and g7, and v0.12e's parts are s1–s5.
 
 ## 1. Plan and setup
 
@@ -41,6 +43,7 @@ They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's 
 ### v0.12b: PBE0 on `b12` (#99; stage 4 of the chain)
 - **The case:** `b12-k664-hse-fw` with `HFSCREEN = 0`.
 - **Runs:** the series' A against T, fixed work from `W-b12`, n = 3.
+- **Added 14 Dec 2026, by the user, before its runs:** the same case and design on the M3 Max (#99), A against T, n = 3.
 
 ### v0.12c: the second held-out prediction (#96; stage 6 of the chain)
 - **The case:** NiO, rock salt from COD 4329325 (Malingowski et al., *Inorg. Chem.* 51, 6096 (2012), doi:10.1021/ic202715c; a = 4.1771 Å), in its antiferromagnetic AFM-II rhombohedral 4-atom cell.
@@ -51,17 +54,107 @@ They follow from v0.10a's a6 and a7 (RESULTS-v0.10 §5) and are listed in #86's 
 - **Runs:** sizing, b1–b3, the prediction posted on #96, b5. The T converged runs need the post confirmed on #96 within 24 h.
 
 ### v0.12d: the questions the manuscript leaves open (#98; the plan's outline, 9 Dec 2026, before its runs)
-Four questions a referee will ask, which no earlier stage of v0.11 or v0.12 measures, and a fifth: VASP ships its own FFTW plan cache, fftlib (Wende, Marsman and Steinke, CUG 2016), which no build here has used. #98 holds each part's full plan.
+Questions a referee will ask about where the gain comes from, which no earlier stage of v0.11 or v0.12 measures, and one about VASP's own FFTW plan cache, fftlib (Wende, Marsman and Steinke, CUG 2016), which no build here has used. #98 holds each part's full plan.
+
+**Changed 14 Dec 2026, by the user, before any of these runs:** g4 moved to v0.12e, and g6 and g7 were added.
 
 | Part | Question | Hosts | Runs | Decision rule, fixed before the runs |
 | --- | --- | --- | --- | --- |
 | g1 | What in the strided DGEMV signature makes OpenBLAS slow | both | Replay, no VASP. The augmentation DGEMVs (324×9 and 324×25, trans N and T), `incx` and `incy` 1 or 2 and `beta` zero or one, on OpenBLAS, Accelerate and libvmb's kernel, at 1 and 8 processes, in cache | A factor is the cause if changing it alone from `vasp_gam`'s signature gives at least 80% of the log-ratio between the two signatures on OpenBLAS |
 | g2 | Why Accelerate slows when eight processes call it at once | both | Replay, no VASP. v0.9c's calibration classes at 1, 2, 4, 6 and 8 processes, warm and cold | Aggregate throughput "plateaus" or "grows", by thresholds the user fixes before the runs (#98 proposes them) |
 | g3 | How T's gain over `ac-armpl` divides among its parts | Mac mini | `b12` HSE06 fixed work: rungs `ac-armpl`, libvmb with the plan cache and the tiny-DGEMV path off, the same with the cache on, and T. Each adjacent pair A B B A A B | The three steps' product must reproduce a6's 1.276× within 2% (v0.10's drift bound), or the division is reported as not closed |
-| g4 | Whether the comparison holds at each build's best KPAR | Mac mini | `b12` HSE06 fixed work, KPAR 1, 2, 4 and 8 for A, `ac-armpl` and T; then T against each, A B B A A B, at each build's fastest KPAR | None: the KPAR = 1 comparison stays as it is, and best-against-best is reported beside it |
+| g4 | Moved to v0.12e on 14 Dec 2026: its s2 and s3 | | | |
 | g5 | How SAASKI's plan cache compares with VASP's fftlib | MacBook (build), Mac mini (runs) | A bounded feasibility step (build with fftlib, changing only `makefile.include`; show plan reuse; agreement with A); then that build against its twin and against T, on `b12` and `g331g` HSE06 fixed work | Step 1 passes or stops with its reason; the fftlib build is a reference only |
+| g6 | How A→T divides between the fixed libraries and interposition in one session (added 14 Dec 2026) | Mac mini | HSE06 fixed work on `b12`, `c14`, `g331s` and `g331g`: A, F (`ac-neon`) and T, nine runs per case in the order A F T, F T A, T A F | The manuscript's division is confirmed if the one-session A→F and F→T are each within 2% of the figures combined across stages (v0.10's drift bound); otherwise the one-session figures replace them |
+| g7 | Why the hybrid gain falls with cell size, and why the forces of the larger cells gain less on the M5 Pro (added 14 Dec 2026) | both | Untimed. T's profiling build on `b12`, `g331s`, `s221` and `g331g`, HSE06 fixed work, with one rank sampled in the steps and in the forces; A sampled on `b12`, `g331s` and `g331g` | A cause is named only where one class of work accounts for at least 80% of the difference; otherwise the shares are reported and the cause is given as not established |
 
 - **g3's R1/R0 is not the interposer alone.** Below the ZGEMM shape rule, and for every BLAS or LAPACK routine libvmb doesn't interpose, the libvmb rungs call OpenBLAS where `ac-armpl` calls Accelerate (§1 of RESULTS-v0.10). That step is reported with those counts.
-- **No replay runs on a host while a timed chain runs there.** g1 and g2 run on the Mac mini after Part 2 (RESULTS-v0.11 §1), or on the MacBook when it is idle. g3–g5 follow Part 2 on the Mac mini.
+- **No replay runs on a host while a timed chain runs there.** g1 and g2 run on the Mac mini after Part 2 (RESULTS-v0.11 §1), or on the MacBook when it is idle. g3 and g5–g7 follow Part 2 on the Mac mini.
+- **g6's order** puts each build once in each round and once in each position of a round, so a linear drift cancels in every build's mean, and the three rounds give the spread.
+- **g7's runs are untimed:** shares of time are reported, not times. Its sampling windows, its labels and the way a class's share of a difference is computed are recorded here before the runs.
 - **The rest as everywhere:** none of it is part of #86's gate; T's defaults don't change; pairs are A B B A A B, n = 3, one VASP run at a time, nothing rerun, with every agreement check of RESULTS-v0.11 §1.
-- **Machine time on the Mac mini after Part 2:** about 1.5–2 days. The estimates and their sources are in #98.
+- **Machine time after Part 2:** about 2 days on the Mac mini, and about 12 h on the MacBook. The estimates and their sources are in #98.
+
+### g6, s1 and the first line of s2 on the Mac mini: runs, labels and timeouts (14 Dec 2026, before the runs)
+These three parts need no new input and no new build, so they run first, in one chain: g6, then s1, then the first line of s2. Their outlines are in the tables of v0.12d and v0.12e in this section.
+
+- **Tool:** `tools/chain12.zsh` in the v0.12 workspace, ported from v0.11's `chain11d.zsh`. Each run's checks are unchanged: completion, the declared configuration, T's serving rules, and no backend for a fixed-library build. The rank count and KPAR are now set per run.
+- **Every run** is HSE06 fixed work from the series' precursor (`W-<sys>`, v0.9's), `NCORE = 1`, on the series' inputs.
+- **Builds:**
+
+  | Letter | Build | `vasp_std` | `vasp_gam` |
+  | --- | --- | --- | --- |
+  | A | the stock link, libvmb declaring everything off | `v09-off` | `v09g-off` |
+  | F | `ac-neon`, v0.10a's fixed build | `v10-ac-neon` | `v10g-ac-neon` |
+  | R | `ac-armpl`, the fastest fixed build on `b12` | `v10-ac-armpl` | — |
+  | T | SAASKI's shipped configuration | `v09-t` | `v09g-t` |
+
+- **g6,** eight ranks, KPAR 1:
+  - **Cases, in this order:** `b12`, `c14`, `g331s` (`vasp_std`), `g331g` (`vasp_gam`).
+  - **Labels:** `g6-<sys>-<i>-<A|F|T>`, i = 1–9, in the order A F T, F T A, T A F. A's runs are 1, 6 and 8, F's 2, 4 and 9, and T's 3, 5 and 7.
+  - **Figures:** each build's mean `LOOP+` over its three runs; A→F, F→T and A→T from those means; and the same three ratios within each round as the spread.
+  - **The figures combined across stages,** for the 2% rule, are RESULTS-v0.10 §7.1's HSE06 fixed-work A→F and F→S for the same case.
+- **s1,** KPAR 1:
+  - **Cases:** `b12` with A, R and T, then `g331g` with A and T.
+  - **Order:** the rank counts 4, 6, 8, 12 and 16, and at each rank count the builds in the order A, R, T. One run each.
+  - **Labels:** `s1-<sys>-n<ranks>-<A|R|T>`.
+- **s2, first line,** eight ranks:
+  - **Case:** `b12` with A, R and T.
+  - **Order:** KPAR 1, 2, 4 and 8, and at each KPAR the builds in the order A, R, T. One run each.
+  - **Labels:** `s2-b12-k<KPAR>-<A|R|T>`.
+- **Reports after each step, which stop nothing:**
+  - g6: `compare_runs.py --fixed-work` for A against F, A against T and F against T in each round;
+  - s1 and s2: each run's energy and step count against the same build's eight-rank or KPAR = 1 run of the same scan.
+- **The crash rule** is v0.10's (RESULTS-v0.10 §1). A rerun follows its step's last run in g6, and the last run at its own rank count or KPAR in s1 and s2.
+- **Timeouts (s), which only stop a hung run:**
+
+  | Runs | Timeout | Basis |
+  | --- | --- | --- |
+  | g6 `b12`, `c14`, `g331s`, `g331g` | 15,800, 7,200, 5,800, 2,300 | v0.10's lines |
+  | s1 `b12` at 4, 6 ranks | 27,300, 18,200 | 3 × the eight-rank A run × 8 / ranks |
+  | s1 `b12` at 8, 12, 16 ranks | 15,800 | v0.10's line |
+  | s1 `g331g` at 4, 6 ranks | 4,000, 2,700 | as `b12`'s |
+  | s1 `g331g` at 8, 12, 16 ranks | 2,300 | v0.10's line |
+  | s2 `b12` | 15,800 | v0.10's line |
+
+- **Size:** 73 runs, 36 in g6, 25 in s1 and 12 in s2. At most about 42 h: g6 about 15 h from the builds' times in RESULTS-v0.9 §2 and RESULTS-v0.10 §5, and s1 and s2 by #101's bounds.
+- **Still to record before their runs:** the second line of s2 and s3, which depend on these scans, and s4, s5, g3, g5 and g7.
+
+### v0.12e: the comparison under other run settings (#101; the plan's outline, 14 Dec 2026, before its runs)
+The manuscript's limitations name one parallel layout (eight unbound ranks, `NCORE = 1`, `KPAR = 1`) and one set of projection and exchange settings (`LREAL = .FALSE.`, `PRECFOCK = Normal`, the exchange on the full k-point mesh). v0.12e asks whether the comparison holds at other settings a user would choose. It is a robustness check of the comparison, not a recommended layout or setting: the manuscript's comparison stays as it is, no setting is counted as a gain of SAASKI, and nothing in SAASKI changes. #101 holds each part's full plan.
+
+| Part | Question | Hosts | Runs | Decision rule, fixed before the runs |
+| --- | --- | --- | --- | --- |
+| s1 | How each build's time and T's gain change with the number of ranks | both | `b12` and `g331g` HSE06 fixed work, one run per build and rank count: 4, 6, 8, 12 and 16 on the Mac mini (A, `ac-armpl` and T on `vasp_std`; A and T on `vasp_gam`), and 4, 8, 10 and 12 on the MacBook (A and T) | None: every rank count is reported beside the eight-rank figures |
+| s2 | Whether the comparison holds at each build's best KPAR (v0.12d's g4 until 14 Dec 2026) | Mac mini | `b12` HSE06 fixed work for A, `ac-armpl` and T: KPAR 1, 2, 4 and 8 at eight ranks; and, at a build's fastest rank count in s1 if that isn't eight, each of KPAR 2, 4 and 8 that divides it | None: every KPAR is reported |
+| s3 | Whether the comparison holds with each build at its own fastest layout | both | `b12` HSE06 fixed work, A B B A A B, each build at the fastest layout scanned for it: T against A and against `ac-armpl` on the Mac mini, T against A on the MacBook | None: the comparison at eight ranks and KPAR = 1 stays as it is, and best-against-best is reported beside it |
+| s4 | Whether T's gain on the 108-atom cells holds with real-space projection | Mac mini | `g331s`, `g331g` and `v331`: the series' PBE single point and HSE06 fixed work with `LREAL = Auto` and nothing else changed, A against T, A B B A A B | The gain holds on a case and workload if its A→T is within 5% of the series' figure; otherwise both are reported as a dependence on the setting. The 5% is proposed, for the user to fix |
+| s5 | Whether T's gain on `b12` holds with coarser exchange settings | Mac mini | `b12` HSE06 fixed work with `PRECFOCK = Fast`, and with `NKRED = 2`; A against T, A B B A A B | As s4's |
+
+- **The values scanned are the user's choice.** Rank counts: 4, 6, 12 and 16 on the Mac mini (the user, 14 Dec 2026); 4, 10 and 12 on the MacBook (proposed, for the user to fix). Eight ranks is the series' layout.
+- **Each scan includes its own eight-rank run,** so that no figure of a scan compares runs of different sessions. That run must be within 2% of the series' time for its build (v0.10's drift bound), or the difference is reported.
+- **Checks:**
+  - every run's observables against the same build's eight-rank or KPAR = 1 run, within 1 meV and 0.001 μB;
+  - the launcher's gates on every run, memory included;
+  - T's rank report kept at every layout;
+  - in s4 and s5, each run's energy against the series' run is reported, not gated, since the setting changes the energy.
+- **The rest as everywhere:** pairs are A B B A A B, n = 3, one VASP run at a time, nothing rerun; T is unchanged.
+- **Each part's cases, labels and timeouts are recorded here before its runs.**
+- **Machine time:** at most about 58 h on the Mac mini, and about 21 h on the MacBook (a guess). The estimates and their sources are in #101.
+
+### v0.12f: three more held-out predictions, on both machines (#102; the plan's outline, 14 Dec 2026, before its runs)
+#81's model has had two prospective tests, GaN (#83) and NiO (v0.12c), both on the Mac mini, on `vasp_std` and on binary compounds. v0.12f adds three held-out workloads and runs each on both machines: six more tests, with the first on the M3 Max, the first on `vasp_gam`, the first on ternary compounds and the first on a molecule.
+
+- **The workloads are the user's choice (14 Dec 2026).** None is a system of the series, of #83 or of #96.
+  - **P3, `vasp_std`: BiVO₄,** monoclinic scheelite, in its 12-atom primitive cell with a k-point mesh.
+  - **P4, `vasp_gam`: CuGaS₂,** chalcopyrite, in a supercell at Γ: 64 atoms (2×2×1 of the 16-atom tetragonal cell) or 128 atoms (2×2×2).
+  - **P5, `vasp_gam`: a small molecule in a cubic box,** at Γ. The molecule is proposed, for the user to fix: guanine (C₅H₅N₅O, 16 atoms), with the geometry of the GW100 benchmark set, used as published.
+- **The crystals' structures are experimental and unrelaxed,** as GaN's and NiO's were. Each structure's source, the potentials and the candidate sizes are recorded here before the first run.
+- **The rest is #83's, unchanged,** as in v0.12c: #81's model, T unretuned, HSE06 converged from a PBE precursor, and v0.8's settings and roles.
+- **One prediction per machine, from that machine's own runs,** posted on #102 before that machine's T converged runs: six posts. A machine's T converged runs need its post confirmed on #102 within 24 h. A posted prediction is never edited.
+- **Size of P3 and P4:** chosen on the Mac mini by v0.10b's rule, the larger candidate whose projected A converged run is 2–5 h: the k-point mesh for P3, the supercell for P4. The MacBook runs the same case.
+- **Size of P5:** the box edge, 20, 25 or 30 Å. Proposed, for the user to fix: the largest box whose projected A converged run on the Mac mini is at most 1 h, or the 20 Å box if none is.
+- **The 5% separation check is reported, not a stop.**
+- **Success, per test, as #83's:** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. Every test is reported whatever it gives.
+- **Runs, per workload and machine:** sizing, b1–b3, the prediction posted on #102, b5.
+- **Machine time:** about 70 h on the Mac mini and about 84 h on the MacBook. Both are guesses; #102 has their basis.
