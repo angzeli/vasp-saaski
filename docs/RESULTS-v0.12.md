@@ -148,7 +148,61 @@ On 15 Dec 2026 the user approved a second chain on the Mac mini, to follow chain
 - **Reports after each step, which stop nothing:** `compare_runs.py` for each pair (`--fixed-work` for fixed work, whole job for the single points and N2), and for N2 A against F, A against T and F against T in each round.
 - **The crash rule** is v0.10's, as in chain 1.
 - **Size:** 81 runs (36, 12, 9 and 24), about 50 h: s4 at most 6.5 h and s5 at most 10.3 h (#101's bounds), N2 about 27 h (nine runs near v0.12c's 2.9–3.0 h converged runs), and r2SCAN about 6 h (a guess: two to three times the series' PBE single points).
-- **Still to record before their runs:** chain 2's later waves (the predictions, s2's second line and s3, the workflow types, g3, g7 and N1).
+- **Still to record before their runs:** chain 2's later waves; the second and third follow, and g3, g7 and N1 are still to record.
+
+### Chain 2's second wave: the held-out predictions P3–P8 on the Mac mini (15 Dec 2026, before the runs)
+v0.12f's three predictions on this host, and the three the user added on 15 Dec 2026. Each is a held-out test of #81's model with #83's rules, as v0.12c's NiO was.
+
+- **The workloads:** P3–P5 are v0.12f's; P6–P8 are the user's addition of 15 Dec 2026, run on the Mac mini only, on `vasp_std`. None is a system of the series, of #83 or of #96.
+
+| Test | Workload | Structure (unrelaxed) | Binary | Size candidates |
+| --- | --- | --- | --- | --- |
+| P3 | BiVO₄, monoclinic scheelite, 12-atom primitive cell | COD 9013437: Sleight, Chen, Ferretti and Cox, *Mater. Res. Bull.* 14, 1571 (1979), 295 K | `vasp_std` | Γ-centred 2×2×2, 3×3×3, 4×4×4 |
+| P4 | CuGaS₂, chalcopyrite, supercells of the 16-atom cell at Γ | COD 9009886: Abrahams and Bernstein, *J. Chem. Phys.* 59, 5415 (1973), 298 K | `vasp_gam` | 64 atoms (2×2×1), 128 atoms (2×2×2) |
+| P5 | guanine (C₅H₅N₅O) in a cubic box at Γ | GW100's geometry (`setten/GW100`, `73-40-5.xyz`; van Setten et al., *J. Chem. Theory Comput.* 11, 5665 (2015)), centred in the box | `vasp_gam` | 20, 25, 30 Å |
+| P6 | Si, diamond, 2-atom cell | COD 9011998: Hom, Kiszenick and Post, *J. Appl. Cryst.* 8, 457 (1975), 25 °C | `vasp_std` | 8×8×8, 12×12×12, 16×16×16 |
+| P7 | MoS₂ monolayer, 3 atoms, 20 Å of vacuum | one layer of 2H-MoS₂, COD 1010993: Dickinson and Pauling, *J. Am. Chem. Soc.* 45, 1466 (1923) | `vasp_std` | 6×6×1, 9×9×1, 12×12×1 |
+| P8 | Al, fcc, 1-atom cell | COD 9012002: Straumanis, *J. Appl. Phys.* 20, 726 (1949), 25 °C | `vasp_std` | 8×8×8, 12×12×12, 16×16×16 |
+
+- **Why the 1923 MoS₂ entry:** its sulphur height gives Mo–S 2.414 Å, the usual value. The modern single-crystal entry in the database (COD 9007660) gives 2.366 Å with its listed coordinate, which we could not check against the paper. The older entry's a (3.15 Å) is 0.3% short of the modern 3.161 Å. Neither choice matters for a timing comparison; the choice is recorded so the cell can be rebuilt.
+- **Settings:** v0.8's, unchanged, as in #83 and v0.12c: PBE precursor, HSE06 probe, fixed work and converged runs; `ENCUT` 600, `PREC` Accurate, `LREAL` .FALSE., `EDIFF` 1e-6, Gaussian smearing 0.05 eV. Aluminium alone has Methfessel–Paxton smearing, `ISMEAR` 1 and `SIGMA` 0.2, because it is a metal. `NBANDS` is VASP's default. Potentials: VASP's recommended PAW_PBE set (Bi_d, V_sv, O, Cu, Ga_d, S, C, H, N, Si, Mo_sv, Al). Every run has eight ranks, `NCORE` 1 and `KPAR` 1. T is unchanged.
+- **Size rules,** on A's projected converged run (#83's projection, 12 SCF steps):
+  - P3 and P4: the largest candidate inside 2–5 h, as v0.12f says, or the closest to it if none is inside;
+  - P5: the largest box at most 1 h, or the 20 Å box if none is (v0.12f's proposal, fixed by the user on 15 Dec 2026);
+  - P6–P8: as P3, with the window 1–3 h (the user, 15 Dec 2026), so that three tests fit.
+  - Sizing goes up the candidates and stops at the first whose projection is above the window. A larger candidate whose precursor or probe does not finish within its sizing timeout counts as above the window.
+- **Steps per workload, #83's and v0.12c's:**
+  - sizing and b1 (A converged), untimed; #81's 5% separation check from b1 is reported, not a stop;
+  - b2, HSE06 fixed work, A S S A A S;
+  - b3, A converged ×3;
+  - b4, the prediction, posted on #102;
+  - b5, S converged ×3 and one more A converged run (the drift run).
+  - S's converged runs start only after the post is confirmed on #102, within 24 h of b4; otherwise b5 is not run.
+  - Every converged run must reach `EDIFF`. If one does not (aluminium is the likeliest), that workload's test stops there and is reported as such.
+- **Success, per test, as #83's:** |S_obs / S_pred − 1| ≤ 5%, and S_pred closer to S_obs than the naive figure is. Every test is reported whatever it gives.
+- **Timeouts:** precursor and probe during sizing, P3 and P4 9,000 and 4,500 s, P5 2,400 and 1,200 s, P6–P8 5,400 and 2,700 s. The rest are set as v0.11f set them: b1 3× the projection; fixed work and converged runs 3× from the probe and b1, rounded up to 100 s.
+- **Tools:** `chainP.zsh`, `predictP.py` and `postP.zsh` are v0.11f's `chain11f.zsh`, `predict11f.py` and `post11f.zsh`, made general over the six workloads, with their rules unchanged. `buildP.py` writes the cases. On v0.12c's NiO runs they give back v0.12c's size choice and its prediction, S_pred 0.9794×.
+- **Size:** about 23 runs per workload, about 140 runs in all; machine time about 125 h (a guess: about 35 h for each of P3 and P4, 10 h for P5, 15 h for each of P6–P8).
+
+### Chain 2's third wave: s2's second line, s3 and four workflow types (15 Dec 2026, before the runs)
+- **s2's second line and s3, as v0.12e says,** on `b12` HSE06 fixed work, with A, R (`ac-armpl`) and T:
+  - **The measure of "fastest", fixed here before the runs:** the least `LOOP+` of the one fixed-work run of each layout (s1 and s2 have one run per layout).
+  - **s2's second line:** for each build whose fastest rank count in s1 is not eight, `KPAR` 2, 4 and 8 where they divide it, at that rank count. Labels `s2-b12-n<ranks>-k<KPAR>-<A|R|T>`. At most nine runs; timeouts as s1's at that rank count.
+  - **s3:** each build at its fastest layout among s1, s2 and s2's second line, A T T A A T for T against A and R T T R R T for T against R. Labels `s3-b12-<A|R>-<i>-<A|R|T>`. The chosen layouts are logged before s3's first run. 12 runs; timeout 27,300 s.
+  - **Reported, with no rule** (v0.12e). The comparison at eight ranks and `KPAR` 1 stays as it is; best against best is reported beside it.
+  - **One change to the crash rule:** a run that does not complete is rerun at once, not at the end of the step, so that the rerun has its own layout.
+- **Four workflow types, the user's addition of 15 Dec 2026:** does T's gain hold beyond single points and fixed work? A against T, A T T A A T, on the series' cases with the lines below changed or added. Each run does the same work: the relaxations and the MD have a fixed number of ionic steps.
+
+| Step | Workflow | Case | Binary | Measure | Timeout (s) |
+| --- | --- | --- | --- | --- | --- |
+| `wf-slab` | PBE relaxation of CO on Cu(111), five ionic steps | 3×3 Cu(111), four layers (the bottom two fixed), CO upright on top of a Cu (C–Cu 1.85 Å, C–O 1.15 Å), 15 Å of vacuum; fcc Cu from COD 9012043 (Otte, *J. Appl. Phys.* 32, 1536 (1961)); v0.8's settings with `ISMEAR` 1 and `SIGMA` 0.2; Γ-centred 4×4×1; 38 atoms | `vasp_std` | whole job | 7,200 |
+| `wf-md` | PBE molecular dynamics, 20 steps of 1 fs, Nosé thermostat at 300 K, a fixed random seed | `g331` PBE single point with `IBRION` 0, `NSW` 20, `POTIM` 1, `TEBEG` 300, `SMASS` 0 | `vasp_gam` | whole job | 7,200 |
+| `wf-band` | HSE06 band structure | `b12`: the 6×6×4 mesh's 30 irreducible points and 17 zero-weight points on Γ–X–M–Γ–Z; a PBE precursor `W-b12band` on the same list (A, untimed), then HSE06 fixed work from it | `vasp_std` | `LOOP+` | 21,600 (the precursor 1,800) |
+| `wf-relax` | HSE06 relaxation, three ionic steps | `v331` converged HSE06 with `IBRION` 2, `NSW` 3, `ISIF` 2, `EDIFFG` −0.02, from `W-v331` | `vasp_gam` | whole job | 27,000 |
+
+- **Reported, with no rule.** Each pair is checked by `compare_runs.py`, with `--fixed-work` for the band structure. The relaxations and the MD must also end at the same energies, which `compare_runs.py` reports.
+- **Size:** about 46 runs, about 45 h (s2's second line at most 7 h and s3 at most 8.4 h, #101's bounds; the workflow types about 27 h, a guess).
+- **Order:** after the second wave; the workflow types cheapest first.
 
 ### v0.12e: the comparison under other run settings (#101; the plan's outline, 14 Dec 2026, before its runs)
 The manuscript's limitations name one parallel layout (eight unbound ranks, `NCORE = 1`, `KPAR = 1`) and one set of projection and exchange settings (`LREAL = .FALSE.`, `PRECFOCK = Normal`, the exchange on the full k-point mesh). v0.12e asks whether the comparison holds at other settings a user would choose. It is a robustness check of the comparison, not a recommended layout or setting: the manuscript's comparison stays as it is, no setting is counted as a gain of SAASKI, and nothing in SAASKI changes. #101 holds each part's full plan.
