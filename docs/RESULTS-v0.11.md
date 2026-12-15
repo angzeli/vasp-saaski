@@ -180,6 +180,21 @@ The size series ran on the Mac mini only (stage 3 of Part 2), and #92's repeat o
 - **Order:** after #92's repeat on the M3 Max.
 - **Estimate:** about two days, a guess.
 
+### The M3 Max repeats in one chain (the user, 15 Dec 2026, before the runs)
+#92's and #94's repeats on the M3 Max open one detached chain on the MacBook, which then runs v0.12's MacBook runs (RESULTS-v0.12 §1). It starts on a quiet MacBook when the user says so. The MacBook is kept free of other work for the chain's length, unlike during the sizing step.
+
+| Order | Issue | Runs | Labels |
+| --- | --- | --- | --- |
+| 1 | #92 | K's stock run of F1's frozen mesh (`fe1-k242424-soc-sp`), untimed, which sets F1's timeouts; then A C C A A C and A B B A A B on F1 and W1, the whole job, n = 3 each | `Nk-fe1-k242424-soc-sp-A`; `Nt-<sys>-<i>-<A\|C>`, `No-<sys>-<i>-<A\|B>` |
+| 2 | #94 | A C C A A C on each case the sizing kept (F16s: A against T), the whole job, n = 3 | `Nx-<case>-<i>-<A\|C\|T>` |
+| — | v0.11.0 | a pause for the release tests, at most 24 h | — |
+
+- **The sizing kept all five cases,** W2, W3, W4, F16 and F16s, and #41's guard passed on their sizing runs' shapes with the MacBook's Accelerate. No case was dropped, so none is sized again.
+- **Timeouts:** 3× each case's stock preflight or sizing run, rounded up to 100 s, at least 600 s, as on the Mac mini. They only stop a hung run. The sizing and preflight runs are untimed, and their times are not reported.
+- **The pause:** the release tests (`make test`, `make test-python`) can't run on a host while a timed chain runs there, so the chain stops for them after stage 2 and goes on when they finish, or after 24 h.
+- **Rules as Part 2's:** each stage is independent; within a stage, a step that stops ends the stage; each step's runs are preflighted just before it; one VASP run at a time; nothing rerun; C is T. The checks are §1's and Phase A's.
+- **Estimate:** about two days for both stages, a guess.
+
 ### The questions the manuscript leaves open
 They are v0.12d's (#98). The plan's outline is in `RESULTS-v0.12.md` §1.
 
