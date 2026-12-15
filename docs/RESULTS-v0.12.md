@@ -120,6 +120,36 @@ These three parts need no new input and no new build, so they run first, in one 
 - **Size:** 73 runs, 36 in g6, 25 in s1 and 12 in s2. At most about 42 h: g6 about 15 h from the builds' times in RESULTS-v0.9 §2 and RESULTS-v0.10 §5, and s1 and s2 by #101's bounds.
 - **Still to record before their runs:** the second line of s2 and s3, which depend on these scans, and s4, s5, g3, g5 and g7.
 
+### Chain 2 on the Mac mini, and its first wave: s4, s5, N2 and r2SCAN (15 Dec 2026, before the runs)
+On 15 Dec 2026 the user approved a second chain on the Mac mini, to follow chain 1 and run for about ten days while nobody can reach the machine. Its parts are recorded here wave by wave, each before its runs.
+
+- **What the user decided (15 Dec 2026):**
+  - chain 2 starts when chain 1 ends, before v0.11 closes: an exception to the rule of 14 Dec that new v0.12 runs wait for v0.11's M3 Max repeats;
+  - it holds the rest of v0.12e on this host (s2's second line, s3, s4, s5), v0.12d's g3 and g7, v0.12f's three predictions, and four additions: NiO's loss (N1, N2), r2SCAN on the Mac mini, three more held-out predictions (P6–P8: silicon, a MoS₂ monolayer and aluminium) and workflow types (a relaxation, molecular dynamics, a band structure and a metal slab);
+  - each machine posts its own predictions on #102, as v0.12f says;
+  - the thresholds proposed for s4 and s5 (5%) become fixed;
+  - g5, g1 and g2 are not in chain 2.
+- **Tool:** `chain12b.zsh` in chain 2's folder: `chain12.zsh`'s launcher, run checks, crash rule and verdicts, unchanged, with the steps below. One VASP run at a time; the steps run in the order below, and a step that stops does not stop the next. Every run has eight ranks, `NCORE = 1` and `KPAR = 1`. T is unchanged.
+- **Builds:** as chain 1's (A, F, T; the table above).
+- **The variant cases** are copies of the series' cases (v0.9's inputs) with one INCAR line changed, or for `NKRED` one line added, and their `SYSTEM` line marked. Nothing else differs.
+- **T's serving checks:** on the series' own cases, as chain 1 checks them. On the variant cases the FFT selection's requests and the tiny DGEMV path's calls are recorded, not checked, because these settings change the grids and the calls.
+
+| Step | Question | Cases and workload | Builds and order | Labels | Timeout (s) |
+| --- | --- | --- | --- | --- | --- |
+| s4 | v0.12e's s4: `LREAL = Auto` | `g331s`, `g331g`, `v331`: the PBE single point and HSE06 fixed work from `W-<sys>` | A against T, A T T A A T | `s4-<sys>-<pbe\|hse>-<i>-<A\|T>` | PBE 2,400, 1,100, 1,200; HSE06 5,800, 2,300, 2,300 |
+| s5 | v0.12e's s5: coarser exchange | `b12` HSE06 fixed work, with `PRECFOCK = Fast`, and with `NKRED = 2` | as s4 | `s5-b12-<fast\|nkred>-<i>-<A\|T>` | 15,800 |
+| N2 | Does T's loss on converged NiO (§4) repeat, and is it the libraries or interposition? | `nio-k666` converged HSE06 from `W-nio-k666` (v0.12c's case and precursor) | A, F and T in one session: A F T, F T A, T A F (g6's order) | `n2-nio-<i>-<A\|F\|T>` | 32,000 |
+| r2SCAN | Does T's gain hold for r2SCAN on the M5 Pro? (Measured so far on the M3 Max only.) | the series' r2SCAN single points: `b12`, `c14`, `g331s`, `g331g` | A against T, A T T A A T | `r2-<sys>-<i>-<A\|T>` | 1,800, 1,800, 9,000, 6,000 |
+
+- **Decision rules:**
+  - **s4 and s5:** the gain holds on a case and workload if its A→T, the mean of the three pairs, is within 5% of the series' figure on this host (RESULTS-v0.9 §2: `g331s` 1.063× PBE and 1.762× HSE06; `g331g` 1.137× and 1.189×; `v331` 1.146× and 1.190×; `b12` HSE06 2.781×). Otherwise both figures are reported as a dependence on the setting.
+  - **N2:** the measure is the whole job (`elapsed_s`). T's loss repeats if T is slower than A in all three rounds. If it repeats, it is put down to the fixed libraries if F is also slower than A in all three rounds, to interposition if F is slower than A in none of them, and is reported as mixed otherwise. If it does not repeat, all three rounds are reported beside v0.12c's figure. Every run must reach EDIFF; one that does not is reported, not rerun.
+  - **r2SCAN:** reported, with no rule.
+- **Reports after each step, which stop nothing:** `compare_runs.py` for each pair (`--fixed-work` for fixed work, whole job for the single points and N2), and for N2 A against F, A against T and F against T in each round.
+- **The crash rule** is v0.10's, as in chain 1.
+- **Size:** 81 runs (36, 12, 9 and 24), about 50 h: s4 at most 6.5 h and s5 at most 10.3 h (#101's bounds), N2 about 27 h (nine runs near v0.12c's 2.9–3.0 h converged runs), and r2SCAN about 6 h (a guess: two to three times the series' PBE single points).
+- **Still to record before their runs:** chain 2's later waves (the predictions, s2's second line and s3, the workflow types, g3, g7 and N1).
+
 ### v0.12e: the comparison under other run settings (#101; the plan's outline, 14 Dec 2026, before its runs)
 The manuscript's limitations name one parallel layout (eight unbound ranks, `NCORE = 1`, `KPAR = 1`) and one set of projection and exchange settings (`LREAL = .FALSE.`, `PRECFOCK = Normal`, the exchange on the full k-point mesh). v0.12e asks whether the comparison holds at other settings a user would choose. It is a robustness check of the comparison, not a recommended layout or setting: the manuscript's comparison stays as it is, no setting is counted as a gain of SAASKI, and nothing in SAASKI changes. #101 holds each part's full plan.
 
