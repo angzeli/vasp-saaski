@@ -148,7 +148,7 @@ On 15 Dec 2026 the user approved a second chain on the Mac mini, to follow chain
 - **Reports after each step, which stop nothing:** `compare_runs.py` for each pair (`--fixed-work` for fixed work, whole job for the single points and N2), and for N2 A against F, A against T and F against T in each round.
 - **The crash rule** is v0.10's, as in chain 1.
 - **Size:** 81 runs (36, 12, 9 and 24), about 50 h: s4 at most 6.5 h and s5 at most 10.3 h (#101's bounds), N2 about 27 h (nine runs near v0.12c's 2.9–3.0 h converged runs), and r2SCAN about 6 h (a guess: two to three times the series' PBE single points).
-- **Still to record before their runs:** chain 2's later waves; the second and third follow, and g3, g7 and N1 are still to record.
+- **Still to record before their runs:** chain 2's later waves; the second, third and fourth follow, and g7 and N1 are still to record.
 
 ### Chain 2's second wave: the held-out predictions P3–P8 on the Mac mini (15 Dec 2026, before the runs)
 v0.12f's three predictions on this host, and the three the user added on 15 Dec 2026. Each is a held-out test of #81's model with #83's rules, as v0.12c's NiO was.
@@ -203,6 +203,26 @@ v0.12f's three predictions on this host, and the three the user added on 15 Dec 
 - **Reported, with no rule.** Each pair is checked by `compare_runs.py`, with `--fixed-work` for the band structure. The relaxations and the MD must also end at the same energies, which `compare_runs.py` reports.
 - **Size:** about 46 runs, about 45 h (s2's second line at most 7 h and s3 at most 8.4 h, #101's bounds; the workflow types about 27 h, a guess).
 - **Order:** after the second wave; the workflow types cheapest first.
+
+### Chain 2's fourth wave: g3 (15 Dec 2026, before the runs)
+v0.12d's g3 (#98): how T's gain over `ac-armpl` on `b12` (a6's 1.276×) divides among its parts.
+
+- **The ladder,** `b12` HSE06 fixed work from `W-b12`, eight ranks, `NCORE` 1, `KPAR` 1, `LOOP+`:
+
+| Rung | Build | Manifest | Declared configuration |
+| --- | --- | --- | --- |
+| R0 | `ac-armpl`, no libvmb | `v10-ac-armpl` | no backend |
+| R1 | libvmb at T's commit with T's defaults, except no plan cache, no FFT selection and no tiny-DGEMV path | `q2-r1b` | `accelerate false+kinds libarmpl_lp64.dylib n>=24,m>=32,k>=56 stride+small/accelerate sel:off tiny:off` |
+| R2 | R1 with the plan cache and T's FFT selection | `q2-r2` | as T, with `tiny:off` |
+| R3 | T | `v09-t` | T's |
+
+- **One change from #98's plan:** #98's R1 kept T's FFT selection with the cache off. libvmb refuses that at startup, because the selection works through the plan cache. So R1 also has no selection, and the step R1→R2 adds the plan cache and the selection together. It is reported that way.
+- **The builds** are made as T_d was: libvmb rebuilt at T's commit `2f0136d` with changed build defaults, `vasp_std` relinked by T's route with T's SDK, copied to the Mac mini byte for byte, and manifests written there.
+- **Runs:** each adjacent pair (R0/R1, R1/R2, R2/R3) X Y Y X X Y, n = 3: 18 runs, labels `g3-r<ab>-<i>-<R<a>|R<b>>`. Timeout 15,800 s (s2's on `b12`).
+- **Checks:** every pair `CPU A/B consistent` (`--fixed-work`; `--no-backend off` with R0), each libvmb rung's declared configuration, and the observables afterwards.
+- **R1/R0 is not the interposer alone,** as v0.12d says: below the ZGEMM shape rule, and for every BLAS or LAPACK routine libvmb doesn't interpose, R1–R3 call OpenBLAS where R0 calls Accelerate. It is reported with the rank reports' ZGEMM counts.
+- **Decision rule (#98, fixed before the runs):** closed if the product of the three steps reproduces a6's 1.276× within 2% (v0.10's drift bound); then each step is reported as T's parts on `b12`. Otherwise the three steps are reported as not closed, with how far their product is from a6.
+- **Size:** about 9.6 h (#98's estimate). Queued after the third wave.
 
 ### v0.12e: the comparison under other run settings (#101; the plan's outline, 14 Dec 2026, before its runs)
 The manuscript's limitations name one parallel layout (eight unbound ranks, `NCORE = 1`, `KPAR = 1`) and one set of projection and exchange settings (`LREAL = .FALSE.`, `PRECFOCK = Normal`, the exchange on the full k-point mesh). v0.12e asks whether the comparison holds at other settings a user would choose. It is a robustness check of the comparison, not a recommended layout or setting: the manuscript's comparison stays as it is, no setting is counted as a gain of SAASKI, and nothing in SAASKI changes. #101 holds each part's full plan.
