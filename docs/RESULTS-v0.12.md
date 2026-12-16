@@ -149,6 +149,11 @@ On 15 Dec 2026 the user approved a second chain on the Mac mini, to follow chain
 - **The crash rule** is v0.10's, as in chain 1.
 - **Size:** 81 runs (36, 12, 9 and 24), about 50 h: s4 at most 6.5 h and s5 at most 10.3 h (#101's bounds), N2 about 27 h (nine runs near v0.12c's 2.9–3.0 h converged runs), and r2SCAN about 6 h (a guess: two to three times the series' PBE single points).
 - **Still to record before their runs:** chain 2's later waves; they follow, with g7 and N1 in the MacBook's section.
+- **Added 16 Dec 2026, after s4 and s5 were refused:**
+  - **What happened:** when chain 2 started, all eight s4 and s5 steps were refused at their preflight and none of their runs started. The mark on the variant cases' `SYSTEM` line was "(chain 2: <case>)", and the runner's INCAR reader refuses parentheses anywhere in an INCAR. N2 and r2SCAN, on unchanged cases, were not affected; N2 started next.
+  - **The fix:** the marks were rewritten as "chain 2 <case>", without parentheses. No other input changed. Every chain 2 case is checked with the runner's own INCAR, POSCAR and KPOINTS readers before s4 runs. The third wave's four workflow cases carried the same mark and were rewritten the same way, before their runs.
+  - **A second fault, fixed at the same time:** `chain12b.zsh` had no entry for `v331`, so s4's two `v331` steps would have been refused as well. s4 and s5 now run through g7's tool (`chain12h.zsh`), which has it, with their steps, labels, timeouts and rules unchanged.
+  - **The order:** s4 and s5 run after r2SCAN, not first.
 
 ### Chain 2's second wave: the held-out predictions P3–P8 on the Mac mini (15 Dec 2026, before the runs)
 v0.12f's three predictions on this host, and the three the user added on 15 Dec 2026. Each is a held-out test of #81's model with #83's rules, as v0.12c's NiO was.
